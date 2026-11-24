@@ -1,0 +1,8 @@
+node_modules
+dist
+bot/.chats.json
+server/dist/
+server/data/
+bot/.msgs.json
+*.log
+.env

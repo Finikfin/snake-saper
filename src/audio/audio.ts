@@ -1,0 +1,245 @@
+/** Короткие синтезированные звуки на Web Audio, без внешних файлов. */
+export class Sound {
+  private ctx: AudioContext | null = null;
+  private master: GainNode | null = null;
+  enabled = true;
+  volume = 0.6;
+  /** Скорость звуков: в замедлении ниже и длиннее. */
+  rate = 1;
+
+  /** Создать контекст по первому жесту пользователя. */
+  unlock(): void {
+    if (!this.ctx) {
+      const Ctor = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (!Ctor) return;
+      this.ctx = new Ctor();
+      this.master = this.ctx.createGain();
+      this.master.connect(this.ctx.destination);
+    }
+    if (this.ctx.state === 'suspended') void this.ctx.resume();
+    this.applyVolume();
+  }
+
+  applyVolume(): void {
+    if (this.master) this.master.gain.value = this.enabled ? this.volume * 0.5 : 0;
+  }
+
+  private ready(): AudioContext | null {
+    if (!this.enabled || !this.ctx || !this.master) return null;
+    return this.ctx;
+  }
+
+  private tone(freq: number, dur: number, opts: { type?: OscillatorType; gain?: number; to?: number; delay?: number } = {}): void {
+    const ctx = this.ready();
+    if (!ctx) return;
+    const r = this.rate;
+    freq *= r;
+    dur /= r;
+    const t0 = ctx.currentTime + (opts.delay ?? 0) / r;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = opts.type ?? 'sine';
+    osc.frequency.setValueAtTime(freq, t0);
+    if (opts.to) osc.frequency.exponentialRampToValueAtTime(opts.to * r, t0 + dur);
+    const peak = opts.gain ?? 0.3;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(peak, t0 + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(g).connect(this.master!);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.02);
+  }
+
+  private noise(dur: number, opts: { gain?: number; freq?: number; q?: number; delay?: number; type?: BiquadFilterType } = {}): void {
+    const ctx = this.ready();
+    if (!ctx) return;
+    const t0 = ctx.currentTime + (opts.delay ?? 0);
+    const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const f = ctx.createBiquadFilter();
+    f.type = opts.type ?? 'lowpass';
+    f.frequency.value = opts.freq ?? 1000;
+    f.Q.value = opts.q ?? 1;
+    const g = ctx.createGain();
+    const peak = opts.gain ?? 0.4;
+    g.gain.setValueAtTime(peak, t0);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(f).connect(g).connect(this.master!);
+    src.start(t0);
+  }
+
+  open(): void {
+    this.tone(660, 0.05, { type: 'triangle', gain: 0.12 });
+  }
+  cascade(size: number): void {
+    const steps = Math.min(5, 2 + Math.floor(size / 8));
+    for (let k = 0; k < steps; k++) this.tone(440 * Math.pow(1.19, k), 0.08, { type: 'triangle', gain: 0.1, delay: k * 0.04 });
+  }
+  defuse(): void {
+    this.noise(0.25, { gain: 0.5, freq: 700 });
+    this.tone(220, 0.25, { type: 'square', gain: 0.12, to: 110 });
+    this.tone(880, 0.3, { type: 'sine', gain: 0.15, delay: 0.08 });
+  }
+  emptyDefuse(): void {
+    this.tone(520, 0.12, { type: 'triangle', gain: 0.15, to: 780 });
+  }
+  dice(): void {
+    for (let k = 0; k < 6; k++) this.noise(0.04, { gain: 0.25, freq: 2500, type: 'bandpass', q: 3, delay: k * 0.15 + Math.random() * 0.04 });
+  }
+  face(good: boolean | null): void {
+    if (good === null) this.tone(330, 0.15, { type: 'triangle', gain: 0.12 });
+    else if (good) {
+      this.tone(523, 0.12, { type: 'triangle', gain: 0.15 });
+      this.tone(784, 0.18, { type: 'triangle', gain: 0.15, delay: 0.1 });
+    } else this.tone(196, 0.3, { type: 'sawtooth', gain: 0.1, to: 150 });
+  }
+  meteorWhistle(): void {
+    this.tone(1800, 1.8, { type: 'sine', gain: 0.06, to: 300 });
+  }
+  meteorBoom(): void {
+    this.noise(0.5, { gain: 0.7, freq: 400 });
+    this.tone(90, 0.4, { type: 'sine', gain: 0.4, to: 40 });
+  }
+  quake(): void {
+    this.noise(2.2, { gain: 0.35, freq: 120 });
+    this.tone(45, 2, { type: 'sawtooth', gain: 0.08, to: 35 });
+  }
+  shield(): void {
+    this.tone(1046, 0.5, { type: 'sine', gain: 0.15 });
+    this.tone(1568, 0.5, { type: 'sine', gain: 0.1, delay: 0.05 });
+  }
+  shieldBreak(): void {
+    this.noise(0.3, { gain: 0.4, freq: 3000, type: 'highpass' });
+    this.tone(1046, 0.3, { type: 'sine', gain: 0.15, to: 300 });
+  }
+  death(): void {
+    this.tone(160, 0.9, { type: 'sawtooth', gain: 0.18, to: 50 });
+    this.noise(0.6, { gain: 0.3, freq: 300 });
+  }
+  win(): void {
+    [523, 659, 784, 1046].forEach((f, k) => this.tone(f, 0.25, { type: 'triangle', gain: 0.15, delay: k * 0.1 }));
+  }
+  grow(): void {
+    this.tone(300, 0.06, { type: 'square', gain: 0.05, to: 380 });
+  }
+  click(): void {
+    this.tone(900, 0.03, { type: 'square', gain: 0.05 });
+  }
+
+  /** Милосердие: короткий двойной сигнал. */
+  mercy(): void {
+    this.tone(880, 0.06, { type: 'square', gain: 0.12 });
+    this.tone(660, 0.08, { type: 'square', gain: 0.12, delay: 0.08 });
+  }
+
+  combo(mult: number): void {
+    this.tone(500 + mult * 220, 0.06, { type: 'triangle', gain: 0.12 });
+  }
+
+  hungry(): void {
+    this.tone(220, 0.25, { type: 'sine', gain: 0.15, to: 170 });
+  }
+
+  melt(): void {
+    this.tone(600, 0.12, { type: 'sine', gain: 0.12, to: 300 });
+  }
+
+  reverse(): void {
+    this.noise(0.35, { gain: 0.25, freq: 1800, type: 'bandpass', q: 2 });
+    this.tone(300, 0.3, { type: 'sawtooth', gain: 0.08, to: 900 });
+  }
+
+  fruit(): void {
+    this.tone(520, 0.12, { type: 'sine', gain: 0.2, to: 900 });
+  }
+
+  slow(): void {
+    this.tone(700, 0.6, { type: 'sine', gain: 0.18, to: 250 });
+  }
+
+  star(): void {
+    [988, 1319, 1568, 1976].forEach((f, k) => this.tone(f, 0.25, { type: 'triangle', gain: 0.16, delay: k * 0.07 }));
+  }
+
+  rare(): void {
+    [523, 659, 784, 1047].forEach((f, k) => this.tone(f, 0.3, { type: 'triangle', gain: 0.18, delay: k * 0.09 }));
+  }
+
+  eclipse(): void {
+    this.tone(110, 1.2, { type: 'sine', gain: 0.25, to: 70 });
+  }
+
+  bite(): void {
+    this.noise(0.12, { gain: 0.35, freq: 900, type: 'bandpass', q: 3 });
+  }
+
+  kill(): void {
+    this.tone(700, 0.08, { type: 'square', gain: 0.15 });
+    this.tone(1050, 0.12, { type: 'square', gain: 0.15, delay: 0.07 });
+  }
+
+  waypoint(): void {
+    this.tone(1200, 0.12, { type: 'triangle', gain: 0.18 });
+  }
+
+  // ---------- океан и обучение (16.8) ----------
+  splash(): void {
+    this.noise(0.45, { gain: 0.55, freq: 1400, type: 'lowpass' });
+    this.tone(180, 0.3, { type: 'sine', gain: 0.2, to: 70 });
+  }
+  eggCrack(): void {
+    for (let k = 0; k < 3; k++) this.noise(0.03, { gain: 0.35, freq: 3500, type: 'highpass', delay: k * 0.07 });
+  }
+  hatch(): void {
+    this.tone(520, 0.12, { type: 'triangle', gain: 0.18, to: 900 });
+  }
+  /** Еда: три ноты по возрастанию; каждый следующий планктон звучит выше. */
+  eat(n: number): void {
+    const base = 523 * Math.pow(1.12, n);
+    [1, 1.26, 1.5].forEach((m, k) => this.tone(base * m, 0.09, { type: 'triangle', gain: 0.16, delay: k * 0.06 }));
+  }
+  dig(): void {
+    this.noise(0.07, { gain: 0.22, freq: 900, type: 'bandpass', q: 2 });
+  }
+  fuguBump(): void {
+    this.tone(160, 0.25, { type: 'sawtooth', gain: 0.18, to: 90 });
+    this.noise(0.2, { gain: 0.4, freq: 600 });
+  }
+  rollback(): void {
+    this.tone(900, 0.28, { type: 'sine', gain: 0.12, to: 300 });
+  }
+  /** Обвивание: до-ми-соль-до. */
+  wrapNote(k: number): void {
+    const notes = [523, 659, 784, 1046];
+    this.tone(notes[Math.min(3, k)], 0.16, { type: 'triangle', gain: 0.18 });
+  }
+  pop(k: number): void {
+    this.tone(700 + k * 120, 0.06, { type: 'square', gain: 0.08, to: 1200 });
+  }
+  fanfare(): void {
+    [523, 659, 784, 1046, 1318].forEach((f, k) => this.tone(f, 0.18, { type: 'triangle', gain: 0.16, delay: k * 0.09 }));
+  }
+  bubble(): void {
+    this.tone(400, 0.15, { type: 'sine', gain: 0.15, to: 900 });
+  }
+  bubblePop(): void {
+    this.noise(0.08, { gain: 0.35, freq: 2500, type: 'bandpass', q: 4 });
+  }
+  zap(): void {
+    for (let k = 0; k < 4; k++) this.noise(0.05, { gain: 0.3, freq: 4000, type: 'highpass', delay: k * 0.05 });
+    this.tone(120, 0.3, { type: 'square', gain: 0.1 });
+  }
+  slurp(): void {
+    this.tone(200, 0.35, { type: 'sawtooth', gain: 0.12, to: 80 });
+    this.noise(0.3, { gain: 0.3, freq: 400 });
+  }
+  swish(): void {
+    this.noise(0.25, { gain: 0.2, freq: 1800, type: 'bandpass', q: 1 });
+  }
+}
+
+export const sound = new Sound();

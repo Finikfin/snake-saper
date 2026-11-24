@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#14161A" />
+    <title>Змейка-сапёр</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2314161A'/%3E%3Cpath d='M3 12V5h5v6h5V4' stroke='%234CC38A' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='13' cy='4' r='2' fill='%237CF2B4'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- Главный экран: карта миров и вкладки (15.12) -->
+      <section id="screen-home" class="screen active">
+        <header class="home-top">
+          <button class="nick-btn" id="nick-btn"><span class="avatar" id="avatar">?</span><b id="nick-label">Игрок</b></button>
+          <div class="star-total" title="Звёзды кампании"><svg viewBox="0 0 24 24" width="18" height="18"><path d="m12 2 3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6Z" /></svg><b id="star-total">0</b></div>
+          <button class="icon-btn" data-go="settings" aria-label="Настройки"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 8.5A3.5 3.5 0 1 0 12 15.5 3.5 3.5 0 1 0 12 8.5Zm8.4 4.6 1.6 1.2-2 3.4-1.9-.7a7.7 7.7 0 0 1-1.7 1l-.3 2H12h-4.1l-.3-2a7.7 7.7 0 0 1-1.7-1l-1.9.7-2-3.4 1.6-1.2a7.6 7.6 0 0 1 0-2.2L2 9.7l2-3.4 1.9.7a7.7 7.7 0 0 1 1.7-1l.3-2h8.2l.3 2a7.7 7.7 0 0 1 1.7 1l1.9-.7 2 3.4-1.6 1.2a7.6 7.6 0 0 1 0 2.2Z" /></svg></button>
+        </header>
+
+        <main class="tab-panels">
+          <div class="tab-panel active" id="tab-campaign">
+            <div class="map-scroll" id="map-scroll">
+              <div class="map" id="map"></div>
+            </div>
+            <button class="btn btn-primary continue-btn" id="continue-btn">Продолжить</button>
+          </div>
+
+          <div class="tab-panel" id="tab-modes">
+            <div class="page">
+              <h2 class="tab-title">Режимы</h2>
+              <div class="mode-list" id="mode-list"></div>
+            </div>
+          </div>
+
+          <div class="tab-panel" id="tab-rating">
+            <div class="page">
+              <h2 class="tab-title">Рейтинг</h2>
+              <div class="seg wide" id="rate-mode">
+                <button data-m="daily" class="on">Поле дня</button><button data-m="campaign">Кампания</button><button data-m="marathon">Марафон</button><button data-m="chaos">Хаос</button><button data-m="hunt">Охота</button>
+              </div>
+              <div class="seg" id="rate-period">
+                <button data-p="day" class="on">День</button><button data-p="week">Неделя</button><button data-p="all">Всё время</button>
+              </div>
+              <p class="rate-note" id="rate-note"></p>
+              <ol class="rate-list" id="rate-list"></ol>
+              <div class="rate-me" id="rate-me"></div>
+            </div>
+          </div>
+
+          <div class="tab-panel" id="tab-profile">
+            <div class="page">
+              <h2 class="tab-title">Профиль</h2>
+              <label class="set-row"><span>Ник</span><input type="text" id="nick-input" maxlength="16" placeholder="Ваш ник" autocomplete="off" /></label>
+              <h3 class="sub">Коллекция</h3>
+              <p class="muted small">Скины только меняют внешность. «Скин эпохи» — змейка сама надевает скин текущей эпохи.</p>
+              <div class="skins" id="skins"></div>
+              <h3 class="sub">Статистика</h3>
+              <dl class="stats" id="profile-stats"></dl>
+              <div class="profile-btns">
+                <button class="btn ghost" data-go="howto">Как играть</button>
+                <button class="btn ghost" id="replay-tutorial">Пройти обучение</button>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <nav class="tabbar" id="tabbar">
+          <button data-tab="campaign" class="on"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2Z M9 4v14 M15 6v14" /></svg>Кампания</button>
+          <button data-tab="modes"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2" /><rect x="14" y="3" width="7" height="7" rx="2" /><rect x="3" y="14" width="7" height="7" rx="2" /><rect x="14" y="14" width="7" height="7" rx="2" /></svg>Режимы</button>
+          <button data-tab="rating"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg>Рейтинг</button>
+          <button data-tab="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" /></svg>Профиль</button>
+        </nav>
+
+        <!-- Карточка уровня -->
+        <div class="overlay modal" id="level-card">
+          <div class="panel card">
+            <div class="card-world" id="card-world"></div>
+            <h2 id="card-name"></h2>
+            <p class="card-goal" id="card-goal"></p>
+            <ul class="card-stars" id="card-stars"></ul>
+            <dl class="stats" id="card-best"></dl>
+            <div class="panel-btns">
+              <button class="btn btn-primary" id="card-play">Играть</button>
+              <button class="btn ghost" id="card-close">Закрыть</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Как играть -->
+      <section id="screen-howto" class="screen">
+        <div class="page">
+          <header class="page-head"><button class="btn ghost back" data-go="home">← Назад</button><h2>Как играть</h2></header>
+          <div class="howto-cards">
+            <article class="howto-card">
+              <div class="demo demo-move"><div class="row6"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="mini-snake"><b></b><b></b><b class="h"></b></div></div>
+              <h3>1. Движение</h3>
+              <p>Змейка едет сама. <kbd>←↑→↓</kbd>, <kbd>WASD</kbd> или свайп — поворот. Края сквозные: выехал справа — въехал слева. Перед ударом о себя или стену змейка один раз замирает — успейте повернуть.</p>
+            </article>
+            <article class="howto-card">
+              <div class="demo demo-numbers"><div class="g3"><i class="m"></i><i class="o"></i><i></i><i class="o"></i><i class="o n">2</i><i class="o"></i><i></i><i class="o"></i><i class="m"></i></div></div>
+              <h3>2. Цифры</h3>
+              <p>Цифра — сколько мин среди 8 соседних клеток. Голова открывает клетки, каждые 3 клетки дают +1 сегмент. Двойное касание (или клик) — флажок.</p>
+            </article>
+            <article class="howto-card">
+              <div class="demo demo-surround"><div class="g3"><i class="mine-c"></i><i class="s1"></i><i class="o"></i><i class="s2"></i><i class="s3"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i></div></div>
+              <h3>3. Окружение</h3>
+              <p>Обведите телом закрытую область до 12 клеток — она вскроется без риска. Каждая мина в ней: −2 сегмента и очки, скопление мин стоит дороже. Стены помогают окружать.</p>
+            </article>
+            <article class="howto-card">
+              <div class="demo demo-dice"><div class="die spin"><span></span><span></span><span></span><span></span><span></span></div></div>
+              <h3>4. Кубик</h3>
+              <p>1 — метеоры, 2 — землетрясение, 3 — разворот, 4 — замедление (догоните фрукт), 5 — рентген, 6 — щит. Иногда вместо кубика — золотая карта: звезда или затмение.</p>
+            </article>
+            <article class="howto-card">
+              <div class="demo demo-death"><div class="row6"><i class="o"></i><i class="o"></i><i class="o"></i><i class="o"></i><i class="mine-c boom"></i><i></i></div><div class="mini-snake dies"><b></b><b></b><b class="h"></b></div></div>
+              <h3>5. Очки и голод</h3>
+              <p>Очки — только за новые клетки, мины и уровни. Открывайте подряд — растёт комбо до ×3. 6 секунд без новой клетки — голод, через 10 змейка начинает таять.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Настройки -->
+      <section id="screen-settings" class="screen">
+        <div class="page narrow">
+          <header class="page-head"><button class="btn ghost back" data-go="home">← Назад</button><h2>Настройки</h2></header>
+          <div class="settings">
+            <label class="set-row"><span>Звук</span><input type="checkbox" id="set-sound" /></label>
+            <label class="set-row"><span>Громкость</span><input type="range" id="set-volume" min="0" max="1" step="0.05" /></label>
+            <label class="set-row"><span>Клавиши</span>
+              <select id="set-controls">
+                <option value="both">Стрелки и WASD</option>
+                <option value="arrows">Только стрелки</option>
+                <option value="wasd">Только WASD</option>
+              </select>
+            </label>
+            <label class="set-row"><span>Касания</span>
+              <select id="set-touch">
+                <option value="swipe">Свайпы</option>
+                <option value="trail">Трейл (рисовать путь)</option>
+              </select>
+            </label>
+            <label class="set-row"><span>Показывать сетку</span><input type="checkbox" id="set-grid" /></label>
+            <label class="set-row"><span>Уменьшить анимации<small>без тряски и вспышек</small></span><input type="checkbox" id="set-motion" /></label>
+            <label class="set-row"><span>Подсказки на поле<small>бирюзовые кольца безопасных клеток и иглы над точной фугой (с уровня 1-4)</small></span><input type="checkbox" id="set-hints" /></label>
+            <label class="set-row"><span>Открыть все уровни<small>просмотр: все миры и режимы, звёзды не меняются</small></span><input type="checkbox" id="set-unlock" /></label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Игра -->
+      <section id="screen-game" class="screen game-screen">
+        <div class="bg-fx" id="bg-fx" aria-hidden="true"></div>
+        <header class="hud">
+          <div class="hud-item"><small id="hud-level-label">Уровень</small><b id="hud-level">1</b></div>
+          <div class="hud-item"><small>Очки</small><b id="hud-score">0</b></div>
+          <div class="hud-item"><small>Мин</small><b id="hud-mines">0</b></div>
+          <div class="hud-item"><small>Длина</small><b id="hud-length">3</b></div>
+          <div class="hud-item shield-slot" id="hud-shield" title="Щит">
+            <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z" /></svg>
+          </div>
+          <div class="hud-item dice-ring" id="hud-dice" title="До броска кубика">
+            <svg viewBox="0 0 36 36" width="34" height="34"><circle class="track" cx="18" cy="18" r="15" /><circle class="bar" id="hud-dice-bar" cx="18" cy="18" r="15" /></svg>
+            <span id="hud-dice-sec">25</span>
+          </div>
+          <button class="hud-btn mode-btn" id="btn-mode" aria-label="Способ управления"><svg viewBox="0 0 24 24" width="20" height="20"><path class="ic-swipe" d="M4 12h12m0 0-4-4m4 4-4 4" /><path class="ic-trail" d="M5 19c0-5 4-5 7-7s3-6 7-7" /><circle class="ic-trail" cx="19" cy="5" r="1.6" /></svg><span id="mode-label">Свайп</span></button>
+          <button class="hud-btn" id="btn-pause" aria-label="Пауза"><svg viewBox="0 0 24 24" width="20" height="20"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg></button>
+        </header>
+        <div class="subhud">
+          <div class="goal-chip" id="goal-chip"></div>
+          <div class="combo" id="combo">×1.0</div>
+          <div class="hunger" id="hunger" title="Голод: откройте новую клетку">🍽</div>
+          <div class="slow-chip" id="slow-chip">❄ замедление</div>
+        </div>
+        <!-- Полоса обучения: шаг, прогресс, что делать прямо сейчас -->
+        <div class="tut-bar" id="tut-bar">
+          <div class="tut-top">
+            <span class="tut-step" id="tut-step">Обучение · урок 1 из 3</span>
+            <button class="tut-skip" id="skip-tutorial">Пропустить обучение ⏭</button>
+          </div>
+          <div class="tut-progress" id="tut-progress"></div>
+          <div class="tut-title" id="tut-title"></div>
+          <div class="tut-text" id="tut-text"></div>
+        </div>
+        <div class="play">
+          <div class="field-wrap" id="field-wrap">
+            <div class="field-box" id="field-box">
+              <canvas id="field"></canvas>
+              <div class="tut-goal" id="tut-goal"></div>
+              <div class="ready-hint" id="ready-hint">Нажмите стрелку или свайпните, чтобы поехать</div>
+              <div class="hint-bubble" id="hint-bubble"></div>
+              <div class="toasts" id="toasts"></div>
+              <div class="dice-stage" id="dice-stage">
+                <div class="dice-shadow" id="dice-shadow"></div>
+                <div class="dice-fx" id="dice-fx"></div>
+                <div class="cube-pos" id="cube-pos"><div class="cube-bump"><div class="cube" id="cube"></div></div></div>
+                <div class="dice-banner" id="dice-banner"><div class="db-name" id="db-name"></div><div class="db-desc" id="db-desc"></div></div>
+              </div>
+              <div class="rare-stage" id="rare-stage">
+                <div class="rare-card" id="rare-card"><div class="rc-inner"><div class="rc-back"></div><div class="rc-front"><div class="rc-icon" id="rc-icon">★</div><div class="rc-name" id="rc-name"></div><div class="rc-desc" id="rc-desc"></div></div></div></div>
+              </div>
+              <div class="overlay pause-overlay" id="pause-overlay">
+                <div class="panel">
+                  <h2>Пауза</h2>
+                  <button class="btn btn-primary" id="btn-resume">Продолжить</button>
+                  <button class="btn" data-action="restart">Заново</button>
+                  <button class="btn ghost" data-action="menu">Меню</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <aside class="dice-zone" id="dice-zone">
+            <div class="die-big" id="die"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+            <div class="dice-info">
+              <div class="dice-title" id="dice-title">Кубик</div>
+              <div class="dice-sub" id="dice-sub">Бросок по таймеру</div>
+              <div class="dice-count" id="dice-count"></div>
+            </div>
+            <ul class="faces" id="faces"></ul>
+          </aside>
+        </div>
+
+        <div class="overlay modal" id="level-overlay">
+          <div class="panel">
+            <h2 id="level-title">Уровень пройден</h2>
+            <div class="result-stars" id="result-stars"></div>
+            <dl class="stats" id="level-stats"></dl>
+            <p class="net-note" id="level-net"></p>
+            <div class="panel-btns" id="level-btns"></div>
+          </div>
+        </div>
+        <div class="overlay modal" id="over-overlay">
+          <div class="panel">
+            <h2>Конец игры</h2>
+            <p class="cause" id="over-cause"></p>
+            <dl class="stats" id="over-stats"></dl>
+            <p class="net-note" id="over-net"></p>
+            <div class="panel-btns">
+              <button class="btn btn-primary" data-action="restart">Заново</button>
+              <button class="btn ghost" data-action="menu">Меню</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Первый запуск: пройти обучение или сразу играть -->
+      <div class="overlay modal" id="welcome-modal">
+        <div class="panel welcome">
+          <div class="welcome-icon">🐍💣</div>
+          <h2>Змейка-сапёр</h2>
+          <p class="muted">Головастик открывает песок, а телом обвивает спрятанных рыб-фуг. Обучение — около минуты.</p>
+          <div class="welcome-btns">
+            <button class="btn btn-primary" id="welcome-tutorial">Пройти обучение</button>
+            <button class="btn ghost" id="welcome-skip">Пропустить обучение</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ник при первом заходе в рейтинг -->
+      <div class="overlay modal" id="nick-modal">
+        <div class="panel">
+          <h2>Как вас назвать?</h2>
+          <p class="muted">Ник увидят в рейтинге. Регистрация не нужна.</p>
+          <input type="text" id="nick-modal-input" maxlength="16" placeholder="Ник" autocomplete="off" />
+          <div class="panel-btns">
+            <button class="btn btn-primary" id="nick-save">Готово</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
