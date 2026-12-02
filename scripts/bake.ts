@@ -10,24 +10,27 @@ function hashId(s: string): number {
   return h >>> 0;
 }
 
-const out: Record<string, number> = {};
+// На карту — пул из POOL сидов: каждая попытка уровня берёт случайный, поле каждый раз разное.
+const POOL = 24;
+const out: Record<string, number[]> = {};
 for (const def of LEVELS) {
   let seed = hashId(def.id);
   let tries = 0;
-  for (;;) {
+  const pool: number[] = [];
+  while (pool.length < POOL) {
     tries++;
-    const g = new Game({ mode: 'campaign', seed: 1, level: { ...def, seed }, probe: true });
-    if (g.genAttempts === 1 && g.minesOnField === def.mines) break;
+    const g = new Game({ mode: 'campaign', seed: 1, level: { ...def, seed, seeds: undefined }, probe: true });
+    if (g.genAttempts === 1 && g.minesOnField === def.mines) pool.push(seed);
     seed = (seed + 0x9e3779b9) >>> 0;
-    if (tries > 20000) throw new Error(`${def.id}: не найден проходимый сид для ${def.mines} мин`);
+    if (tries > 200000) throw new Error(`${def.id}: не найдено ${POOL} проходимых сидов для ${def.mines} мин`);
   }
-  out[def.id] = seed;
-  console.log(`${def.id.padEnd(6)} ${def.name.padEnd(24)} мин ${String(def.mines).padStart(3)}  сид ${seed}  (попыток ${tries})`);
+  out[def.id] = pool;
+  console.log(`${def.id.padEnd(6)} ${def.name.padEnd(24)} мин ${String(def.mines).padStart(3)}  сидов ${pool.length}  (попыток ${tries})`);
 }
 
-const body = Object.entries(out).map(([k, v]) => `  '${k}': ${v},`).join('\n');
+const body = Object.entries(out).map(([k, v]) => `  '${k}': [${v.join(', ')}],`).join('\n');
 writeFileSync(
   new URL('../src/levels/baked.ts', import.meta.url),
-  `// Файл создаётся командой npm run bake: для каждой карты — первый сид, прошедший проверки 15.6.\nexport const BAKED: Record<string, number> = {\n${body}\n};\n`,
+  `// Файл создаётся командой npm run bake: для каждой карты — пул сидов, прошедших проверки 15.6.\nexport const BAKED: Record<string, number[]> = {\n${body}\n};\n`,
 );
 console.log(`Запечено карт: ${Object.keys(out).length}`);

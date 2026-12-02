@@ -1,3 +1,4 @@
+import { haptic } from './ui/haptic';
 import './ui/style.css';
 import './ui/v2.css';
 import { App } from './ui/app';
@@ -28,4 +29,9 @@ function setupTelegram(): void {
 }
 
 setupTelegram();
+
+// Лёгкая вибрация на любое нажатие кнопки (меню, окна, выбор облика).
+document.addEventListener('click', (e) => {
+  if ((e.target as HTMLElement | null)?.closest?.('button')) haptic.tap();
+}, { capture: true });
 new App();

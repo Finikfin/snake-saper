@@ -42,7 +42,8 @@ export const config = {
      */
     wrapNeighbors: false,
   },
-  defuse: { shrink: 2 },
+  /** Обезвреживание не укорачивает змейку (решение клиента 2026-11-25): только очки. */
+  defuse: { shrink: 0 },
   mercy: { cooldownMs: 3000, tutorialTicks: 2 },
   /** Эпоха «Первичный океан» (16.4–16.5). */
   ocean: {

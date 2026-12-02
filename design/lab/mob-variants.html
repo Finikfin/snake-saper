@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lab: Эпоха 0 — варианты моба-вируса и поедание амёбы</title>
+    <link rel="stylesheet" href="/fonts/fonts.css" />
+    <style>
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        padding: 0;
+        background: #080C12;
+        color: #E7EEF5;
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      }
+      #stage {
+        width: 360px;
+        min-height: 640px;
+        padding: 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        background: linear-gradient(180deg, #0D141E 0%, #070A10 100%);
+      }
+      .card {
+        background: rgba(14, 21, 31, 0.92);
+        border: 1px solid rgba(143, 201, 255, 0.16);
+        border-radius: 10px;
+        padding: 6px 8px 7px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .hdr {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        padding-bottom: 3px;
+      }
+      .hdr strong {
+        font: 700 10px "Unbounded", system-ui, sans-serif;
+        color: #FFC978;
+        letter-spacing: 0.02em;
+      }
+      .hdr span {
+        font-size: 8.5px;
+        color: #9FB2C6;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 6px;
+      }
+      .notes {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        font-size: 8.5px;
+        line-height: 1.3;
+        color: #C4D4E4;
+      }
+      .notes b { color: #FFC978; }
+      .notes .pro { color: #7FE0E0; }
+      .notes .con { color: #FF9F94; }
+    </style>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <script type="module" src="/design/lab/mob-variants.ts"></script>
+  </body>
+</html>

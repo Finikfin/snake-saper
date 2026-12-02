@@ -1,0 +1,132 @@
+/* Кампания «Эволюция по уровням»: главный экран во вкладке, HUD уровня, линия эпох, итог. */
+
+/* ---------- главный экран ---------- */
+.camp-hub-host { position: absolute; inset: 0; overflow-y: auto; display: flex; justify-content: center; }
+.camp-hub {
+  width: 100%; max-width: 460px; padding: 18px 16px 28px; box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
+}
+.camp-hub-ep { font-family: 'Unbounded', system-ui, sans-serif; font-weight: 800; font-size: 19px; color: var(--hub-accent, #BDF7E2); line-height: 1.25; }
+.camp-hub-prog { font-size: 14px; opacity: 0.8; }
+.camp-hub-bar { width: 100%; max-width: 300px; height: 7px; border-radius: 99px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+.camp-hub-bar i { display: block; height: 100%; border-radius: inherit; background: var(--hub-accent, #BDF7E2); }
+.camp-hub-hero-wrap { position: relative; width: 100%; display: flex; justify-content: center; }
+.camp-hub-hero-wrap::before {
+  content: ''; position: absolute; inset: 10% 15%; border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--hub-accent, #BDF7E2) 26%, transparent), transparent);
+  filter: blur(8px);
+}
+.camp-hub-hero { position: relative; width: min(100%, 340px); height: auto; aspect-ratio: 560 / 360; }
+.camp-hub-hint { font-size: 13px; opacity: 0.75; min-height: 1.3em; }
+.camp-big {
+  width: 100%; max-width: 320px; padding: 18px 20px; font-size: 22px; border-radius: 18px;
+  font-family: 'Unbounded', system-ui, sans-serif; letter-spacing: 0.01em;
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--hub-accent, #BDF7E2) 30%, transparent);
+}
+.camp-hub-row { display: flex; gap: 10px; width: 100%; max-width: 320px; }
+.camp-hub-row .btn { flex: 1; }
+
+/* ---------- всплывающие окна главного экрана ---------- */
+.camp-pop { z-index: 40; }
+.camp-pop-panel { position: relative; max-height: 86vh; overflow-y: auto; width: min(94vw, 480px); box-sizing: border-box; }
+.camp-pop-x {
+  position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; border-radius: 50%;
+  border: 0; background: rgba(255, 255, 255, 0.08); color: inherit; font-size: 16px; cursor: pointer;
+}
+.camp-timeline { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; text-align: left; }
+.camp-ep {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.04); color: inherit; font: inherit; cursor: pointer;
+}
+.camp-ep:disabled { cursor: default; opacity: 0.5; filter: grayscale(1); }
+.camp-ep.current { border-color: var(--ep-c); }
+.camp-ep-dot { width: 14px; height: 14px; border-radius: 50%; flex: none; background: var(--ep-c); box-shadow: 0 0 10px var(--ep-c); }
+.camp-ep.locked .camp-ep-dot { background: #333; box-shadow: none; }
+.camp-ep.done .camp-ep-dot::after { content: '✓'; display: block; font-size: 10px; line-height: 14px; text-align: center; color: #0b0b0b; font-weight: 900; }
+.camp-ep-name { flex: 1; font-weight: 700; }
+.camp-ep-meta { font-size: 12px; opacity: 0.75; white-space: nowrap; }
+.camp-lv-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 4px 2px 10px; }
+.camp-lv {
+  display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 7px 2px; border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.05); color: inherit; font: inherit; cursor: pointer;
+}
+.camp-lv b { font-size: 14px; }
+.camp-lv small { font-size: 10px; color: #FFC978; min-height: 1.2em; letter-spacing: -0.05em; }
+.camp-lv.now { border-color: #7FE0E0; background: rgba(127, 224, 224, 0.12); }
+.camp-lv:disabled { opacity: 0.35; cursor: default; }
+.evo-skin.locked { opacity: 0.45; filter: grayscale(0.8); }
+
+/* ---------- экран уровня ---------- */
+.camp-goals { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 2px 12px 6px; }
+.camp-goal {
+  font-weight: 800; font-size: 13px; color: #FFC978; padding: 4px 10px; border-radius: 99px;
+  background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(255, 201, 120, 0.3);
+}
+.camp-goal.done { color: #9CF7C8; border-color: rgba(156, 247, 200, 0.4); }
+.camp-bottom { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; }
+.camp-dice { display: flex; flex-direction: column; line-height: 1.15; }
+.camp-dice small { opacity: 0.6; font-size: 11px; }
+.camp-dice b { font-size: 16px; }
+.camp-stars-now { display: flex; align-items: center; gap: 3px; font-size: 18px; color: #FFC978; }
+.camp-stars-now .off { color: rgba(255, 255, 255, 0.22); }
+.camp-stars-now small { margin-left: 6px; font-size: 12px; color: inherit; opacity: 0.7; color: #EAF2F8; }
+
+/* ---------- итог ---------- */
+.camp-res-stars { display: flex; justify-content: center; gap: 8px; font-size: 40px; margin: 4px 0 8px; color: rgba(255, 255, 255, 0.18); }
+.camp-res-stars .on { color: #FFC978; text-shadow: 0 0 18px rgba(255, 201, 120, 0.6); animation: camp-star 0.5s ease-out both; }
+.camp-res-stars .on:nth-child(2) { animation-delay: 0.15s; }
+.camp-res-stars .on:nth-child(3) { animation-delay: 0.3s; }
+@keyframes camp-star { from { transform: scale(0.2) rotate(-40deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.camp-newskin { color: #FFD27A; font-weight: 700; margin: 6px 0; }
+.camp-newep { font-family: 'Unbounded', system-ui, sans-serif; font-size: 22px; font-weight: 800; margin: 4px 0; color: #BDF7E2; }
+.camp-newep-hero { display: block; margin: 0 auto; }
+
+/* ---------- настройки ---------- */
+.camp-set { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.camp-set label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; opacity: 0.9; }
+.camp-set input, .camp-set select {
+  padding: 7px 8px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(0, 0, 0, 0.25); color: inherit; font: inherit; font-size: 14px;
+}
+.camp-set-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+/* ---------- карточка цели на старте уровня ---------- */
+.camp-play { position: relative; }
+.camp-banner {
+  position: absolute; left: 50%; top: 14px; transform: translateX(-50%); z-index: 6; pointer-events: none;
+  width: max-content; max-width: calc(100% - 32px); text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 10px 18px 12px; border-radius: 16px;
+  background: rgba(6, 14, 24, 0.82); border: 1.5px solid rgba(255, 201, 120, 0.55);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.4);
+  animation: camp-banner-in 0.35s ease-out;
+  transition: opacity 0.4s, transform 0.4s;
+}
+.camp-banner[hidden] { display: none; }
+.camp-banner.out { opacity: 0; transform: translateX(-50%) translateY(-10px); }
+.camp-banner small { font: 700 11px system-ui, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #9FB4C8; }
+.camp-banner b { font: 900 19px/1.2 system-ui, sans-serif; color: #FFC978; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); }
+.camp-banner b + span { font: 600 13px/1.3 system-ui, sans-serif; color: #EAF2F8; opacity: 0.85; }
+.camp-banner span + b { margin-top: 6px; }
+@keyframes camp-banner-in { from { opacity: 0; transform: translateX(-50%) translateY(-12px) scale(0.96); } to { opacity: 1; transform: translateX(-50%); } }
+
+/* ---------- режим «Альтернативный» ---------- */
+.camp-hub > * { flex-shrink: 0; }
+.camp-hub > .camp-hub-hero-wrap { flex: 0 1 auto; min-height: 0; }
+.seg.camp-mode { display: flex; width: 100%; max-width: 320px; align-self: center; border-radius: 12px; }
+.camp-mode button { flex: 1; padding: 9px 6px; font-size: 14px; }
+.alt-xp { display: flex; align-items: center; gap: 8px; width: min(100% - 32px, 320px); margin: 2px auto 6px; }
+.alt-xp[hidden] { display: none; }
+.alt-xp small { font-weight: 800; font-size: 11px; color: #FFC978; letter-spacing: 0.06em; }
+.alt-xp-bar { flex: 1; display: flex; gap: 4px; padding: 3px; border-radius: 99px; background: rgba(0, 0, 0, 0.32); }
+.alt-xp-bar i { flex: 1; height: 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.12); transition: background 0.2s; }
+.alt-xp-bar i.on { background: #FFC978; box-shadow: 0 0 8px rgba(255, 201, 120, 0.55); }
+.alt-xp-bar i.new { animation: alt-xp-pop 0.35s ease-out; }
+.alt-xp-bar.full { animation: alt-xp-full 0.7s ease-out; }
+.alt-fly {
+  position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; z-index: 8; pointer-events: none;
+  background: radial-gradient(circle at 35% 30%, #FFF3D6, #FFC978 45%, #C77A2E); box-shadow: 0 0 12px rgba(255, 201, 120, 0.8);
+}
+@keyframes alt-xp-pop { 0% { transform: scale(1); } 45% { transform: scaleY(1.9) scaleX(1.08); } 100% { transform: none; } }
+@keyframes alt-xp-full { 0% { transform: scale(1); } 35% { transform: scale(1.07); box-shadow: 0 0 26px #FFC978; } 100% { transform: none; } }
+.reduce-motion .alt-xp-bar i.new, .reduce-motion .alt-xp-bar.full { animation: none; }

@@ -4,6 +4,7 @@ import {
   closedSafeCount,
   computeNumbers,
   countMines,
+  dirBetween,
   dirOf,
   flood,
   floodAround,
@@ -12,6 +13,7 @@ import {
   isSolid,
   moveTarget,
   neighbors4,
+  neighbors8,
   openCell,
   safeCellCount,
   square,
@@ -124,6 +126,8 @@ export class Game {
   growTo = 0;
   /** Новое событие уровня: первое его появление — знакомство (ослабленное). */
   private introFace: EventKind | null = null;
+  /** События, ещё не появлявшиеся в этом забеге: первое появление каждого — знакомство (eventIntro). */
+  private introPending = new Set<EventKind>();
   /** Последние положения змейки — для отскока назад в обучении. */
   private history: Pt[][] = [];
 
@@ -199,10 +203,41 @@ export class Game {
     const w = this.def?.world;
     const novice = w !== undefined && w <= 1;
     b.maxCluster = novice ? 2 : config.board.maxMineGroup;
-    b.noDiagonal = novice;
+    // По диагонали фуги касаются с 1-2 (там этому учат); на 1-1 и в обучении — только одиночные.
+    b.noDiagonal = w === 0 || (w === 1 && (this.def?.index ?? 1) <= 1);
   }
   /** Сколько мин просил уровень. */
   minesWanted = 0;
+
+  // ---------- прототипы ядра ----------
+  /** A: змейка стоит в упоре и ждёт свайпа. */
+  stalled = false;
+  /** A: клетка, в которую упёрлась голова, и направление упора. */
+  stallTarget = -1;
+  stallDir: Dir = 'right';
+  /** A: время в упоре за уровень и текущий упор, мс. */
+  stallMs = 0;
+  private stallRun = 0;
+  private stallMelt = 0;
+  /** A: следующий шаг может раскопать закрытую клетку (игрок сам велел). */
+  private digArmed = false;
+  /** Клеток раскопано головой за уровень. */
+  dug = 0;
+
+  get proto(): 'A' | 'B' | 'C' | undefined {
+    return this.def?.proto;
+  }
+
+  /** A: клетка остановит змейку — закрыта, а копать туда не велено. */
+  protoStops(i: number): boolean {
+    return this.def?.proto === 'A' && !this.digArmed && !this.board.cells[i].open;
+  }
+
+  /** B: среди 8 соседей головы есть мина (голова-сенсор). */
+  get senseOn(): boolean {
+    if (this.def?.proto !== 'B' || !this.def.protoSense) return false;
+    return neighbors8(this.board, this.headIndex).some((n) => this.board.cells[n].mine && !this.board.cells[n].open);
+  }
 
   private events: GameEvent[] = [];
 
@@ -300,7 +335,7 @@ export class Game {
         diceSec: d.diceSec,
         meteors: d.meteors ?? Math.min(6, 3 + Math.floor(d.index / 2)),
         goal: d.goal,
-        mineSeed: d.seed,
+        mineSeed: d.seeds?.length ? d.seeds[mixSeed(this.runSeed, 0x5eed) % d.seeds.length] : d.seed,
       };
     }
     switch (this.mode) {
@@ -347,9 +382,11 @@ export class Game {
     this.goal = spec.goal;
     this.exit = map.exit;
     this.waypoints = new Set(map.waypoints);
-    this.highlights = map.fixedMines.slice();
+    // Обучалки (mercy): фуги заданы картой, но скрыты — их выдаёт подсказка, а не подсветка.
+    this.highlights = this.def?.mercy || this.def?.proto ? [] : map.fixedMines.slice();
     this.ocean = createOcean();
     this.introFace = this.def?.newEvent ?? null;
+    this.introPending = new Set(this.def?.ocean ? (this.def.events ?? []) : []);
     this.history = [];
     this.growTo = 0;
     this.planktonQueue = [];
@@ -370,6 +407,10 @@ export class Game {
 
     const safe = new Set<number>(square(map.base, map.start, Math.floor(config.board.safeZone / 2)));
     for (const p of segs) safe.add(idx(map.base, p.x, p.y));
+    // Прототипы: открытый карман 3×3, голова — в его правом столбце, тело внутри.
+    const pocket: number[] = [];
+    if (this.def?.proto) for (let dy = -1; dy <= 1; dy++) for (let dx = -2; dx <= 0; dx++) pocket.push(idx(map.base, sx + dx, sy + dy));
+    for (const i of pocket) safe.add(i);
     if (map.exit >= 0) safe.add(map.exit);
     for (const w of map.waypoints) safe.add(w);
     this.applyClusterRules(map.base);
@@ -381,8 +422,20 @@ export class Game {
     this.minesOnField = gen.mines;
     this.genAttempts = gen.attempts;
     this.minesWanted = spec.mines;
-    openCell(this.board, map.start);
-    for (const p of segs) openCell(this.board, idx(this.board, p.x, p.y));
+    if (this.def?.proto) {
+      // Прототипы: ровно карман 3×3, без каскада — дальше копает игрок.
+      for (const i of pocket) this.board.cells[i].open = true;
+    } else {
+      openCell(this.board, map.start);
+      for (const p of segs) openCell(this.board, idx(this.board, p.x, p.y));
+    }
+    this.stalled = this.def?.proto === 'A';
+    this.stallTarget = -1;
+    this.stallMs = 0;
+    this.stallRun = 0;
+    this.stallMelt = 0;
+    this.digArmed = false;
+    this.dug = 0;
     // Обучение, шаг «Плыви»: всё поле — открытая вода.
     if (this.def?.seqWaypoints) for (const c of this.board.cells) if (!c.mine) c.open = true;
     this.prevSegs = this.snake.segs.map((p) => ({ ...p }));
@@ -540,6 +593,7 @@ export class Game {
   input(d: Dir): void {
     if (this.state !== 'ready' && this.state !== 'playing') return;
     this.trail.length = 0;
+    if (this.def?.proto === 'A' && this.stalled) return this.protoPush(d);
     // Слишком позднее нажатие (голова уже почти у следующей клетки) уходит в следующий тик:
     // так видимое движение и логика совпадают. В лог — с номером следующего тика.
     if (this.state === 'playing' && this.acc >= this.tickMs * config.snake.lateInput) {
@@ -555,6 +609,43 @@ export class Game {
       return;
     }
     this.snake.enqueue(d);
+  }
+
+  /** A: свайп из упора — сразу шаг: в закрытую клетку голова копает, в открытую плывёт. */
+  private protoPush(d: Dir): void {
+    const b = this.board;
+    const s = this.snake;
+    const tgt = moveTarget(b, this.headIndex, d);
+    const neck = s.segs[1];
+    if (neck && idx(b, neck.x, neck.y) === tgt) return;
+    this.log.push({ t: this.tickCount, k: 'd', d });
+    if (this.state === 'ready') {
+      this.state = 'playing';
+      this.emit({ type: 'start' });
+    }
+    s.queue.length = 0;
+    s.dir = d;
+    this.digArmed = !b.cells[tgt].open;
+    this.stalled = false;
+    this.stallRun = 0;
+    this.stallMelt = 0;
+    this.acc = 0;
+    this.tick();
+  }
+
+  /** A: тик в упоре — змейка ждёт; с голодом через 8 с хвост тает по сегменту в 2 с. */
+  private stallTick(dt: number): void {
+    this.stallMs += dt;
+    this.stallRun += dt;
+    if (!this.def?.protoHunger || this.stallRun <= 8000) return;
+    this.stallMelt += dt;
+    while (this.stallMelt >= 2000) {
+      this.stallMelt -= 2000;
+      if (this.snake.shrink(1, config.snake.minLength) > 0) {
+        this.prevSegs = this.snake.segs.map((p) => ({ ...p }));
+        this.emit({ type: 'melt' });
+      }
+    }
   }
 
   /** Начать уровень без нажатия стрелки (рисование трейла). */
@@ -667,7 +758,7 @@ export class Game {
     this.clock += dt;
     this.levelElapsedMs += dt;
     const slowK = this.slowOn ? 1 / config.dice.slowFactor : 1;
-    this.advanceHunger(dt * slowK);
+    if (this.def?.proto !== 'A') this.advanceHunger(dt * slowK);
     // 2. События кубика.
     if (this.dice) this.handleDice(this.dice.update(dt));
     if (this.state !== 'playing') return;
@@ -687,6 +778,25 @@ export class Game {
     // 5. Стена или тело (кроме освобождающегося хвоста).
     const k = snake.indexAt(nx, ny);
     const bodyHit = cell.open && k >= 0 && k !== snake.length - 1;
+    // Прототип A: стена, тело и песок не убивают — змейка упирается и ждёт свайпа.
+    if (this.def?.proto === 'A') {
+      if (this.stalled) return this.stallTick(dt);
+      const wallHit = cell.terrain === 'wall' || cell.terrain === 'portal';
+      if (wallHit || bodyHit || (!cell.open && !this.digArmed)) {
+        const neck = snake.segs[1];
+        const actual = neck ? dirBetween(b, idx(b, neck.x, neck.y), this.headIndex) : null;
+        if (actual) snake.dir = actual;
+        snake.queue.length = 0;
+        this.stalled = true;
+        this.stallTarget = ni;
+        this.stallDir = dir;
+        this.stallRun = 0;
+        this.stallMelt = 0;
+        this.emit({ type: 'press', i: ni, cause: wallHit ? 'wall' : bodyHit ? 'self' : 'sand' });
+        return;
+      }
+      this.digArmed = false;
+    }
     const tentacleWall = this.ocean.tentacleWall && this.ocean.tentacle.includes(ni);
     if (cell.terrain === 'wall' || cell.terrain === 'portal' || bodyHit || tentacleWall) {
       if (this.tryMercy(ni)) {
@@ -728,7 +838,13 @@ export class Game {
         this.emit({ type: 'cellOpened', i: ni, by: 'head', dist: 0 });
         this.addScore(config.score.headOpen * this.combo);
         this.emitOpened(opened.slice(1), 'cascade');
-        if (!this.slowOn) {
+        this.dug++;
+        if (this.def?.proto === 'A' || this.def?.proto === 'B') {
+          if (++snake.growCounter >= 4) {
+            grow = true;
+            snake.growCounter -= 4;
+          }
+        } else if (!this.slowOn) {
           snake.growCounter += 1 + (opened.length - 1) * config.snake.cascadeGrowWeight;
           if (snake.growCounter >= config.snake.growEvery) {
             grow = true;
@@ -767,6 +883,7 @@ export class Game {
     if (this.mode === 'hunt' && this.state === 'playing') this.updateEnemies(moved);
     if (this.state !== 'playing') return;
     if (this.ocean.fry.length) this.moveFry();
+    if (moved && this.senseOn) this.emit({ type: 'sense', i: this.headIndex });
     this.applySurround();
     this.applyMelt();
     this.checkGoal();
@@ -836,7 +953,7 @@ export class Game {
       this.minesOnField -= m;
       this.defusedThisLevel += m;
       this.defusedTotal += m;
-      shrink += config.defuse.shrink * m;
+      shrink += (this.def?.proto === 'A' || this.def?.proto === 'B' ? 2 : config.defuse.shrink) * m;
       const minePts = areaMinePoints(m, this.scoreLevel);
       const emptyPts = config.score.emptyDefuse * r.safe.length;
       this.addScore(minePts + emptyPts);
@@ -936,6 +1053,7 @@ export class Game {
 
   private die(cause: DeathCause, cell: number): void {
     if (this.def?.bounce) return this.bounce(cause, cell);
+    if (this.def?.mercy) return this.halt(cause, cell);
     this.state = 'gameOver';
     this.deathCause = cause;
     this.deathCell = cell;
@@ -973,6 +1091,12 @@ export class Game {
     if (this.introFace && face === this.introFace) {
       this.ocean.weak = true;
       this.introFace = null;
+      this.introPending.delete(face);
+      this.emit({ type: 'eventIntro', face });
+    } else if (this.introPending.has(face)) {
+      // Все события сразу (с 1-3): первое появление каждого — знакомство; на уровне-обучалке — ослабленное.
+      this.introPending.delete(face);
+      this.ocean.weak = !!this.def?.softEvents;
       this.emit({ type: 'eventIntro', face });
     }
     const o = this.ocean;
@@ -1277,6 +1401,17 @@ export class Game {
     if (crushed.length) this.emitOpened(floodAround(b, crushed), 'event');
     o.tentacleWall = true;
     this.emit({ type: 'tentacleStrike', cells: band, lost });
+  }
+
+  /** Обучение на практике: вместо смерти змейка замирает на месте (перед препятствием) и ждёт свайпа. */
+  private halt(cause: DeathCause, cell: number): void {
+    this.snake.queue.length = 0;
+    this.deferred = [];
+    if (cause === 'mine' && this.board.cells[cell]?.mine) this.ocean.exposed.add(cell);
+    this.prevSegs = this.snake.segs.map((p) => ({ ...p }));
+    this.acc = 0;
+    this.state = 'ready';
+    this.emit({ type: 'bump', i: cell, cause });
   }
 
   /** Обучение: вместо смерти — отскок на 2 клетки назад и ожидание свайпа. */

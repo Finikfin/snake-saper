@@ -4,8 +4,9 @@ import { closedAreas } from '../core/defuse';
 import type { Game } from '../core/game';
 import { jellyPos, LIGHT, starPos } from '../core/light';
 import { DX, DY, OPPOSITE, type Dir, type GameEvent, type Pt } from '../core/types';
+import { drawCreature } from './creatures';
 import { drawFugu, drawSandTile, OceanPainter } from './oceanfx';
-import { FX, LANG, PALETTES, SKINS, mix, rgba, type Palette, type Skin } from './theme';
+import { FX, LANG, PALETTES, SAND, SKINS, mix, rgba, type Palette, type Skin } from './theme';
 
 interface Ring {
   x: number;
@@ -62,7 +63,10 @@ const SOFT: [number, number][] = Array.from({ length: 9 }, (_, k) => {
   const s = t * t * (3 - 2 * t);
   return [t, Math.pow(1 - s, 1.6)];
 });
+/** Прототип B: цвета «горячо-холодно» по числу мин вокруг (индекс 1–3). Яркость убывает: жёлтый → оранжевый → красный. */
+const HEAT = ['', 'rgba(250,226,120,0.85)', 'rgba(240,138,40,0.9)', 'rgba(185,28,28,0.95)'];
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
+const OCEAN_OPEN_ALPHA = 0.62;
 
 export class Renderer {
   private ctx: CanvasRenderingContext2D;
@@ -110,8 +114,15 @@ export class Renderer {
   /** Зум-панч камеры (планктон, обезвреживание). */
   private punchAt = -1e9;
   private punchMag = 0;
+  /** Показывать 4 мягкие пульсирующие стрелки вокруг головы до начала движения. */
+  startArrows = false;
+  /** Показывать полоски-окна противоположного края поля (тор). */
+  edgeWindows = true;
   /** Упругое появление головастика из яйца. */
   popAt = -1e9;
+  private numberPulses: { cell: number; t0: number; dur: number }[] = [];
+  private firstNumberPulsed = false;
+  private reduceMotion = false;
   private spriteKey = '';
   private areasTick = -1;
   private layer: HTMLCanvasElement | null = null;
@@ -153,6 +164,7 @@ export class Renderer {
     this.flipAt = new Float64Array(n).fill(-1e9);
     this.rings = [];
     this.particles = [];
+    this.numberPulses = [];
     this.deathAt = null;
     this.winAt = null;
     this.scorches = [];
@@ -201,6 +213,9 @@ export class Renderer {
     this.emotionUntil = now + ms;
   }
 
+  /** До этого момента змейка мигает (удар без смерти на обучающих уровнях). */
+  blinkUntil = 0;
+
   punch(now: number, mag: number): void {
     this.punchAt = now;
     this.punchMag = mag;
@@ -209,6 +224,12 @@ export class Renderer {
   /** Встряска поля извне (обучение). */
   shakeFor(now: number, dur: number, mag: number): void {
     this.shake(now, dur, mag);
+  }
+
+  /** Одиночный импульс-кольцо от открытой цифры на 8 соседних клеток. */
+  numberPulse(cell: number, now: number, slow = false): void {
+    if (cell < 0 || cell >= this.size * this.size) return;
+    this.numberPulses.push({ cell, t0: now, dur: slow ? 950 : 560 });
   }
 
   burstAt(i: number, now: number, color: string, n: number): void {
@@ -226,9 +247,16 @@ export class Renderer {
     const c = this.cell;
     for (const e of events) {
       switch (e.type) {
-        case 'cellOpened':
-          this.revealAt[e.i] = Math.max(now, this.revealAt[e.i] > now ? this.revealAt[e.i] : now) + e.dist * config.anim.cascadeStepMs;
+        case 'cellOpened': {
+          const openAt = Math.max(now, this.revealAt[e.i] > now ? this.revealAt[e.i] : now) + e.dist * config.anim.cascadeStepMs;
+          this.revealAt[e.i] = openAt;
+          if (e.by === 'head' && game.board.cells[e.i].number > 0) {
+            const slow = !this.firstNumberPulsed;
+            this.firstNumberPulsed = true;
+            this.numberPulse(e.i, openAt, slow);
+          }
           break;
+        }
         case 'cellClosed':
           this.closeAt[e.i] = now;
           this.revealAt[e.i] = -1e9;
@@ -560,9 +588,14 @@ export class Renderer {
     const b = game.board;
     const S = b.size;
     const P = this.pal;
+    this.reduceMotion = rs.reduceMotion;
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    ctx.fillStyle = P.bg;
-    ctx.fillRect(0, 0, this.cssSize, this.cssSize);
+    if (this.oceanPal) {
+      ctx.clearRect(0, 0, this.cssSize, this.cssSize);
+    } else {
+      ctx.fillStyle = P.bg;
+      ctx.fillRect(0, 0, this.cssSize, this.cssSize);
+    }
 
     let sx = 0;
     let sy = 0;
@@ -654,6 +687,7 @@ export class Renderer {
       if (cell.terrain !== 'portal') continue;
       this.portal((i % S) * c, Math.floor(i / S) * c, c, this.portalColor.get(i) ?? FX.portalA, now);
     }
+    if (this.edgeWindows) this.drawEdgeWindows(game, occ);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
@@ -770,7 +804,15 @@ export class Renderer {
     this.drawTrail(game, now);
     if (game.def?.ghost && (game.state === 'ready' || playing)) this.drawGhost(game, now);
     this.drawEnemies(game, now);
-    if (!this.ocean.tut?.hideSnake) this.drawSnake(game, now);
+    if (!this.ocean.tut?.hideSnake) {
+      // Удар на уровнях-обучалках: змейка мигает (3 вспышки за 0,9 с).
+      const blink = now < this.blinkUntil && Math.floor((this.blinkUntil - now) / 150) % 2 === 1;
+      if (blink) ctx.globalAlpha = 0.25;
+      if (game.stalled && game.stallTarget >= 0 && game.state === 'playing') this.drawPress(game, now);
+      this.drawSnake(game, now);
+      ctx.globalAlpha = 1;
+      if (game.senseOn && (game.state === 'playing' || game.state === 'ready')) this.drawSense(game, now);
+    }
     if (warn('reverse')) this.reverseArrows(game, now);
 
     // ---------- Свечение (15.18): тьма поверх сцены, свет вырезает мягкие круги ----------
@@ -780,7 +822,11 @@ export class Renderer {
     if (this.oceanPal) {
       const v = this.vis;
       const headPx = v ? { x: ((((v.x % S) + S) % S) + 0.5) * c, y: ((((v.y % S) + S) % S) + 0.5) * c } : null;
-      this.ocean.draw(ctx, c, game, now, this.lightTime(game), this.ocean.tut?.hideSnake ? null : headPx);
+      this.ocean.draw(ctx, c, game, now, this.lightTime(game), this.ocean.tut?.hideSnake ? null : headPx, rs.reduceMotion);
+    }
+    this.drawNumberPulses(game, now);
+    if ((this.startArrows || game.state === 'ready' || (game.state === 'paused' && game.tickCount === 0)) && !this.ocean.tut?.hideSnake) {
+      this.drawStartArrows(game, now);
     }
     // Всегда в полную яркость: флажки, рамки почти окружённых областей, фрукт, точки и выход.
     if (!game.eclipseOn) {
@@ -789,18 +835,48 @@ export class Renderer {
         if (cl.flag && !cl.open) this.flagIcon((i % S) * c, Math.floor(i / S) * c, c);
       }
     }
-    // Точки маршрута и выход.
+    // Точки маршрута и выход (планктон-магнит: притягивается к голове в радиусе 2 клеток).
+    const hx = this.vis ? this.vis.x : game.snake.head.x;
+    const hy = this.vis ? this.vis.y : game.snake.head.y;
     for (const w of game.waypoints) {
       const p = this.center(w);
+      const wx = w % S;
+      const wy = Math.floor(w / S);
+      const dx = wrapDelta(hx - wx, S);
+      const dy = wrapDelta(hy - wy, S);
+      const dist = Math.hypot(dx, dy);
+      const magnet = dist > 0.05 && Math.max(Math.abs(dx), Math.abs(dy)) <= 2.15;
+      const pull = magnet ? clamp01(1 - (dist - 0.4) / 2.0) : 0;
+      const ux = magnet ? dx / dist : 0;
+      const uy = magnet ? dy / dist : 0;
+      const mx = magnet ? p.x + ux * c * (0.28 * pull + (this.reduceMotion ? 0 : 0.05 * Math.sin(now / 140))) : p.x;
+      const my = magnet ? p.y + uy * c * (0.28 * pull + (this.reduceMotion ? 0 : 0.05 * Math.sin(now / 140))) : p.y;
       const pulse = 0.6 + 0.4 * Math.sin(now / 200 + w);
-      // Планктон (16.8): золотой, вокруг крутятся 3 искорки.
+      // Планктон (16.8): золотой, вокруг крутятся 3 искорки (при магните — тянутся потоком к голове).
       if (this.oceanPal) {
-        ctx.fillStyle = rgba(LANG.goal, 0.9);
-        for (let k = 0; k < 3; k++) {
-          const a = now / 400 + (k * Math.PI * 2) / 3;
+        if (magnet) {
+          ctx.strokeStyle = rgba(LANG.goal, 0.24 * pull);
+          ctx.lineWidth = Math.max(1, c * 0.04);
           ctx.beginPath();
-          ctx.arc(p.x + Math.cos(a) * c * 0.34, p.y + Math.sin(a) * c * 0.34, c * 0.05, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.arc(p.x, p.y, c * 0.14, 0, Math.PI * 2);
+          ctx.stroke();
+          for (let k = 0; k < 3; k++) {
+            const phase = this.reduceMotion ? (k + 0.5) / 3 : ((now / 420 + k / 3) % 1);
+            const stream = c * (0.14 + phase * 0.78 * pull);
+            const perp = Math.sin(phase * Math.PI * 2 + k) * c * 0.07 * (1 - phase);
+            ctx.fillStyle = rgba(LANG.goal, 0.9 * (1 - phase * 0.65));
+            ctx.beginPath();
+            ctx.arc(mx + ux * stream - uy * perp, my + uy * stream + ux * perp, c * (0.055 - 0.02 * phase), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else {
+          ctx.fillStyle = rgba(LANG.goal, 0.9);
+          for (let k = 0; k < 3; k++) {
+            const a = now / 400 + (k * Math.PI * 2) / 3;
+            ctx.beginPath();
+            ctx.arc(mx + Math.cos(a) * c * 0.34, my + Math.sin(a) * c * 0.34, c * 0.05, 0, Math.PI * 2);
+            ctx.fill();
+          }
         }
       }
       ctx.save();
@@ -808,7 +884,7 @@ export class Renderer {
       ctx.shadowBlur = c * 0.6 * pulse;
       ctx.fillStyle = FX.gold;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, c * 0.16 * (0.9 + 0.2 * pulse), 0, Math.PI * 2);
+      ctx.arc(mx, my, c * 0.16 * (0.9 + 0.2 * pulse), 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
@@ -900,6 +976,8 @@ export class Renderer {
     ctx.globalAlpha = 1;
     ctx.restore();
 
+    if (this.edgeWindows) this.fadeCanvasEdges();
+
     if (!rs.reduceMotion) {
       const fp = (now - this.flashAt) / 220;
       if (fp >= 0 && fp < 1) {
@@ -980,6 +1058,17 @@ export class Renderer {
       let number = cell.number;
       const liar = game.liars.get(i);
       if (liar !== undefined) number = liar;
+      if (game.def?.proto === 'B') {
+        // Горячо-холодно: 0 — без цвета, 1 — светло-жёлтая, 2 — оранжевая, 3+ — тёмно-красная (разная яркость).
+        if (number > 0) {
+          const k = Math.min(3, number);
+          ctx.fillStyle = HEAT[k];
+          this.roundRect(x + gap + c * 0.06, y + gap + c * 0.06, c - gap * 2 - c * 0.12, c - gap * 2 - c * 0.12, radius);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        continue;
+      }
       let visible = number > 0 && !occ.has(i) && !game.fogOn;
       const fogD = cell.terrain === 'fog' ? chebyshev(b, i, head) : 0;
       if (visible && fogD > 3) visible = false;
@@ -1912,6 +2001,7 @@ export class Renderer {
     for (const [ox, oy] of offs) {
       const X = (p: P) => (p.x + ox + 0.5) * c;
       const Y = (p: P) => (p.y + oy + 0.5) * c;
+      if (game.state === 'playing') this.drawHeadWake(X(pts[0]), Y(pts[0]), c, now);
       const path = (dy = 0) => {
         ctx.beginPath();
         pts.forEach((p, k) => {
@@ -1921,66 +2011,12 @@ export class Renderer {
       };
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
-      if (pts.length > 1 && skin.shape === 'tadpole') {
-        // Головастик (16.8): большая круглая голова, тело сужается к хвосту, хвост виляет синусом.
-        const nn = pts.length;
-        const wig = (k: number) => (k / Math.max(1, nn - 1)) ** 2 * Math.sin(now / 140 - k * 0.9) * c * 0.16;
-        const P2 = pts.map((q, k) => {
-          if (k === 0) return { x: X(q), y: Y(q), brk: q.brk };
-          const a = pts[k - 1];
-          const dx = q.x - a.x;
-          const dy = q.y - a.y;
-          const len = Math.hypot(dx, dy) || 1;
-          return { x: X(q) - (dy / len) * wig(k), y: Y(q) + (dx / len) * wig(k), brk: q.brk };
-        });
-        // Плавная капля: тело у головы почти как сама голова и равномерно сужается к тонкому хвосту.
-        // Рисуется частыми кружками вдоль пути — без ступенек на стыках клеток.
-        const segLen: number[] = [0];
-        for (let k = 1; k < nn; k++) segLen.push(segLen[k - 1] + (P2[k].brk ? 0 : Math.hypot(P2[k].x - P2[k - 1].x, P2[k].y - P2[k - 1].y)));
-        const total = Math.max(1, segLen[nn - 1]);
-        const rad = (d: number) => c * (0.47 * Math.pow(1 - d / total, 0.85) + 0.05);
-        const step = Math.max(1.5, c * 0.08);
-        const samples: { x: number; y: number; r: number }[] = [];
-        for (let k = 1; k < nn; k++) {
-          if (P2[k].brk) continue;
-          const a = P2[k - 1];
-          const bq = P2[k];
-          const L = segLen[k] - segLen[k - 1];
-          const n = Math.max(1, Math.ceil(L / step));
-          for (let q = 0; q <= n; q++) {
-            const f = q / n;
-            samples.push({ x: a.x + (bq.x - a.x) * f, y: a.y + (bq.y - a.y) * f, r: rad(segLen[k - 1] + L * f) });
-          }
-        }
-        for (const [col, dy, grow] of [['rgba(0,0,0,0.28)', c * 0.05, c * 0.03], [skin.body, 0, 0]] as const) {
-          ctx.fillStyle = col;
-          ctx.beginPath();
-          for (const p of samples) {
-            ctx.moveTo(p.x + p.r + grow, p.y + dy);
-            ctx.arc(p.x, p.y + dy, p.r + grow, 0, Math.PI * 2);
-          }
-          ctx.fill();
-        }
-        // Светлая полоска по спинке — объём.
-        ctx.fillStyle = rgba('#ffffff', 0.14);
-        ctx.beginPath();
-        for (const p of samples) {
-          const r = p.r * 0.35;
-          ctx.moveTo(p.x + r, p.y - p.r * 0.35);
-          ctx.arc(p.x, p.y - p.r * 0.35, r, 0, Math.PI * 2);
-        }
-        ctx.fill();
-        // Хвостовой плавник: прозрачный веер, виляет.
-        const t1 = P2[nn - 1];
-        const t0 = P2[Math.max(0, nn - 2)];
-        const ang = Math.atan2(t1.y - t0.y, t1.x - t0.x) + Math.sin(now / 140) * 0.45;
-        ctx.fillStyle = rgba(skin.body, 0.7);
-        ctx.beginPath();
-        ctx.moveTo(t1.x - Math.cos(ang) * c * 0.1, t1.y - Math.sin(ang) * c * 0.1);
-        ctx.quadraticCurveTo(t1.x + Math.cos(ang - 0.7) * c * 0.5, t1.y + Math.sin(ang - 0.7) * c * 0.5, t1.x + Math.cos(ang) * c * 0.42, t1.y + Math.sin(ang) * c * 0.42);
-        ctx.quadraticCurveTo(t1.x + Math.cos(ang + 0.7) * c * 0.5, t1.y + Math.sin(ang + 0.7) * c * 0.5, t1.x - Math.cos(ang) * c * 0.1, t1.y - Math.sin(ang) * c * 0.1);
-        ctx.fill();
-        this.pattern(pts, X, Y, game, now);
+      if (skin.shape === 'catfish') {
+        this.drawCatfishCreature(pts, X, Y, game, now, live, t, blink, frozen);
+        continue;
+      } else if (skin.shape === 'tadpole') {
+        this.drawTadpoleEel(pts, X, Y, game, now, live, t, blink, frozen);
+        continue;
       } else if (pts.length > 1) {
         ctx.strokeStyle = 'rgba(0,0,0,0.35)';
         ctx.lineWidth = c * 0.9;
@@ -2023,15 +2059,14 @@ export class Renderer {
           ctx.fill();
         }
       }
+
       ctx.fillStyle = blink ? '#ffffff' : skin.head;
       ctx.beginPath();
       {
-        const tad = skin.shape === 'tadpole';
-        const hr = c * (tad ? 0.56 : 0.5);
-        const st = tad && live ? 1 + 0.08 * Math.sin(t * Math.PI * 2) : 1;
+        const hr = c * 0.5;
         const pp = (now - this.popAt) / 600;
         const pop = pp >= 0 && pp < 1 ? 1 + Math.sin(pp * Math.PI * 2.5) * 0.35 * (1 - pp) : 1;
-        ctx.ellipse(x, y, hr * st * pop, (hr / st) * pop, Math.atan2(fdy, fdx), 0, Math.PI * 2);
+        ctx.ellipse(x, y, hr * pop, hr * pop, Math.atan2(fdy, fdx), 0, Math.PI * 2);
       }
       ctx.fill();
       // Щёчки.
@@ -2117,12 +2152,670 @@ export class Renderer {
   }
 
   /**
+   * Морские существа эпохи 1: движение по клеткам, плавные повороты, сжатие шага,
+   * взгляд по направлению движения, эмоции, щит и заморозка.
+   */
+  private drawCatfishCreature(
+    pts: { x: number; y: number; brk?: boolean }[],
+    X: (p: { x: number; y: number }) => number,
+    Y: (p: { x: number; y: number }) => number,
+    game: Game,
+    now: number,
+    live: boolean,
+    t: number,
+    blink: boolean,
+    frozen: boolean,
+  ): void {
+    const ctx = this.ctx;
+    const c = this.cell;
+    const skin = this.skin;
+    const emo = this.emotion;
+    const dir0 = this.faceDir;
+    const fdx = dir0 === 'left' ? -1 : dir0 === 'right' ? 1 : 0;
+    const fdy = dir0 === 'up' ? -1 : dir0 === 'down' ? 1 : 0;
+    const headAng = Math.atan2(fdy, fdx);
+
+    const st = live && !this.reduceMotion ? 1 + 0.065 * Math.sin(t * Math.PI * 2) : 1;
+    const pp = (now - this.popAt) / 600;
+    const pop = pp >= 0 && pp < 1 ? 1 + Math.sin(pp * Math.PI * 2.5) * 0.35 * (1 - pp) : 1;
+    const flinch = emo === 'scared';
+    const recoil = flinch ? -c * 0.075 : 0;
+    const shudder = flinch && !this.reduceMotion ? Math.sin(now / 28) * c * 0.022 : 0;
+    const lenScale = (flinch ? 0.91 : 1) * st * pop;
+    const widScale = ((flinch ? 1.07 : 1) / Math.sqrt(st)) * pop;
+
+    const hx0 = X(pts[0]) + fdx * recoil - fdy * shudder;
+    const hy0 = Y(pts[0]) + fdy * recoil + fdx * shudder;
+
+    const chunks: { x: number; y: number }[][] = [];
+    for (let k = 0; k < pts.length; k++) {
+      const px = k === 0 ? hx0 + fdx * c * 0.08 : X(pts[k]);
+      const py = k === 0 ? hy0 + fdy * c * 0.08 : Y(pts[k]);
+      if (k === 0 || pts[k].brk) chunks.push([]);
+      const cur = chunks[chunks.length - 1];
+      if (cur.length > 0 && k === 1) {
+        const prev = cur[cur.length - 1];
+        if (Math.hypot(px - prev.x, py - prev.y) < c * 0.10) continue;
+      }
+      cur.push({ x: px, y: py });
+    }
+    if (chunks[0] && chunks[0].length === 1) {
+      chunks[0].push({ x: hx0 - fdx * c * 0.65, y: hy0 - fdy * c * 0.65 });
+    }
+
+    if (game.shield > 0) {
+      const pulse = 0.5 + 0.5 * Math.sin(now / 200);
+      ctx.save();
+      ctx.shadowColor = FX.shield;
+      ctx.shadowBlur = c * (0.5 + 0.4 * pulse);
+      ctx.strokeStyle = FX.shield;
+      ctx.lineWidth = Math.max(2, c * 0.08);
+      ctx.beginPath();
+      ctx.arc(hx0, hy0, c * 0.64, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    drawCreature({
+      ctx,
+      variant: skin.variant ?? 'catboss',
+      chunks,
+      hx: hx0,
+      hy: hy0,
+      headAng,
+      c,
+      emotion: emo,
+      now,
+      reduceMotion: this.reduceMotion,
+      blink,
+      lenScale,
+      widScale,
+    });
+
+    if (frozen) {
+      ctx.save();
+      ctx.translate(hx0, hy0);
+      ctx.rotate(headAng);
+      ctx.strokeStyle = rgba('#FFD166', 0.9);
+      ctx.lineWidth = Math.max(2, c * 0.07);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, c * 0.56, c * 0.58, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  /**
+   * Первичный угорь эпохи 1 в духе Alto's Odyssey:
+   * единый плавный силуэт от закруглённо-заострённой головы к тонкому хвосту с плавником,
+   * без контуров, без резкого стыка шеи и без глянцевых градиентов.
+   */
+  private drawTadpoleEel(
+    pts: { x: number; y: number; brk?: boolean }[],
+    X: (p: { x: number; y: number }) => number,
+    Y: (p: { x: number; y: number }) => number,
+    game: Game,
+    now: number,
+    live: boolean,
+    t: number,
+    blink: boolean,
+    frozen: boolean,
+  ): void {
+    const ctx = this.ctx;
+    const c = this.cell;
+    const skin = this.skin;
+    const emo = this.emotion;
+    const dir0 = this.faceDir;
+    const fdx = dir0 === 'left' ? -1 : dir0 === 'right' ? 1 : 0;
+    const fdy = dir0 === 'up' ? -1 : dir0 === 'down' ? 1 : 0;
+    const headAng = Math.atan2(fdy, fdx);
+
+    // Сжатие шага и вздрагивание при испуге.
+    const st = live && !this.reduceMotion ? 1 + 0.065 * Math.sin(t * Math.PI * 2) : 1;
+    const pp = (now - this.popAt) / 600;
+    const pop = pp >= 0 && pp < 1 ? 1 + Math.sin(pp * Math.PI * 2.5) * 0.35 * (1 - pp) : 1;
+    const flinch = emo === 'scared';
+    const recoil = flinch ? -c * 0.075 : 0;
+    const shudder = flinch && !this.reduceMotion ? Math.sin(now / 28) * c * 0.022 : 0;
+    const lenScale = (flinch ? 0.91 : 1) * st * pop;
+    const widScale = ((flinch ? 1.07 : 1) / Math.sqrt(st)) * pop;
+
+    const hx0 = X(pts[0]) + fdx * recoil - fdy * shudder;
+    const hy0 = Y(pts[0]) + fdy * recoil + fdx * shudder;
+    const snoutLen = c * 0.48 * lenScale;
+    const snoutX = hx0 + fdx * snoutLen;
+    const snoutY = hy0 + fdy * snoutLen;
+
+    // Разбиваем исходные точки на связные куски (разрыв через портал).
+    type RawPt = { x: number; y: number };
+    const rawChunks: RawPt[][] = [];
+    for (let k = 0; k < pts.length; k++) {
+      const px = k === 0 ? hx0 : X(pts[k]);
+      const py = k === 0 ? hy0 : Y(pts[k]);
+      if (k === 0 || pts[k].brk) rawChunks.push([]);
+      const curChunk = rawChunks[rawChunks.length - 1];
+      if (curChunk.length > 0) {
+        const prev = curChunk[curChunk.length - 1];
+        if (Math.hypot(px - prev.x, py - prev.y) < c * 0.10 && k === 1) continue;
+      }
+      curChunk.push({ x: px, y: py });
+    }
+    if (rawChunks[0]) {
+      if (rawChunks[0].length === 1) {
+        rawChunks[0].push({ x: hx0 - fdx * c * 0.55, y: hy0 - fdy * c * 0.55 });
+      }
+      rawChunks[0].unshift({ x: snoutX, y: snoutY });
+    }
+
+    // Сглаживание поворотов и плотная выборка по длине дуги для каждого куска.
+    const smoothCurve = (raw: RawPt[]): RawPt[] => {
+      if (raw.length < 3) return raw;
+      const out: RawPt[] = [raw[0]];
+      for (let k = 1; k < raw.length - 1; k++) {
+        const prv = raw[k - 1];
+        const cur = raw[k];
+        const nxt = raw[k + 1];
+        const d1 = Math.hypot(cur.x - prv.x, cur.y - prv.y);
+        const d2 = Math.hypot(nxt.x - cur.x, nxt.y - cur.y);
+        const cross = Math.abs((cur.x - prv.x) * (nxt.y - cur.y) - (cur.y - prv.y) * (nxt.x - cur.x));
+        if (cross < 1e-2 || d1 < 2 || d2 < 2) {
+          out.push(cur);
+          continue;
+        }
+        const rPrev = k === 1 ? 0.30 : 0.48;
+        const rNext = 0.48;
+        const ax = cur.x + (prv.x - cur.x) * rPrev;
+        const ay = cur.y + (prv.y - cur.y) * rPrev;
+        const bx = cur.x + (nxt.x - cur.x) * rNext;
+        const by = cur.y + (nxt.y - cur.y) * rNext;
+        for (const f of [0, 0.2, 0.4, 0.6, 0.8, 1]) {
+          const u = 1 - f;
+          out.push({
+            x: u * u * ax + 2 * u * f * cur.x + f * f * bx,
+            y: u * u * ay + 2 * u * f * cur.y + f * f * by,
+          });
+        }
+      }
+      out.push(raw[raw.length - 1]);
+      return out;
+    };
+
+    type SpinePt = { x: number; y: number; s: number; r: number; nx: number; ny: number };
+    const step = Math.max(1.5, c * 0.065);
+    const wigAmp = this.reduceMotion ? 0 : c * (flinch ? 0.14 : 0.095);
+    const wigFreq = flinch ? 85 : 145;
+
+    // Считаем суммарную длину тела для непрерывного сужения через портал.
+    const chunkPolys = rawChunks.map((rc) => smoothCurve(rc));
+    const chunkLens = chunkPolys.map((poly) => {
+      let l = 0;
+      for (let k = 1; k < poly.length; k++) l += Math.hypot(poly[k].x - poly[k - 1].x, poly[k].y - poly[k - 1].y);
+      return l;
+    });
+    const totalLen = Math.max(c * 1.4, chunkLens.reduce((a, b) => a + b, 0));
+
+    const neckS = snoutLen + c * 0.18;
+    const bodyAfterNeck = Math.max(c * 0.80, totalLen - neckS);
+    const shoulderS = neckS + Math.min(c * 0.72, bodyAfterNeck * 0.34);
+    const rHead = c * 0.295;
+    const rNeck = c * 0.278; // Голова слегка шире шеи, плавная челюсть без перехвата.
+    const rMax = c * 0.352; // Стройный хищный силуэт (~0.70 клетки в самом широком месте).
+    const rTip = c * 0.052;
+
+    const radiusAt = (s: number): number => {
+      let base: number;
+      if (s <= snoutLen) {
+        const u = clamp01(s / Math.max(1, snoutLen));
+        // Мягко заострённый вытянутый овал головы (не треугольник и не тупой купол).
+        base = lerp(c * 0.022, rHead, Math.pow(Math.sin(u * Math.PI * 0.5), 0.94));
+      } else if (s <= neckS) {
+        const u = (s - snoutLen) / Math.max(1, neckS - snoutLen);
+        base = lerp(rHead, rNeck, 0.5 - 0.5 * Math.cos(u * Math.PI));
+      } else if (s <= shoulderS) {
+        const u = (s - neckS) / Math.max(1, shoulderS - neckS);
+        base = lerp(rNeck, rMax, 0.5 - 0.5 * Math.cos(u * Math.PI));
+      } else {
+        const v = clamp01((s - shoulderS) / Math.max(1, totalLen - shoulderS));
+        const taper = Math.pow(0.5 + 0.5 * Math.cos(v * Math.PI), 0.76);
+        base = lerp(rTip, rMax, taper);
+      }
+      const frontWeight = 1 - clamp01(s / (c * 1.35));
+      return base * lerp(1, widScale, frontWeight);
+    };
+
+    const spines: SpinePt[][] = [];
+    let sAcc = 0;
+    for (let ci = 0; ci < chunkPolys.length; ci++) {
+      const poly = chunkPolys[ci];
+      if (poly.length < 2) {
+        sAcc += chunkLens[ci];
+        continue;
+      }
+      const sp: SpinePt[] = [];
+      let localS = 0;
+      for (let k = 1; k < poly.length; k++) {
+        const a = poly[k - 1];
+        const b = poly[k];
+        const L = Math.hypot(b.x - a.x, b.y - a.y);
+        if (L < 0.01) continue;
+        const dx = (b.x - a.x) / L;
+        const dy = (b.y - a.y) / L;
+        const sub = Math.max(1, Math.ceil(L / step));
+        for (let q = sp.length === 0 ? 0 : 1; q <= sub; q++) {
+          const f = q / sub;
+          const s = sAcc + localS + L * f;
+          const uBody = clamp01((s - snoutLen) / Math.max(1, totalLen - snoutLen));
+          const wave = Math.pow(uBody, 1.85) * Math.sin(now / wigFreq - (s / c) * 1.15) * wigAmp;
+          sp.push({
+            x: a.x + (b.x - a.x) * f - dy * wave,
+            y: a.y + (b.y - a.y) * f + dx * wave,
+            s,
+            r: radiusAt(s),
+            nx: -dy,
+            ny: dx,
+          });
+        }
+        localS += L;
+      }
+      // Пересчитываем плавные нормали уже после волнового сдвига.
+      for (let k = 0; k < sp.length; k++) {
+        const a = sp[Math.max(0, k - 1)];
+        const b = sp[Math.min(sp.length - 1, k + 1)];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const len = Math.hypot(dx, dy) || 1;
+        sp[k].nx = -dy / len;
+        sp[k].ny = dx / len;
+      }
+      spines.push(sp);
+      sAcc += chunkLens[ci];
+    }
+
+    // Плоская приглушённая фиолетовая палитра в духе Alto's Odyssey: тёмный приглушённый фиолет,
+    // более тёмный край/брюшко, слегка светлые полупрозрачные щупальца и плавник — без глянца и бликов.
+    const mainCol = blink ? '#FFFFFF' : mix(skin.body, '#231A40', 0.66);
+    const bellyCol = blink ? '#FFFFFF' : mix(mainCol, '#0E091E', 0.52);
+    const tendrilCol = blink ? '#FFFFFF' : mix(mainCol, '#B9A8FF', 0.44);
+    const tendrilCol2 = blink ? '#FFFFFF' : mix(mainCol, '#C6B8FF', 0.52);
+    const finCol = blink ? '#FFFFFF' : mix(mainCol, '#B9A8FF', 0.36);
+
+    const buildRails = (sp: SpinePt[], dx: number, dy: number, rMul: number, normalShift = 0) => {
+      const left: { x: number; y: number }[] = [];
+      const right: { x: number; y: number }[] = [];
+      for (let k = 0; k < sp.length; k++) {
+        const p = sp[k];
+        const rr = Math.max(0.8, p.r * rMul);
+        const fade = clamp01(p.r / (c * 0.14));
+        let cx = p.x + dx * fade;
+        let cy = p.y + dy * fade;
+        if (normalShift !== 0) {
+          const proj = -0.68 * p.nx - 0.73 * p.ny;
+          const ns = proj * Math.min(p.r * 0.42, normalShift) * fade;
+          cx += p.nx * ns;
+          cy += p.ny * ns;
+        }
+        const tx = p.ny;
+        const ty = -p.nx;
+        const lx = cx + p.nx * rr;
+        const ly = cy + p.ny * rr;
+        const rx = cx - p.nx * rr;
+        const ry = cy - p.ny * rr;
+        if (!left.length || (lx - left[left.length - 1].x) * tx + (ly - left[left.length - 1].y) * ty >= -0.5) {
+          left.push({ x: lx, y: ly });
+        }
+        if (!right.length || (rx - right[right.length - 1].x) * tx + (ry - right[right.length - 1].y) * ty >= -0.5) {
+          right.push({ x: rx, y: ry });
+        }
+      }
+      return { left, right };
+    };
+
+    const traceEnvelope = (sp: SpinePt[], dx: number, dy: number, rMul: number, normalShift = 0) => {
+      const { left, right } = buildRails(sp, dx, dy, rMul, normalShift);
+      const first = sp[0];
+      const last = sp[sp.length - 1];
+      const fFade = clamp01(first.r / (c * 0.14));
+      const lFade = clamp01(last.r / (c * 0.14));
+      const fProj = normalShift !== 0 ? (-0.68 * first.nx - 0.73 * first.ny) * Math.min(first.r * 0.42, normalShift) * fFade : 0;
+      const lProj = normalShift !== 0 ? (-0.68 * last.nx - 0.73 * last.ny) * Math.min(last.r * 0.42, normalShift) * lFade : 0;
+      const fR = Math.max(0.8, first.r * rMul);
+      const lR = Math.max(0.8, last.r * rMul);
+      ctx.beginPath();
+      ctx.arc(first.x + dx * fFade + first.nx * fProj, first.y + dy * fFade + first.ny * fProj, fR, Math.atan2(-first.ny, -first.nx), Math.atan2(first.ny, first.nx));
+      for (let k = 0; k < left.length; k++) ctx.lineTo(left[k].x, left[k].y);
+      ctx.arc(last.x + dx * lFade + last.nx * lProj, last.y + dy * lFade + last.ny * lProj, lR, Math.atan2(last.ny, last.nx), Math.atan2(-last.ny, -last.nx));
+      for (let k = right.length - 1; k >= 0; k--) ctx.lineTo(right[k].x, right[k].y);
+      ctx.closePath();
+    };
+
+    // 0. Четыре тонких текучих щупальца/уса на голове: выходят из головы, обтекают плечи и тянутся назад,
+    // покачиваясь с запаздывающей синусоидой и сходя на нет к тонким кончикам.
+    const spHead = spines[0];
+    if (spHead && spHead.length >= 2) {
+      const neckSample = spHead.find((p) => p.s >= snoutLen + c * 0.85) ?? spHead[spHead.length - 1];
+      const rawBackAng = Math.atan2(neckSample.y - hy0, neckSample.x - hx0);
+      const headBackAng = headAng + Math.PI;
+      let angDiff = rawBackAng - headBackAng;
+      while (angDiff > Math.PI) angDiff -= Math.PI * 2;
+      while (angDiff < -Math.PI) angDiff += Math.PI * 2;
+      const neckBackAng = headBackAng + angDiff * 0.42;
+
+      const cosH = Math.cos(headAng);
+      const sinH = Math.sin(headAng);
+      const drawTendril = (
+        rootX: number,
+        rootY: number,
+        side: -1 | 1,
+        len: number,
+        rBase: number,
+        spread: number,
+        arch: number,
+        waveAmp: number,
+        waveFreq: number,
+        phaseShift: number,
+        color: string,
+        alpha: number,
+      ) => {
+        const steps = 16;
+        const leftPts: { x: number; y: number }[] = [];
+        const rightPts: { x: number; y: number }[] = [];
+        const sx0 = hx0 + (cosH * rootX * lenScale - sinH * rootY * widScale);
+        const sy0 = hy0 + (sinH * rootX * lenScale + cosH * rootY * widScale);
+        let curX = sx0;
+        let curY = sy0;
+        let tipX = sx0;
+        let tipY = sy0;
+        let tipAng = headBackAng;
+        const stepLen = len / steps;
+        const phaseBase = this.reduceMotion ? 0 : now / waveFreq;
+
+        for (let k = 0; k <= steps; k++) {
+          const u = k / steps;
+          // Знак `-side * spread` направляет щупальца наружу по обе стороны головы.
+          const outAng = headBackAng - side * spread * (1 - u * 0.65);
+          const segAng = lerp(outAng, neckBackAng - side * spread * 0.16, Math.pow(u, 0.88));
+          const tx = Math.cos(segAng);
+          const ty = Math.sin(segAng);
+          // Вектор строго наружу от тела на данном участке щупальца.
+          const ox = side * Math.sin(segAng);
+          const oy = -side * Math.cos(segAng);
+          if (k > 0) {
+            curX += tx * stepLen;
+            curY += ty * stepLen;
+          }
+          const archOff = Math.sin(Math.pow(u, 0.72) * Math.PI * 0.86) * arch;
+          const sway = this.reduceMotion
+            ? Math.sin(u * 2.4) * c * 0.022 * u
+            : Math.sin(phaseBase - u * 3.0 + phaseShift) * waveAmp * Math.pow(u, 1.15);
+          const px = curX + ox * (archOff + sway);
+          const py = curY + oy * (archOff + sway);
+          const rw = Math.max(0.45, rBase * Math.pow(1 - u, 0.82));
+          leftPts.push({ x: px + ox * rw, y: py + oy * rw });
+          rightPts.push({ x: px - ox * rw, y: py - oy * rw });
+          if (k === steps) {
+            tipX = px;
+            tipY = py;
+            tipAng = segAng;
+          }
+        }
+        ctx.fillStyle = rgba(color, alpha);
+        ctx.beginPath();
+        ctx.moveTo(leftPts[0].x, leftPts[0].y);
+        for (let k = 1; k < leftPts.length; k++) ctx.lineTo(leftPts[k].x, leftPts[k].y);
+        ctx.lineTo(tipX + Math.cos(tipAng) * Math.max(1, rBase * 0.4), tipY + Math.sin(tipAng) * Math.max(1, rBase * 0.4));
+        for (let k = rightPts.length - 1; k >= 0; k--) ctx.lineTo(rightPts[k].x, rightPts[k].y);
+        ctx.closePath();
+        ctx.fill();
+      };
+
+      const hurtDim = emo === 'hurt' ? 0.65 : 1;
+      for (const side of [-1, 1] as const) {
+        // Длинная внешняя пара щупалец: от краёв головы, широкой дугой обходит плечо и струится назад.
+        drawTendril(
+          c * 0.16,
+          side * c * 0.23,
+          side,
+          c * 1.18,
+          c * 0.042,
+          0.50,
+          c * 0.23,
+          c * (flinch ? 0.088 : 0.062),
+          flinch ? 95 : 165,
+          side * 0.35,
+          tendrilCol,
+          0.82 * hurtDim,
+        );
+        // Более короткая передняя пара усов: ближе к носу, идёт по внутреннему контуру без пересечения с длинной.
+        drawTendril(
+          c * 0.30,
+          side * c * 0.15,
+          side,
+          c * 0.62,
+          c * 0.030,
+          0.32,
+          c * 0.11,
+          c * (flinch ? 0.062 : 0.044),
+          flinch ? 95 : 165,
+          0.55 + side * 0.35,
+          tendrilCol2,
+          0.62 * hurtDim,
+        );
+      }
+    }
+
+    for (let si = 0; si < spines.length; si++) {
+      const sp = spines[si];
+      if (sp.length < 2) continue;
+
+      // 1. Мягкая тень на дне.
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.26)';
+      traceEnvelope(sp, 0, c * 0.045, 1.0);
+      ctx.fill();
+
+      // 2. Непрерывный изящный хвостовой плавник рисуется до тела, чтобы корень плавника бесшовно выходил из-под кончика хвоста.
+      if (si === spines.length - 1) {
+        const tailEnd = sp[sp.length - 1];
+        const prevEnd = sp[Math.max(0, sp.length - 4)];
+        const baseAng = Math.atan2(tailEnd.y - prevEnd.y, tailEnd.x - prevEnd.x);
+        const swayPhase = this.reduceMotion ? 0 : now / 145;
+        const finLen = c * 0.42;
+        const steps = 14;
+        const leftPts: { x: number; y: number }[] = [];
+        const rightPts: { x: number; y: number }[] = [];
+        const tx = Math.cos(baseAng);
+        const ty = Math.sin(baseAng);
+        const nx = -ty;
+        const ny = tx;
+        const startX = tailEnd.x - tx * c * 0.06;
+        const startY = tailEnd.y - ty * c * 0.06;
+        let tipX = tailEnd.x;
+        let tipY = tailEnd.y;
+        for (let k = 0; k <= steps; k++) {
+          const lf = k / steps;
+          const dist = lf * (finLen + c * 0.06);
+          const sway = this.reduceMotion
+            ? Math.sin(lf * 2.0) * c * 0.025 * lf
+            : Math.sin(swayPhase - lf * 2.3) * c * 0.095 * Math.pow(lf, 1.2);
+          const cx = startX + tx * dist + nx * sway;
+          const cy = startY + ty * dist + ny * sway;
+          const fw = tailEnd.r * (1 - lf) + c * 0.066 * Math.sin(Math.pow(lf, 0.8) * Math.PI);
+          leftPts.push({ x: cx + nx * fw, y: cy + ny * fw });
+          rightPts.push({ x: cx - nx * fw, y: cy - ny * fw });
+          if (k === steps) {
+            tipX = cx;
+            tipY = cy;
+          }
+        }
+        ctx.fillStyle = rgba(finCol, 0.86);
+        ctx.beginPath();
+        ctx.moveTo(leftPts[0].x, leftPts[0].y);
+        for (let k = 1; k < leftPts.length; k++) ctx.lineTo(leftPts[k].x, leftPts[k].y);
+        ctx.lineTo(tipX + tx * c * 0.04, tipY + ty * c * 0.04);
+        for (let k = rightPts.length - 1; k >= 0; k--) ctx.lineTo(rightPts[k].x, rightPts[k].y);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // 3. Плоский двухтоновый силуэт в стиле Alto's Odyssey: тёмно-фиолетовый верх, заметно темнее брюшко/нижний край.
+      ctx.save();
+      traceEnvelope(sp, 0, 0, 1.0);
+      ctx.clip();
+      ctx.fillStyle = bellyCol;
+      ctx.fillRect(0, 0, this.cssSize, this.cssSize);
+      ctx.fillStyle = mainCol;
+      traceEnvelope(sp, 0, 0, 1.0, c * 0.155);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 4. Узор дополнительных скинов эпохи (eelglow / drop), если есть.
+    if (skin.pattern !== 'none') this.pattern(pts, X, Y, game, now);
+
+    // 5. Щит вокруг головы и заморозка (если активны).
+    if (game.shield > 0) {
+      const pulse = 0.5 + 0.5 * Math.sin(now / 200);
+      ctx.save();
+      ctx.shadowColor = FX.shield;
+      ctx.shadowBlur = c * (0.5 + 0.4 * pulse);
+      ctx.strokeStyle = FX.shield;
+      ctx.lineWidth = Math.max(2, c * 0.08);
+      ctx.beginPath();
+      ctx.arc(hx0, hy0, c * 0.62, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 6. Два маленьких узких глаза-щели со слабым свечением (без бликов и лишних пятен на голове).
+    ctx.save();
+    ctx.translate(hx0, hy0);
+    ctx.rotate(headAng);
+    ctx.scale(lenScale, widScale);
+
+    if (frozen) {
+      ctx.strokeStyle = rgba('#FFD166', 0.9);
+      ctx.lineWidth = Math.max(2, c * 0.07);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, c * 0.50, c * 0.36, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    const blinkNow = !this.reduceMotion && emo === 'normal' && now % 3800 < 100;
+    const hurtFlick = emo === 'hurt' ? (this.reduceMotion ? 0.42 : Math.sin(now / 42) * Math.cos(now / 67) > -0.1 ? 0.56 : 0.24) : 1;
+    for (const side of [-1, 1]) {
+      ctx.save();
+      ctx.translate(c * 0.14, side * c * 0.125);
+      ctx.rotate(side * (emo === 'scared' ? -0.16 : -0.22));
+
+      if (emo === 'happy') {
+        ctx.shadowColor = '#C7B8FA';
+        ctx.shadowBlur = c * 0.09;
+        ctx.fillStyle = '#ECE4FF';
+      } else if (emo === 'scared') {
+        ctx.shadowColor = '#B09FF0';
+        ctx.shadowBlur = c * 0.06;
+        ctx.fillStyle = '#DDD3FF';
+      } else if (emo === 'hurt') {
+        ctx.globalAlpha *= hurtFlick;
+        ctx.fillStyle = '#8F82BD';
+      } else {
+        ctx.shadowColor = '#AA99EB';
+        ctx.shadowBlur = c * 0.055;
+        ctx.fillStyle = '#D9D0FA';
+      }
+
+      const ew = c * (emo === 'happy' ? 0.078 : emo === 'scared' ? 0.082 : emo === 'hurt' ? 0.064 : 0.070);
+      const eh = blinkNow ? c * 0.005 : c * (emo === 'scared' ? 0.025 : emo === 'happy' ? 0.022 : emo === 'hurt' ? 0.011 : 0.017);
+      const arch = emo === 'happy' ? -side * c * 0.011 : 0;
+      ctx.beginPath();
+      ctx.moveTo(-ew, 0);
+      ctx.quadraticCurveTo(0, -eh + arch, ew, 0);
+      ctx.quadraticCurveTo(0, eh + arch, -ew, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      if (emo === 'scared' && !blinkNow) {
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#17102B';
+        ctx.beginPath();
+        ctx.arc(0, 0, c * 0.011, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  /**
    * Где нарисовать голову. Голова идёт на полклетки впереди логики: в первой половине тика
    * подъезжает к центру своей клетки, во второй — уезжает к следующей в предсказанном направлении
    * (очередь ввода или текущее). Клетка открывается ровно в момент касания головой, а поворот,
    * нажатый до центра, получается плавным, без ускорений. Если впереди стена или тело — голова
    * ждёт в центре (милосердие). Резкие смены (поворот чуть после центра) сглаживаются за ~70 мс.
    */
+  /** Прототип A: голова давит на клетку упора, песок подрагивает и сыплется крошкой. */
+  private drawPress(game: Game, now: number): void {
+    const ctx = this.ctx;
+    const c = this.cell;
+    const S = this.size;
+    const i = game.stallTarget;
+    const cell = game.board.cells[i];
+    const x = (i % S) * c;
+    const y = Math.floor(i / S) * c;
+    const motion = this.reduceMotion ? 0 : 1;
+    if (!cell.open && !isSolid(cell)) {
+      const jx = Math.sin(now / 38) * c * 0.025 * motion;
+      const jy = Math.cos(now / 45) * c * 0.02 * motion;
+      this.openTile(x, y, c, 0);
+      this.closedTile(x + jx, y + jy, c, 0, c * 0.14, 1, 1, 'floor');
+      // Крошки песка у грани, в которую давит голова.
+      const dx = DX[game.stallDir];
+      const dy = DY[game.stallDir];
+      ctx.fillStyle = 'rgba(230,205,150,0.75)';
+      for (let k = 0; k < 4; k++) {
+        const ph = ((now / 600 + k * 0.27) % 1);
+        const side = (k - 1.5) * c * 0.18;
+        const px = x + c / 2 - dx * c * 0.48 + (dy !== 0 ? side : 0) - dx * ph * c * 0.12;
+        const py = y + c / 2 - dy * c * 0.48 + (dx !== 0 ? side : 0) - dy * ph * c * 0.12 + ph * c * 0.08;
+        ctx.globalAlpha = (1 - ph) * 0.8;
+        ctx.beginPath();
+        ctx.arc(px, py, c * 0.035, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    } else if (cell.terrain === 'wall') {
+      // Стена: лёгкая белая черта в месте упора.
+      ctx.strokeStyle = `rgba(255,255,255,${0.25 + 0.15 * Math.sin(now / 120)})`;
+      ctx.lineWidth = Math.max(2, c * 0.06);
+      const dx = DX[game.stallDir];
+      const dy = DY[game.stallDir];
+      const ex = x + c / 2 - dx * c * 0.5;
+      const ey = y + c / 2 - dy * c * 0.5;
+      ctx.beginPath();
+      ctx.moveTo(ex - dy * c * 0.3, ey - dx * c * 0.3);
+      ctx.lineTo(ex + dy * c * 0.3, ey + dx * c * 0.3);
+      ctx.stroke();
+    }
+  }
+
+  /** Прототип B: голова-сенсор мягко пульсирует красным, когда рядом мина. */
+  private drawSense(game: Game, now: number): void {
+    const ctx = this.ctx;
+    const c = this.cell;
+    const S = this.size;
+    const v = this.vis ?? game.snake.head;
+    const hx = ((((v.x % S) + S) % S) + 0.5) * c;
+    const hy = ((((v.y % S) + S) % S) + 0.5) * c;
+    const p = 0.5 + 0.5 * Math.sin(now / 160);
+    const r = c * (0.55 + 0.15 * p);
+    const g = ctx.createRadialGradient(hx, hy, c * 0.15, hx, hy, r);
+    g.addColorStop(0, `rgba(255,60,60,${0.45 + 0.25 * p})`);
+    g.addColorStop(1, 'rgba(255,60,60,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(hx, hy, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
   private headVisual(game: Game, now: number, t: number, frozen: boolean): { x: number; y: number; past: boolean; grows: boolean } {
     const S = this.size;
     const b = game.board;
@@ -2153,7 +2846,7 @@ export class Renderer {
       const tgt = moveTarget(b, idx(b, h0.x, h0.y), pd);
       const tc = b.cells[tgt];
       const k = snake.indexAt(tgt % S, Math.floor(tgt / S));
-      const blocked = tc.terrain === 'wall' || tc.terrain === 'portal' || (tc.open && k >= 0 && k !== snake.length - 1);
+      const blocked = tc.terrain === 'wall' || tc.terrain === 'portal' || (tc.open && k >= 0 && k !== snake.length - 1) || game.protoStops(tgt) || game.stalled;
       if (game.state === 'playing' && !blocked) {
         x = h0.x + DX[pd] * (t - 0.5);
         y = h0.y + DY[pd] * (t - 0.5);
@@ -2283,6 +2976,294 @@ export class Renderer {
     ctx.restore();
   }
 
+  /** Слабый 2-клеточный след-«волна» перед головой по направлению движения. */
+  private drawHeadWake(hx: number, hy: number, c: number, now: number): void {
+    const ctx = this.ctx;
+    const d = this.faceDir;
+    const ang = d === 'right' ? 0 : d === 'down' ? Math.PI / 2 : d === 'left' ? Math.PI : -Math.PI / 2;
+    const col = this.oceanPal ? LANG.safe2 : mix(this.pal.light, '#ffffff', 0.4);
+    ctx.save();
+    ctx.translate(hx, hy);
+    ctx.rotate(ang);
+    ctx.lineCap = 'round';
+    // Лёгкая центральная струя на 2 клетки вперёд.
+    const g = ctx.createLinearGradient(c * 0.45, 0, c * 2.25, 0);
+    g.addColorStop(0, rgba(col, 0.22));
+    g.addColorStop(0.55, rgba(col, 0.1));
+    g.addColorStop(1, rgba(col, 0));
+    ctx.strokeStyle = g;
+    ctx.lineWidth = c * 0.28;
+    ctx.beginPath();
+    ctx.moveTo(c * 0.5, 0);
+    ctx.lineTo(c * 2.25, 0);
+    ctx.stroke();
+    // Три мягких дуговых гребня волны, бегущих вперёд.
+    const phase = this.reduceMotion ? 0 : (now / 520) % 1;
+    for (let k = 0; k < 3; k++) {
+      const u = (k / 3 + phase * (1 / 3)) % 1;
+      const x = c * (0.62 + u * 1.65);
+      const halfW = c * (0.24 + u * 0.16);
+      const alpha = 0.26 * Math.sin(u * Math.PI) * (1 - u * 0.45);
+      ctx.strokeStyle = rgba(col, alpha);
+      ctx.lineWidth = Math.max(1.2, c * 0.055 * (1 - u * 0.35));
+      ctx.beginPath();
+      ctx.moveTo(x - c * 0.16, -halfW);
+      ctx.quadraticCurveTo(x + c * 0.14, 0, x - c * 0.16, halfW);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /** 4 мягкие пульсирующие стрелки вокруг головы до начала движения. */
+  private drawStartArrows(game: Game, now: number): void {
+    const ctx = this.ctx;
+    const c = this.cell;
+    const S = this.size;
+    const W = this.cssSize;
+    const h = this.vis ?? game.snake.head;
+    const hx0 = (((h.x % S) + S) % S + 0.5) * c;
+    const hy0 = (((h.y % S) + S) % S + 0.5) * c;
+    const pulse = this.reduceMotion ? 0.5 : 0.5 + 0.5 * Math.sin(now / 190);
+    const r = c * (0.94 + 0.11 * pulse);
+    const col = LANG.safe;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, W, W);
+    ctx.clip();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (const ox of [-W, 0, W]) {
+      for (const oy of [-W, 0, W]) {
+        const cx = hx0 + ox;
+        const cy = hy0 + oy;
+        if (cx < -c * 1.5 || cx > W + c * 1.5 || cy < -c * 1.5 || cy > W + c * 1.5) continue;
+        for (const ang of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
+          const ax = cx + Math.cos(ang) * r;
+          const ay = cy + Math.sin(ang) * r;
+          ctx.save();
+          ctx.translate(ax, ay);
+          ctx.rotate(ang);
+          ctx.beginPath();
+          ctx.moveTo(c * 0.16, 0);
+          ctx.quadraticCurveTo(c * 0.02, -c * 0.12, -c * 0.10, -c * 0.14);
+          ctx.quadraticCurveTo(-c * 0.04, 0, -c * 0.10, c * 0.14);
+          ctx.quadraticCurveTo(c * 0.02, c * 0.12, c * 0.16, 0);
+          ctx.closePath();
+          ctx.strokeStyle = rgba('#04111E', 0.55);
+          ctx.lineWidth = Math.max(3, c * 0.10);
+          ctx.stroke();
+          ctx.fillStyle = rgba(col, 0.28 + 0.24 * pulse);
+          ctx.fill();
+          ctx.strokeStyle = rgba(col, 0.78 + 0.22 * pulse);
+          ctx.lineWidth = Math.max(1.5, c * 0.055);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  /** Расходящееся кольцо зоны цифры по 8 соседним клеткам. */
+  private drawNumberPulses(game: Game, now: number): void {
+    this.numberPulses = this.numberPulses.filter((p) => now - p.t0 < p.dur);
+    if (!this.numberPulses.length) return;
+    const ctx = this.ctx;
+    const c = this.cell;
+    const b = game.board;
+    const S = this.size;
+    const col = this.oceanPal ? LANG.safe2 : FX.xray;
+
+    for (const pulse of this.numberPulses) {
+      const p = (now - pulse.t0) / pulse.dur;
+      if (p < 0 || p >= 1) continue;
+      const ease = 1 - (1 - p) * (1 - p);
+      const fade = Math.sin(p * Math.PI);
+      // Подсветка 8 соседних клеток, к которым относится цифра.
+      for (const nb of neighbors8(b, pulse.cell)) {
+        if (isSolid(b.cells[nb])) continue;
+        const nx = (nb % S) * c;
+        const ny = Math.floor(nb / S) * c;
+        ctx.fillStyle = rgba(col, 0.16 * fade);
+        this.roundRect(nx + 2, ny + 2, c - 4, c - 4, c * 0.14);
+        ctx.fill();
+        ctx.strokeStyle = rgba(LANG.safe, 0.34 * fade);
+        ctx.lineWidth = Math.max(1, c * 0.04);
+        ctx.stroke();
+      }
+      // Одиночное кольцо от центра цифры через 8 соседей.
+      const center = this.center(pulse.cell);
+      const radius = this.reduceMotion ? c * 1.35 : lerp(c * 0.42, c * 1.65, ease);
+      ctx.save();
+      ctx.strokeStyle = rgba(LANG.safe, 0.85 * (1 - p));
+      ctx.lineWidth = Math.max(1.8, c * 0.075 * (1 - p * 0.35));
+      ctx.beginPath();
+      ctx.arc(center.x, center.y, radius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  private edgeCanvas: HTMLCanvasElement | null = null;
+
+  /** Мягкое затухание самой кромки поля, чтобы холст растворялся в фоне без рамки. */
+  private fadeCanvasEdges(): void {
+    const ctx = this.ctx;
+    const W = this.cssSize;
+    const fade = Math.max(6, Math.round(this.cell * 0.16));
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-out';
+    const strips: [number, number, number, number, number, number, number, number][] = [
+      [0, 0, fade, 0, 0, 0, fade, W],
+      [W, 0, W - fade, 0, W - fade, 0, fade, W],
+      [0, 0, 0, fade, 0, 0, W, fade],
+      [0, W, 0, W - fade, 0, W - fade, W, fade],
+    ];
+    for (const [x0, y0, x1, y1, rx, ry, rw, rh] of strips) {
+      const g = ctx.createLinearGradient(x0, y0, x1, y1);
+      g.addColorStop(0, 'rgba(0,0,0,0.92)');
+      g.addColorStop(0.55, 'rgba(0,0,0,0.32)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(rx, ry, rw, rh);
+    }
+    ctx.restore();
+  }
+
+  /** Мягкие бесшовные полоски-«окна» по краям поля: противоположные клетки плавно продолжают тор. */
+  private drawEdgeWindows(game: Game, occ: Set<number>): void {
+    const c = this.cell;
+    const S = this.size;
+    const W = this.cssSize;
+    const b = game.board;
+    const P = this.pal;
+    const t = Math.max(8, Math.round(c * 0.26));
+    const headIdx = game.headIndex;
+    const gap = Math.max(1, Math.round(c * 0.04));
+    const ew = Math.round(W * this.dpr);
+
+    if (!this.edgeCanvas || this.edgeCanvas.width !== ew || this.edgeCanvas.height !== ew) {
+      this.edgeCanvas = document.createElement('canvas');
+      this.edgeCanvas.width = ew;
+      this.edgeCanvas.height = ew;
+    }
+    const ectx = this.edgeCanvas.getContext('2d')!;
+    ectx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    ectx.clearRect(0, 0, W, W);
+
+    const rr = (cx0: number, cy0: number, cw: number, ch: number, rad: number) => {
+      const q = Math.min(rad, cw / 2, ch / 2);
+      ectx.beginPath();
+      ectx.moveTo(cx0 + q, cy0);
+      ectx.arcTo(cx0 + cw, cy0, cx0 + cw, cy0 + ch, q);
+      ectx.arcTo(cx0 + cw, cy0 + ch, cx0, cy0 + ch, q);
+      ectx.arcTo(cx0, cy0 + ch, cx0, cy0, q);
+      ectx.arcTo(cx0, cy0, cx0 + cw, cy0, q);
+      ectx.closePath();
+    };
+
+    const drawCellSlice = (opp: number, tx: number, ty: number, rx: number, ry: number, rw: number, rh: number) => {
+      const cell = b.cells[opp];
+      if (cell.terrain === 'wall') {
+        ectx.fillStyle = mix(P.closed, '#000000', 0.45);
+        ectx.fillRect(tx, ty, c, c);
+      } else if (!cell.open) {
+        ectx.fillStyle = this.oceanPal && cell.terrain === 'floor' ? SAND[(opp * 7 + (opp >> 3)) % SAND.length] : P.closed;
+        rr(tx + gap, ty + gap, c - gap * 2, c - gap * 2, c * 0.14);
+        ectx.fill();
+      } else {
+        ectx.fillStyle = this.oceanPal ? rgba(P.open, OCEAN_OPEN_ALPHA) : P.open;
+        ectx.fillRect(tx + gap / 2, ty + gap / 2, c - gap, c - gap);
+      }
+
+      const mx = rx + rw / 2;
+      const my = ry + rh / 2;
+      const dotR = Math.max(1.8, t * 0.24);
+      if (occ.has(opp)) {
+        ectx.fillStyle = opp === headIdx ? this.skin.head : this.skin.body;
+        const pw = Math.max(3, rw * 0.50);
+        const ph = Math.max(3, rh * 0.50);
+        rr(mx - pw / 2, my - ph / 2, pw, ph, Math.min(pw, ph) / 2);
+        ectx.fill();
+      } else if (game.waypoints.has(opp)) {
+        ectx.fillStyle = LANG.goal;
+        ectx.beginPath();
+        ectx.arc(mx, my, dotR, 0, Math.PI * 2);
+        ectx.fill();
+      } else if (opp === game.exit) {
+        ectx.strokeStyle = FX.gold;
+        ectx.lineWidth = 1.2;
+        ectx.strokeRect(mx - dotR, my - dotR, dotR * 2, dotR * 2);
+      } else if (cell.open && !game.fogOn) {
+        const num = game.liars.get(opp) ?? cell.number;
+        if (num > 0) {
+          ectx.fillStyle = P.numbers[num];
+          ectx.font = `700 ${Math.max(7, Math.round(t * 0.78))}px "Segoe UI", system-ui, sans-serif`;
+          ectx.textAlign = 'center';
+          ectx.textBaseline = 'middle';
+          ectx.fillText(String(num), mx, my + 0.5);
+        }
+      } else if (!cell.open && (game.ocean.exposed.has(opp) || game.ocean.marked.has(opp) || game.highlights.includes(opp))) {
+        ectx.fillStyle = LANG.danger;
+        ectx.beginPath();
+        ectx.arc(mx, my, dotR, 0, Math.PI * 2);
+        ectx.fill();
+      } else if (cell.flag && !cell.open) {
+        ectx.fillStyle = FX.flag;
+        ectx.beginPath();
+        ectx.arc(mx, my, dotR * 0.85, 0, Math.PI * 2);
+        ectx.fill();
+      }
+    };
+
+    const drawStrip = (
+      clipX: number, clipY: number, clipW: number, clipH: number,
+      gx0: number, gy0: number, gx1: number, gy1: number,
+      drawFn: () => void,
+    ) => {
+      ectx.save();
+      ectx.beginPath();
+      ectx.rect(clipX, clipY, clipW, clipH);
+      ectx.clip();
+      drawFn();
+      // Мягко растворяем полосу внутрь поля без линий и стыков.
+      ectx.globalCompositeOperation = 'destination-in';
+      const g = ectx.createLinearGradient(gx0, gy0, gx1, gy1);
+      g.addColorStop(0, 'rgba(0,0,0,0.68)');
+      g.addColorStop(0.55, 'rgba(0,0,0,0.28)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ectx.fillStyle = g;
+      ectx.fillRect(clipX, clipY, clipW, clipH);
+      ectx.restore();
+    };
+
+    // Верхнее окно -> нижняя строка (y = S - 1), сдвинутая вверх на край.
+    drawStrip(t, 0, W - t * 2, t, 0, 0, 0, t, () => {
+      for (let x = 0; x < S; x++) drawCellSlice((S - 1) * S + x, x * c, t - c, x * c, 0, c, t);
+    });
+    // Нижнее окно -> верхняя строка (y = 0).
+    drawStrip(t, W - t, W - t * 2, t, 0, W, 0, W - t, () => {
+      for (let x = 0; x < S; x++) drawCellSlice(x, x * c, W - t, x * c, W - t, c, t);
+    });
+    // Левое окно -> правый столбец (x = S - 1).
+    drawStrip(0, t, t, W - t * 2, 0, 0, t, 0, () => {
+      for (let y = 0; y < S; y++) drawCellSlice(y * S + (S - 1), t - c, y * c, 0, y * c, t, c);
+    });
+    // Правое окно -> левый столбец (x = 0).
+    drawStrip(W - t, t, t, W - t * 2, W, 0, W - t, 0, () => {
+      for (let y = 0; y < S; y++) drawCellSlice(y * S, W - t, y * c, W - t, y * c, t, c);
+    });
+
+    // Уголки — продолжение противоположных диагональных углов, без тёмных заглушек.
+    drawStrip(0, 0, t, t, 0, 0, t, t, () => drawCellSlice(S * S - 1, t - c, t - c, 0, 0, t, t));
+    drawStrip(W - t, 0, t, t, W, 0, W - t, t, () => drawCellSlice((S - 1) * S, W - t, t - c, W - t, 0, t, t));
+    drawStrip(0, W - t, t, t, 0, W, t, W - t, () => drawCellSlice(S - 1, t - c, W - t, 0, W - t, t, t));
+    drawStrip(W - t, W - t, t, t, W, W, W - t, W - t, () => drawCellSlice(0, W - t, W - t, W - t, W - t, t, t));
+
+    this.ctx.drawImage(this.edgeCanvas, 0, 0, W, W);
+  }
+
   private roundRect(x: number, y: number, w: number, h: number, r: number): void {
     const ctx = this.ctx;
     r = Math.min(r, w / 2, h / 2);
@@ -2301,7 +3282,7 @@ export class Renderer {
       ctx.drawImage(this.sprite('open-ice', c, gap, () => this.openIceRaw(c, gap)), x, y, c, c);
       return;
     }
-    ctx.fillStyle = this.pal.open;
+    ctx.fillStyle = this.oceanPal ? rgba(this.pal.open, OCEAN_OPEN_ALPHA) : this.pal.open;
     ctx.fillRect(x + gap / 2, y + gap / 2, c - gap, c - gap);
     if (terrain === 'fog') {
       ctx.fillStyle = rgba(FX.fog, 0.12 + 0.04 * Math.sin(x * 0.05 + y * 0.03));
@@ -2313,7 +3294,7 @@ export class Renderer {
     const ctx = this.ctx;
     const x = 0;
     const y = 0;
-    ctx.fillStyle = this.pal.open;
+    ctx.fillStyle = this.oceanPal ? rgba(this.pal.open, OCEAN_OPEN_ALPHA) : this.pal.open;
     ctx.fillRect(x + gap / 2, y + gap / 2, c - gap, c - gap);
     {
       ctx.fillStyle = rgba(FX.ice, 0.16);

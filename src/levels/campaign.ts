@@ -60,6 +60,8 @@ interface Raw {
   newEvent?: EventKind;
   help?: 'always' | 'idle' | 'off';
   bounce?: boolean;
+  mercy?: boolean;
+  softEvents?: boolean;
   seqWaypoints?: boolean;
   lightWorld?: number;
   meteors?: number;
@@ -111,7 +113,8 @@ function build(world: number, raws: Raw[], idOf?: (k: number) => string): LevelD
       mines,
       tickMs: r.tickMs,
       diceSec: r.diceSec,
-      seed: BAKED[id] ?? hashId(id),
+      seed: BAKED[id]?.[0] ?? hashId(id),
+      seeds: BAKED[id],
       stars: { timeSec: r.timeSec, special: r.special },
       layout: r.layout,
       hint: r.hint,
@@ -127,6 +130,8 @@ function build(world: number, raws: Raw[], idOf?: (k: number) => string): LevelD
       newEvent: r.newEvent,
       help: r.help,
       bounce: r.bounce,
+      mercy: r.mercy,
+      softEvents: r.softEvents,
       seqWaypoints: r.seqWaypoints,
       lightWorld: r.lightWorld,
       meteors: r.meteors,
@@ -137,7 +142,7 @@ function build(world: number, raws: Raw[], idOf?: (k: number) => string): LevelD
 // ---------------- Обучение (16.3, 16.8) ----------------
 // Одно поле: шаг 1 «Плыви» (6×6, планктон по одному), дальше обучение само растит поле до 8×8,
 // роняет фугу и ведёт через «Раскопай» и «Обвей» (см. ui/tutorial.ts). Смерти нет — отскок.
-const TUTORIAL = build(0, [
+export const TUTORIAL = build(0, [
   {
     name: 'Головастик', goal: { type: 'waypoints' }, mines: 0, tickMs: 460, diceSec: 99, special: 'noMercy', noDice: true, tutorial: true,
     ocean: true, bounce: true, seqWaypoints: true, help: 'always', startLength: 3, lightWorld: 4,
@@ -157,18 +162,21 @@ export const LAST_TUTORIAL_ID = TUTORIAL[TUTORIAL.length - 1].id;
 
 // ---------------- Эпоха 1. Первичный океан (16.4) ----------------
 // Маленькие поля, мало фуг, без рельефа. Каждый уровень добавляет одно событие; хорошие и плохие чередуются.
+// Эпоха 1: одна новинка на уровень (библия геймдизайна). 1-1 — одиночная фуга, 1-2 — пара по диагонали
+// (обе видны сразу: учимся обвивать на практике, без смерти). С 1-3 — все события кубика сразу;
+// каждое при первом появлении знакомится само (замедление + прожектор, introduceEvent).
 const OCEAN_RAW: Raw[] = [
-  { name: 'Первый вдох', goal: { type: 'clear' }, mines: 4, tickMs: 450, diceSec: 20, special: 'allMines', layout: open(8) },
-  { name: 'Нерест', goal: { type: 'clear' }, mines: 7, tickMs: 440, diceSec: 20, special: 'allMines', layout: open(9) },
-  { name: 'Искры', goal: { type: 'defuse', count: 2 }, mines: 9, tickMs: 430, diceSec: 20, special: 'noMeteorLoss', timeSec: 90, layout: open(9) },
+  { name: 'Первый вдох', goal: { type: 'clear' }, mines: 3, tickMs: 460, diceSec: 99, noDice: true, special: 'allMines', mercy: true, layout: open(8, { '6,1': 'M' }) },
+  { name: 'Пара', goal: { type: 'clear' }, mines: 5, tickMs: 450, diceSec: 99, noDice: true, special: 'allMines', mercy: true, layout: open(9, { '6,1': 'M', '7,2': 'M' }) },
+  { name: 'Искры', goal: { type: 'defuse', count: 2 }, mines: 8, tickMs: 430, diceSec: 20, special: 'noMeteorLoss', timeSec: 90, softEvents: true, layout: open(9) },
   { name: 'Риф', goal: { type: 'clear' }, mines: 12, tickMs: 420, diceSec: 20, special: 'combo', layout: open(10) },
   { name: 'Иглы', goal: { type: 'exit' }, mines: 14, tickMs: 410, diceSec: 20, special: 'noMeteorLoss', timeSec: 60, layout: open(10, { '9,1': 'E' }) },
   { name: 'Бездна', goal: { type: 'defuse', count: 5 }, mines: 17, tickMs: 400, diceSec: 20, special: 'noMeteorLoss', timeSec: 180, layout: open(11) },
 ];
-const HELP: ('always' | 'idle' | 'off')[] = ['always', 'always', 'idle', 'off', 'off', 'off'];
+const HELP: ('always' | 'idle' | 'off')[] = ['always', 'always', 'always', 'idle', 'off', 'off'];
 const OCEAN = build(
   1,
-  OCEAN_RAW.map((r, k) => ({ ...r, ocean: true, lightWorld: 4, events: OCEAN_EVENTS.slice(0, k + 1), newEvent: OCEAN_EVENTS[k], help: HELP[k] })),
+  OCEAN_RAW.map((r, k) => ({ ...r, ocean: true, lightWorld: 4, events: k >= 2 ? OCEAN_EVENTS.slice() : [], help: HELP[k] })),
   (k) => `e1-${k + 1}`,
 );
 
@@ -860,7 +868,8 @@ const W5 = build(5, tune(RAW_ABYSS, [274, 252], [0.105, 0.115], { liars: false }
 const W6 = build(6, tune(RAW_LAVA, [250, 230], [0.11, 0.12], { liars: true }, 'Лава выдаёт мины рядом'));
 
 /** Кампания первой версии (16.7): обучение и эпоха «Первичный океан». */
-export const LEVELS: LevelDef[] = [...TUTORIAL, ...OCEAN];
+/** Отдельного урока нет: учим на практике на 1-1 и 1-2 (mercy). TUTORIAL оставлен для старых реплеев. */
+export const LEVELS: LevelDef[] = [...OCEAN];
 /** Прежние миры 1–6 (15.18): в кампании не показываются. */
 export const LEGACY_LEVELS: LevelDef[] = [...W1, ...W2, ...W3, ...W4, ...W5, ...W6];
 

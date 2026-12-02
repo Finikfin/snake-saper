@@ -116,4 +116,7 @@ export type GameEvent =
   | { type: 'tailCut'; at: number; lost: number }
   // Обучение: отскок вместо смерти.
   | { type: 'bump'; i: number; cause: DeathCause }
-  | { type: 'plankton'; i: number; left: number };
+  | { type: 'plankton'; i: number; left: number }
+  // Прототипы ядра.
+  | { type: 'press'; i: number; cause: 'sand' | 'wall' | 'self' }
+  | { type: 'sense'; i: number };

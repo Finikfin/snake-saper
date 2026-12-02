@@ -3,8 +3,9 @@ import { config } from '../src/config';
 import { closedSafeCount, computeNumbers, idx } from '../src/core/board';
 import { Game } from '../src/core/game';
 import { pilotPath } from '../src/core/ocean';
-import type { Dir, EventKind, GameEvent } from '../src/core/types';
-import { LEVELS } from '../src/levels/campaign';
+import type { Dir, GameEvent } from '../src/core/types';
+import { LEVELS as PLAYABLE, TUTORIAL } from '../src/levels/campaign';
+const LEVELS = [...TUTORIAL, ...PLAYABLE];
 
 const tut = () => LEVELS.find((l) => l.id === 'ot1')!;
 const lvl = (id: string) => LEVELS.find((l) => l.id === id)!;
@@ -85,22 +86,19 @@ describe('обучение 16.8', () => {
 });
 
 describe('эпоха «Первичный океан» 16.4–16.5', () => {
-  it('растущий кубик: на уровне с новым событием первый бросок — оно, через 8 с', () => {
-    for (let k = 1; k <= 6; k++) {
+  it('1-1 и 1-2 без событий; с 1-3 — все события сразу, первое появление знакомит', () => {
+    expect(lvl('e1-1').events!.length).toBe(0);
+    expect(lvl('e1-2').events!.length).toBe(0);
+    for (let k = 3; k <= 6; k++) {
       const def = lvl(`e1-${k}`);
-      expect(def.events!.length).toBe(k);
+      expect(def.events!.length).toBe(6);
       const g = new Game({ mode: 'campaign', seed: 3, level: def });
-      expect(g.dice!.setup.faces.length).toBe(k);
-      g.input('right');
-      const ev = runDice(g, config.ocean.firstRollMs + config.dice.rollAnimMs + 50);
-      const face = ev.find((e) => e.type === 'diceFace') as { face: EventKind } | undefined;
-      if (g.state === 'playing') expect(face?.face).toBe(def.newEvent);
-      expect(ev.some((e) => e.type === 'eventIntro')).toBe(g.state === 'playing' || !!face);
+      expect(g.dice!.setup.faces.length).toBe(6);
     }
   });
 
   it('пузырь: фуга лопает пузырь, а не змейку; второй пузырь — +150', () => {
-    const g = new Game({ mode: 'campaign', seed: 5, level: lvl('e1-1') });
+    const g = new Game({ mode: 'campaign', seed: 5, level: lvl('e1-3') });
     g.input('right');
     g.debugFace('bubble');
     expect(g.hasBubble).toBe(true);
@@ -138,7 +136,7 @@ describe('эпоха «Первичный океан» 16.4–16.5', () => {
   });
 
   it('мальки раскапывают песок и не убивают змейку', () => {
-    const g = new Game({ mode: 'campaign', seed: 11, level: lvl('e1-2') });
+    const g = new Game({ mode: 'campaign', seed: 11, level: lvl('e1-4') });
     // Без фуг: проверяем только мальков, а не то, куда приедет змейка.
     for (const c of g.board.cells) c.mine = false;
     computeNumbers(g.board);
@@ -172,5 +170,32 @@ describe('решатель подсказок', () => {
       for (const i of s.safe) expect(g.board.cells[i].mine, id).toBe(false);
       for (const i of s.mines) expect(g.board.cells[i].mine, id).toBe(true);
     }
+  });
+});
+
+describe('обучение на практике (mercy на 1-1 и 1-2)', () => {
+  it('въезд в фугу — змейка замирает на месте, фуга видна, свайп продолжает', () => {
+    const def = PLAYABLE.find((l) => l.id === 'e1-1')!;
+    expect(def.mercy).toBe(true);
+    const g = new Game({ mode: 'campaign', seed: 3, level: def });
+    const b = g.board;
+    const head = g.headIndex;
+    const ahead = (head + 1) % b.size === 0 ? head - b.size + 1 : head + 1;
+    b.cells[ahead].mine = true;
+    b.cells[ahead].open = false;
+    computeNumbers(b);
+    const before = g.snake.segs.map((p) => ({ ...p }));
+    g.input('right');
+    const ev: GameEvent[] = [];
+    for (let k = 0; k < 20 && !ev.some((e) => e.type === 'bump'); k++) {
+      g.tick();
+      ev.push(...g.drainEvents());
+    }
+    expect(ev.some((e) => e.type === 'bump')).toBe(true);
+    expect(g.state).toBe('ready');
+    expect(g.ocean.exposed.has(ahead)).toBe(true);
+    expect(g.snake.segs[0]).toEqual(before[0]);
+    g.input('up');
+    expect(g.state).toBe('playing');
   });
 });

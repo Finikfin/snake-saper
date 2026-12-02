@@ -1,6 +1,6 @@
 import { config } from '../config';
 import type { LevelDef } from '../core/level';
-import { LAST_TUTORIAL_ID, LEVELS, levelsOfWorld } from '../levels/campaign';
+import { LEVELS, levelsOfWorld } from '../levels/campaign';
 import { storage } from '../storage/storage';
 
 /** Режим просмотра: всё открыто. */
@@ -45,10 +45,6 @@ export function levelOpen(def: LevelDef): boolean {
 
 /** Следующий непройденный уровень для кнопки «Продолжить». */
 export function continueLevel(): LevelDef {
-  const last = LEVELS.find((l) => l.id === LAST_TUTORIAL_ID)!;
-  if (!storage.profile().tutorialSeen && !passed(last.id)) {
-    return LEVELS.find((l) => l.world === 0 && !passed(l.id)) ?? last;
-  }
   const open = LEVELS.filter((l) => l.world > 0 && levelOpen(l));
   return open.find((l) => !passed(l.id)) ?? open[open.length - 1] ?? LEVELS.find((l) => l.world === 1)!;
 }

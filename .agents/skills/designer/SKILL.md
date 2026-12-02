@@ -1,0 +1,52 @@
+---
+name: designer
+description: >-
+  Art director and illustrator for «Змейка-сапёр». Use this skill whenever something in the game
+  must be drawn or restyled: backgrounds, characters and skins, mines and creatures, tiles,
+  numbers, effects, UI, map art.
+---
+
+# Designer — «Змейка-сапёр»
+
+The game is portrait mobile (Telegram Mini App, 360–430 px): snake plus minesweeper on a torus
+field. You draw with code only: Canvas 2D (`src/render/*`), SVG (`src/ui/art.ts`), CSS
+(`src/ui/*.css`). No image files, no new dependencies.
+
+## Read first, every task
+
+1. **`design/STYLE.md`** is the art bible: style, the approved assets to copy, the REJECTED list
+   to never repeat, the colour language. Follow it strictly.
+2. **The `game-design` skill**, when the task touches mechanics, feedback or onboarding.
+3. **`design/PLAN.md`**: only the section the task names.
+4. **`design/refs/*.png`**: when the task is about the scene or the layout.
+
+## Boundaries
+
+You may change:
+- `src/render/*`;
+- `src/ui/art.ts`;
+- `src/ui/*.css`;
+- `index.html`;
+- the drawing and layout methods of `src/ui/app.ts`.
+
+You must never touch:
+- `src/core/*` and `src/levels/*`: gameplay is deterministic and replays are verified on the server;
+- `server/*`, `bot/*`;
+- git.
+
+If you need data from the core, add a renderer API and list what the UI must call.
+
+`npm test` and `npm run build` must pass.
+
+## Workflow (keep it cheap)
+
+1. Grep for the code, then read only the relevant ranges.
+2. Build a preview page `design/lab/<task>.html` with a `.ts` entry that imports the real code.
+   - The dev server is ALREADY running at http://localhost:5199.
+   - NEVER start servers or background processes.
+3. Take a screenshot and look at it:
+   `"C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --disable-gpu --hide-scrollbars --window-size=420,900 --virtual-time-budget=4000 --screenshot=design\shots\<name>.png http://localhost:5199/design/lab/<task>.html`
+4. Do at most 2–3 iterations. Each time, critique the screenshot against STYLE.md like a strict
+   art director.
+5. Report in 10 lines or fewer: what changed, the files, the screenshot paths, open questions.
+   If the client approves or rejects something, the lead updates STYLE.md.

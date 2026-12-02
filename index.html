@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
     <meta name="theme-color" content="#14161A" />
     <title>Змейка-сапёр</title>
+    <link rel="stylesheet" href="./fonts/fonts.css" />
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2314161A'/%3E%3Cpath d='M3 12V5h5v6h5V4' stroke='%234CC38A' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='13' cy='4' r='2' fill='%237CF2B4'/%3E%3C/svg%3E" />
   </head>
@@ -20,10 +21,13 @@
 
         <main class="tab-panels">
           <div class="tab-panel active" id="tab-campaign">
-            <div class="map-scroll" id="map-scroll">
+            <!-- Кампания «Эволюция по уровням»: главный экран с кнопкой следующего уровня (src/camp). -->
+            <div class="camp-hub-host" id="camp-hub"></div>
+            <!-- Старая карта уровней (устарела, не показывается). -->
+            <div class="map-scroll" id="map-scroll" hidden>
               <div class="map" id="map"></div>
             </div>
-            <button class="btn btn-primary continue-btn" id="continue-btn">Продолжить</button>
+            <button class="btn btn-primary continue-btn" id="continue-btn" hidden>Продолжить</button>
           </div>
 
           <div class="tab-panel" id="tab-modes">
@@ -59,7 +63,7 @@
               <dl class="stats" id="profile-stats"></dl>
               <div class="profile-btns">
                 <button class="btn ghost" data-go="howto">Как играть</button>
-                <button class="btn ghost" id="replay-tutorial">Пройти обучение</button>
+                <button class="btn ghost" id="replay-tutorial" hidden>Пройти обучение</button>
               </div>
             </div>
           </div>
@@ -67,6 +71,7 @@
 
         <nav class="tabbar" id="tabbar">
           <button data-tab="campaign" class="on"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2Z M9 4v14 M15 6v14" /></svg>Кампания</button>
+          <button data-tab="evo"><svg viewBox="0 0 24 24"><path d="M12 3c3 3 3 6 0 9s-3 6 0 9M7 6c2 1 8 1 10 0M7 18c2-1 8-1 10 0M6 12h12" /></svg>Эволюция</button>
           <button data-tab="modes"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2" /><rect x="14" y="3" width="7" height="7" rx="2" /><rect x="3" y="14" width="7" height="7" rx="2" /><rect x="14" y="14" width="7" height="7" rx="2" /></svg>Режимы</button>
           <button data-tab="rating"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg>Рейтинг</button>
           <button data-tab="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" /></svg>Профиль</button>
@@ -89,6 +94,10 @@
       </section>
 
       <!-- Как играть -->
+      <section id="screen-evo" class="screen evo-screen"></section>
+      <section id="screen-proto" class="screen proto-screen"></section>
+      <section id="screen-camp" class="screen evo-screen camp-screen"></section>
+
       <section id="screen-howto" class="screen">
         <div class="page">
           <header class="page-head"><button class="btn ghost back" data-go="home">← Назад</button><h2>Как играть</h2></header>
@@ -144,9 +153,10 @@
             </label>
             <label class="set-row"><span>Показывать сетку</span><input type="checkbox" id="set-grid" /></label>
             <label class="set-row"><span>Уменьшить анимации<small>без тряски и вспышек</small></span><input type="checkbox" id="set-motion" /></label>
-            <label class="set-row"><span>Подсказки на поле<small>бирюзовые кольца безопасных клеток и иглы над точной фугой (с уровня 1-4)</small></span><input type="checkbox" id="set-hints" /></label>
+            <label class="set-row"><span>Подсказки на поле<small>светлый песок на безопасных клетках и силуэты точных фуг (с уровня 1-4)</small></span><input type="checkbox" id="set-hints" /></label>
             <label class="set-row"><span>Открыть все уровни<small>просмотр: все миры и режимы, звёзды не меняются</small></span><input type="checkbox" id="set-unlock" /></label>
           </div>
+          <div class="camp-settings" id="camp-settings"></div>
         </div>
       </section>
 
@@ -154,26 +164,36 @@
       <section id="screen-game" class="screen game-screen">
         <div class="bg-fx" id="bg-fx" aria-hidden="true"></div>
         <header class="hud">
-          <div class="hud-item"><small id="hud-level-label">Уровень</small><b id="hud-level">1</b></div>
-          <div class="hud-item"><small>Очки</small><b id="hud-score">0</b></div>
-          <div class="hud-item"><small>Мин</small><b id="hud-mines">0</b></div>
-          <div class="hud-item"><small>Длина</small><b id="hud-length">3</b></div>
-          <div class="hud-item shield-slot" id="hud-shield" title="Щит">
-            <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z" /></svg>
+          <div class="hud-top">
+            <div class="hud-level" title="Уровень">
+              <span id="hud-level-label">Уровень</span>
+              <span class="hud-dot">·</span>
+              <b id="hud-level">1</b>
+            </div>
+            <div class="hud-actions">
+              <div class="hud-item shield-slot" id="hud-shield" title="Щит">
+                <svg viewBox="0 0 24 24" width="17" height="17"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z" /></svg>
+              </div>
+              <div class="hud-item dice-ring" id="hud-dice" title="До броска кубика">
+                <svg viewBox="0 0 36 36" width="28" height="28"><circle class="track" cx="18" cy="18" r="15" /><circle class="bar" id="hud-dice-bar" cx="18" cy="18" r="15" /></svg>
+                <span id="hud-dice-sec">25</span>
+              </div>
+              <button class="hud-btn mode-btn" id="btn-mode" aria-label="Способ управления"><svg viewBox="0 0 24 24" width="17" height="17"><path class="ic-swipe" d="M4 12h12m0 0-4-4m4 4-4 4" /><path class="ic-trail" d="M5 19c0-5 4-5 7-7s3-6 7-7" /><circle class="ic-trail" cx="19" cy="5" r="1.6" /></svg><span id="mode-label">Свайп</span></button>
+              <button class="hud-btn" id="btn-pause" aria-label="Пауза"><svg viewBox="0 0 24 24" width="17" height="17"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg></button>
+            </div>
           </div>
-          <div class="hud-item dice-ring" id="hud-dice" title="До броска кубика">
-            <svg viewBox="0 0 36 36" width="34" height="34"><circle class="track" cx="18" cy="18" r="15" /><circle class="bar" id="hud-dice-bar" cx="18" cy="18" r="15" /></svg>
-            <span id="hud-dice-sec">25</span>
+          <div class="hud-hero">
+            <div class="hud-score" id="hud-score">0</div>
+            <div class="hud-meta">
+              <span class="combo" id="combo">×1.0</span>
+              <span class="hud-dot">·</span>
+              <span class="hud-len">длина <b id="hud-length">3</b></span>
+              <span class="hunger" id="hunger" title="Голод: откройте новую клетку">🍽</span>
+              <span class="slow-chip" id="slow-chip">❄ замедление</span>
+            </div>
           </div>
-          <button class="hud-btn mode-btn" id="btn-mode" aria-label="Способ управления"><svg viewBox="0 0 24 24" width="20" height="20"><path class="ic-swipe" d="M4 12h12m0 0-4-4m4 4-4 4" /><path class="ic-trail" d="M5 19c0-5 4-5 7-7s3-6 7-7" /><circle class="ic-trail" cx="19" cy="5" r="1.6" /></svg><span id="mode-label">Свайп</span></button>
-          <button class="hud-btn" id="btn-pause" aria-label="Пауза"><svg viewBox="0 0 24 24" width="20" height="20"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg></button>
         </header>
-        <div class="subhud">
-          <div class="goal-chip" id="goal-chip"></div>
-          <div class="combo" id="combo">×1.0</div>
-          <div class="hunger" id="hunger" title="Голод: откройте новую клетку">🍽</div>
-          <div class="slow-chip" id="slow-chip">❄ замедление</div>
-        </div>
+        <div class="proto-goal" id="proto-goal"></div>
         <!-- Полоса обучения: шаг, прогресс, что делать прямо сейчас -->
         <div class="tut-bar" id="tut-bar">
           <div class="tut-top">
@@ -189,7 +209,6 @@
             <div class="field-box" id="field-box">
               <canvas id="field"></canvas>
               <div class="tut-goal" id="tut-goal"></div>
-              <div class="ready-hint" id="ready-hint">Нажмите стрелку или свайпните, чтобы поехать</div>
               <div class="hint-bubble" id="hint-bubble"></div>
               <div class="toasts" id="toasts"></div>
               <div class="dice-stage" id="dice-stage">
@@ -210,13 +229,24 @@
                 </div>
               </div>
             </div>
+            <div class="ready-hint" id="ready-hint">Нажмите стрелку или свайпните, чтобы поехать</div>
           </div>
           <aside class="dice-zone" id="dice-zone">
             <div class="die-big" id="die"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
             <div class="dice-info">
-              <div class="dice-title" id="dice-title">Кубик</div>
+              <div class="dice-head-row">
+                <div class="dice-title" id="dice-title">Кубик</div>
+                <div class="dice-count" id="dice-count"></div>
+              </div>
               <div class="dice-sub" id="dice-sub">Бросок по таймеру</div>
-              <div class="dice-count" id="dice-count"></div>
+            </div>
+            <div class="bottom-meta" id="bottom-meta">
+              <div class="mines-row" id="mines-row" title="Осталось мин">
+                <span class="mines-lbl">мины</span>
+                <span class="mines-dots" id="mines-dots"></span>
+                <b class="mines-val" id="hud-mines">0</b>
+              </div>
+              <div class="goal-chip" id="goal-chip"><span class="goal-ic" id="goal-ic"></span><span class="goal-txt" id="goal-txt"></span></div>
             </div>
             <ul class="faces" id="faces"></ul>
           </aside>

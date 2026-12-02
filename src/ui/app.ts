@@ -1,6 +1,7 @@
 import { config } from '../config';
+import { haptic } from './haptic';
 import { sound } from '../audio/audio';
-import { chebyshev, isSolid, neighbors8 } from '../core/board';
+import { chebyshev, closedSafeCount, isSolid, neighbors8 } from '../core/board';
 import { dailyKey, dailyLevel } from '../core/daily';
 import { Game, type GameOptions } from '../core/game';
 import { SPECIAL_TEXT, type LevelDef } from '../core/level';
@@ -10,17 +11,40 @@ import { Input } from '../input/input';
 import { LAST_TUTORIAL_ID, LEVELS, PLAYABLE_EPOCHS, WORLDS, levelsOfWorld, nextLevelOf } from '../levels/campaign';
 import { api, type BoardMode, type Period } from '../net/api';
 import { Renderer } from '../render/renderer';
+import { drawCreature } from '../render/creatures';
 import { PALETTES, SKINS, skinById, type Skin } from '../render/theme';
-import { WORLD_BG, worldArt } from './art';
+import {
+  WORLD_BG,
+  dinoTeaserScene,
+  oceanBottomReef,
+  oceanCoelacanth,
+  oceanCoralRidge,
+  oceanFarRidge,
+  oceanMapBackdrop,
+  oceanMapSurfaceBackdrop,
+  oceanMidSpire,
+  oceanReefShelf,
+  oceanSideReef,
+  worldArt,
+} from './art';
 import { TutorialDirector } from './tutorial';
+import { Teach } from './teach';
+import { EvoApp } from '../evo/evo-app';
+import { CampApp } from '../camp/camp-app';
+import { features } from '../camp/config';
+import { loadProgress, saveMode, totalStars as campStars } from '../camp/progress';
+import type { ProtoVariant } from '../core/level';
+import { PROTO_LEVELS, VARIANTS, protoDef } from '../proto/levels';
+import { ProtoScreen } from '../proto/proto-ui';
+import { addAttempt, levelOpen as protoLevelOpen, markPassed, protoSettings, rateSession, type ProtoResult } from '../proto/stats';
 import { newTutView } from '../render/oceanfx';
 import { DINO_PALETTE, EPOCH_SKINS, LANG, OCEAN_PALETTE } from '../render/theme';
 import { OCEAN_EVENTS } from '../core/types';
 import { storage, type RecordTable, type Settings } from '../storage/storage';
-import { continueLevel, levelOpen, modeLock, passed, skinOpen, starsNeeded, totalStars, worldOpen, worldStars } from './progress';
+import { continueLevel, levelOpen, modeLock, passed, skinOpen, starsNeeded, totalStars, worldOpen, worldPassed, worldStars } from './progress';
 
-type Screen = 'home' | 'howto' | 'settings' | 'game';
-type Tab = 'campaign' | 'modes' | 'rating' | 'profile';
+type Screen = 'home' | 'howto' | 'settings' | 'game' | 'evo' | 'proto' | 'camp';
+type Tab = 'campaign' | 'modes' | 'rating' | 'profile' | 'evo';
 
 const EVENT_INFO: Record<EventKind, { name: string; kind: 'debuff' | 'buff' | 'none' | 'mixed'; desc: string; icon?: string }> = {
   meteor: { name: 'Метеоритный дождь', kind: 'debuff', desc: 'Уводите хвост и голову из-под красных колец' },
@@ -110,6 +134,8 @@ const TUT_STEPS: Record<string, { title: string; text: string }> = {
 /** Запуск игры. */
 interface StartSpec {
   mode: ModeId;
+  /** Прототип ядра: вариант и номер микроуровня. */
+  proto?: { variant: ProtoVariant; level: number };
   def?: LevelDef;
   endless?: boolean;
   startLevel?: number;
@@ -146,6 +172,7 @@ export class App {
   private debug = import.meta.env.DEV || /[?&]debug/.test(location.search);
   /** Обучение 16.8 (режиссёр сцен), если идёт. */
   private tut: TutorialDirector | null = null;
+  private teach: Teach | null = null;
   /** Знакомство с событием: до этого момента игра идёт в 5 раз медленнее (16.5). */
   private introSlowUntil = 0;
   private lastInputAt = 0;
@@ -170,6 +197,7 @@ export class App {
         if (this.tut?.tap(performance.now())) return;
         if (this.tut && this.tut.speed(performance.now()) === 0) return;
         this.lastInputAt = performance.now();
+        if (this.protoRun && (this.game.state === 'playing' || this.game.state === 'ready')) this.protoRun.swipes++;
         const wasReady = this.game.state === 'ready';
         this.game.input(d);
         if (wasReady && this.game.state === 'playing') this.onStarted();
@@ -231,7 +259,7 @@ export class App {
     this.applySettings();
     window.addEventListener('resize', () => {
       this.layout();
-      if (this.screen === 'home') this.buildMap();
+      if (this.screen === 'home' && this.tab === 'campaign') this.campApp().renderHub($('camp-hub'));
     });
     window.addEventListener('blur', () => this.autoPause());
     document.addEventListener('visibilitychange', () => {
@@ -243,7 +271,6 @@ export class App {
 
     // Первый запуск: выбор — пройти обучение или сразу играть.
     this.show('home');
-    if (!storage.profile().tutorialSeen && !passed(LAST_TUTORIAL_ID)) $('welcome-modal').classList.add('show');
     $('welcome-tutorial').addEventListener('click', () => {
       sound.unlock();
       $('welcome-modal').classList.remove('show');
@@ -264,16 +291,140 @@ export class App {
     document.querySelectorAll('.screen').forEach((el) => el.classList.toggle('active', el.id === 'screen-' + screen));
     if (screen === 'home') {
       this.refreshHome();
-      requestAnimationFrame(() => this.buildMap());
+      if (this.tab === 'campaign') this.campApp().renderHub($('camp-hub'));
+      if (features.oldMap) requestAnimationFrame(() => this.buildMap());
     }
+    if (screen === 'settings') this.campApp().mountSettings($('camp-settings'));
     if (screen === 'game') requestAnimationFrame(() => this.layout());
   }
 
+  private evo: EvoApp | null = null;
+  /** Кампания «Эволюция по уровням» (вместо карты уровней). */
+  private camp: CampApp | null = null;
+
+  private campApp(): CampApp {
+    if (!this.camp)
+      this.camp = new CampApp($('screen-camp'), {
+        showGame: () => this.show('camp'),
+        toHome: () => {
+          this.show('home');
+          this.setTab('campaign');
+        },
+      });
+    return this.camp;
+  }
+  private protoUi: ProtoScreen | null = null;
+  /** Сессия прототипа: заход на уровень до победы или 3-й смерти. */
+  private protoRun: { variant: ProtoVariant; level: number; session: string; deaths: number; swipes: number; totalMs: number; totalDug: number; won: boolean } | null = null;
+
+  /** Раздел «Прототипы ядра». */
+  private openProto(): void {
+    if (!this.protoUi)
+      this.protoUi = new ProtoScreen($('screen-proto'), {
+        play: (v, n) => {
+          sound.unlock();
+          this.startProto(v, n, true);
+        },
+        back: () => {
+          this.show('home');
+          this.setTab('modes');
+        },
+      });
+    this.protoRun = null;
+    this.protoUi.open();
+    this.show('proto');
+  }
+
+  /** Запуск микроуровня прототипа; fresh — новая сессия (счётчик смертей с нуля). */
+  private startProto(v: ProtoVariant, n: number, fresh: boolean): void {
+    const l = PROTO_LEVELS.find((x) => x.n === n);
+    if (!l) return;
+    const set = protoSettings();
+    if (fresh || !this.protoRun)
+      this.protoRun = { variant: v, level: n, session: `${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}`, deaths: 0, swipes: 0, totalMs: 0, totalDug: 0, won: false };
+    this.startGame({ mode: 'campaign', def: protoDef(v, l, { hunger: set.hunger, sense: set.sense }), proto: { variant: v, level: n } });
+  }
+
+  /** Попытка прототипа закончилась: запись в статистику. */
+  private protoRecord(g: Game, result: ProtoResult): void {
+    const r = this.protoRun;
+    if (!r) return;
+    r.totalMs += g.levelElapsedMs;
+    r.totalDug += g.dug;
+    addAttempt({
+      session: r.session, variant: r.variant, level: r.level, at: Date.now(), timeMs: Math.round(g.levelElapsedMs), result, dug: g.dug, swipes: r.swipes,
+      ...(r.variant === 'A' ? { stallMs: Math.round(g.stallMs) } : {}),
+    });
+    r.swipes = 0;
+  }
+
+  /** Строка цели прототипа сверху: вариант, уровень, цель со счётчиком, попытка. */
+  private protoGoalText(g: Game): string {
+    const r = this.protoRun;
+    const l = r && PROTO_LEVELS.find((x) => x.n === r.level);
+    if (!r || !l) return '';
+    let cnt = '';
+    if (g.goal.type === 'clear') cnt = `осталось ${closedSafeCount(g.board)}`;
+    else if (g.goal.type === 'defuse') cnt = `${Math.min(g.defusedThisLevel, g.goal.count ?? 1)}/${g.goal.count ?? 1}`;
+    else if (g.goal.type === 'exit') cnt = 'выход в углу';
+    return `${l.goalText} — ${cnt} · попытка ${Math.min(3, r.deaths + 1)}/3`;
+  }
+
+  /** Итог сессии прототипа: время, смерти, раскопано, опрос 1–5, «Дальше» и «Ещё раз». */
+  private showProtoSummary(won: boolean): void {
+    const r = this.protoRun;
+    if (!r) return;
+    const l = PROTO_LEVELS.find((x) => x.n === r.level)!;
+    const vt = VARIANTS.find((x) => x.id === r.variant)!.title;
+    $('level-title').textContent = won ? `${l.name} — пройдено` : `${l.name} — три попытки`;
+    $('result-stars').innerHTML = `<div class="proto-sum-sub">${vt} · уровень ${l.n}</div>`;
+    $('level-stats').innerHTML = `
+      <dt>Время</dt><dd>${fmtTime(r.totalMs)}</dd>
+      <dt>Смерти</dt><dd>${r.deaths}</dd>
+      <dt>Раскопано клеток</dt><dd>${r.totalDug}</dd>`;
+    const ask = (key: 'fun' | 'clear', q: string) =>
+      `<div class="proto-q" data-q="${key}"><span>${q}</span><div class="proto-rate">${[1, 2, 3, 4, 5].map((k) => `<button data-v="${k}">${k}</button>`).join('')}</div></div>`;
+    $('level-net').innerHTML = ask('fun', 'Было интересно?') + ask('clear', 'Было понятно, что делать?');
+    $('level-net').querySelectorAll<HTMLElement>('.proto-q').forEach((row) =>
+      row.querySelectorAll<HTMLButtonElement>('button').forEach((b) =>
+        b.addEventListener('click', () => {
+          rateSession(r.session, row.dataset.q as 'fun' | 'clear', Number(b.dataset.v));
+          row.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+        }),
+      ),
+    );
+    const btns = $('level-btns');
+    btns.innerHTML = '<button class="btn btn-primary" data-act="pnext">Дальше</button><button class="btn" data-act="pagain">Ещё раз</button>';
+    btns.querySelector('[data-act="pnext"]')!.addEventListener('click', () => {
+      $('level-net').innerHTML = '';
+      const next = r.level + 1;
+      if (next <= PROTO_LEVELS.length && protoLevelOpen(r.variant, next)) this.startProto(r.variant, next, true);
+      else this.toMenu();
+    });
+    btns.querySelector('[data-act="pagain"]')!.addEventListener('click', () => {
+      $('level-net').innerHTML = '';
+      this.startProto(r.variant, r.level, true);
+    });
+    $('level-overlay').classList.add('show');
+  }
+
+  /** Режим «Эволюция» — отдельный экран со своим циклом. */
+  private openEvo(): void {
+    if (!this.evo) this.evo = new EvoApp($('screen-evo'), () => this.show('home'));
+    this.show('evo');
+    this.evo.open();
+  }
+
   private setTab(tab: Tab): void {
+    if (tab === 'evo') {
+      sound.unlock();
+      this.openEvo();
+      return;
+    }
     this.tab = tab;
     document.querySelectorAll<HTMLElement>('#tabbar button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
     document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === 'tab-' + tab));
-    if (tab === 'campaign') requestAnimationFrame(() => this.buildMap());
+    if (tab === 'campaign') this.campApp().renderHub($('camp-hub'));
     if (tab === 'modes') this.renderModes();
     if (tab === 'rating') {
       if (!storage.profile().nick) this.askNick();
@@ -302,10 +453,20 @@ export class App {
     });
     $('nick-btn').addEventListener('click', () => this.setTab('profile'));
     $('replay-tutorial').addEventListener('click', () => this.startGame({ mode: 'campaign', def: LEVELS[0] }));
+    // Отладка/скриншоты: ?debug&level=e1-2 — сразу открыть уровень.
+    const want = this.debug ? new URLSearchParams(location.search).get('level') : null;
+    const wantDef = want ? LEVELS.find((l) => l.id === want) : undefined;
+    if (wantDef) window.setTimeout(() => this.startGame({ mode: 'campaign', def: wantDef }), 400);
+    if (this.debug && /[?&]evo/.test(location.search) && features.evoEndless) window.setTimeout(() => this.openEvo(), 400);
+    const campAt = this.debug ? new URLSearchParams(location.search).get('camp') : null;
+    if (campAt) window.setTimeout(() => this.campApp().play(Number(campAt) || undefined, new URLSearchParams(location.search).has('alt') ? 'alt' : 'camp'), 400);
+    // Бесконечный режим «Эволюция» убран из меню (код за флагом features.evoEndless).
+    const evoTab = document.querySelector<HTMLElement>('#tabbar [data-tab="evo"]');
+    if (evoTab && !features.evoEndless) evoTab.style.display = 'none';
   }
 
   private refreshHome(): void {
-    $('star-total').textContent = String(totalStars());
+    $('star-total').textContent = String(campStars());
     const nick = storage.profile().nick || 'Игрок';
     $('nick-label').textContent = nick;
     $('avatar').textContent = nick.slice(0, 1).toUpperCase();
@@ -398,6 +559,33 @@ export class App {
 
   private drawSkinPreview(cv: HTMLCanvasElement, s: Skin): void {
     const ctx = cv.getContext('2d')!;
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    if (s.shape === 'catfish') {
+      const locked = s.body === '#1E242C';
+      const c = 32;
+      const pts = [
+        { x: 118, y: 31 },
+        { x: 88, y: 34 },
+        { x: 56, y: 26 },
+        { x: 24, y: 33 },
+      ];
+      drawCreature({
+        ctx,
+        variant: s.variant ?? 'catboss',
+        chunks: [pts],
+        hx: pts[0].x,
+        hy: pts[0].y,
+        headAng: -0.06,
+        c,
+        emotion: 'normal',
+        now: 0,
+        reduceMotion: true,
+        blink: false,
+        silhouette: locked,
+        staticWave: true,
+      });
+      return;
+    }
     ctx.lineCap = 'round';
     ctx.strokeStyle = s.body;
     ctx.lineWidth = 22;
@@ -438,8 +626,8 @@ export class App {
     const W = map.clientWidth || Math.min(520, window.innerWidth);
     // Цельная карта: миры — сплошные полосы во всю ширину, соседние перетекают друг в друга,
     // а уровни стоят на одной змеящейся дороге.
-    const stepY = W < 400 ? 86 : 94;
-    const head = 92;
+    const stepY = W < 400 ? 86 : 92;
+    const head = 108;
     const blend = 120;
     const cur = continueLevel().id;
     const nodes: MapNode[] = [];
@@ -451,16 +639,16 @@ export class App {
       const levels = levelsOfWorld(w);
       // Эпоха без уровней — закрытый силуэт с призом (16.7).
       const teaser = w >= PLAYABLE_EPOCHS;
-      const h = teaser ? 300 : head + levels.length * stepY + 40;
+      if (!teaser && !levels.length) continue;
+      const h = teaser ? 300 : head + levels.length * stepY + 130;
       const pal = this.mapPal(w);
       const art = this.mapArt(w);
       const open = !teaser && worldOpen(w);
-      const title = `<span class="isl-icon" style="color:${pal.light};text-shadow:0 0 12px ${pal.light}">${WORLDS[w].icon}</span> ${w === 0 ? 'Обучение' : `${w}. ${WORLDS[w].name}`}`;
+      const title = `<span class="ws-name">${w === 0 ? 'Обучение' : WORLDS[w].name}</span>`;
       const prize = teaser ? EPOCH_SKINS.find((k) => k.epoch === w && k.source === 'epoch') : undefined;
-      const prizeHtml = prize ? `<div class="epoch-prize">Приз: скин «${prize.name}»</div>` : '';
       const badge = teaser
-        ? `<div class="island-lock">🔒 после 12 ★ в эпохе «${WORLDS[w - 1].name}»</div>${prizeHtml}`
-        : !open ? `<div class="island-lock">🔒 ещё ${starsNeeded(w)} ★</div>` : w > 0 ? `<div class="island-stars">★ ${worldStars(w)} / 18</div>` : '';
+        ? `<div class="ws-meta ws-locked"><span class="ws-star">★</span> 12${prize ? `<span class="ws-sep">·</span><span>Приз: «${prize.name}»</span>` : ''}</div>`
+        : !open ? `<div class="ws-meta ws-locked">Нужно ещё ${starsNeeded(w)} <span class="ws-star">★</span></div>` : w > 0 ? `<div class="ws-meta"><span class="ws-star">★</span> ${worldStars(w)} / ${levels.length * 3}</div>` : '';
       // Плавная змейка дороги: синус по номеру узла через всю карту.
       const prevNode = nodes[nodes.length - 1];
       levels.forEach((def) => {
@@ -473,9 +661,21 @@ export class App {
       // Полоса выходит за свои границы на blend и затухает — так миры смешиваются.
       const top = y - (w ? blend / 2 : 0);
       const bh = h + (w ? blend / 2 : 0) + (w < last ? blend / 2 : 0);
-      const bg = w <= 1 ? 'radial-gradient(70% 40% at 50% 0%, rgba(143,201,255,.22), transparent 70%), linear-gradient(180deg, #0B2B45, #07203A 55%, #04121F)' : WORLD_BG[art];
-      html += `<div class="island isl-w${art}${open ? '' : ' locked'}${teaser ? ' teaser' : ''}" style="top:${top}px;height:${bh}px;--glow:${pal.light};--fade-top:${w ? blend : 0}px;--fade-bottom:${w < last ? blend : 0}px;background:${bg}">${this.islandDeco(art, W, bh)}${this.placeArt(art, W, top, bh, w ? blend : 0, w < last ? blend : 0, head, road)}</div>`;
-      html += `<div class="world-sign" style="top:${y + 18}px;color:${pal.light}">${title}<small>${WORLDS[w].mechanic} · ${WORLDS[w].light}</small>${badge}</div>`;
+      const bg = w === 0
+        ? 'radial-gradient(85% 65% at 50% 0%, rgba(160, 228, 246, 0.34), rgba(68, 158, 192, 0.14) 52%, transparent 82%), linear-gradient(180deg, #1E5E7C 0%, #154B68 62%, #0E3852 100%)'
+        : w === 1
+          ? 'radial-gradient(96% 24% at 50% 0%, rgba(136, 214, 236, 0.30), rgba(46, 128, 162, 0.15) 48%, transparent 80%), radial-gradient(88% 22% at 50% 24%, rgba(52, 132, 166, 0.14), transparent 74%), linear-gradient(180deg, #17506D 0%, #113D58 20%, #0C2F47 42%, #092438 66%, #071C2E 85%, #051624 100%)'
+          : w === 2
+            ? 'linear-gradient(180deg, #051624 0%, #121721 26%, #281917 55%, #1A0F0C 82%, #0E0807 100%)'
+            : WORLD_BG[art];
+      const scene = w <= 1
+        ? this.oceanMapScene(w === 0)
+        : w === 2
+          ? `<div class="isl-deco isl-map-teaser">${dinoTeaserScene()}</div>`
+          : `${this.islandDeco(art, W, bh)}${this.placeArt(art, W, top, bh, w ? blend : 0, w < last ? blend : 0, head, road)}`;
+      const cls = `island isl-w${art}${w <= 1 ? ' isl-map-ocean' : ''}${w === 0 ? ' isl-map-surface' : ''}${open ? '' : ' locked'}${teaser ? ' teaser' : ''}`;
+      html += `<div class="${cls}" style="top:${top}px;height:${bh}px;--glow:${pal.light};--fade-top:${w ? blend : 0}px;--fade-bottom:${w < last ? blend : 0}px;background:${bg}">${scene}</div>`;
+      html += `<div class="world-sign${teaser ? ' teaser' : ''}" style="top:${y + 20}px;color:${pal.light}">${title}${badge}</div>`;
       y += h;
     }
     // Закрытая эпоха — последняя остановка на карте: силуэт и скин-приз.
@@ -613,14 +813,41 @@ export class App {
       case 3: // Лес: земляная тропинка с камешками
         return p('rgba(40,26,12,.55)', 26) + p('#6e4a28', 18) + p('#8a6038', 10, 'opacity=".7"') + p('#c2a07a', 4, 'stroke-dasharray="1 15"');
       case 4: // Подводный: песчаная дорожка
-        return p('rgba(220,200,140,.35)', 24) + p('#d8c38a', 14, 'opacity=".75"') + p('#f2e6c2', 4, 'stroke-dasharray="0 11 0 17" opacity=".85" transform="translate(-3 1)"') + p('#fff7dc', 3, 'stroke-dasharray="0 23" opacity=".7" transform="translate(3 -1)"');
+        return p('rgba(216,195,138,.26)', 22) + p('#c9b27a', 13, 'opacity=".78"') + p('#efe2bc', 3.5, 'stroke-dasharray="0 11 0 17" opacity=".8"') + p('#fff7dc', 2.5, 'stroke-dasharray="0 23" opacity=".6"');
       case 5: // Космос: звёздный след
         return p('rgba(192,139,255,.22)', 22) + p('rgba(192,139,255,.5)', 6) + p('#ffffff', 4, 'stroke-dasharray="0 16" class="road-glow"');
-      case 6: // Лава: базальт со светящимися трещинами
-        return p('#1c0c08', 26) + p('#3a1a12', 18) + p('#ff6a3d', 2.5, 'stroke-dasharray="18 7 5 12 9 6" class="road-lava" transform="translate(-3 1)"') + p('#ffb347', 1.6, 'stroke-dasharray="6 15 12 9" class="road-lava" transform="translate(3 -2)"');
+      case 6: // Тизер эпохи 2: приглушённая береговая тропа, уходящая в дымку
+        return p('rgba(20,12,10,.55)', 22) + p('#453126', 13, 'opacity=".65"') + p('#7d5742', 3, 'stroke-dasharray="2 12" opacity=".55"');
       default: // Цифровой и обучение: светящаяся дорожка микросхемы
         return p('rgba(59,245,201,.16)', 18) + p('#3bf5c9', 3, 'class="road-glow"') + p('#3bf5c9', 8, 'stroke-dasharray="0 26" class="road-glow"');
     }
+  }
+
+  /** Сцена карты эпох 0–1 (Alto's Odyssey underwater): свет сверху, лучи, слои рифов в дымке, латимерия, морской снег. */
+  private oceanMapScene(surfaceOnly: boolean): string {
+    const seed = (k: number, a: number, b: number) => a + ((Math.sin(k * 9301 + 49297) + 1) / 2) * (b - a);
+    let html = '<div class="o-surface"></div>';
+    html += '<div class="o-rays"><i></i><i></i><i></i><i></i><i></i></div>';
+    if (surfaceOnly) {
+      html += oceanMapSurfaceBackdrop();
+    } else {
+      html += `<div class="om-ancient">${oceanCoelacanth()}</div>`;
+      html += oceanMapBackdrop();
+      html += '<div class="om-calm"></div>';
+    }
+    const snowCount = surfaceOnly ? 8 : 26;
+    for (let k = 0; k < snowCount; k++) {
+      const sz = seed(k + (surfaceOnly ? 11 : 41), 1.4, 2.6);
+      const left = ((k * 17.3 + seed(k + 51, 2, 13)) % 95) + 2.5;
+      const top = ((k * 13.9 + seed(k + 61, 3, 11)) % 90) + 4;
+      const dx = seed(k + 71, -12, 12);
+      const dy = seed(k + 81, 16, 38);
+      const op = seed(k + 91, 0.24, 0.54);
+      const dur = seed(k + 101, 10, 18);
+      const del = seed(k + 111, 0, 16);
+      html += `<b class="o-snow" style="left:${left.toFixed(1)}%;top:${top.toFixed(1)}%;width:${sz.toFixed(1)}px;height:${sz.toFixed(1)}px;--dx:${dx.toFixed(1)}px;--dy:${dy.toFixed(1)}px;opacity:${op.toFixed(2)};animation-duration:${dur.toFixed(1)}s;animation-delay:-${del.toFixed(1)}s"></b>`;
+    }
+    return `<div class="isl-deco">${html}</div>`;
   }
 
   /** Тематическая подложка острова: лёгкие CSS/SVG-элементы, без картинок. */
@@ -780,6 +1007,15 @@ export class App {
         start: () => this.startGame({ mode: 'daily', def: daily, dailyKey: key }),
       },
       {
+        id: 'alt', title: 'Альтернативный', lock: null,
+        desc: 'Уровни кампании по новым правилам: всегда есть безопасный путь, стены подсказывают угрозу, ягоды дают длину и события.',
+        best: `Уровень ${loadProgress('alt').current}`,
+        start: () => {
+          saveMode('alt');
+          this.campApp().play(undefined, 'alt');
+        },
+      },
+      {
         id: 'marathon', title: 'Марафон', lock: null, desc: 'Поле за полем, скорость растёт каждые 30 секунд.',
         best: this.bestText('marathon'), start: () => this.startGame({ mode: 'marathon' }),
       },
@@ -795,6 +1031,10 @@ export class App {
         id: 'zen', title: 'Дзен', lock: null, desc: 'Без кубика, медленная змейка — учимся читать цифры на ходу.',
         extra: `<div class="seg opts" id="zen-size">${[10, 14, 18].map((s) => `<button data-size="${s}" class="${s === this.zenSize ? 'on' : ''}">${s}×${s}</button>`).join('')}</div>`,
         start: () => this.startGame({ mode: 'zen' }),
+      },
+      {
+        id: 'proto', title: 'Прототипы', lock: null, desc: 'Три варианта базовой механики на одних и тех же 5 микроуровнях: «Упор», «Горячо-холодно» и текущее ядро.',
+        start: () => this.openProto(),
       },
       {
         id: 'endless', title: 'Бесконечная кампания', lock: modeLock('endless'), desc: 'Процедурные карты со всем рельефом, сложность растёт без конца.',
@@ -931,6 +1171,7 @@ export class App {
 
   private applySettings(): void {
     sound.enabled = this.settings.sound;
+    haptic.enabled = this.settings.sound;
     sound.volume = this.settings.volume;
     sound.applyVolume();
     this.input.scheme = this.settings.controls;
@@ -979,7 +1220,12 @@ export class App {
     const chosen = skinOpen(skinById(this.settings.skin).world) ? this.settings.skin : 'digital';
     // Скин эпохи (16.6): по умолчанию змейка сама надевает скин текущей эпохи; выбранный игроком — закрепляется.
     const skinId = ocean || this.isEpochSkin(this.settings.skin) ? this.epochSkinFor() : campaignSkin ? SKINS[Math.max(1, spec.def?.world ?? 1)].id : chosen;
-    const pal = ocean ? OCEAN_PALETTE : PALETTES[palIdx];
+    // Прототипы: голая механика — без тьмы мира, всё поле видно.
+    const pal = ocean ? OCEAN_PALETTE : spec.proto ? { ...PALETTES[0], darkness: 0 } : PALETTES[palIdx];
+    if (!spec.proto) this.protoRun = null;
+    this.input.mode = spec.proto ? 'swipe' : this.settings.touchMode;
+    $('screen-game').classList.toggle('proto', !!spec.proto);
+    this.setText('proto-goal', '');
     this.renderer.setTheme(pal, skinById(skinId));
     this.setBackgroundFx(ocean ? 7 : world);
     $('screen-game').style.background = pal.bg;
@@ -991,8 +1237,13 @@ export class App {
     this.show('game');
     this.renderFacesLegend();
     this.tut = null;
+    this.renderer.ocean.resetTeach();
+    this.renderer.ocean.teachGhost = !!spec.def?.mercy;
+    this.lastProgressAt = performance.now();
     this.introSlowUntil = 0;
     this.renderer.ocean.tut = ocean ? newTutView() : null;
+    // Обучалки: Teach ставит свой вид (облачка) — после общего, чтобы его не затёрли.
+    this.teach = spec.def?.mercy && this.game ? new Teach(this.game, this.renderer) : null;
     this.renderer.ocean.help = false;
     this.renderer.ocean.scaredCell = -1;
     this.renderer.emotion = 'normal';
@@ -1026,8 +1277,10 @@ export class App {
     const btns = $('level-btns');
     btns.innerHTML = '<button class="btn btn-primary" data-act="next1">Дальше</button><button class="btn" data-act="again">Ещё раз</button>';
     btns.querySelector('[data-act="next1"]')!.addEventListener('click', () => {
-      const first = LEVELS.find((l) => l.world === 1);
-      if (first) this.startGame({ mode: 'campaign', def: first });
+      // После обучения — сразу уровень 1 кампании «Эволюция по уровням».
+      this.game = null;
+      this.hideOverlays();
+      this.campApp().play(1, 'camp');
     });
     btns.querySelector('[data-act="again"]')!.addEventListener('click', () => this.restart());
     $('level-overlay').classList.add('show');
@@ -1044,16 +1297,90 @@ export class App {
     if (this.settings.unlockAll && s.epoch === 1) return true;
     if (s.epoch !== 1) return false;
     if (s.source === 'epoch') return true;
-    if (s.source === 'stars') return worldStars(1) >= 18;
+    if (s.source === 'stars') return worldStars(1) >= levelsOfWorld(1).length * 3;
     if (s.source === 'challenge') return storage.stats().bubbles >= 20;
+    if (s.source === 'levels2') return passed('e1-2');
+    if (s.source === 'stars6') return worldStars(1) >= 6;
+    if (s.source === 'stars12') return worldStars(1) >= 12;
+    if (s.source === 'pass') return worldPassed(1);
     return false;
+  }
+
+  /** Обучалки: если 8 с нет прогресса (ничего не раскопано), ближайшая фуга мигает сквозь плиту. */
+  private lastProgressAt = 0;
+  private stuckHint(now: number): void {
+    const g = this.game;
+    if (!g?.def?.mercy || g.state !== 'playing') {
+      this.lastProgressAt = Math.max(this.lastProgressAt, now - 4000);
+      return;
+    }
+    if (now - this.lastProgressAt < 8000) return;
+    this.lastProgressAt = now;
+    const b = g.board;
+    let best = -1;
+    let bd = 1e9;
+    for (let i = 0; i < b.cells.length; i++) {
+      if (!b.cells[i].mine || b.cells[i].open) continue;
+      const d = chebyshev(b, i, g.headIndex);
+      if (d < bd) {
+        bd = d;
+        best = i;
+      }
+    }
+    // Подсказка только рядом: фуга мигает, когда игрок подошёл (≤ 2 клеток), а не через всё поле.
+    if (best >= 0 && bd <= 2) {
+      if (this.teach) this.teach.showFugu(best, now, 'Опасность!');
+      else this.renderer.ocean.hint(best, now);
+    }
+  }
+
+  /** Скины эпохи, открытые с прошлого показа: плашка «Новый скин» на экране итога с кнопкой «Надеть». */
+  private announceNewSkins(): void {
+    const key = 'snake-sweeper:skinsSeen';
+    let seen: string[] | null = null;
+    try {
+      seen = JSON.parse(localStorage.getItem(key) ?? 'null');
+    } catch {
+      /* без хранилища — без плашки */
+    }
+    const open = EPOCH_SKINS.filter((s) => s.epoch === 1 && this.epochSkinOpen(s.id)).map((s) => s.id);
+    // Первый запуск: стартовые скины уже «видены», плашка — только для заработанных позже.
+    const fresh = seen ? open.filter((id) => !seen!.includes(id)) : [];
+    try {
+      localStorage.setItem(key, JSON.stringify(open));
+    } catch {
+      /* ignore */
+    }
+    document.getElementById('new-skin')?.remove();
+    if (!fresh.length || this.settings.unlockAll) return;
+    const s = skinById(fresh[0]);
+    const box = document.createElement('div');
+    box.id = 'new-skin';
+    box.className = 'new-skin';
+    const cv = document.createElement('canvas');
+    cv.width = 160;
+    cv.height = 60;
+    this.drawSkinPreview(cv, s);
+    const txt = document.createElement('span');
+    txt.innerHTML = `Новый скин<b>${s.name}</b>`;
+    const btn = document.createElement('button');
+    btn.className = "btn ghost";
+    btn.textContent = 'Надеть';
+    btn.addEventListener('click', () => {
+      this.settings.skin = s.id;
+      storage.saveSettings(this.settings);
+      btn.textContent = 'Надет';
+      btn.disabled = true;
+    });
+    box.append(cv, txt, btn);
+    $('level-stats').before(box);
   }
 
   /** Скин для игры: выбранный (если открыт) или скин текущей эпохи. */
   private epochSkinFor(): string {
     const id = this.settings.skin;
     if (id !== 'auto' && this.epochSkinOpen(id)) return id;
-    return 'tadpole';
+    return 'noodle';
   }
 
   /**
@@ -1075,8 +1402,7 @@ export class App {
     } catch {
       /* не критично */
     }
-    const o = g.ocean;
-    const cell = face === 'eel' && o.eel.length ? o.eel[Math.floor(o.eel.length / 2)] : face === 'puff' && o.puff.length ? o.puff[0] : face === 'tentacle' && o.tentacle.length ? o.tentacle[Math.floor(o.tentacle.length / 2)] : g.headIndex;
+    const cell = this.eventTargetCell(g, face);
     const info = EVENT_INFO[face];
     this.introSlowUntil = now + config.ocean.introMs;
     this.renderer.ocean.spot(cell, now);
@@ -1084,20 +1410,25 @@ export class App {
     if (view) view.captions.push({ cell, text: INTRO_TEXT[face] ?? info.name, color: info.kind === 'debuff' ? LANG.danger : LANG.safe, t0: now, until: now + 2600 });
   }
 
-  /** Фон эпохи «Первичный океан» (16.4): лучи сверху, плоские силуэты скал, кораллов и водорослей, изредка древняя рыба. */
+  /** Фон эпохи «Первичный океан» (Alto's Odyssey underwater): свечение поверхности, лучи, 5 слоёв рифов в дымке, латимерия, морской снег. */
   private oceanFx(): string {
     const rnd = (a: number, b: number) => a + Math.random() * (b - a);
-    let html = '<div class="o-rays"><i></i><i></i><i></i><i></i></div>';
-    html += '<svg class="o-layer o-far" viewBox="0 0 400 120" preserveAspectRatio="none"><path d="M0 120 L0 70 Q40 40 80 62 T160 50 Q200 30 240 58 T330 44 Q370 36 400 60 L400 120Z"/></svg>';
-    html += '<svg class="o-layer o-near" viewBox="0 0 400 90" preserveAspectRatio="none"><path d="M0 90 L0 60 Q20 40 40 58 L60 30 L70 58 Q100 46 120 64 L150 40 L160 66 Q210 50 240 70 L270 36 L282 70 Q320 52 350 66 L380 44 L392 70 L400 66 L400 90Z"/></svg>';
-    for (let k = 0; k < 12; k++) {
-      const h = rnd(60, 150);
-      let inner = '';
-      for (let q = 4; q >= 0; q--) inner = `<span style="height:${h / 5}px;animation-delay:-${(q * 0.35 + rnd(0, 0.3)).toFixed(2)}s">${inner}</span>`;
-      html += `<div class="weed" style="left:${rnd(-2, 98)}%;--w:${rnd(5, 9)}px;--c:${Math.random() < 0.5 ? '#123d3a' : '#1b3d52'};animation-duration:${rnd(4, 7)}s">${inner}</div>`;
+    let html = '<div class="o-surface"></div>';
+    html += '<div class="o-rays"><i></i><i></i><i></i><i></i><i></i></div>';
+    html += oceanFarRidge();
+    html += '<div class="o-haze o-haze-far"></div>';
+    html += `<div class="o-ancient">${oceanCoelacanth()}</div>`;
+    html += oceanMidSpire();
+    html += '<div class="o-haze o-haze-mid"></div>';
+    html += oceanCoralRidge();
+    html += oceanReefShelf();
+    html += '<div class="o-field-calm"></div>';
+    html += oceanSideReef('left') + oceanSideReef('right') + oceanBottomReef();
+    // Редкий морской снег: тихо дрейфует в толще воды.
+    for (let k = 0; k < 20; k++) {
+      const sz = rnd(1.4, 2.6);
+      html += `<b class="o-snow" style="left:${rnd(2, 98).toFixed(1)}%;top:${rnd(4, 92).toFixed(1)}%;width:${sz.toFixed(1)}px;height:${sz.toFixed(1)}px;--dx:${rnd(-14, 14).toFixed(1)}px;--dy:${rnd(18, 42).toFixed(1)}px;opacity:${rnd(0.24, 0.52).toFixed(2)};animation-duration:${rnd(10, 18).toFixed(1)}s;animation-delay:-${rnd(0, 16).toFixed(1)}s"></b>`;
     }
-    for (let k = 0; k < 18; k++) html += `<b class="o-plank" style="left:${rnd(0, 100)}%;top:${rnd(5, 90)}%;animation-duration:${rnd(6, 12)}s;animation-delay:-${rnd(0, 12)}s"></b>`;
-    html += '<div class="o-ancient"><svg viewBox="0 0 200 70"><path d="M10 35 Q60 0 130 22 Q160 30 175 35 Q160 40 130 48 Q60 70 10 35Z"/><path d="M175 35 L198 18 L192 35 L198 52Z"/></svg></div>';
     return html;
   }
 
@@ -1108,8 +1439,9 @@ export class App {
     box.className = 'bg-fx';
     if (world === 7) {
       box.classList.add('ocean');
-      box.style.background = 'linear-gradient(180deg, #0B2B45 0%, #07203A 45%, #04121F 100%)';
-      box.innerHTML = this.settings.reduceMotion ? '' : this.oceanFx();
+      box.style.background =
+        'radial-gradient(96% 36% at 50% 0%, rgba(136, 214, 236, 0.38), rgba(46, 128, 162, 0.20) 48%, transparent 80%), radial-gradient(88% 28% at 50% 22%, rgba(52, 132, 166, 0.16), transparent 74%), linear-gradient(180deg, #1E5E7C 0%, #144662 18%, #0D334B 38%, #0A253A 60%, #082033 82%, #051624 100%)';
+      box.innerHTML = this.oceanFx();
       return;
     }
     box.style.background = WORLD_BG[world] ?? WORLD_BG[1];
@@ -1190,11 +1522,23 @@ export class App {
 
   private restart(): void {
     if (!this.spec) return;
+    if (this.spec.proto && this.protoRun) return this.startProto(this.spec.proto.variant, this.spec.proto.level, false);
     this.startGame(this.spec);
   }
 
   private toMenu(): void {
     window.clearTimeout(this.pendingTimer);
+    if (this.protoRun) {
+      this.hideCube();
+      this.hideRare();
+      this.game = null;
+      this.hideOverlays();
+      $('level-net').innerHTML = '';
+      $('screen-game').classList.remove('proto');
+      this.applySettings();
+      this.openProto();
+      return;
+    }
     this.hideCube();
     this.hideRare();
     this.game = null;
@@ -1253,8 +1597,8 @@ export class App {
       this.onStarted();
       return;
     }
-    // Цель уровня — прямо в отсчёте, чтобы не было сюрпризов вроде «прошёл, обезвредив 2 мины».
-    const goal = g.def && g.mode === 'campaign' && g.def.world !== 0 ? `🎯 ${goalText(g.def.goal)}\n` : '';
+    // Цель уровня — компактная строка под полем, не перекрывающая клетки.
+    const goal = g.def && g.mode === 'campaign' && g.def.world !== 0 ? `🎯 ${goalText(g.def.goal)} · ` : '';
     this.setText('ready-hint', `${goal}Старт через ${Math.ceil(left / 1000)}…`);
   }
 
@@ -1268,7 +1612,7 @@ export class App {
     this.renderer.reset(g.board.size, performance.now(), g, intro && !this.settings.reduceMotion);
     $('ready-hint').classList.toggle('hidden', g.state !== 'ready');
     delete this.hudCache['ready-hint'];
-    this.autoStartAt = g.state === 'ready' && !g.def?.bounce ? performance.now() + config.anim.boardIntroMs + 2000 : 0;
+    this.autoStartAt = g.state === 'ready' && !g.def?.bounce && !g.def?.mercy && !g.def?.proto ? performance.now() + config.anim.boardIntroMs + 2000 : 0;
     if (g.def?.bounce) $('ready-hint').classList.add('hidden');
     this.lastFace = null;
     this.shownFaceNum = 0;
@@ -1276,12 +1620,26 @@ export class App {
     this.hideRare();
     this.lastInputAt = performance.now();
     this.hintCell = -1;
-    const lbl = g.mode === 'marathon' || g.mode === 'hunt' ? 'Поле' : g.mode === 'zen' ? 'Дзен' : g.def ? (g.def.world === 0 ? 'Урок' : `Мир ${g.def.world}`) : 'Уровень';
+    this.goalIconKey = '';
+    this.minesDotsKey = -1;
+    this.safeBoard = null;
+    const lbl =
+      g.mode === 'marathon' || g.mode === 'hunt'
+        ? 'Поле'
+        : g.mode === 'zen'
+          ? 'Дзен'
+          : g.def?.proto
+            ? `Прототип ${g.def.proto}`
+            : g.def
+            ? g.def.world === 0
+              ? 'Обучение'
+              : (WORLDS[g.def.world]?.name ?? `Мир ${g.def.world}`)
+            : 'Уровень';
     $('hud-level-label').textContent = lbl;
     $('hud-dice').classList.toggle('off', !g.dice);
     $('dice-zone').classList.toggle('disabled', !g.dice);
     // Полоса обучения вместо всплывающей подсказки: номер урока, прогресс и что делать.
-    const tutDef = g.def?.world === 0 ? g.def : undefined;
+    const tutDef = g.def?.world === 0 && !g.def.proto ? g.def : undefined;
     $('tut-bar').classList.toggle('on', !!tutDef);
     $('tut-bar').classList.toggle('skip-only', !!tutDef?.bounce);
     $('tut-goal').classList.toggle('on', !!tutDef?.bounce);
@@ -1323,12 +1681,20 @@ export class App {
   private layout(): void {
     if (!this.game) return;
     const wrap = $('field-wrap');
-    const pad = window.innerWidth <= 600 ? 12 : 24;
-    const w = wrap.clientWidth - pad;
-    const h = wrap.clientHeight - pad;
-    const cap = 0.9 * Math.min(window.innerWidth, window.innerHeight);
+    const hint = $('ready-hint');
+    const hintH = hint.offsetHeight ? hint.offsetHeight + 6 : 0;
+    const padX = window.innerWidth <= 600 ? 16 : 24;
+    const padY = (window.innerWidth <= 600 ? 10 : 16) + hintH;
+    const w = wrap.clientWidth - padX;
+    const h = wrap.clientHeight - padY;
+    const cap = 0.935 * Math.min(window.innerWidth, window.innerHeight);
     const size = Math.max(120, Math.min(w, h, cap));
     this.renderer.resize(size, this.game.board.size);
+    const scr = $('screen-game').getBoundingClientRect();
+    const box = $('field-box').getBoundingClientRect();
+    if (scr.height > 0 && box.height > 0) {
+      $('screen-game').style.setProperty('--field-top', `${Math.max(80, Math.round(box.top - scr.top))}px`);
+    }
   }
 
   private frame(now: number): void {
@@ -1337,16 +1703,19 @@ export class App {
     const g = this.game;
     if (this.screen === 'home') this.updateMapSnake(dt);
     if (g && this.screen === 'game') {
-      const k = this.tut ? this.tut.speed(now) : now < this.introSlowUntil ? 1 / config.ocean.introSlow : 1;
+      const k = this.tut ? this.tut.speed(now) : this.teach && this.teach.speed(now) === 0 ? 0 : now < this.introSlowUntil ? 1 / config.ocean.introSlow : 1;
       g.update(dt * k);
       sound.rate = g.slowOn ? 0.6 : 1;
       const events = g.drainEvents();
       if (events.length) {
         this.renderer.handle(events, now, g, this.settings);
         this.tut?.onEvents(events, now);
+        this.teach?.onEvents(events, now);
         this.onEvents(this.tut ? events.filter((e) => !this.tut!.consumes(e)) : events, now);
       }
+      this.teach?.frame(now);
       this.tut?.frame(now);
+      this.stuckHint(now);
       if (!this.tut && g.def?.ocean) {
         // Помощь (16.3): 1-1 и 1-2 — всегда, 1-3 — если 4 с не открыта новая клетка, дальше — по настройке.
         const h = g.def.help ?? 'off';
@@ -1395,6 +1764,7 @@ export class App {
     let cascade = 0;
     let headOpen = false;
     for (const e of events) {
+      if ((e.type === 'cellOpened' && e.by === 'head') || e.type === 'areaDefused') this.lastProgressAt = now;
       switch (e.type) {
         case 'cellOpened':
           if (e.by === 'head') headOpen = true;
@@ -1403,15 +1773,18 @@ export class App {
         case 'areaDefused':
           if (e.mines.length) {
             sound.defuse();
+            haptic.notify('success');
             this.toast(e.mines.length > 1 ? `Скопление ×${e.mines.length}! +${fmtNum(e.points)}` : `Обезврежено! +${fmtNum(e.points)}`);
             storage.bumpStats((s) => (s.mines += e.mines.length));
           } else sound.emptyDefuse();
           break;
         case 'grow':
           sound.grow();
+          haptic.impact('light');
           break;
         case 'mercy':
           sound.mercy();
+          haptic.impact('medium');
           this.toast('Осторожно!', 'debuff');
           break;
         case 'combo':
@@ -1428,6 +1801,7 @@ export class App {
           if (g.def?.ocean) {
             // Океан: никаких карточек и кубиков поверх поля — только кубик внизу.
             sound.dice();
+            haptic.impact('light');
             break;
           }
           if (e.rare) {
@@ -1435,6 +1809,7 @@ export class App {
             this.showRare(g.dice!.face!);
           } else {
             sound.dice();
+            haptic.impact('light');
             this.shownFaceNum = this.faceNumber(g.dice!.face!);
             this.startCubeRoll();
           }
@@ -1451,7 +1826,8 @@ export class App {
           this.shownFaceNum = this.faceNumber(e.face);
           sound.face(info.kind === 'none' ? null : info.kind === 'buff');
           if (g.def?.ocean) {
-            this.flyIcon(info.icon ?? '•', info.kind === 'debuff' ? LANG.danger : LANG.safe);
+            const debuff = info.kind === 'debuff';
+            this.flyIcon(info.icon ?? '•', debuff ? LANG.danger : LANG.safe, this.eventTargetCell(g, e.face), debuff ? 'debuff' : 'buff');
             break;
           }
           if (e.face === 'quake') sound.quake();
@@ -1466,6 +1842,7 @@ export class App {
           break;
         case 'meteorStrike':
           sound.meteorBoom();
+          haptic.impact('heavy');
           if (e.lost > 0) this.toast(`−${e.lost} сегм.  ${config.score.meteorSegment * e.lost}`, 'small');
           break;
         case 'quake':
@@ -1490,6 +1867,7 @@ export class App {
           break;
         case 'starStrike':
           sound.star();
+          haptic.notify('success');
           this.toast(`Звезда! +${fmtNum(Math.floor((e.cells.length * config.score.starCell + e.mines * config.score.starMine) * g.modeCfg.scoreMult))}`, 'buff');
           break;
         case 'eclipse':
@@ -1504,6 +1882,7 @@ export class App {
           break;
         case 'shieldUsed':
           sound.shieldBreak();
+          haptic.impact('heavy');
           this.toast('Щит спас!', 'buff');
           break;
         case 'waypoint':
@@ -1521,6 +1900,7 @@ export class App {
           break;
         case 'enemyKilled':
           sound.kill();
+          haptic.impact('medium');
           this.toast(e.kind === 'bug' ? 'Жук съеден! +1 сегмент' : 'Минёр пойман!', 'buff');
           break;
         case 'minerCarry':
@@ -1528,8 +1908,23 @@ export class App {
           break;
         case 'death':
           sound.death();
+          haptic.notify('error');
           storage.bumpStats((s) => s.deaths++);
-          if (g.tutorial) {
+          if (this.protoRun && g.def?.proto) {
+            // Прототип: мгновенный рестарт уровня, после 3-й смерти — итог и опрос.
+            const pr = this.protoRun;
+            this.protoRecord(g, e.cause === 'mine' || e.cause === 'self' || e.cause === 'wall' ? e.cause : 'mine');
+            pr.deaths++;
+            this.pendingTimer = window.setTimeout(() => {
+              if (this.game !== g) return;
+              if (pr.deaths >= 3) this.showProtoSummary(false);
+              else {
+                g.restartLevel();
+                g.drainEvents();
+                this.onNewBoard(false);
+              }
+            }, config.anim.deathMs);
+          } else if (g.tutorial) {
             // Обучение: уровень мгновенно перезапускается.
             this.pendingTimer = window.setTimeout(() => {
               if (this.game !== g) return;
@@ -1543,11 +1938,46 @@ export class App {
           break;
         case 'levelComplete':
           sound.win();
+          haptic.notify('success');
+          if (this.protoRun && g.def?.proto) {
+            const pr = this.protoRun;
+            this.protoRecord(g, 'win');
+            pr.won = true;
+            markPassed(pr.variant, pr.level);
+            this.pendingTimer = window.setTimeout(() => this.showProtoSummary(true), config.anim.winRevealMs + 300);
+            break;
+          }
           this.pendingTimer = window.setTimeout(() => this.showLevelResult(), config.anim.winRevealMs + 300);
           break;
         case 'fieldCleared':
           sound.win();
+          haptic.notify('success');
           this.toast(`Поле ${e.field}`);
+          break;
+        case 'press':
+          sound.press();
+          haptic.impact('light');
+          break;
+        case 'sense':
+          sound.knock();
+          break;
+        case 'bump':
+          // Обучение на практике: остановка + мигание, игра ждёт свайпа.
+          this.renderer.blinkUntil = now + 900;
+          // Экран сам говорит «плохо»: красная вспышка по краям поля.
+          {
+            const fb = $('field-box');
+            fb.classList.remove('hit');
+            void fb.offsetWidth;
+            fb.classList.add('hit');
+          }
+          this.renderer.setEmotion('hurt', now, 900);
+          if (!this.settings.reduceMotion) this.renderer.shakeFor(now, 200, 5);
+          if (e.cause === 'mine') {
+            sound.fuguBump();
+            haptic.impact('heavy');
+          }
+          else sound.rollback();
           break;
         case 'eventIntro':
           this.introduceEvent(e.face, now);
@@ -1569,6 +1999,7 @@ export class App {
           break;
         case 'puffUp':
           sound.fuguBump();
+          haptic.impact('heavy');
           break;
         case 'tentacleStrike':
           sound.slurp();
@@ -1581,7 +2012,10 @@ export class App {
       }
     }
     if (headOpen) sound.open();
-    if (cascade >= 3) sound.cascade(cascade);
+    if (cascade >= 3) {
+      sound.cascade(cascade);
+      haptic.impact('light');
+    }
   }
 
   private bumpCombo(): void {
@@ -1753,20 +2187,39 @@ export class App {
     $(id).textContent = v;
   }
 
-  private goalProgress(g: Game): string {
-    // Обучение 16.8: текст только в строке цели под полем.
-    if (g.def?.bounce) return '';
+  private goalIconKey = '';
+  private minesDotsKey = -1;
+  private safeBoard: unknown = null;
+  private safeTotal = 0;
+
+  private static GOAL_SVG: Record<string, string> = {
+    clear: '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/></svg>',
+    defuse: '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="5.5" stroke-dasharray="2.5 1.8"/><circle cx="8" cy="8" r="2.2" fill="currentColor" stroke="none"/></svg>',
+    exit: '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 13.5V6.5a4 4 0 0 1 8 0v7"/><circle cx="10" cy="9" r="0.9" fill="currentColor" stroke="none"/></svg>',
+    survive: '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8.5" r="5"/><path d="M8 5.8V8.5l2 1.2M6.2 2h3.6"/></svg>',
+    waypoints: '<svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor"><path d="M8 1.5 9.6 6.4 14.5 8 9.6 9.6 8 14.5 6.4 9.6 1.5 8 6.4 6.4Z"/></svg>',
+  };
+
+  private goalProgress(g: Game): { icon: string; text: string } {
+    if (g.def?.bounce) return { icon: '', text: '' };
     switch (g.goal.type) {
       case 'defuse':
-        return `${g.def?.ocean ? "🐡" : "💣"} ${Math.min(g.defusedThisLevel, g.goal.count ?? 0)} / ${g.goal.count}`;
+        return { icon: 'defuse', text: `${Math.min(g.defusedThisLevel, g.goal.count ?? 0)}/${g.goal.count}` };
       case 'exit':
-        return '🚪 к выходу';
+        return { icon: 'exit', text: 'выход' };
       case 'survive':
-        return `⏱ ${fmtTime(g.surviveLeftMs + 999)}`;
+        return { icon: 'survive', text: fmtTime(g.surviveLeftMs + 999) };
       case 'waypoints':
-        return `✦ осталось ${g.waypoints.size}`;
-      default:
-        return g.mode === 'marathon' || g.mode === 'hunt' || g.mode === 'zen' ? '' : '🧹 расчистка';
+        return { icon: 'waypoints', text: `${g.waypoints.size}` };
+      default: {
+        if (g.mode === 'marathon' || g.mode === 'hunt' || g.mode === 'zen') return { icon: '', text: '' };
+        if (this.safeBoard !== g.board) {
+          this.safeBoard = g.board;
+          this.safeTotal = g.board.cells.reduce((n, c) => n + (!c.mine && !isSolid(c) ? 1 : 0), 0);
+        }
+        const left = closedSafeCount(g.board);
+        return { icon: 'clear', text: `${Math.max(0, this.safeTotal - left)}/${this.safeTotal}` };
+      }
     }
   }
 
@@ -1789,10 +2242,22 @@ export class App {
       $('slow-chip').classList.toggle('on', g.slowOn);
     }
     const lvl = g.mode === 'marathon' || g.mode === 'hunt' ? String(g.field) : g.mode === 'zen' ? `${g.board.size}²` : g.def ? (g.def.world === 0 ? `О${g.def.index}` : `${g.def.world}-${g.def.index}`) : String(g.level);
-    this.setText('hud-level', lvl);
+    this.setText('hud-level', g.def?.proto ? String(g.def.index) : lvl);
     this.setText('hud-mines', String(g.minesLeft));
+    const dotsCount = g.minesLeft > 0 && g.minesLeft <= 5 ? g.minesLeft : 0;
+    if (dotsCount !== this.minesDotsKey) {
+      this.minesDotsKey = dotsCount;
+      $('mines-dots').innerHTML = '<i></i>'.repeat(dotsCount);
+    }
     this.setText('hud-length', String(g.snake.length));
-    this.setText('goal-chip', this.goalProgress(g));
+    const gp = this.goalProgress(g);
+    if (gp.icon !== this.goalIconKey) {
+      this.goalIconKey = gp.icon;
+      $('goal-ic').innerHTML = App.GOAL_SVG[gp.icon] ?? '';
+      $('goal-chip').classList.toggle('empty', !gp.text);
+    }
+    this.setText('goal-txt', gp.text);
+    if (this.protoRun) this.setText('proto-goal', this.protoGoalText(g));
     this.setText('combo', `×${g.combo.toFixed(1)}`);
     const dice = g.dice;
     const ring = $('hud-dice');
@@ -1810,20 +2275,33 @@ export class App {
     this.updateDiceZone(g, now);
   }
 
-  /** Выпавший значок дугой летит от кубика к полю (16.5). */
-  private flyIcon(icon: string, color: string): void {
+  /** Место действия события океана (индекс клетки на поле). */
+  private eventTargetCell(g: Game, face: EventKind): number {
+    const o = g.ocean;
+    if (face === 'eel' && o.eel.length) return o.eel[Math.floor(o.eel.length / 2)];
+    if (face === 'puff' && o.puff.length) return o.puff[0];
+    if (face === 'tentacle' && o.tentacle.length) return o.tentacle[Math.floor(o.tentacle.length / 2)];
+    if (face === 'pilot' && o.pilot.length) return o.pilot[0];
+    return g.headIndex;
+  }
+
+  /** Выпавший значок дугой летит от кубика к месту действия (16.5). */
+  private flyIcon(icon: string, color: string, cell?: number, kind?: 'buff' | 'debuff'): void {
     const from = $('die').getBoundingClientRect();
     const to = $('field').getBoundingClientRect();
+    const S = this.game?.board.size ?? 10;
+    const tx = cell !== undefined && cell >= 0 ? to.left + ((cell % S) + 0.5) * (to.width / S) : to.left + to.width / 2;
+    const ty = cell !== undefined && cell >= 0 ? to.top + (Math.floor(cell / S) + 0.5) * (to.height / S) : to.top + to.height * 0.35;
     const el = document.createElement('div');
-    el.className = 'fly-icon';
+    el.className = 'fly-icon' + (kind ? ` ${kind}` : '');
     el.textContent = icon;
     el.style.color = color;
     el.style.left = `${from.left + from.width / 2}px`;
     el.style.top = `${from.top + from.height / 2}px`;
-    el.style.setProperty('--dx', `${to.left + to.width / 2 - (from.left + from.width / 2)}px`);
-    el.style.setProperty('--dy', `${to.top + to.height * 0.35 - (from.top + from.height / 2)}px`);
+    el.style.setProperty('--dx', `${tx - (from.left + from.width / 2)}px`);
+    el.style.setProperty('--dy', `${ty - (from.top + from.height / 2)}px`);
     document.body.appendChild(el);
-    window.setTimeout(() => el.remove(), 900);
+    window.setTimeout(() => el.remove(), 1050);
   }
 
   /**
@@ -1833,7 +2311,7 @@ export class App {
   private updateOceanDie(g: Game, now: number): void {
     const dice = g.dice!;
     const die = $('die');
-    const n = dice.setup.faces.length;
+    const n = Math.max(1, dice.setup.faces.length);
     const shape = ['mark', 'mark', 'coin', 'tri', 'tetra', 'tetra', 'cube'][Math.min(6, n)];
     let ic = die.querySelector<HTMLElement>('.odie-ic');
     if (!ic) {
@@ -1843,10 +2321,18 @@ export class App {
     }
     const spinning = dice.phase === 'rolling' || (dice.phase === 'idle' && g.state === 'playing' && dice.timer < 2000);
     let icon = '•';
+    let tone = '';
     if (spinning) icon = EVENT_INFO[dice.setup.faces[Math.floor(now / 160) % n]].icon ?? '•';
-    else if (dice.phase !== 'idle' && dice.face) icon = EVENT_INFO[dice.face].icon ?? '•';
-    else if (this.lastFace && now - this.faceShownAt < 2200) icon = EVENT_INFO[this.lastFace].icon ?? '•';
-    const cls = `die-big odie ${shape}${spinning ? ' spin' : ''}`;
+    else if (dice.phase !== 'idle' && dice.face) {
+      const info = EVENT_INFO[dice.face];
+      icon = info.icon ?? '•';
+      tone = info.kind === 'debuff' ? ' debuff' : info.kind === 'buff' ? ' buff' : '';
+    } else if (this.lastFace && now - this.faceShownAt < 2200) {
+      const info = EVENT_INFO[this.lastFace];
+      icon = info.icon ?? '•';
+      tone = info.kind === 'debuff' ? ' debuff' : info.kind === 'buff' ? ' buff' : '';
+    }
+    const cls = `die-big odie ${shape}${spinning ? ' spin' : ''}${tone}`;
     if (die.className !== cls) die.className = cls;
     if (ic.textContent !== icon) ic.textContent = icon;
   }
@@ -1861,10 +2347,16 @@ export class App {
       die.querySelector('.odie-ic')?.remove();
       this.pipsKey = '';
     }
+    const dz = $('dice-zone');
+    const setDzTone = (tone: string) => {
+      dz.classList.remove('idle', 'debuff', 'buff', 'shieldface');
+      if (tone) dz.classList.add(tone);
+    };
     if (!dice) {
       this.setText('dice-title', 'Кубик выключен');
       this.setText('dice-sub', g.tutorial ? 'Урок без событий' : 'Режим без событий');
       this.setText('dice-count', '');
+      setDzTone('');
       this.setPips(die, 6, 'idle');
       return;
     }
@@ -1872,6 +2364,7 @@ export class App {
       this.setText('dice-title', 'Кубик');
       this.setText('dice-sub', g.state === 'gameOver' ? 'Забег окончен' : 'Уровень пройден');
       this.setText('dice-count', '');
+      setDzTone('idle');
       this.highlightFace(null);
       this.setPips(die, this.shownFaceNum || 6, 'idle');
       return;
@@ -1885,6 +2378,7 @@ export class App {
       this.setText('dice-title', dice.rare ? 'Редкое событие!' : 'Бросок…');
       this.setText('dice-sub', '');
       this.setText('dice-count', '');
+      setDzTone('');
       this.highlightFace(null);
       return;
     }
@@ -1901,13 +2395,15 @@ export class App {
       else if (dice.phase === 'active') cnt = `${(dice.timer / 1000).toFixed(1)} с`;
       this.setText('dice-count', cnt);
       count.className = 'dice-count ' + (info.kind === 'debuff' ? 'debuff' : 'buff');
+      setDzTone(cls);
       this.highlightFace(this.shownFaceNum || null);
       this.setPips(die, this.shownFaceNum || 6, cls);
     } else {
       this.setText('dice-title', 'Кубик');
-      this.setText('dice-sub', g.state === 'ready' ? 'Таймер стартует с первым ходом' : 'Следующий бросок через');
+      this.setText('dice-sub', g.state === 'ready' ? 'Ждёт первого хода' : 'Следующий бросок');
       this.setText('dice-count', `${Math.ceil(dice.timer / 1000)} с`);
       count.className = 'dice-count';
+      setDzTone('idle');
       this.highlightFace(null);
       this.setPips(die, this.shownFaceNum || 6, 'idle');
     }
@@ -2007,6 +2503,7 @@ export class App {
       storage.saveLevel(def!.id, { stars: r.stars, score: r.levelScore, timeMs: r.timeMs });
       if (def!.id === LAST_TUTORIAL_ID) storage.saveProfile({ ...storage.profile(), tutorialSeen: true });
     }
+    this.announceNewSkins();
     $('level-title').textContent = g.mode === 'zen' ? 'Поле расчищено!' : def ? (def.world === 0 ? `Урок «${def.name}» пройден` : `${def.name} — пройдено`) : `Уровень ${r.level} пройден`;
     $('result-stars').innerHTML = campaign && def!.world > 0 ? r.stars.map((on) => `<span class="${on ? 'on' : ''}">★</span>`).join('') : '';
     $('level-stats').innerHTML = `

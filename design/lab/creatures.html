@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lab: Tadpole &amp; Fugu</title>
+    <style>
+      html, body { margin: 0; width: 420px; height: 900px; overflow: hidden; background: #04101C; font-family: 'Segoe UI', system-ui, sans-serif; color: #DDE8F4; }
+      #stage { position: relative; width: 420px; height: 900px; overflow: hidden; }
+      .lab-grid { position: relative; z-index: 2; padding: 14px 12px; display: flex; flex-direction: column; gap: 10px; }
+      .lab-title { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(200, 224, 245, 0.75); margin: 0; }
+      .lab-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .lab-card { background: rgba(5, 16, 28, 0.74); border: 1px solid rgba(143, 201, 255, 0.14); border-radius: 10px; padding: 6px 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+      .lab-card span { font-size: 11px; color: rgba(210, 228, 246, 0.8); }
+      canvas { display: block; border-radius: 6px; }
+    </style>
+  </head>
+  <body>
+    <div id="stage">
+      <div class="bg-fx ocean" id="bg-fx"></div>
+      <div class="lab-grid" id="lab"></div>
+    </div>
+    <script type="module" src="/design/lab/creatures.ts"></script>
+  </body>
+</html>

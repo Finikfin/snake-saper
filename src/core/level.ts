@@ -2,6 +2,8 @@ import { createBoard, idx, isSolid, setTerrain, type Board } from './board';
 import type { Rng } from './rng';
 import type { EventKind, Goal } from './types';
 
+export type ProtoVariant = 'A' | 'B' | 'C';
+
 /** Условие третьей звезды. */
 export type Special = 'allMines' | 'noMeteorLoss' | 'noShield' | 'noMercy' | 'combo';
 
@@ -27,6 +29,8 @@ export interface LevelDef {
   diceSec: number;
   /** Сид раскладки мин; проверяется командой npm run bake. */
   seed: number;
+  /** Пул проверенных сидов: каждая попытка берёт случайный (от сида забега), чтобы поле было разным. */
+  seeds?: number[];
   stars: { timeSec?: number; special: Special };
   /** Рельеф ASCII: . пол, # стена, t стена с факелом, ~ течение/лёд, ? туман, A/a B/b порталы, S старт, E выход, o точка, M мина. */
   layout: string[];
@@ -59,8 +63,18 @@ export interface LevelDef {
   help?: 'always' | 'idle' | 'off';
   /** Обучение 16.8: смерти нет — отскок назад и ожидание свайпа. */
   bounce?: boolean;
+  /** Обучение на практике: при ударе змейка останавливается, мигает и ждёт свайпа (вместо смерти). */
+  mercy?: boolean;
+  /** Первое появление каждого события на уровне — ослабленное (учим на практике). */
+  softEvents?: boolean;
   /** Обучение: огоньки-планктон появляются по одному, каждый даёт +1 сегмент. */
   seqWaypoints?: boolean;
+  /** Прототип ядра: A — упор у песка, B — горячо-холодно без цифр, C — текущее ядро. */
+  proto?: ProtoVariant;
+  /** Прототип A: голод — после 8 с в упоре хвост тает. */
+  protoHunger?: boolean;
+  /** Прототип B: голова-сенсор пульсирует рядом с миной. */
+  protoSense?: boolean;
 }
 
 /** Разобранная карта. */

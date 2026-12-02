@@ -6,3 +6,7 @@ server/data/
 bot/.msgs.json
 *.log
 .env
+design/logs/
+deploy/.pylib/
+deploy/upd.tgz
+deploy/

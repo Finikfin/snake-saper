@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lab: X-Ray Compare 2 (Green vs Ghost White)</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        width: 856px;
+        background: #04101C;
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        color: #DDE8F4;
+      }
+      #stage {
+        width: 856px;
+        padding: 14px 16px 18px;
+        background:
+          radial-gradient(90% 22% at 50% 0%, rgba(120, 175, 220, 0.16), transparent 72%),
+          linear-gradient(180deg, #092136 0%, #051423 32%, #04101B 100%);
+      }
+      .compare-cols {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .col {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .lab-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin: 0 0 2px;
+        padding-bottom: 4px;
+        border-bottom: 1px solid rgba(143, 201, 255, 0.16);
+      }
+      .lab-header h1 {
+        margin: 0;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        color: #EEF2FF;
+      }
+      .lab-header span {
+        font-size: 10.5px;
+        color: rgba(176, 204, 232, 0.72);
+      }
+      .card {
+        background: rgba(6, 20, 35, 0.84);
+        border: 1px solid rgba(143, 201, 255, 0.14);
+        border-radius: 9px;
+        padding: 6px 8px 7px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .field-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .emo-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .slot-caption {
+        font-size: 9.5px;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: rgba(182, 208, 234, 0.65);
+      }
+      .slot {
+        border-radius: 6px;
+        overflow: hidden;
+        border: 1px solid rgba(143, 201, 255, 0.14);
+        background: #081B2C;
+      }
+      canvas { display: block; width: 100%; height: auto; }
+      .profile-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .pcard {
+        background: #171a20;
+        border: 2px solid #2a303b;
+        border-radius: 10px;
+        padding: 8px 6px 6px;
+        text-align: center;
+        font-size: 11px;
+        color: #e6ecf5;
+      }
+      .pcard.on { border-color: #6CE89D; }
+      .col:nth-child(2) .pcard.on { border-color: #DCE8F5; }
+      .pcard.locked { opacity: 0.50; }
+      .pcard.locked canvas { filter: grayscale(1) brightness(0.6); }
+      .pcard canvas { width: 80px; height: 30px; margin: 0 auto 4px; }
+      .pcard small { display: block; font-size: 9.5px; color: #8c96a6; margin-top: 2px; line-height: 1.2; }
+    </style>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <script type="module" src="/design/lab/xray-compare-2.ts"></script>
+  </body>
+</html>

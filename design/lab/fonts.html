@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lab: Display Fonts</title>
+    <style>
+      @font-face {
+        font-family: 'Unbounded';
+        font-style: normal;
+        font-weight: 500;
+        font-display: swap;
+        src: url('/fonts/unbounded-cyrillic-500-normal.woff2') format('woff2');
+        unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;
+      }
+      @font-face {
+        font-family: 'Unbounded';
+        font-style: normal;
+        font-weight: 500;
+        font-display: swap;
+        src: url('/fonts/unbounded-latin-500-normal.woff2') format('woff2');
+        unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+      }
+      @font-face {
+        font-family: 'Unbounded';
+        font-style: normal;
+        font-weight: 700;
+        font-display: swap;
+        src: url('/fonts/unbounded-cyrillic-700-normal.woff2') format('woff2');
+        unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;
+      }
+      @font-face {
+        font-family: 'Unbounded';
+        font-style: normal;
+        font-weight: 700;
+        font-display: swap;
+        src: url('/fonts/unbounded-latin-700-normal.woff2') format('woff2');
+        unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+      }
+
+      @font-face {
+        font-family: 'Rubik';
+        font-style: normal;
+        font-weight: 500;
+        font-display: swap;
+        src: url('/fonts/rubik-cyrillic-500-normal.woff2') format('woff2');
+        unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;
+      }
+      @font-face {
+        font-family: 'Rubik';
+        font-style: normal;
+        font-weight: 500;
+        font-display: swap;
+        src: url('/fonts/rubik-latin-500-normal.woff2') format('woff2');
+        unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+      }
+      @font-face {
+        font-family: 'Rubik';
+        font-style: normal;
+        font-weight: 700;
+        font-display: swap;
+        src: url('/fonts/rubik-cyrillic-700-normal.woff2') format('woff2');
+        unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;
+      }
+      @font-face {
+        font-family: 'Rubik';
+        font-style: normal;
+        font-weight: 700;
+        font-display: swap;
+        src: url('/fonts/rubik-latin-700-normal.woff2') format('woff2');
+        unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+      }
+
+      @font-face {
+        font-family: 'Wix Madefor Display';
+        font-style: normal;
+        font-weight: 500;
+        font-display: swap;
+        src: url('/fonts/wix-madefor-display-cyrillic-500-normal.woff2') format('woff2');
+        unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;
+      }
+      @font-face {
+        font-family: 'Wix Madefor Display';
+        font-style: normal;
+        font-weight: 500;
+        font-display: swap;
+        src: url('/fonts/wix-madefor-display-latin-500-normal.woff2') format('woff2');
+        unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+      }
+      @font-face {
+        font-family: 'Wix Madefor Display';
+        font-style: normal;
+        font-weight: 700;
+        font-display: swap;
+        src: url('/fonts/wix-madefor-display-cyrillic-700-normal.woff2') format('woff2');
+        unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;
+      }
+      @font-face {
+        font-family: 'Wix Madefor Display';
+        font-style: normal;
+        font-weight: 700;
+        font-display: swap;
+        src: url('/fonts/wix-madefor-display-latin-700-normal.woff2') format('woff2');
+        unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+      }
+
+      html, body {
+        margin: 0;
+        width: 420px;
+        height: 900px;
+        overflow: hidden;
+        background: #04101C;
+      }
+      #stage {
+        position: relative;
+        width: 420px;
+        height: 900px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        padding: 14px;
+        gap: 12px;
+      }
+      .map-bg-layer {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        overflow: hidden;
+      }
+      .cand {
+        position: relative;
+        z-index: 2;
+        flex: 1;
+        border-radius: 18px;
+        background: rgba(5, 22, 36, 0.56);
+        border: 1px solid rgba(164, 232, 248, 0.18);
+        backdrop-filter: blur(4px);
+        padding: 14px 16px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .cand-tag {
+        font-family: 'Segoe UI', system-ui, sans-serif;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #8FC9FF;
+        opacity: 0.9;
+      }
+      .cand-titles {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        align-items: center;
+        text-align: center;
+      }
+      .c-ocean {
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 1.15;
+        color: #EAF2F8;
+        text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
+      }
+      .c-dino {
+        font-size: 20px;
+        font-weight: 500;
+        line-height: 1.15;
+        color: #FFC978;
+        text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
+      }
+      .cand-bottom {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .c-score-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .c-score-lbl {
+        font-family: 'Segoe UI', system-ui, sans-serif;
+        font-size: 10px;
+        color: rgba(220, 236, 250, 0.65);
+        letter-spacing: 0.04em;
+      }
+      .c-score {
+        font-size: 34px;
+        font-weight: 700;
+        line-height: 1;
+        color: #F2F7FC;
+        font-variant-numeric: tabular-nums;
+        text-shadow: 0 2px 14px rgba(0, 10, 22, 0.7);
+      }
+      .c-btn {
+        border: 0;
+        background: #4CC38A;
+        color: #0D1A13;
+        border-radius: 14px;
+        padding: 12px 24px;
+        font-size: 16px;
+        font-weight: 700;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      }
+      .f-unbounded .c-ocean,
+      .f-unbounded .c-dino,
+      .f-unbounded .c-score,
+      .f-unbounded .c-btn { font-family: 'Unbounded', sans-serif; }
+      .f-unbounded .c-ocean { font-size: 21px; }
+      .f-unbounded .c-dino { font-size: 18px; }
+      .f-unbounded .c-btn { font-size: 14px; padding: 12px 20px; }
+
+      .f-rubik .c-ocean,
+      .f-rubik .c-dino,
+      .f-rubik .c-score,
+      .f-rubik .c-btn { font-family: 'Rubik', sans-serif; }
+
+      .f-wix .c-ocean,
+      .f-wix .c-dino,
+      .f-wix .c-score,
+      .f-wix .c-btn { font-family: 'Wix Madefor Display', sans-serif; }
+    </style>
+  </head>
+  <body>
+    <div id="stage">
+      <div class="map-bg-layer isl-map-ocean" id="map-bg"></div>
+
+      <section class="cand f-unbounded">
+        <div class="cand-tag">1 · Unbounded (500 / 700)</div>
+        <div class="cand-titles">
+          <div class="c-ocean">Первичный океан</div>
+          <div class="c-dino">Динозавры</div>
+        </div>
+        <div class="cand-bottom">
+          <div class="c-score-wrap">
+            <span class="c-score-lbl">Очки</span>
+            <div class="c-score">4 820</div>
+          </div>
+          <button class="c-btn">Продолжить</button>
+        </div>
+      </section>
+
+      <section class="cand f-rubik">
+        <div class="cand-tag">2 · Rubik (500 / 700)</div>
+        <div class="cand-titles">
+          <div class="c-ocean">Первичный океан</div>
+          <div class="c-dino">Динозавры</div>
+        </div>
+        <div class="cand-bottom">
+          <div class="c-score-wrap">
+            <span class="c-score-lbl">Очки</span>
+            <div class="c-score">4 820</div>
+          </div>
+          <button class="c-btn">Продолжить</button>
+        </div>
+      </section>
+
+      <section class="cand f-wix">
+        <div class="cand-tag">3 · Wix Madefor Display (500 / 700)</div>
+        <div class="cand-titles">
+          <div class="c-ocean">Первичный океан</div>
+          <div class="c-dino">Динозавры</div>
+        </div>
+        <div class="cand-bottom">
+          <div class="c-score-wrap">
+            <span class="c-score-lbl">Очки</span>
+            <div class="c-score">4 820</div>
+          </div>
+          <button class="c-btn">Продолжить</button>
+        </div>
+      </section>
+    </div>
+    <script type="module" src="/design/lab/fonts.ts"></script>
+  </body>
+</html>

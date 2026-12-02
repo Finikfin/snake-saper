@@ -1,5 +1,7 @@
 /** Палитры миров и окрасы змейки (15.10). */
 
+import type { CreatureVariant } from './creatures';
+
 export type Pattern = 'none' | 'stripes' | 'scales' | 'glints' | 'spots' | 'veins' | 'fins' | 'stars' | 'circuit';
 
 export interface Palette {
@@ -27,11 +29,13 @@ export interface Skin {
   pattern: Pattern;
   /** Мир, после прохождения которого окрас открывается (0 — сразу). */
   world: number;
-  /** Форма (16.6): головастик — большая круглая голова, тело сужается к хвосту, хвост виляет. */
-  shape?: 'tadpole';
+  /** Форма (16.6): головастик — большая круглая голова, тело сужается к хвосту, хвост виляет; catfish — существа океана. */
+  shape?: 'tadpole' | 'catfish';
+  /** Вариант существа для shape === 'catfish'. */
+  variant?: CreatureVariant;
   /** Эпоха скина (16.6) и как он получается. */
   epoch?: number;
-  source?: 'epoch' | 'stars' | 'challenge' | 'shop';
+  source?: 'epoch' | 'stars' | 'stars6' | 'stars12' | 'levels2' | 'challenge' | 'pass' | 'shop';
   how?: string;
 }
 
@@ -136,12 +140,17 @@ export const SKINS: Skin[] = [
 
 /**
  * Скины эпох (16.6): чисто косметика. Основной цвет — не красный, не бирюзовый и не золотой (16.2).
- * Эпоха 1: «Головастик» за вход, «Светящийся угорь» за 18 звёзд, «Рыба-капля» за 20 лопнутых пузырей.
+ * Эпоха 1: морские существа (Сом-тупица — основной, Рентген-червь — легендарный приз).
  */
 export const EPOCH_SKINS: Skin[] = [
-  { id: 'tadpole', name: 'Головастик', body: '#B9A8FF', head: '#DDD3FF', pattern: 'none', world: 0, shape: 'tadpole', epoch: 1, source: 'epoch', how: 'Войти в эпоху' },
-  { id: 'eelglow', name: 'Светящийся угорь', body: '#4E5BC9', head: '#A9B2FF', pattern: 'glints', world: 0, shape: 'tadpole', epoch: 1, source: 'stars', how: 'Собрать 18 из 18 звёзд эпохи' },
-  { id: 'drop', name: 'Рыба-капля', body: '#C79BC2', head: '#ECD3E8', pattern: 'spots', world: 0, shape: 'tadpole', epoch: 1, source: 'challenge', how: 'Лопнуть 20 пузырей' },
+  { id: 'noodle', name: 'Индиго-лапша', body: '#5061A6', head: '#7B8ED4', pattern: 'stripes', world: 0, shape: 'catfish', variant: 'noodle', epoch: 1, source: 'epoch', how: 'Стартовый' },
+  { id: 'slick', name: 'Сом-хитрец', body: '#7162A6', head: '#A496DE', pattern: 'spots', world: 0, shape: 'catfish', variant: 'slick', epoch: 1, source: 'epoch', how: 'Стартовый' },
+  { id: 'axolotl', name: 'Аксолотль', body: '#8E5877', head: '#C48DAB', pattern: 'stripes', world: 0, shape: 'catfish', variant: 'axolotl', epoch: 1, source: 'epoch', how: 'Стартовый' },
+  { id: 'catboss', name: 'Сом-тупица', body: '#7A5687', head: '#AE86BD', pattern: 'spots', world: 0, shape: 'catfish', variant: 'catboss', epoch: 1, source: 'levels2', how: 'Пройти 2 уровня эпохи' },
+  { id: 'neon', name: 'Бездный неон', body: '#253554', head: '#475F94', pattern: 'spots', world: 0, shape: 'catfish', variant: 'neon', epoch: 1, source: 'stars12', how: 'Собрать 12 звёзд эпохи' },
+  { id: 'bramble', name: 'Лягушка-сом', body: '#5D7856', head: '#8BA87F', pattern: 'spots', world: 0, shape: 'catfish', variant: 'bramble', epoch: 1, source: 'stars', how: 'Собрать все звёзды эпохи' },
+  { id: 'xray', name: 'Рентген-червь', body: '#38B86D', head: '#A8FFC7', pattern: 'stripes', world: 0, shape: 'catfish', variant: 'xray', epoch: 1, source: 'pass', how: 'Пройти эпоху' },
+  // { id: 'xray2', name: 'Рентген-призрак', body: '#E6EFFA', head: '#FFFFFF', pattern: 'stripes', world: 0, shape: 'catfish', variant: 'xray2', epoch: 1, source: 'pass', how: 'Пройти эпоху' },
   // Эпоха 2 — закрытые силуэты-призы.
   { id: 'lizard', name: 'Маленький ящер', body: '#7C9A3D', head: '#C3DB86', pattern: 'scales', world: 0, epoch: 2, source: 'epoch', how: 'Войти в эпоху динозавров' },
   { id: 'raptor', name: 'Ящер-охотник', body: '#9A6B3D', head: '#E0B784', pattern: 'stripes', world: 0, epoch: 2, source: 'stars', how: 'Собрать 18 из 18 звёзд эпохи' },
@@ -150,12 +159,17 @@ export const EPOCH_SKINS: Skin[] = [
 
 export const skinById = (id: string): Skin => EPOCH_SKINS.find((s) => s.id === id) ?? SKINS.find((s) => s.id === id) ?? EPOCH_SKINS[0];
 
-/** Палитра эпохи «Первичный океан» (16.4): тёмно-синяя вода, песок двух-трёх оттенков, стиль «Сумерки». */
-export const OCEAN_PALETTE: Palette = palette('ocean', 'Первичный океан', '#06182A', '#4A4234', '#0A2338', '#8FC9FF', 0.22);
+/** Палитра эпохи «Первичный океан» (16.4): глубокая бирюзово-тёмная бездна (Alto's Odyssey), приглушённый песок. */
+const OCEAN_OPEN = '#164F6E';
+const OCEAN_OPEN_OVER_WATER = mix(OCEAN_OPEN, '#0A253A', 0.38);
+export const OCEAN_PALETTE: Palette = {
+  ...palette('ocean', 'Первичный океан', '#0A253A', '#9C845C', OCEAN_OPEN, '#8FC9FF', 0),
+  numbers: BASE_NUMBERS.map((n) => (n ? readable(n, OCEAN_OPEN_OVER_WATER) : n)),
+};
 /** Эпоха 2 «Динозавры» (закрытая): джунгли на закате. */
 export const DINO_PALETTE: Palette = palette('dino', 'Динозавры', '#1C120A', '#4B3A22', '#22170D', '#FFB067', 0.5);
 /** Оттенки песчаных плит закрытых клеток. */
-export const SAND = ['#4E4636', '#463F31', '#55493A'];
+export const SAND = ['#9C845C', '#927B54', '#A68E65'];
 
 /** Язык цвета и формы (16.2): опасное — коралловое и острое, безопасное — бирюзовое и круглое, цель — золотая. */
 export const LANG = { danger: '#FF6B5E', safe: '#7FE0E0', safe2: '#8FC9FF', goal: '#FFC978' };

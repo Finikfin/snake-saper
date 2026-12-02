@@ -182,6 +182,11 @@ export class Sound {
     this.tone(1050, 0.12, { type: 'square', gain: 0.15, delay: 0.07 });
   }
 
+  /** Вычисленная мина вылезла и ворчит. */
+  grumble(): void {
+    for (let k = 0; k < 3; k++) this.tone(120 + k * 18, 0.13, { type: 'sawtooth', gain: 0.09, to: 85, delay: k * 0.14 });
+  }
+
   waypoint(): void {
     this.tone(1200, 0.12, { type: 'triangle', gain: 0.18 });
   }
@@ -204,6 +209,14 @@ export class Sound {
   }
   dig(): void {
     this.noise(0.07, { gain: 0.22, freq: 900, type: 'bandpass', q: 2 });
+  }
+  /** Прототип B: тихий стук — рядом с головой мина. */
+  knock(): void {
+    this.tone(180, 0.07, { type: 'sine', gain: 0.1, to: 120 });
+  }
+  /** Прототип A: голова упёрлась в песок. */
+  press(): void {
+    this.noise(0.09, { gain: 0.12, freq: 380, type: 'lowpass' });
   }
   fuguBump(): void {
     this.tone(160, 0.25, { type: 'sawtooth', gain: 0.18, to: 90 });

@@ -10,7 +10,8 @@ import { decodeLog, encodeLog, replay } from '../src/core/replay';
 import { Rng } from '../src/core/rng';
 import { Snake } from '../src/core/snake';
 import type { Dir, GameEvent, ModeId } from '../src/core/types';
-import { LEVELS } from '../src/levels/campaign';
+import { LEVELS as PLAYABLE, TUTORIAL } from '../src/levels/campaign';
+const LEVELS = [...TUTORIAL, ...PLAYABLE];
 import { advance, checkInvariants, gameWith } from './helpers';
 
 const open = (n: number) => '.'.repeat(n);
@@ -121,7 +122,7 @@ describe('секунда милосердия (15.4)', () => {
 });
 
 describe('окружение областей и очки (15.2)', () => {
-  it('пара мин у стены: −4 сегмента, очки 150 × L × 2 × 1,5', () => {
+  it('пара мин у стены: длина не меняется (shrink 0), очки 150 × L × 2 × 1,5', () => {
     const rows = ['######', '.**...', '......', '......', '......', '.....+'];
     // Голова встаёт на (3,1) и замыкает границу: (0,1), (1,2), (2,2), (3,1).
     const segs = [{ x: 3, y: 2 }, { x: 2, y: 2 }, { x: 1, y: 2 }, { x: 0, y: 2 }, { x: 0, y: 1 }, { x: 5, y: 1 }, { x: 5, y: 2 }, { x: 5, y: 3 }];
@@ -129,7 +130,7 @@ describe('окружение областей и очки (15.2)', () => {
     const before = g.score;
     g.tick();
     expect(g.minesOnField).toBe(0);
-    expect(g.snake.length).toBe(8 - 4);
+    expect(g.snake.length).toBe(8 - config.defuse.shrink * 2);
     expect(g.score - before).toBe(150 * 1 * 2 * 1.5);
     checkInvariants(g);
   });
@@ -303,7 +304,7 @@ describe('карты кампании', () => {
     for (let w = 1; w <= 1; w++) {
       const ls = LEVELS.filter((l) => l.world === w);
       expect(new Set(ls.map((l) => l.goal.type)).size).toBeGreaterThanOrEqual(3);
-      expect(ls[5].goal.type).not.toBe('clear');
+      expect(ls[ls.length - 1].goal.type).not.toBe('clear');
     }
   });
 

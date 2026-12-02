@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lab: Эпоха 2 «Динозавры» в игре</title>
+    <link rel="stylesheet" href="/fonts/fonts.css" />
+    <style>
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        padding: 0;
+        background: #080A0F;
+        color: #EAECEF;
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      }
+      #phone-host {
+        position: relative;
+        width: 360px;
+        height: 640px;
+        overflow: hidden;
+      }
+      /* В lab-просмотре позиционируем экран внутри рамки 360×640, а не fixed на весь viewport */
+      #phone-host .evo-screen {
+        position: relative !important;
+        width: 360px !important;
+        height: 640px !important;
+      }
+      #hero-stage {
+        display: none;
+        width: 720px;
+        padding: 14px;
+        background: #0C120F;
+      }
+      body.mode-hero #phone-host { display: none; }
+      body.mode-hero #hero-stage { display: block; }
+      #hero-stage h1 {
+        margin: 0 0 10px;
+        font: 700 14px "Unbounded", system-ui, sans-serif;
+        color: #FFC978;
+      }
+      .hero-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .hero-card {
+        background: #121B17;
+        border: 1px solid rgba(136, 196, 160, 0.20);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      .hero-card-head {
+        padding: 6px 10px;
+        font: 700 11.5px "Unbounded", system-ui, sans-serif;
+        color: #E8F4EC;
+        background: rgba(0, 0, 0, 0.28);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      }
+      .hero-card canvas {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .emo-strip {
+        margin-top: 10px;
+        background: #121B17;
+        border: 1px solid rgba(136, 196, 160, 0.20);
+        border-radius: 12px;
+        padding: 8px 10px;
+      }
+      .emo-strip h2 {
+        margin: 0 0 6px;
+        font: 700 11.5px "Unbounded", system-ui, sans-serif;
+        color: #9BF0C8;
+      }
+      .emo-strip canvas {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      #top-stage {
+        display: none;
+        position: relative;
+        width: 360px;
+        height: 230px;
+        overflow: hidden;
+      }
+      body.mode-top #phone-host { display: none; }
+      body.mode-top #top-stage { display: block; }
+      body.mode-top #top-stage .evo-screen {
+        position: relative !important;
+        width: 360px !important;
+        height: 640px !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="phone-host"></div>
+    <div id="hero-stage">
+      <h1>Эпоха 2 «Динозавры» — все 4 облика и эмоции героя + яйцо-ловушка</h1>
+      <div class="hero-grid" id="hero-grid"></div>
+      <div class="emo-strip">
+        <h2>Эмоции «Игуан-наглец» (normal / happy / scared / hurt) и вскрытое яйцо-ловушка</h2>
+        <canvas id="emo-canvas"></canvas>
+      </div>
+    </div>
+    <div id="top-stage"></div>
+    <script type="module" src="./land-game.ts"></script>
+  </body>
+</html>

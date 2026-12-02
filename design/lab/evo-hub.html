@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Evo Hub Preview</title>
+    <style>html, body { margin: 0; padding: 0; background: #000; overflow: hidden; }</style>
+  </head>
+  <body>
+    <script>
+      const p = new URLSearchParams(location.search);
+      const state = p.get('state') || 'empty';
+      const w = Number(p.get('w') || 360);
+      const h = Number(p.get('h') || 640);
+      localStorage.setItem('snake-sweeper:evoIntroSeen', '1');
+      localStorage.removeItem('snake-sweeper:evoRun');
+      localStorage.removeItem('snake-sweeper:evoSkins');
+      if (state === 'progress') {
+        localStorage.setItem('snake-sweeper:evoRecords', '{"bestEpoch":2,"bestScore":4200,"totalGlades":37}');
+        localStorage.setItem('snake-sweeper:evoSkins', '["amoeba-plasma","fish-axolotl"]');
+      } else if (state === 'saved') {
+        localStorage.setItem('snake-sweeper:evoRecords', '{"bestEpoch":2,"bestScore":4200,"totalGlades":37}');
+        localStorage.setItem('snake-sweeper:evoSkins', '["amoeba-plasma","fish-axolotl"]');
+        localStorage.setItem('snake-sweeper:evoRun', JSON.stringify({ epoch: 1, skin: 'fish-catboss' }));
+      } else {
+        localStorage.removeItem('snake-sweeper:evoRecords');
+      }
+      const f = document.createElement('iframe');
+      f.src = '/?debug&evo';
+      f.style.cssText = `width:${w}px;height:${h}px;border:0;display:block;`;
+      document.body.appendChild(f);
+    </script>
+  </body>
+</html>
