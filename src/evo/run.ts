@@ -50,7 +50,21 @@ export type FxEvent =
   | { t: 'virusMiss'; at: number }
   | { t: 'save' }
   | { t: 'win' }
-  | { t: 'xp'; n: number; x: number; y: number };
+  | { t: 'xp'; n: number; x: number; y: number }
+  /** Бонус за полную полоску ягод (tier 1–3 — для силы вспышки). */
+  | { t: 'bonus'; kind: BonusKind; tier: number }
+  /** Хвост вырос от раскопанных стен. */
+  | { t: 'digGrow' }
+  /** Корка ловушки лопнула. */
+  | { t: 'crust'; cells: number[] }
+  | { t: 'golden'; at: number }
+  | { t: 'goldenEat'; at: number; keys: number[] }
+  /** Бур спас от мины. */
+  | { t: 'drill'; at: number; left: number }
+  /** Радар показал мины. */
+  | { t: 'scan'; mines: number[] }
+  /** Сработала экспериментальная сущность. */
+  | { t: 'item'; kind: string; at: number };
 
 export type LevelGoal = { type: 'clear' } | { type: 'defuse'; n: number } | { type: 'exit' } | { type: 'chests'; n: number };
 
@@ -77,7 +91,27 @@ export interface AltRules {
   eventDelayMs: number;
   defuseCost: number;
   minLength: number;
+  /** +1 к длине за столько клеток, раскопанных головой (0 — хвост растёт только от ягод). */
+  digGrowEvery?: number;
+  /** Делений полоски бонуса за обезвреженную мину. */
+  defuseXp?: number;
+  /** Сила бонусов (1 — базовая). */
+  bonusPower?: number;
+  /** Пул бонусов уровня (src/camp/bonuses.ts). */
+  bonuses?: BonusKind[];
+  /** Сильные бонусы выпадают чаще к концу игры (progress) и к концу уровня. */
+  bonusTiers?: boolean;
+  /** Прогресс по игре 0…1 — для прогрессии бонусов. */
+  progress?: number;
+  /** Ягод, чтобы прорвать корку ловушки. */
+  trapBerries?: number;
 }
+
+/** Бонусы за полную полоску ягод. */
+export type BonusKind = 'split' | 'bubble' | 'fry' | 'pilot' | 'scan' | 'diet' | 'golden' | 'drill' | 'slow' | 'insight';
+
+/** Ступень бонуса: 1 — простой, 2 — средний, 3 — сильный (прогрессия бонусов). */
+export const BONUS_TIER: Record<BonusKind, number> = { diet: 1, slow: 1, bubble: 1, fry: 1, split: 2, pilot: 2, scan: 2, drill: 2, golden: 3, insight: 3 };
 
 /** Состояние режима «Альтернативный» на уровне. */
 export interface AltState {
@@ -96,6 +130,16 @@ export interface AltState {
   eventAt: number;
   /** Мины, из которых вылез моб: вокруг всё расчищено или змейка их почти обвила. */
   found: Set<number>;
+  /** Сколько клеток голова раскопала на уровне (для роста хвоста от стен). */
+  dug?: number;
+  /** Сколько бонусов уже выпало на уровне (для прогрессии). */
+  given?: number;
+  /** Золотой плод на поле (ключ клетки) или -1. */
+  golden?: number;
+  /** Бур: столько раз раскопать мину головой без вреда. */
+  drill?: number;
+  /** Замедление до этого момента. */
+  slowUntil?: number;
 }
 
 export interface LevelState {
@@ -235,7 +279,7 @@ export class Run {
     r.world = world;
     r.skin = skin;
     r.level = { spec, dug: 0, cells: 0, growNote: false, defused: 0, chests: 0, exitReached: false, won: false, timeMs: 0, rolls: 0, forced: spec.newEvent };
-    if (spec.alt) r.level.alt = { rules: spec.alt, berries: new Set(), xp: 0, eaten: 0, debt: 0, fresh: [], events: 0, eventAt: 0, found: new Set() };
+    if (spec.alt) r.level.alt = { rules: spec.alt, berries: new Set(), xp: 0, eaten: 0, debt: 0, fresh: [], events: 0, eventAt: 0, found: new Set(), dug: 0, given: 0, golden: -1, drill: 0, slowUntil: 0 };
     r.snake = spec.snake.map((p) => ({ ...p }));
     r.dir = 'right';
     r.queue = [];
@@ -261,7 +305,10 @@ export class Run {
     return this.snake[0];
   }
   get tickMs(): number {
-    return this.level ? this.level.spec.tickMs : at(this.cfg.tickMs, this.epoch);
+    if (!this.level) return at(this.cfg.tickMs, this.epoch);
+    const A = this.level.alt;
+    // Бонус «Замедление»: змейка ползёт в 1,6 раза медленнее.
+    return A?.slowUntil && this.clock < A.slowUntil ? this.level.spec.tickMs * 1.6 : this.level.spec.tickMs;
   }
   get epochName(): string {
     return EPOCHS[Math.min(this.epoch, EPOCHS.length - 1)].name;
@@ -387,6 +434,11 @@ export class Run {
   }
 
   update(dt: number): void {
+    // Победа или смерть: змейка доезжает текущий ход до конца (без рывка назад), дальше стоит.
+    if ((this.state === 'won' || this.state === 'dead') && this.level) {
+      this.acc = Math.min(this.tickMs, this.acc + Math.min(dt, 250));
+      return;
+    }
     if (this.state !== 'playing') return;
     dt = Math.min(dt, 250);
     this.clock += dt;
@@ -406,8 +458,12 @@ export class Run {
   }
 
   get tickProgress(): number {
-    return this.state === 'playing' ? Math.min(1, this.acc / this.tickMs) : 0;
+    const moving = this.state === 'playing' || (!!this.level && (this.state === 'won' || this.state === 'dead'));
+    return moving ? Math.min(1, this.acc / this.tickMs) : 0;
   }
+
+  /** Клетка, где змейка погибла (мина, свой хвост) или -1. */
+  deathCell = -1;
 
   private step(): void {
     const w = this.world;
@@ -425,7 +481,7 @@ export class Run {
     }
     const willGrow = this.grow > 0;
     const body = this.snake.slice(0, willGrow ? this.snake.length : this.snake.length - 1);
-    if (body.some((p) => w.k(p.x, p.y) === nk)) return this.hit('себя');
+    if (body.some((p) => w.k(p.x, p.y) === nk)) return this.hit('себя', nk);
     if (this.spikes.has(nk)) {
       if (!this.popBubble()) return this.hit('иглы');
     }
@@ -445,6 +501,11 @@ export class Run {
           w.removeMine(nx, ny);
         } else if (!this.level && fair && (blind || (this.cfg.noGuess && !safeExists))) {
           w.relocate(nx, ny, h.x, h.y, this.rnd);
+        } else if (this.level?.alt?.drill) {
+          // Бонус «Бур»: мина под головой обезвреживается.
+          this.level.alt.drill--;
+          w.defused.add(nk);
+          this.fx.push({ t: 'drill', at: nk, left: this.level.alt.drill });
         } else if (this.popBubble()) {
           w.defused.add(nk);
         } else {
@@ -464,8 +525,17 @@ export class Run {
           // «Альтернативный»: длину дают только ягоды, поэтому от клеток змейка не растёт.
           const before = Math.floor(this.level.cells / 4);
           this.level.cells += opened.length;
-          if (this.level.alt) this.level.alt.fresh = opened;
-          else this.grow += Math.floor(this.level.cells / 4) - before;
+          const A = this.level.alt;
+          if (A) {
+            A.fresh = opened;
+            // Хвост растёт и от раскопанных стен: каждые digGrowEvery клеток, вскрытых головой.
+            A.dug = (A.dug ?? 0) + 1;
+            const every = A.rules.digGrowEvery ?? 0;
+            if (every > 0 && A.dug % every === 0) {
+              this.grow++;
+              this.fx.push({ t: 'digGrow' });
+            }
+          } else this.grow += Math.floor(this.level.cells / 4) - before;
         } else if (this.headOpened % (this.has('tail') ? 6 : 4) === 0) this.grow++;
       }
     }
@@ -510,6 +580,7 @@ export class Run {
   }
 
   private hit(cause: string, at = -1): void {
+    this.deathCell = at >= 0 ? at : this.world.k(this.head.x, this.head.y);
     if (this.level && !this.mercy) {
       // Кампания: смерть — мгновенный рестарт уровня (его делает приложение).
       // На первых уровнях (mercy) смерти нет: змейка останавливается, как в обучении.
@@ -596,12 +667,97 @@ export class Run {
     const h = this.head;
     const g = w.gladeAt(h.x, h.y);
     if (this.level) {
+      this.itemMove();
       this.altMove();
       this.levelGlade(g);
       this.checkGoals();
       return;
     }
     if (g && g.type !== 'start') this.visitGlade(g);
+  }
+
+  // ---------- экспериментальные сущности (src/camp/entities.ts) ----------
+
+  /** Голова зашла в клетку с сущностью — срабатывает. */
+  private itemMove(): void {
+    const A = this.level?.alt;
+    const w = this.world as World & {
+      itemAt?: (x: number, y: number) => { at: number; kind: string; to?: number } | undefined;
+      itemMap?: Map<number, unknown>;
+      keyOf?: (i: number) => number;
+      unlockDoors?: () => number[];
+    };
+    if (!A || !w.itemAt || !w.itemMap || !w.keyOf) return;
+    const h = this.head;
+    const it = w.itemAt(h.x, h.y);
+    if (!it) return;
+    const at = w.k(h.x, h.y);
+    const once = !['whirl', 'current', 'slime'].includes(it.kind);
+    if (once) w.itemMap.delete(it.at);
+    this.fx.push({ t: 'item', kind: it.kind, at });
+    switch (it.kind) {
+      case 'cache':
+        A.debt += 4;
+        this.spawnBerries(A);
+        break;
+      case 'shell':
+        this.bubbleUntil = this.clock + 30000;
+        break;
+      case 'spore': {
+        const mines: number[] = [];
+        for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) {
+          const k = w.k(h.x + dx, h.y + dy);
+          if (!w.isOpen(h.x + dx, h.y + dy) && w.isMine(h.x + dx, h.y + dy) && !mines.includes(k)) mines.push(k);
+        }
+        for (const k of mines) {
+          w.exposed.add(k);
+          A.found.add(k);
+        }
+        this.fx.push({ t: 'scan', mines });
+        break;
+      }
+      case 'vinegar': {
+        const cut = Math.min(3, this.snake.length - A.rules.minLength);
+        if (cut > 0) {
+          const lost = this.snake.splice(this.snake.length - cut);
+          this.history = [];
+          this.fx.push({ t: 'shrink', cells: lost.reverse().map((p) => w.k(p.x, p.y)) });
+        }
+        break;
+      }
+      case 'whirl': {
+        // Вынырнуть из парной воронки: тело собирается в точке выхода и разворачивается следом.
+        if (it.to === undefined) break;
+        const q = w.near(w.keyOf(it.to), h.x, h.y);
+        this.snake = this.snake.map(() => ({ x: q.x, y: q.y }));
+        this.history = [];
+        break;
+      }
+      case 'current': {
+        const dirs: Dir[] = ['up', 'right', 'down', 'left'];
+        this.dir = dirs[(it.to ?? 0) % 4];
+        this.queue = [];
+        break;
+      }
+      case 'slime':
+        A.slowUntil = this.clock + 4000;
+        break;
+      case 'magnet':
+        for (const k of [...A.berries]) {
+          A.berries.delete(k);
+          this.grow++;
+          A.eaten++;
+          this.addBar(A, 1);
+        }
+        this.crustCheck(A);
+        break;
+      case 'key':
+        w.unlockDoors?.();
+        break;
+      case 'egg':
+        this.fireBonus(A, 'golden');
+        break;
+    }
   }
 
   // ---------- режим «Альтернативный» ----------
@@ -614,14 +770,14 @@ export class Run {
     if (A.berries.delete(hk)) {
       this.grow++;
       A.eaten++;
-      A.xp++;
-      this.fx.push({ t: 'berry', at: hk, xp: A.xp, need: A.rules.xpNeed });
-      if (A.xp >= A.rules.xpNeed) {
-        A.xp = 0;
-        if (!A.events) A.eventAt = this.clock + A.rules.eventDelayMs;
-        A.events++;
-        this.fx.push({ t: 'xpFull' });
-      }
+      this.fx.push({ t: 'berry', at: hk, xp: Math.min(A.rules.xpNeed, A.xp + 1), need: A.rules.xpNeed });
+      this.addBar(A, 1);
+      this.crustCheck(A);
+    }
+    // Золотой плод от бонуса: съел — сильная награда.
+    if (A.golden !== undefined && A.golden >= 0 && A.golden === hk) {
+      A.golden = -1;
+      this.eatGolden();
     }
     if (A.fresh.length) {
       A.debt += A.fresh.length / A.rules.cellsPerBerry;
@@ -631,10 +787,30 @@ export class Run {
     this.findMines(A);
   }
 
+  /** Полоска бонуса: +n делений; полная — бонус (несколько полных подряд — несколько бонусов). */
+  private addBar(A: AltState, n: number): void {
+    A.xp += n;
+    while (A.xp >= A.rules.xpNeed) {
+      A.xp -= A.rules.xpNeed;
+      if (!A.events) A.eventAt = this.clock + A.rules.eventDelayMs;
+      A.events++;
+      this.fx.push({ t: 'xpFull' });
+    }
+  }
+
+  /** Ловушка: корка лопается, когда съедено нужное число ягод. */
+  private crustCheck(A: AltState): void {
+    const w = this.world as World & { hasCrust?: boolean; crustLocked?: boolean; unlockCrust?: () => number[] };
+    if (!w.hasCrust || !w.crustLocked || !w.unlockCrust) return;
+    if (A.eaten < (A.rules.trapBerries ?? 3)) return;
+    this.fx.push({ t: 'crust', cells: w.unlockCrust() });
+  }
+
   /** Обвивание стоит длины: с хвоста лопаются defuseCost клеток за каждую мину. */
   private payForDefuse(mines: number): void {
     const A = this.level?.alt;
     if (!A || !mines) return;
+    if (A.rules.defuseXp) this.addBar(A, A.rules.defuseXp * mines);
     const cut = Math.min(mines * A.rules.defuseCost, this.snake.length - A.rules.minLength);
     if (cut <= 0) return;
     const lost = this.snake.splice(this.snake.length - cut);
@@ -717,7 +893,172 @@ export class Run {
     if (this.diceWarn || this.virusJump || this.daughter || this.spikes.size) return;
     A.events--;
     A.eventAt = this.clock + A.rules.eventDelayMs;
-    this.fireDice();
+    if (A.rules.bonuses) this.fireBonus(A);
+    else this.fireDice();
+  }
+
+  // ---------- бонусы за ягоды ----------
+
+  /** Какой бонус выпадет: сильные чаще к концу игры и к концу уровня (если включена прогрессия). */
+  private pickBonus(A: AltState): BonusKind {
+    const pool = A.rules.bonuses!;
+    const p = A.rules.bonusTiers ? Math.min(1, (A.rules.progress ?? 0) * 0.75 + (A.given ?? 0) * 0.08) : 0.5;
+    const weight = (k: BonusKind) => [0, 1.4 - p, 0.9, 0.15 + 0.9 * p][BONUS_TIER[k]];
+    const last = this.lastBonus;
+    const ws = pool.map((k) => (k === last && pool.length > 1 ? 0 : weight(k)));
+    let v = this.rnd() * ws.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < pool.length; i++) {
+      v -= ws[i];
+      if (v < 0) return pool[i];
+    }
+    return pool[pool.length - 1];
+  }
+
+  private lastBonus: BonusKind | null = null;
+
+  /** Бонус за полную полоску ягод. Сила — ручка «Сила бонусов» (P). */
+  fireBonus(A: AltState, forced?: BonusKind): void {
+    const w = this.world;
+    const P = A.rules.bonusPower ?? 1;
+    const kind = forced ?? this.pickBonus(A);
+    this.lastBonus = kind;
+    A.given = (A.given ?? 0) + 1;
+    this.fx.push({ t: 'bonus', kind, tier: BONUS_TIER[kind] });
+    const h = this.head;
+    const openAt = (x: number, y: number): number[] => {
+      if (w.isOpen(x, y) || w.isWall(x, y) || w.isMine(x, y)) return [];
+      const op = w.open(x, y, 60);
+      if (op.length) {
+        this.fx.push({ t: 'open', keys: op, head: false });
+        if (this.level) this.level.cells += op.length;
+        A.fresh.push(...op);
+      }
+      return op;
+    };
+    switch (kind) {
+      case 'split':
+        this.startSplit(Math.round(4 * P));
+        break;
+      case 'bubble':
+        this.bubbleUntil = this.clock + 20000 * P;
+        break;
+      case 'fry':
+        // Мальки прокапывают прямые впереди и по бокам; мину на пути подсвечивают и останавливаются.
+        for (const d of [this.dir, LEFT[this.dir], RIGHT[this.dir]]) {
+          let x = h.x;
+          let y = h.y;
+          for (let s = 0; s < Math.round(3 * P); s++) {
+            x += DX[d];
+            y += DY[d];
+            if (w.isWall(x, y)) break;
+            if (w.isOpen(x, y)) continue;
+            if (w.isMine(x, y)) {
+              w.exposed.add(w.k(x, y));
+              A.found.add(w.k(x, y));
+              break;
+            }
+            openAt(x, y);
+          }
+        }
+        break;
+      case 'pilot':
+        this.sendPilot(Math.round(6 * P), 6000 * Math.min(P, 2));
+        break;
+      case 'scan': {
+        // Радар: все мины в радиусе 1 + P становятся видны.
+        const r = 1 + Math.round(P);
+        const mines: number[] = [];
+        for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+          const x = h.x + dx;
+          const y = h.y + dy;
+          const k = w.k(x, y);
+          if (!w.isOpen(x, y) && w.isMine(x, y) && !mines.includes(k)) mines.push(k);
+        }
+        for (const k of mines) {
+          w.exposed.add(k);
+          A.found.add(k);
+        }
+        this.fx.push({ t: 'scan', mines });
+        break;
+      }
+      case 'diet': {
+        const cut = Math.min(Math.round(2 * P), this.snake.length - A.rules.minLength);
+        this.grow = 0;
+        if (cut > 0) {
+          const lost = this.snake.splice(this.snake.length - cut);
+          this.history = [];
+          this.fx.push({ t: 'shrink', cells: lost.reverse().map((p) => w.k(p.x, p.y)) });
+        }
+        break;
+      }
+      case 'golden': {
+        // Золотой плод — на открытой траве подальше от головы.
+        const cells = w.gladeCells(h.x, h.y).filter((k) => {
+          const q = w.near(k, h.x, h.y);
+          return Math.abs(q.x - h.x) + Math.abs(q.y - h.y) >= 4 && !A.berries.has(k) && !this.occupancy().has(k);
+        });
+        const pool = cells.length ? cells : w.gladeCells(h.x, h.y).filter((k) => !this.occupancy().has(k));
+        if (!pool.length) return this.eatGolden();
+        A.golden = pool[Math.floor(this.rnd() * pool.length)];
+        this.fx.push({ t: 'golden', at: A.golden });
+        break;
+      }
+      case 'drill':
+        A.drill = (A.drill ?? 0) + Math.max(1, Math.round(P));
+        break;
+      case 'slow':
+        A.slowUntil = this.clock + 5000 * P;
+        break;
+      case 'insight': {
+        // Озарение: всё, что следует из цифр рядом с головой, раскапывается само.
+        const r = 3 + Math.round(P);
+        for (let round = 0; round < 3; round++) {
+          const { safe } = w.solveLocal(h.x, h.y, r);
+          let any = false;
+          for (const k of safe) {
+            const q = w.near(k, h.x, h.y);
+            if (Math.max(Math.abs(q.x - h.x), Math.abs(q.y - h.y)) > r) continue;
+            if (openAt(q.x, q.y).length) any = true;
+          }
+          if (!any) break;
+        }
+        break;
+      }
+    }
+    if (A.fresh.length) {
+      A.debt += A.fresh.length / A.rules.cellsPerBerry;
+      this.spawnBerries(A);
+      A.fresh = [];
+    }
+  }
+
+  /** Золотой плод съеден: раскапывается всё, что следует из цифр на поле, и +2 к полоске. */
+  private eatGolden(): void {
+    const w = this.world;
+    const A = this.level?.alt;
+    const h = this.head;
+    const keys: number[] = [];
+    for (let round = 0; round < 4; round++) {
+      const { safe } = w.solveLocal(h.x, h.y, 40);
+      let any = false;
+      for (const k of safe) {
+        const q = w.near(k, h.x, h.y);
+        if (w.isOpen(q.x, q.y) || w.isWall(q.x, q.y) || w.isMine(q.x, q.y)) continue;
+        const op = w.open(q.x, q.y, 60);
+        if (op.length) {
+          any = true;
+          keys.push(...op);
+          if (this.level) this.level.cells += op.length;
+        }
+      }
+      if (!any) break;
+    }
+    if (keys.length) this.fx.push({ t: 'open', keys, head: false });
+    this.fx.push({ t: 'goldenEat', at: w.k(h.x, h.y), keys });
+    if (A) {
+      A.fresh.push(...keys);
+      this.addBar(A, 2);
+    }
   }
 
   /** Останется ли правило окна в силе, если поменять мины (change); поле возвращается как было (undo). */
@@ -917,14 +1258,14 @@ export class Run {
   }
 
   /** «Деление»: 2 последних сегмента уходят дочерней клеткой по направлению хвоста. */
-  private startSplit(): void {
+  private startSplit(len = 4): void {
     const n = this.snake.length;
     const tail = this.snake[n - 1];
     const prev = this.snake[n - 2] ?? { x: tail.x + DX[this.dir], y: tail.y + DY[this.dir] };
     const dir: Dir = tail.x > prev.x ? 'right' : tail.x < prev.x ? 'left' : tail.y > prev.y ? 'down' : 'up';
     const cut = Math.min(2, Math.max(0, n - 3));
     this.snake = this.snake.slice(0, n - cut);
-    this.daughter = { x: tail.x, y: tail.y, dir, left: 4, acc: 0 };
+    this.daughter = { x: tail.x, y: tail.y, dir, left: len, acc: 0 };
   }
 
   /** «Заражение»: спрятанный вирус в 3–6 клетках целится туда, где голова будет через 3 тика. */
@@ -1097,13 +1438,13 @@ export class Run {
   }
 
   /** «Лоцман» (хорошо): 6 клеток безопасной тропы впереди светятся 6 с. */
-  private sendPilot(): void {
+  private sendPilot(len = 6, ms = 6000): void {
     const w = this.world;
     const cells: number[] = [];
     const body = this.occupancy();
     let { x, y } = this.head;
     let dir = this.dir;
-    for (let s = 0; s < 6; s++) {
+    for (let s = 0; s < len; s++) {
       // Прямо, если можно; иначе поворот. Только клетки без мины и стены, не тело, без повторов.
       let moved = false;
       for (const d of [dir, LEFT[dir], RIGHT[dir]]) {
@@ -1120,8 +1461,8 @@ export class Run {
       }
       if (!moved) break;
     }
-    this.pilot = { cells, until: this.clock + 6000 };
-    this.fx.push({ t: 'dice', kind: 'pilot' });
+    this.pilot = { cells, until: this.clock + ms };
+    if (!this.level?.alt?.rules.bonuses) this.fx.push({ t: 'dice', kind: 'pilot' });
   }
 
   /** «Щупальца» (плохо): 2 с предупреждения на 4 клетках поперёк пути, потом удар и стенка на 4 с. */

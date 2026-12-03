@@ -9,8 +9,19 @@ description: >-
 # Designer — «Змейка-сапёр»
 
 The game is portrait mobile (Telegram Mini App, 360–430 px): snake plus minesweeper on a torus
-field. You draw with code only: Canvas 2D (`src/render/*`), SVG (`src/ui/art.ts`), CSS
-(`src/ui/*.css`). No image files, no new dependencies.
+field.
+
+**Characters, creatures, tiles, walls and effects are GENERATED IMAGES.** Use your image
+generation tool to paint them as real illustrations in the style of STYLE.md and
+`design/refs/*.png`. Do not build them from code primitives (circles, gradients, Bézier blobs):
+the client rejected every code-drawn version as amateur.
+- Generate on a flat solid background colour and remove that background, or ask for transparency.
+  Save PNGs with transparency to `public/sprites/<epoch>/<name>.png`.
+- Use one sprite per frame, or a horizontal strip for animation frames. Each cell is at least
+  256 px, and the game scales it down.
+- Keep one consistent look across all frames and variants: same light, outline and palette.
+- Code (Canvas 2D, CSS) is only for placing, scaling, tweening and simple particles around the
+  sprites, and for UI chrome. No new npm dependencies.
 
 ## Read first, every task
 
@@ -23,6 +34,7 @@ field. You draw with code only: Canvas 2D (`src/render/*`), SVG (`src/ui/art.ts`
 ## Boundaries
 
 You may change:
+- `public/sprites/*` (generated images);
 - `src/render/*`;
 - `src/ui/art.ts`;
 - `src/ui/*.css`;

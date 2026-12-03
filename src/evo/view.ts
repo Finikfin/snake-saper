@@ -2,6 +2,9 @@
 // арт эпох 0 (амёба и вирусы) и 1 (океан, кораллы, тёмная впадина), плавные тела для 2–8,
 // векторные иконки полян и полированные маячки у краёв.
 import { paintRisk, type RiskTier } from '../alt/art';
+import { drawCrust, drawDeathRing, drawDoor, drawEntity, drawGolden, drawLevelUp, drawMineDeath, drawSelfBite } from '../alt/juice';
+import { loadTune } from '../camp/tune';
+import { BrothWalls } from '../alt/broth';
 import { drawCreature, type CreatureEmotion } from '../render/creatures';
 import { drawFugu, drawSpikeTips } from '../render/oceanfx';
 import { at, type GladeType } from './config';
@@ -11,6 +14,8 @@ import { skinById, type AmoebaLook, type LizardLook } from './skins';
 import { hash, key, type Glade } from './world';
 
 const DXY = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] } as const;
+/** Насколько клетка опасна по ступени раскраски: 0 — мин точно нет, 1 — мина точно есть. */
+const RISK: Record<string, number> = { safe: 0, d0: 0.08, d1: 0.16, d2: 0.26, r1: 0.35, r2: 0.55, r3: 0.78, r4: 1 };
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
@@ -451,6 +456,24 @@ export class EvoView {
   darkRadius = 3.3;
   /** Кампания: поле уровня целиком на экране, камера неподвижна в центре поля. */
   fixedField: { w: number; h: number } | null = null;
+  /** Настройка «Уменьшить анимации». */
+  reduce = false;
+  /** Облегчённый режим для слабых телефонов (включает приложение по длительности кадров). */
+  lite = false;
+  private broth = new BrothWalls();
+  /** Когда погибли (performance.now) или -1: сцена смерти. */
+  deathAt = -1;
+  /** Золотой плод бонуса (ключ клетки) или -1. */
+  golden = -1;
+  private levelUpAt = -1e9;
+  private levelUpTier = 1;
+
+  /** Вспышка «уровень выше» при бонусе. */
+  levelUp(now: number, tier: number): void {
+    if (!loadTune().levelUpGlow) return;
+    this.levelUpAt = now;
+    this.levelUpTier = tier;
+  }
   private shiftSeq = 0;
 
   constructor(private canvas: HTMLCanvasElement) {
@@ -782,8 +805,18 @@ export class EvoView {
     } else if (this.last.length !== run.snake.length) {
       this.last = run.snake.map((p) => ({ ...p }));
     }
-    const p = run.tickProgress;
-    const segs = this.last.map((s, i) => {
+    const tune = loadTune();
+    // Уровень кампании: корка, ворота и сущности (src/camp/level-world.ts).
+    const lw = run.world as typeof run.world & {
+      isCrust?: (x: number, y: number) => boolean;
+      isDoor?: (x: number, y: number) => boolean;
+      itemMap?: Map<number, { at: number; kind: string; to?: number }>;
+      keyOf?: (i: number) => number;
+    };
+    const dying =run.state === 'dead' && this.deathAt >= 0 && !!run.level;
+    // Смерть: змейка стоит там, где была (без рывка на клетку назад).
+    const p = dying ? 1 : run.tickProgress;
+    let segs = this.last.map((s, i) => {
       const a = this.prev[i] ?? s;
       if (Math.abs(a.x - s.x) > 1 || Math.abs(a.y - s.y) > 1) return { x: s.x, y: s.y };
       return { x: a.x + (s.x - a.x) * p, y: a.y + (s.y - a.y) * p };
@@ -791,6 +824,16 @@ export class EvoView {
     const [ddx, ddy] = DXY[run.dir];
     const lunge = this.alt?.lunge(now) ?? 0;
     if (lunge && segs[0]) segs[0] = { x: segs[0].x + ddx * lunge, y: segs[0].y + ddy * lunge };
+    // Смерть на мине — любая причина, кроме своего хвоста и событий (угорь, щупальце, иглы).
+    const mineDeath = dying && run.deathCell >= 0 && !['себя', 'угорь', 'щупальце', 'иглы'].includes(run.deathCause);
+    const dt0 = now - this.deathAt;
+    if (dying && segs[0]) {
+      // Голова не останавливается: въезжает в клетку мины (или в свой хвост) и кусает.
+      const k = Math.min(1, dt0 / 200);
+      segs[0] = { x: segs[0].x + ddx * 0.45 * k, y: segs[0].y + ddy * 0.45 * k };
+      // Взрыв мины разносит переднюю часть тела.
+      if (mineDeath && dt0 > 200) segs = segs.slice(Math.min(3, Math.max(0, segs.length - 1)));
+    }
     const head = segs[0] ?? run.head;
 
     // Камера: за головой с упреждением.
@@ -843,6 +886,7 @@ export class EvoView {
     let hasDark = false;
     const darkCells: { px: number; py: number; a: number }[] = [];
 
+    const wallStyle: 'none' | 'old' | 'broth' = alt ? (tune.brothWalls ? 'broth' : 'old') : 'none';
     for (let y = y0; y <= y1; y++) {
       const py = sy(y);
       for (let x = x0; x <= x1; x++) {
@@ -861,6 +905,8 @@ export class EvoView {
           if (w.isWall(x, y + 1)) mask |= 4;
           if (w.isWall(x - 1, y)) mask |= 8;
           ctx.drawImage(this.wallSprite(run.epoch, ep.pal, b, mask), px, py, c + 0.6, c + 0.6);
+          if (lw.isCrust?.(x, y)) drawCrust(ctx, px, py, c);
+          else if (lw.isDoor?.(x, y)) drawDoor(ctx, px, py, c);
           continue;
         }
 
@@ -868,7 +914,29 @@ export class EvoView {
           const v = Math.floor(hash(w.seed, x, y, 40) * 3);
           const mk = w.k(x, y);
           const tier = alt?.tier(mk, now);
-          ctx.drawImage(tier ? this.riskSprite(run.epoch, ep.pal, b, v, tier) : this.closedSprite(run.epoch, ep.pal, b, v), px, py, c, c);
+          if (wallStyle === 'broth') {
+            // «Бульон»: все закрытые клетки рисуются одним проходом после цикла (src/alt/broth.ts).
+          } else {
+            if (wallStyle === 'old') {
+              // «Старые» с перемычками: соседние закрытые клетки срастаются.
+              const shut = (ax: number, ay: number) => !w.isOpen(ax, ay) && !w.isWall(ax, ay);
+              ctx.fillStyle = this.palOf(ep.pal, b).closed;
+              if (shut(x + 1, y)) ctx.fillRect(px + c * 0.6, py + c * 0.2, c * 0.8, c * 0.56);
+              if (shut(x, y + 1)) ctx.fillRect(px + c * 0.2, py + c * 0.6, c * 0.6, c * 0.8);
+            }
+            const sprite = tier ? this.riskSprite(run.epoch, ep.pal, b, v, tier) : this.closedSprite(run.epoch, ep.pal, b, v);
+            const r = wallStyle === 'old' && tier ? RISK[tier] ?? 0 : 0;
+            if (r > 0.1 && !this.reduce && !this.lite) {
+              // Трещины трясутся и пульсируют — у каждой клетки свой такт: «возня то тут, то там».
+              const hz = 1.5 + 4 * hash(w.seed, x, y, 77);
+              const ph = hash(w.seed, x, y, 78) * 6.283;
+              const burst = Math.max(0, Math.sin((now / 1000) * (0.4 + hash(w.seed, x, y, 79) * 0.6) * 6.283 + ph));
+              const jx = Math.sin((now / 1000) * hz * 6.283 + ph) * c * 0.03 * r * burst;
+              const jy = Math.cos((now / 1000) * hz * 5.1 + ph) * c * 0.022 * r * burst;
+              const k = 1 + 0.045 * r * burst * Math.sin((now / 1000) * hz * 3.1 + ph);
+              ctx.drawImage(sprite, px + jx + (c - c * k) / 2, py + jy + (c - c * k) / 2, c * k, c * k);
+            } else ctx.drawImage(sprite, px, py, c, c);
+          }
           if (t > 0.02 && next.id !== b.id) {
             ctx.globalAlpha = t;
             ctx.drawImage(this.closedSprite(run.epoch, ep.pal, next, v), px, py, c, c);
@@ -892,6 +960,19 @@ export class EvoView {
         const n = w.number(x, y);
         if (n > 0) nums.push({ x: px + c / 2, y: py + c / 2 + 1, n, k: w.k(x, y) });
       }
+    }
+
+    if (wallStyle === 'broth') {
+      this.broth.draw({
+        ctx, x0, y0, x1, y1, sx, sy, c, now, dpr: this.dpr,
+        closed: (ax, ay) => !w.isOpen(ax, ay) && !w.isWall(ax, ay),
+        risk: (ax, ay) => {
+          const tr = alt?.tier(w.k(ax, ay), now);
+          return tr ? (RISK[tr] === 0 ? 0 : 0.15 + 0.85 * (RISK[tr] ?? 0)) : 0.15;
+        },
+        base: this.palOf(ep.pal, centerBiome).closed,
+        still: this.reduce || this.lite,
+      });
     }
 
     const altDraw: AltDraw | null = alt && {
@@ -932,13 +1013,15 @@ export class EvoView {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       let lastCol = '';
-      ctx.globalAlpha = alt?.numAlpha ?? 1;
+      // Ручка «Тусклость цифр»: прозрачнее и ближе к серому.
+      const dim = alt ? tune.dimNumbers : 0;
+      ctx.globalAlpha = (alt?.numAlpha ?? 1) * (1 - 0.55 * dim);
       // Под змейкой цифры не рисуем — иначе они ложатся на тело и голову.
       const occ = new Set(segs.map((p) => w.k(Math.round(p.x), Math.round(p.y))));
       for (const k of run.occupancy()) occ.add(k);
       for (const item of nums) {
         if (occ.has(item.k)) continue;
-        const col = ep.pal.num[item.n];
+        const col = dim ? mix(ep.pal.num[item.n], '#A8AEBE', Math.min(1, dim * 1.1)) : ep.pal.num[item.n];
         if (col !== lastCol) {
           ctx.fillStyle = col;
           lastCol = col;
@@ -1137,6 +1220,33 @@ export class EvoView {
       if (w.period) ctx.setLineDash([c * 0.18, c * 0.14]);
       ctx.strokeRect(fx0, fy0, fx1 - fx0, fy1 - fy0);
       ctx.setLineDash([]);
+    }
+
+    // Экспериментальные сущности.
+    if (lw.itemMap && lw.keyOf) {
+      for (const it of lw.itemMap.values()) {
+        const q = w.near(lw.keyOf(it.at), this.camX - 0.5, this.camY - 0.5);
+        drawEntity(ctx, it.kind, sx(q.x + 0.5), sy(q.y + 0.5), c, now, it.to ?? 0);
+      }
+    }
+    // Золотой плод бонуса.
+    if (this.golden >= 0) {
+      const q = w.near(this.golden, this.camX - 0.5, this.camY - 0.5);
+      drawGolden(ctx, sx(q.x + 0.5), sy(q.y + 0.5), c, now);
+    }
+    // «Уровень выше» за бонус: змейка вспыхивает.
+    const lu = (now - this.levelUpAt) / 1400;
+    if (lu > 0 && lu < 1) drawLevelUp(ctx, segs.map((q) => ({ x: sx(q.x + 0.5), y: sy(q.y + 0.5) })), c, lu, this.levelUpTier, now);
+    // Сцена смерти: что именно убило змейку.
+    if (dying && run.deathCell >= 0) {
+      const q = w.near(run.deathCell, this.camX - 0.5, this.camY - 0.5);
+      const dx = sx(q.x + 0.5);
+      const dy = sy(q.y + 0.5);
+      if (mineDeath) {
+        if (dt0 < 200) this.drawMine(run.epoch, dx, dy, c, now, true);
+        drawMineDeath(ctx, dx, dy, c, dt0, skinById(run.skin)?.pal?.body ?? ep.pal.body, hash(w.seed, q.x, q.y, 7));
+      } else if (run.deathCause === 'себя') drawSelfBite(ctx, dx, dy, c, dt0, W, H);
+      else drawDeathRing(ctx, dx, dy, c, dt0);
     }
 
     this.overlay?.({ ctx, sx, sy, c, W, H, now, epoch: run.epoch, drawMine: (x, y, angry) => this.drawMine(run.epoch, sx(x + 0.5), sy(y + 0.5), c, now, angry) });

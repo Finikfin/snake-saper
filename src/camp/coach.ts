@@ -112,8 +112,8 @@ export class CampCoach {
     for (const g of lv.goals) {
       if (this.seen(`goal:${g.type}`)) continue;
       this.markSeen(`goal:${g.type}`);
-      if (g.type === 'exit') this.spotGlade(run, 'exit', 'Доплыви до портала', now);
-      if (g.type === 'chests') this.spotGlade(run, 'chest', 'Докопайся до сундука', now);
+      if (g.type === 'exit') this.spotGlade(run, 'exit', 'Найди портал', now);
+      if (g.type === 'chests') this.spotGlade(run, 'chest', 'Откопай сундук', now);
     }
     if (lv.i === LEVELS_PER_EPOCH) tips.push(['Испытание: две цели', GOAL]);
     this.tips = tips.map((t) => t[0]);

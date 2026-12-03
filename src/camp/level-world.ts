@@ -20,6 +20,12 @@ export interface LevelLayout {
   /** Центры сундуков; карман — крест из центра и 4 соседей. */
   chests: number[];
   mines: number[];
+  /** Сундуки закопаны: вокруг нет открытого кармана, до сундука надо докопаться. */
+  buried?: boolean;
+  /** Уровень-ловушка: корка вокруг старта — как стена, пока змейка не съест нужное число ягод. */
+  crust?: number[];
+  /** Экспериментальные сущности (src/camp/entities.ts). */
+  items?: { at: number; kind: string; to?: number }[];
 }
 
 const N8 = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
@@ -69,6 +75,29 @@ export class LevelWorld extends World {
   private pocket = new Set<number>();
   private gladeOf = new Map<number, Glade>();
   readonly glades: Glade[] = [];
+  /** Корка ловушки: стена, пока не прорвана. */
+  private crustSet: Set<number>;
+  crustLocked = true;
+  /** Двери сущности «ключ»: стена, пока ключ не подобран. */
+  doors = new Set<number>();
+  /** Сущности на поле (индекс клетки → сущность); одноразовые удаляются при срабатывании. */
+  itemMap = new Map<number, { at: number; kind: string; to?: number }>();
+
+  /** Сущность в клетке (или undefined). */
+  itemAt(x: number, y: number): { at: number; kind: string; to?: number } | undefined {
+    const i = this.idx(x, y);
+    return i < 0 ? undefined : this.itemMap.get(i);
+  }
+
+  /** Ключ клетки по индексу раскладки. */
+  keyOf(i: number): number {
+    return key(i % this.L.w, Math.floor(i / this.L.w));
+  }
+  doorsLocked = true;
+  /** Кеш поля для правила окна: пересобирается, только когда поле изменилось. */
+  private gridCache: { ver: number; g: ClueGrid } | null = null;
+  /** Счётчик изменений поля (открытия, мины, корка) — для кешей. */
+  ver = 0;
 
   constructor(
     cfg: EvoConfig,
@@ -88,9 +117,19 @@ export class LevelWorld extends World {
       this.pocket.add(i);
       this.gladeOf.set(i, start);
     }
+    this.crustSet = new Set(L.crust ?? []);
+    for (const it of L.items ?? []) {
+      if (it.kind === 'door') this.doors.add(it.at);
+      else this.itemMap.set(it.at, it);
+    }
     L.chests.forEach((c, n) => {
-      const g: Glade = { id: `chest${n}`, type: 'chest', x: c % L.w, y: Math.floor(c / L.w), r: 1, discs: [], nest: [] };
+      const g: Glade = { id: `chest${n}`, type: 'chest', x: c % L.w, y: Math.floor(c / L.w), r: L.buried ? 0.6 : 1, discs: [], nest: [] };
       this.glades.push(g);
+      if (L.buried) {
+        // Закопанный сундук: клетка закрыта, сундук забирается, когда голова до неё докопалась.
+        this.gladeOf.set(c, g);
+        return;
+      }
       for (const i of chestPocket(L, c)) {
         if (this.wallSet.has(i)) continue;
         this.pocket.add(i);
@@ -172,7 +211,41 @@ export class LevelWorld extends World {
 
   override isWall(x: number, y: number): boolean {
     const i = this.idx(x, y);
+    return i < 0 || this.wallSet.has(i) || (this.crustLocked && !!this.crustSet?.has(i)) || (this.doorsLocked && this.doors.has(i));
+  }
+
+  /** Клетка — непробиваемая стена уровня (не корка и не дверь). */
+  isSolid(x: number, y: number): boolean {
+    const i = this.idx(x, y);
     return i < 0 || this.wallSet.has(i);
+  }
+
+  /** Клетка — корка ловушки (пока заперта). */
+  isCrust(x: number, y: number): boolean {
+    const i = this.idx(x, y);
+    return this.crustLocked && i >= 0 && !!this.crustSet?.has(i);
+  }
+
+  /** Клетка — запертая дверь. */
+  isDoor(x: number, y: number): boolean {
+    const i = this.idx(x, y);
+    return this.doorsLocked && i >= 0 && this.doors.has(i);
+  }
+
+  get hasCrust(): boolean {
+    return this.crustSet.size > 0;
+  }
+
+  unlockCrust(): number[] {
+    this.crustLocked = false;
+    this.ver++;
+    return [...this.crustSet].map((i) => key(i % this.L.w, Math.floor(i / this.L.w)));
+  }
+
+  unlockDoors(): number[] {
+    this.doorsLocked = false;
+    this.ver++;
+    return [...this.doors].map((i) => key(i % this.L.w, Math.floor(i / this.L.w)));
   }
 
   override gladeAt(x: number, y: number): Glade | null {
@@ -246,10 +319,12 @@ export class LevelWorld extends World {
     if (this.added.has(k)) this.added.delete(k);
     else this.removed.add(k);
     this.exposed.delete(k);
+    this.ver++;
   }
 
   override addMine(x: number, y: number): void {
     const k = this.k(x, y);
+    this.ver++;
     this.removed.delete(k);
     if (!this.isMine(x, y)) this.added.add(k);
   }
@@ -320,7 +395,16 @@ export class LevelWorld extends World {
 
   // ---------- режим «Альтернативный»: правило окна (src/alt/clues.ts) ----------
 
+  /** Поле для правила окна; пересобирается, только если что-то открылось или мины сдвинулись. */
   clueGrid(): ClueGrid {
+    const ver = this.ver * 1e6 + this.opened.size * 1e3 + this.defused.size;
+    if (this.gridCache && this.gridCache.ver === ver) return this.gridCache.g;
+    const g = this.buildClueGrid();
+    this.gridCache = { ver, g };
+    return g;
+  }
+
+  private buildClueGrid(): ClueGrid {
     const { w, h, wrap } = this.L;
     const g: ClueGrid = { w, h, wrap, wall: new Uint8Array(w * h), mine: new Uint8Array(w * h), open: new Uint8Array(w * h) };
     for (let i = 0; i < w * h; i++) {

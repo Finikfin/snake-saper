@@ -10,3 +10,5 @@ design/logs/
 deploy/.pylib/
 deploy/upd.tgz
 deploy/
+build-lab/
+deploy/lab.tgz

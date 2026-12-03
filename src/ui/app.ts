@@ -32,7 +32,7 @@ import { Teach } from './teach';
 import { EvoApp } from '../evo/evo-app';
 import { CampApp } from '../camp/camp-app';
 import { features } from '../camp/config';
-import { loadProgress, saveMode, totalStars as campStars } from '../camp/progress';
+import { totalStars as campStars } from '../camp/progress';
 import type { ProtoVariant } from '../core/level';
 import { PROTO_LEVELS, VARIANTS, protoDef } from '../proto/levels';
 import { ProtoScreen } from '../proto/proto-ui';
@@ -459,7 +459,7 @@ export class App {
     if (wantDef) window.setTimeout(() => this.startGame({ mode: 'campaign', def: wantDef }), 400);
     if (this.debug && /[?&]evo/.test(location.search) && features.evoEndless) window.setTimeout(() => this.openEvo(), 400);
     const campAt = this.debug ? new URLSearchParams(location.search).get('camp') : null;
-    if (campAt) window.setTimeout(() => this.campApp().play(Number(campAt) || undefined, new URLSearchParams(location.search).has('alt') ? 'alt' : 'camp'), 400);
+    if (campAt) window.setTimeout(() => this.campApp().play(Number(campAt) || undefined, new URLSearchParams(location.search).has('classic') ? 'camp' : 'alt'), 400);
     // Бесконечный режим «Эволюция» убран из меню (код за флагом features.evoEndless).
     const evoTab = document.querySelector<HTMLElement>('#tabbar [data-tab="evo"]');
     if (evoTab && !features.evoEndless) evoTab.style.display = 'none';
@@ -1005,15 +1005,6 @@ export class App {
         desc: `${key} · ${daily.template}. Одно поле на всех, свой набор граней.`,
         best: dailyDone ? 'Рейтинговая попытка сыграна — дальше тренировка' : 'Первая попытка идёт в рейтинг',
         start: () => this.startGame({ mode: 'daily', def: daily, dailyKey: key }),
-      },
-      {
-        id: 'alt', title: 'Альтернативный', lock: null,
-        desc: 'Уровни кампании по новым правилам: всегда есть безопасный путь, стены подсказывают угрозу, ягоды дают длину и события.',
-        best: `Уровень ${loadProgress('alt').current}`,
-        start: () => {
-          saveMode('alt');
-          this.campApp().play(undefined, 'alt');
-        },
       },
       {
         id: 'marathon', title: 'Марафон', lock: null, desc: 'Поле за полем, скорость растёт каждые 30 секунд.',

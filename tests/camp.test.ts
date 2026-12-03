@@ -13,6 +13,9 @@ const mem = new Map<string, string>();
   },
 };
 
+// Старые правила (до патча 2026-12-03): эти тесты проверяют их. Новые механики — в tests/patch.test.ts.
+const { LEGACY_TUNE } = await import('../src/camp/tune');
+localStorage.setItem('snake-sweeper:tune', JSON.stringify(LEGACY_TUNE));
 const { CAMP_DEFAULTS } = await import('../src/camp/config');
 const { LevelWorld, startPocket } = await import('../src/camp/level-world');
 const L = await import('../src/camp/levels');

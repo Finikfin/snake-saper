@@ -2,7 +2,7 @@
 // Всё в localStorage, чтения и записи в try/catch.
 import type { EvoEventKind } from '../evo/run';
 import { SKINS, type Skin } from '../evo/skins';
-import type { CampMode } from './config';
+import { features, type CampMode } from './config';
 import { EPOCH_COUNT, LEVELS_PER_EPOCH, levelPos, TOTAL_LEVELS } from './levels';
 
 /** У каждого режима свои уровни, звёзды и уроки. */
@@ -32,11 +32,13 @@ function fresh(): CampProgress {
 }
 
 /** Какой режим выбран на главном экране кампании. */
+/** Режим кампании. С патча 2026-12-03 основной — «Альтернативный»; классика только за флагом features.classic. */
 export function loadMode(): CampMode {
+  if (!features.classic) return 'alt';
   try {
-    return localStorage.getItem(MODE_KEY) === 'alt' ? 'alt' : 'camp';
+    return localStorage.getItem(MODE_KEY) === 'camp' ? 'camp' : 'alt';
   } catch {
-    return 'camp';
+    return 'alt';
   }
 }
 

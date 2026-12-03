@@ -3,16 +3,24 @@
 // Уровень определяется номером: для него ищется N честных раскладок, каждая попытка берёт следующую.
 import { loadConfig } from '../evo/config';
 import { EPOCHS, type Biome } from '../evo/epochs';
-import type { EvoEventKind, LevelGoal, LevelRunSpec } from '../evo/run';
+import type { AltRules, BonusKind, EvoEventKind, LevelGoal, LevelRunSpec } from '../evo/run';
 import { hash, key, kx, ky } from '../evo/world';
 import { around, cluesHold, flood, type ClueGrid } from '../alt/clues';
 import { ALT, configSig, loadCampConfig, type CampConfig, type CampMode } from './config';
 import HAND from './hand-levels.json';
 import { cellIndex, chestPocket, LevelWorld, startPocket, type LevelLayout } from './level-world';
+import { entityOf, placeEntity } from './entities';
+import { loadTune, onTuneChange, tuneSig } from './tune';
 
-export const LEVELS_PER_EPOCH = 20;
+const lpe = () => Math.max(6, Math.min(20, Math.round(loadTune().levelsPerEpoch)));
+/** Уровней в эпохе: ручка «Механики → Уровней в эпохе» (меняется сразу при сохранении ручки). */
+export let LEVELS_PER_EPOCH = lpe();
 export const EPOCH_COUNT = EPOCHS.length;
-export const TOTAL_LEVELS = LEVELS_PER_EPOCH * EPOCH_COUNT;
+export let TOTAL_LEVELS = LEVELS_PER_EPOCH * EPOCH_COUNT;
+onTuneChange(() => {
+  LEVELS_PER_EPOCH = lpe();
+  TOTAL_LEVELS = LEVELS_PER_EPOCH * EPOCH_COUNT;
+});
 
 /** Номер уровня (сквозной, с 1) → эпоха и номер внутри эпохи (1–20). */
 export function levelPos(n: number): { epoch: number; i: number } {
@@ -27,7 +35,8 @@ export function levelNumber(epoch: number, i: number): number {
 export function levelBiome(epoch: number, i: number): Biome {
   const bs = EPOCHS[Math.min(epoch, EPOCH_COUNT - 1)].biomes;
   if (epoch > 1) return bs[0];
-  return bs[i <= 6 ? 0 : i <= 13 ? 1 : 2];
+  // При 20 уровнях — 1–6, 7–13, 14–20 (как было); при другом числе — те же доли.
+  return bs[i <= Math.floor(LEVELS_PER_EPOCH * 0.3) ? 0 : i <= Math.floor(LEVELS_PER_EPOCH * 0.65) ? 1 : 2];
 }
 
 /** Множитель плотности биома в кампании. */
@@ -63,11 +72,23 @@ const GOALS: LevelGoal[][] = [
 ];
 
 export function levelGoals(epoch: number, i: number): LevelGoal[] {
-  if (i === 20) return epoch % 2 === 0 ? [{ type: 'clear' }, { type: 'chests', n: 2 }] : [{ type: 'exit' }, { type: 'defuse', n: 2 }];
-  const g = GOALS[i];
-  // «Кислотное пятно»: в нём чаще сундуки — расчистка и выход на чётных уровнях становятся сокровищами.
-  if (levelBiome(epoch, i).id === 'acid' && i % 2 === 0 && (g[0].type === 'clear' || g[0].type === 'exit')) return [{ type: 'chests', n: 2 }];
-  return g;
+  const t = loadTune();
+  const N = LEVELS_PER_EPOCH;
+  if (N === 20 && t.goalDefuse && !t.chestsHard) {
+    // Старое расписание (20 уровней, все цели) — как было до патча.
+    if (i === 20) return epoch % 2 === 0 ? [{ type: 'clear' }, { type: 'chests', n: 2 }] : [{ type: 'exit' }, { type: 'defuse', n: 2 }];
+    const g = GOALS[i];
+    if (levelBiome(epoch, i).id === 'acid' && i % 2 === 0 && (g[0].type === 'clear' || g[0].type === 'exit')) return [{ type: 'chests', n: 2 }];
+    return g;
+  }
+  const chests: LevelGoal = { type: 'chests', n: Math.max(1, Math.round(t.chestCount)) };
+  // Испытание эпохи: две цели.
+  if (i === N) return epoch % 2 === 0 ? [{ type: 'clear' }, chests] : [{ type: 'exit' }, chests];
+  if (i === 1) return [{ type: 'clear' }];
+  // Цикл: расчистка → портал → сундуки (+ «обвей мину», если включена), со сдвигом по эпохе.
+  const cycle: LevelGoal[] = [{ type: 'clear' }, { type: 'exit' }, chests];
+  if (t.goalDefuse) cycle.push({ type: 'defuse', n: i > N / 2 ? 2 : 1 });
+  return [cycle[(i - 2 + epoch) % cycle.length]];
 }
 
 /** Порядок знакомства с событиями океана (эпоха 1 и временно 2+): хорошее, плохое, хорошее… */
@@ -97,6 +118,17 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 /** Размер, плотность и тик уровня. */
 export function levelParams(epoch: number, i: number, c: CampConfig): { size: number; density: number; tickMs: number } {
   const t = (i - 1) / (LEVELS_PER_EPOCH - 1);
+  const T = loadTune();
+  if (T.noEpochReset) {
+    // Сложность идёт через всю игру (g) и чуть растёт внутри эпохи (t × epochRamp), без сброса в новой эпохе.
+    const g = (levelNumber(epoch, i) - 1) / Math.max(1, TOTAL_LEVELS - 1);
+    const r = T.epochRamp * t;
+    let size = 7 + Math.round(g * 7) + Math.round(r * 2);
+    if (i === LEVELS_PER_EPOCH) size += c.challengeExtra;
+    const density = Math.min(0.3, (0.15 + 0.09 * g + 0.05 * r) * T.difficulty);
+    const tickMs = 450 - 110 * g - 30 * r;
+    return { size, density: density * biomeDensity(levelBiome(epoch, i)), tickMs: Math.round(tickMs) };
+  }
   const e = Math.min(epoch, 2);
   let size = c.sizeFrom[e] + Math.floor((i - 1) / c.sizeEvery);
   if (i === 20) size += c.challengeExtra;
@@ -111,7 +143,7 @@ export function levelParams(epoch: number, i: number, c: CampConfig): { size: nu
     const t0 = c.tickBase - c.tickPerEpoch * epoch;
     tickMs = t0 - c.tickDrop * t;
   }
-  return { size, density: density * biomeDensity(levelBiome(epoch, i)), tickMs: Math.round(tickMs) };
+  return { size, density: density * biomeDensity(levelBiome(epoch, i)) * T.difficulty, tickMs: Math.round(tickMs) };
 }
 
 /** Полное описание уровня для приложения. */
@@ -160,6 +192,9 @@ export function solveStats(L: LevelLayout, epoch = 0, subset = true): { rounds: 
 
 function solveRun(L: LevelLayout, epoch: number, subset: boolean, onDig: () => void): number {
   const w = new LevelWorld(loadConfig(), epoch, 1, L, EPOCHS[0].biomes[0]);
+  // Корку и двери игрок рано или поздно открывает — решатель считает их обычными клетками.
+  w.crustLocked = false;
+  w.doorsLocked = false;
   const cells: [number, number][] = [];
   for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) if (!w.isWall(x, y)) cells.push([x, y]);
   const isClosed = (x: number, y: number) => !w.isOpen(x, y) && !w.isWall(x, y);
@@ -344,38 +379,99 @@ function skeleton(epoch: number, i: number, c: CampConfig, rnd: () => number): {
     const q = cellIndex(L, (p % size) + dx, Math.floor(p / size) + dy);
     if (q >= 0) keep.add(q);
   }
+  const T = loadTune();
+  // Уровень-ловушка: старт заперт кольцом корки на расстоянии 3 от кармана; корка лопается за ягоды.
+  if (isTrapLevel(epoch, i) && size >= 10) {
+    const cx = sx - 1;
+    const ring: number[] = [];
+    for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) !== 3) continue;
+      const q = cellIndex(L, cx + dx, sy + dy);
+      if (q >= 0 && !ring.includes(q)) ring.push(q);
+    }
+    L.crust = ring;
+    for (const q of ring) keep.add(q);
+  }
   L.walls = makeWalls(L, biome, c.wallShare, rnd, keep);
   const walls = new Set(L.walls);
+  const crust = new Set(L.crust ?? []);
   const free = (q: number) => q >= 0 && !walls.has(q) && !keep.has(q);
   const pocketSet = new Set(pocket);
   const all: number[] = [];
   for (let q = 0; q < size * size; q++) all.push(q);
-  // Выход — среди самых далёких от старта клеток.
+  // Выход — среди самых далёких от старта клеток (или в самом дальнем углу).
   if (goals.some((g) => g.type === 'exit')) {
     const cand = all.filter(free).sort((a, b) => dist(L, b, L.start) - dist(L, a, L.start));
-    const top = cand.slice(0, Math.max(1, Math.ceil(cand.length * 0.15)));
+    const top = cand.slice(0, Math.max(1, Math.ceil(cand.length * (T.portalFar ? 0.05 : 0.15))));
     if (!top.length) return null;
     L.exit = top[Math.floor(rnd() * top.length)];
+    if (T.portalWalled) {
+      // Непробиваемые стены вокруг портала с одним проходом: к нему надо подобраться через мины.
+      const ex = L.exit % size;
+      const ey = Math.floor(L.exit / size);
+      const sides = N4.filter(([dx, dy]) => {
+        const q = cellIndex(L, ex + dx, ey + dy);
+        return q >= 0 && !keep.has(q);
+      });
+      const side = sides.length ? sides[Math.floor(rnd() * sides.length)] : null;
+      const gap = side ? cellIndex(L, ex + side[0], ey + side[1]) : -1;
+      for (const [dx, dy] of N8) {
+        const q = cellIndex(L, ex + dx, ey + dy);
+        if (q < 0 || q === gap || keep.has(q) || crust.has(q)) continue;
+        walls.add(q);
+      }
+      // Проход наружу от щели не замуровывать: клетка за щелью — без стены.
+      if (side) walls.delete(cellIndex(L, ex + 2 * side[0], ey + 2 * side[1]));
+      L.walls = [...walls];
+    }
   }
-  // Сундуки — в карманах подальше от старта и друг от друга.
+  // Сундуки — подальше от старта и друг от друга. «Спрятанные» закопаны: открытого кармана нет.
   const chestGoal = goals.find((g) => g.type === 'chests');
   if (chestGoal && chestGoal.type === 'chests') {
-    for (let t = 0; t < 300 && L.chests.length < chestGoal.n; t++) {
+    L.buried = T.chestsHard;
+    const minStart = T.chestsHard ? Math.max(3, Math.round(size * 0.45)) : 3;
+    const minApart = T.chestsHard ? Math.max(3, Math.round(size * 0.35)) : 3;
+    for (let t = 0; t < 600 && L.chests.length < chestGoal.n; t++) {
       const q = all[Math.floor(rnd() * all.length)];
-      if (!free(q) || q === L.exit) continue;
-      if (dist(L, q, L.start) < 3 || L.chests.some((o) => dist(L, o, q) < 3) || (L.exit >= 0 && dist(L, q, L.exit) < 2)) continue;
+      if (!free(q) || q === L.exit || crust.has(q)) continue;
+      const apart = t < 400 ? minApart : 3;
+      if (dist(L, q, L.start) < (t < 400 ? minStart : 3) || L.chests.some((o) => dist(L, o, q) < apart) || (L.exit >= 0 && dist(L, q, L.exit) < 2)) continue;
       // Карман сундука не задевает стартовый карман, стены и другие сундуки.
-      const cp = chestPocket(L, q);
+      const cp = L.buried ? [q] : chestPocket(L, q);
       if (cp.some((p) => pocketSet.has(p) || walls.has(p) || L.chests.some((o) => chestPocket(L, o).includes(p)))) continue;
       L.chests.push(q);
     }
     if (L.chests.length < chestGoal.n) return null;
   }
   const busy = new Set<number>(keep);
-  for (const ch of L.chests) for (const p of chestPocket(L, ch)) busy.add(p);
+  for (const ch of L.chests) for (const p of L.buried ? [ch] : chestPocket(L, ch)) busy.add(p);
   if (L.exit >= 0) busy.add(L.exit);
+  // Внутри ловушки мин нет: там змейка копает, чтобы набрать ягод на прорыв.
+  if (L.crust) {
+    const cx = sx - 1;
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) busy.add(cellIndex(L, cx + dx, sy + dy));
+  }
   const cand = all.filter((q) => !walls.has(q) && !busy.has(q));
   return { L, cand, count: Math.max(1, Math.round(density * (size * size - L.walls.length))) };
+}
+
+/**
+ * Доля мин, поставленных по правилу окна: 1 — уровень без тупиков, проход всегда через нули (как раньше).
+ * Так устроены windowLevels уровней (90%); на остальных — «windows» (дальше по цифрам).
+ */
+export function windowShare(epoch: number, i: number): number {
+  const T = loadTune();
+  const n = levelNumber(epoch, i);
+  const h = ((Math.imul(n, 2246822519) >>> 0) % 1000) / 1000;
+  return h < T.windowLevels ? 1 : Math.max(0, Math.min(1, T.windows));
+}
+
+/** Уровень-ловушка: во второй половине игры, примерно каждый 4-й уровень, не испытание. */
+export function isTrapLevel(epoch: number, i: number): boolean {
+  const T = loadTune();
+  if (!T.traps || i === LEVELS_PER_EPOCH || i < 3) return false;
+  const n = levelNumber(epoch, i);
+  return n > TOTAL_LEVELS * 0.15 && (n * 7 + 3) % 4 === 0;
 }
 
 /** Одна попытка сгенерировать раскладку уровня. null — не вышло (ограничения не выполнились). */
@@ -410,7 +506,7 @@ export function clueGrid(L: LevelLayout): ClueGrid {
   for (const q of L.walls) g.wall[q] = 1;
   for (const q of L.mines) g.mine[q] = 1;
   for (const q of startPocket(L)) g.open[q] = 1;
-  for (const ch of L.chests) for (const q of chestPocket(L, ch)) if (!g.wall[q]) g.open[q] = 1;
+  if (!L.buried) for (const ch of L.chests) for (const q of chestPocket(L, ch)) if (!g.wall[q]) g.open[q] = 1;
   return g;
 }
 
@@ -435,8 +531,14 @@ export function generateAltLayout(epoch: number, i: number, c: CampConfig, seed:
   const alone = def && def.type === 'defuse' ? def.n : 0;
   const target = Math.max(count, alone);
   const lone = new Set<number>();
+  // Ручка «Окна»: столько мин ставится с правилом окна, остальные — так, чтобы поле решалось по цифрам.
+  const windowed = Math.max(alone, Math.round(target * windowShare(epoch, i)));
+  const rest: number[] = [];
   for (const q of cand) {
-    if (L.mines.length >= target) break;
+    if (L.mines.length >= windowed) {
+      if (!g.mine[q]) rest.push(q);
+      continue;
+    }
     const near = around(g, q).filter((j) => g.mine[j]);
     const first = L.mines.length < alone;
     if (near.length && (first || near.some((j) => lone.has(j)))) continue;
@@ -453,7 +555,34 @@ export function generateAltLayout(epoch: number, i: number, c: CampConfig, seed:
     L.mines.push(q);
     if (first) lone.add(q);
   }
+  // Остальные мины — без правила окна, но поле должно решаться по цифрам без угадываний.
+  // Пробуем добавить всё, при неудаче — всё меньше (за 4 шага).
+  let want = windowShare(epoch, i) < 1 ? target - L.mines.length : 0;
+  if (want > 0) {
+    const pool = rest.filter((q) => {
+      const group = new Set([q]);
+      for (const b of around(g, q)) if (g.mine[b]) group.add(b);
+      return group.size <= cap && !(alone && around(g, q).some((j) => lone.has(j)));
+    });
+    const base = L.mines.slice();
+    for (let step = 0; step < 4 && want > 0; step++) {
+      L.mines = base.concat(pool.slice(0, want));
+      if (solvable(L, epoch)) break;
+      L.mines = base;
+      want = Math.floor(want * 0.6);
+    }
+    g.mine.fill(0);
+    for (const q of L.mines) g.mine[q] = 1;
+  }
   if (!L.mines.length || wrappable(L) < alone) return null;
+  // Спрятанные сундуки — среди мин: рядом с каждым хотя бы одна.
+  if (L.buried && L.chests.some((ch) => !around(g, ch).some((j) => g.mine[j]))) return null;
+  // Экспериментальная сущность — только на редких уровнях.
+  const T = loadTune();
+  if (T.entities) {
+    const kind = entityOf(levelNumber(epoch, i), T.entityRate, L.exit >= 0 && T.portalWalled);
+    if (kind) placeEntity(L, kind, rnd);
+  }
   // До каждой клетки без мины (сундуки, выход) можно доползти.
   const safe = flood(g, L.start, (q) => !g.mine[q] && !g.wall[q]);
   for (let q = 0; q < safe.length; q++) if (!safe[q] && !g.mine[q] && !g.wall[q]) return null;
@@ -585,7 +714,7 @@ export function buildLevel(n: number, c: CampConfig = loadCampConfig(), mode: Ca
     goals = hand.goals;
   } else {
     goals = levelGoals(epoch, i);
-    const sig = mode === 'alt' ? `${configSig(c)}:alt1:${ALT.groupCap.join()}:${ALT.tries}` : configSig(c);
+    const sig = mode === 'alt' ? `${configSig(c)}:alt2:${ALT.groupCap.join()}:${ALT.tries}:${tuneSig()}` : configSig(c);
     const cache = readCache(sig, mode);
     layouts = cache.levels[n] ?? [];
     if (!layouts.length) {
@@ -609,8 +738,30 @@ export function runSpec(lv: CampLevel, L: LevelLayout, mode: CampMode = 'camp'):
     events: lv.events,
     newEvent: lv.newEvent,
     tickMs: lv.tickMs,
-    alt: mode === 'alt' ? ALT : undefined,
+    alt: mode === 'alt' ? altRules(lv) : undefined,
     snake: [{ x: sx, y: sy }, { x: sx - 1, y: sy }, { x: sx - 2, y: sy }],
+  };
+}
+
+/** Правила «Альтернативного» уровня: базовые ALT + ручки из «Механик». */
+export function altRules(lv: CampLevel): AltRules {
+  const T = loadTune();
+  // Без новых бонусов и с силой 1 — старые хорошие события кубика (как до патча).
+  const legacy = !T.newBonuses && T.bonusPower === 1;
+  const bonuses: BonusKind[] = ['split', 'bubble', 'fry', 'pilot'];
+  if (T.newBonuses) bonuses.push('scan', 'diet', 'golden', 'drill', 'slow', 'insight');
+  return {
+    ...ALT,
+    xpNeed: Math.max(1, Math.round(T.berriesPerBonus)),
+    cellsPerBerry: Math.max(1, T.cellsPerBerry),
+    defuseCost: Math.round(T.defuseCost),
+    defuseXp: Math.round(T.defuseXp),
+    digGrowEvery: T.digGrow ? Math.max(1, Math.round(T.digGrowEvery)) : 0,
+    bonusPower: T.bonusPower,
+    bonuses: legacy ? undefined : bonuses,
+    bonusTiers: T.bonusTiers,
+    progress: (lv.n - 1) / Math.max(1, TOTAL_LEVELS - 1),
+    trapBerries: Math.max(1, Math.round(T.trapBerries)),
   };
 }
 
@@ -620,11 +771,11 @@ export function goalTitle(g: LevelGoal): string {
     case 'clear':
       return 'Расчисти поле';
     case 'defuse':
-      return g.n > 1 ? `Окружи ${g.n} мины, чтобы обезвредить` : 'Окружи мину, чтобы обезвредить';
+      return g.n > 1 ? `Обвей ${g.n} мины` : 'Обвей мину';
     case 'exit':
-      return 'Доберись до портала';
+      return 'Найди портал';
     case 'chests':
-      return g.n > 1 ? `Собери ${g.n} сундука` : 'Собери сундук';
+      return g.n > 1 ? `Откопай ${g.n} сундука` : 'Откопай сундук';
   }
 }
 
@@ -632,13 +783,13 @@ export function goalTitle(g: LevelGoal): string {
 export function goalHow(g: LevelGoal): string {
   switch (g.type) {
     case 'clear':
-      return 'Открой все клетки без мин';
+      return 'Все клетки без мин';
     case 'defuse':
-      return 'Обвей мину телом со всех сторон — она погаснет';
+      return 'Окружи её телом';
     case 'exit':
-      return 'Портал спрятан под плитами — найди его';
+      return 'Он за стенами — ищи проход';
     case 'chests':
-      return 'Раскопай клетки с сундуками';
+      return 'Они среди мин';
   }
 }
 
@@ -647,13 +798,13 @@ export function goalText(g: LevelGoal, left: number): string {
   if (left === 0) return `✓ ${goalTitle(g)}`;
   switch (g.type) {
     case 'clear':
-      return `Расчисти поле · ещё ${left}`;
+      return `Расчисти поле · ${left}`;
     case 'defuse':
-      return `Окружи мину, чтобы обезвредить · ${g.n - left}/${g.n}`;
+      return `Обвей мину · ${g.n - left}/${g.n}`;
     case 'exit':
-      return 'Доберись до портала';
+      return 'Найди портал';
     case 'chests':
-      return `Собери сундуки · ${g.n - left}/${g.n}`;
+      return `Сундуки · ${g.n - left}/${g.n}`;
   }
 }
 

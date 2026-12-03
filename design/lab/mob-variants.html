@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Lab: Эпоха 0 — варианты моба-вируса и поедание амёбы</title>
+    <title>Lab: Эпоха 0 — мобы A/B/C и поедание амёбы (attempt 2)</title>
     <link rel="stylesheet" href="/fonts/fonts.css" />
     <style>
       * { box-sizing: border-box; }
@@ -23,8 +23,14 @@
         gap: 7px;
         background: linear-gradient(180deg, #0D141E 0%, #070A10 100%);
       }
+      body.zoom-mode #stage {
+        width: 640px;
+        min-height: 640px;
+        padding: 10px;
+        gap: 10px;
+      }
       .card {
-        background: rgba(14, 21, 31, 0.92);
+        background: rgba(14, 21, 31, 0.94);
         border: 1px solid rgba(143, 201, 255, 0.16);
         border-radius: 10px;
         padding: 6px 8px 7px;
@@ -59,7 +65,7 @@
         flex-direction: column;
         gap: 2px;
         font-size: 8.5px;
-        line-height: 1.3;
+        line-height: 1.32;
         color: #C4D4E4;
       }
       .notes b { color: #FFC978; }

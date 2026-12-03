@@ -89,6 +89,8 @@ export const features = {
   evoEndless: false,
   /** Старая карта уровней (заменена кампанией по уровням). */
   oldMap: false,
+  /** Классическая кампания (до патча 2026-12-03 — переключатель на главном экране). Основной режим — «Альтернативный». */
+  classic: false,
 };
 
 const KEY = 'snake-sweeper:campConfig';
