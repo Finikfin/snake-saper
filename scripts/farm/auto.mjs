@@ -17,6 +17,9 @@ const STOP = join(FARM, 'AUTO_STOP');
 const LOCK = join(FARM, '.auto.lock');
 const RUNS = join(FARM, 'runs');
 const BACKLOG = join(FARM, 'backlog.json');
+/** Заморозка Claude: в файле время (ISO), до которого не запускаем ни Claude-роли, ни Claude-модели. */
+const FREEZE = join(FARM, 'CLAUDE_FROZEN');
+const frozen = () => existsSync(FREEZE) && Date.now() < Date.parse(readFileSync(FREEZE, 'utf8').trim());
 mkdirSync(RUNS, { recursive: true });
 
 const log = (msg) => {
@@ -57,7 +60,8 @@ function engineFor(t) {
   const role = roster().roles[t.owner];
   const own = role.runner === 'agy' ? { model: role.model, account: role.account } : CLAUDE_FALLBACK;
   const other = family(own.model) === 'claude' ? GEMINI_FALLBACK : CLAUDE_FALLBACK;
-  return [own, other].find((e) => !(cooldown[family(e.model)] > Date.now())) ?? null;
+  if (frozen() && family(own.model) === 'claude') return null;
+  return [own, other].find((e) => !(frozen() && family(e.model) === 'claude') && !(cooldown[family(e.model)] > Date.now())) ?? null;
 }
 const touchesGame = (t) => (t.allowedPaths ?? []).some((p) => /^(src|tests|public|server|scripts|tools|index\.html)/.test(p));
 
@@ -240,7 +244,7 @@ function tick() {
     if (!t) break;
     start(t);
   }
-  if (running.size === 0 && !tasks().some((t) => t.status === 'todo' && t.floor !== 'floor-0')) refill();
+  if (running.size === 0 && !tasks().some((t) => t.status === 'todo' && t.floor !== 'floor-0' && engineFor(t))) refill();
 }
 function loop() {
   try {
