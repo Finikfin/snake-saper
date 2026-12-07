@@ -144,3 +144,7 @@
 /* Во время игры фон неподвижен и без размытых лучей: анимации под полем съедали кадры. */
 .camp-screen .bg-fx * { animation: none !important; filter: none !important; }
 .camp-screen .bg-fx .m-rays, .camp-screen .bg-fx .l-rays { display: none; }
+
+/* ---------- T-005: зоны нажатия >= 44x44 (правила .hud-btn/.icon-btn лежат в src/ui, вне allowedPaths: переопределяем здесь) ---------- */
+button.hud-btn, #camp-pause, #camp-exit, button.icon-btn { min-width: 44px; min-height: 44px; width: 44px; height: 44px; box-sizing: border-box; flex: none; }
+.camp-pop-x { width: 44px; height: 44px; }
