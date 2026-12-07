@@ -78,7 +78,7 @@
         "server/**"
       ],
       "metricTarget": "На 360×640 и 390×844 кнопки #camp-pause и #camp-exit (сейчас 30×30 px) и .icon-btn (сейчас 38×38 px) имеют hit-target ≥44×44 px",
-      "status": "in_progress",
+      "status": "review",
       "artifacts": [],
       "floor": "floor-1"
     },
@@ -154,7 +154,7 @@
         "tests/**"
       ],
       "metricTarget": "Уровни 1–10 (--from 1 --levels 10): сейчас бот проходит уровень в среднем за 7 с, 2.7 каскада, мёртвых отрезков нет. Цель: каскадов не меньше 3, мёртвых отрезков по-прежнему 0, решаемость 100%, Flow Score не ниже",
-      "status": "in_progress",
+      "status": "blocked",
       "artifacts": [],
       "floor": "floor-1"
     },
@@ -179,7 +179,7 @@
         "farm/IRON_RULES.md"
       ],
       "metricTarget": "bytes из pack-context для T-001, T-002, T-003 ниже минимум на 20% без потери ни одного правила; cargo test зелёный; цифры ДО → ПОСЛЕ",
-      "status": "in_progress",
+      "status": "review",
       "artifacts": []
     },
     {
@@ -203,7 +203,7 @@
         "../sdvgsaper-office-3d/src/server/**"
       ],
       "metricTarget": "Скриншоты 1440×900: этажи 0 и 1 различимы, подписаны кабинет Начальника, dev-дески, арт-лаб, переговорка, HR; HUD показывает KPI, стрики и токены; typecheck и build 3D-офиса зелёные; ≥25 fps",
-      "status": "in_progress",
+      "status": "review",
       "artifacts": []
     },
     {
@@ -295,7 +295,7 @@
         "tests/**"
       ],
       "metricTarget": "Уровень 17 (--from 17 --levels 1 и --from 1 --levels 20): 0 мёртвых отрезков >3 с (было 299, longestDeadMs 4325), без bot-timeout, решаемость 100%, Flow Score в --from 1 --levels 20 >= 80",
-      "status": "in_progress",
+      "status": "review",
       "artifacts": [],
       "floor": "floor-1"
     },

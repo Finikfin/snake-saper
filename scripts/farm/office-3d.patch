@@ -53,7 +53,7 @@ index c18722c..d0624d3 100644
          toast(t('toast.connect', { error: errorMessage(e) }));
        }
 diff --git a/src/client/application/ports.ts b/src/client/application/ports.ts
-index fd95cbc..4778cd5 100644
+index fd95cbc..d73356d 100644
 --- a/src/client/application/ports.ts
 +++ b/src/client/application/ports.ts
 @@ -14,6 +14,33 @@ export interface OutputFile { path: string; size: number; mtime: number }
@@ -105,6 +105,14 @@ index fd95cbc..4778cd5 100644
    hire(payload: Partial<AgentDraft>): Promise<PublicAgent>;
    updateAgent(id: string, payload: Partial<AgentDraft>): Promise<void>;
    fire(id: string): Promise<void>;
+@@ -108,6 +138,7 @@ export interface Stage {
+   selectAgent(id: string | null): void;
+   focusAgent(id: string): void;
+   focusZone(id?: string | null): void;
++  focusFloor?(floor: 'all' | 'floor-0' | 'floor-1'): void;
+   handoff(agentId: string): void;
+   flash(agentId: string, text: string, ms?: number): void;
+   /** The signs to show, by agent; whoever is left out has none. They stay until the next call. */
 diff --git a/src/client/domain/quality.ts b/src/client/domain/quality.ts
 index a98a50c..c92eb27 100644
 --- a/src/client/domain/quality.ts
@@ -130,6 +138,18 @@ index 1fca5bc..93e8aa0 100644
    hire: (payload) => request('POST', '/api/agents', payload),
    updateAgent: (id, payload) => request('PATCH', agent(id), payload),
    fire: (id) => request('DELETE', agent(id)),
+diff --git a/src/client/infrastructure/stageHolder.ts b/src/client/infrastructure/stageHolder.ts
+index 5442ade..a517afa 100644
+--- a/src/client/infrastructure/stageHolder.ts
++++ b/src/client/infrastructure/stageHolder.ts
+@@ -31,6 +31,7 @@ export class StageHolder implements Stage {
+   selectAgent: Stage['selectAgent'] = (id) => this.send(w => w.selectAgent(id));
+   focusAgent: Stage['focusAgent'] = (id) => this.send(w => w.focusAgent(id));
+   focusZone: Stage['focusZone'] = (id) => this.send(w => w.focusZone(id));
++  focusFloor: NonNullable<Stage['focusFloor']> = (floor) => this.send(w => w.focusFloor?.(floor));
+   handoff: Stage['handoff'] = (id) => this.send(w => w.handoff(id));
+   flash: Stage['flash'] = (id, t, ms) => this.send(w => w.flash(id, t, ms));
+   setAttention: Stage['setAttention'] = (s) => this.send(w => w.setAttention(s));
 diff --git a/src/client/infrastructure/three/furniture.ts b/src/client/infrastructure/three/furniture.ts
 index 4699c84..2e0cef6 100644
 --- a/src/client/infrastructure/three/furniture.ts
@@ -172,10 +192,32 @@ index 4699c84..2e0cef6 100644
      const text = item.label.toLocaleUpperCase('tr-TR');
      const cv = document.createElement('canvas');
 diff --git a/src/client/infrastructure/three/world.ts b/src/client/infrastructure/three/world.ts
-index 7934e3b..6a3e309 100644
+index 7934e3b..d0fed8c 100644
 --- a/src/client/infrastructure/three/world.ts
 +++ b/src/client/infrastructure/three/world.ts
-@@ -149,7 +149,7 @@ export class World {
+@@ -8,6 +8,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+ import { CATALOG, POI_EMOJI, type OfficeItem, type PoiKind, seatPoint, solidGrid, footprint, frontPoint, frontVec, center, zoneAt } from '../../../shared/catalog.ts';
++import { isFloor0Label } from '../../../shared/layout.ts';
+ import { createT, DEFAULT_LOCALE, type Translate } from '../../../shared/i18n/index.ts';
+ import { TASK_DRAG_TYPE, type KeyValueStorage, type PlayerActionMode, type StageCallbacks } from '../../application/ports.ts';
+ import type { Attention } from '../../domain/attention.ts';
+@@ -135,6 +136,13 @@ export class World {
+   private positionsJson = '';
+   private positionsSavedAt = 0;
+   private storage?: KeyValueStorage;
++  private floorFilter: 'all' | 'floor-0' | 'floor-1' = 'all';
++  private floorBounds: Partial<Record<'floor-0' | 'floor-1', { x: number; z: number; w: number; d: number }>> = {};
++  private zoneBadges: { el: HTMLElement; obj: CSS2DObject; floor: 'floor-0' | 'floor-1' }[] = [];
++  private readonly _projMat = new THREE.Matrix4();
++  private readonly _projVec = new THREE.Vector3();
++  private labelW = 1;
++  private labelH = 1;
+ 
+   constructor(container: HTMLElement, { storage, ...callbacks }: WorldCallbacks) {
+     this.container = container;
+@@ -149,7 +157,7 @@ export class World {
      this.flights = [];
      this.selectedAgentId = null;
      this.keys = new Set();
@@ -184,29 +226,133 @@ index 7934e3b..6a3e309 100644
      this.nearId = null;
  
      const renderer = (this.renderer = new THREE.WebGLRenderer({ antialias: true }));
-@@ -268,8 +268,8 @@ export class World {
-     slab.position.set(W / 2, -0.152, D / 2);
-     slab.receiveShadow = slab.castShadow = true;
-     this.staticGroup.add(slab);
+@@ -228,6 +236,8 @@ export class World {
+     this.renderer.setSize(w, h);
+     this.composer.setSize(w, h);
+     this.labels.setSize(w, h);
++    this.labelW = w;
++    this.labelH = h;
+     this.camera.aspect = w / h;
+     this.camera.updateProjectionMatrix();
+   }
+@@ -243,7 +253,7 @@ export class World {
+     this.root.position.set(-W / 2, 0, -D / 2);
+ 
+     this.staticGroup.clear();
+-    // Floor: light tile with a fine grid
++    // Floor: light tile with a fine grid (two physically separate platforms when Floor 0 & Floor 1 exist)
+     const cv = document.createElement('canvas');
+     cv.width = cv.height = 64;
+     const ctx = cv.getContext('2d')!;
+@@ -255,22 +265,59 @@ export class World {
+     const tex = new THREE.CanvasTexture(cv);
+     tex.colorSpace = THREE.SRGBColorSpace;
+     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+-    tex.repeat.set(W, D);
+     tex.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
+-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 }));
+-    floor.rotation.x = -Math.PI / 2;
+-    floor.position.set(W / 2, 0, D / 2);
+-    floor.receiveShadow = true;
+-    this.staticGroup.add(floor);
+-
+-    // Floor plinth and thin accent edge
+-    const slab = new THREE.Mesh(new RoundedBoxGeometry(W + 0.4, 0.3, D + 0.4, 4, 0.1), new THREE.MeshStandardMaterial({ color: office.wallColor, roughness: 0.7 }));
+-    slab.position.set(W / 2, -0.152, D / 2);
+-    slab.receiveShadow = slab.castShadow = true;
+-    this.staticGroup.add(slab);
 -    const edge = new THREE.Mesh(new THREE.BoxGeometry(W, 0.012, 0.06), new THREE.MeshBasicMaterial({ color: '#3b82f6' }));
 -    edge.position.set(W / 2, 0.006, D - 0.03);
-+    const edge = new THREE.Mesh(new THREE.BoxGeometry(W, 0.014, 0.08), new THREE.MeshBasicMaterial({ color: '#22c55e' }));
-+    edge.position.set(W / 2, 0.007, D - 0.04);
-     this.staticGroup.add(edge);
+-    this.staticGroup.add(edge);
++
++    const makePlatform = (px: number, pz: number, pw: number, pd: number, accent: string) => {
++      const pTex = tex.clone();
++      pTex.needsUpdate = true;
++      pTex.repeat.set(pw, pd);
++      const fl = new THREE.Mesh(new THREE.PlaneGeometry(pw, pd), new THREE.MeshStandardMaterial({ map: pTex, roughness: 0.9 }));
++      fl.rotation.x = -Math.PI / 2;
++      fl.position.set(px + pw / 2, 0, pz + pd / 2);
++      fl.receiveShadow = true;
++      this.staticGroup.add(fl);
++      const sl = new THREE.Mesh(new RoundedBoxGeometry(pw + 0.4, 0.3, pd + 0.4, 4, 0.1), new THREE.MeshStandardMaterial({ color: office.wallColor, roughness: 0.7 }));
++      sl.position.set(px + pw / 2, -0.152, pz + pd / 2);
++      sl.receiveShadow = sl.castShadow = true;
++      this.staticGroup.add(sl);
++      const ed = new THREE.Mesh(new THREE.BoxGeometry(pw, 0.018, 0.1), new THREE.MeshBasicMaterial({ color: accent }));
++      ed.position.set(px + pw / 2, 0.009, pz + pd - 0.05);
++      this.staticGroup.add(ed);
++    };
++
++    const allZones = office.items.filter(i => i.type === 'zone');
++    const f0Zones = allZones.filter(z => isFloor0Label(z.label || ''));
++    const f1Zones = allZones.filter(z => !isFloor0Label(z.label || ''));
++    const boundsOf = (zs: OfficeItem[]) => {
++      const x0 = Math.max(0, Math.min(...zs.map(z => z.x)) - 1);
++      const z0 = Math.max(0, Math.min(...zs.map(z => z.z)) - 1);
++      const x1 = Math.min(W, Math.max(...zs.map(z => z.x + (z.w ?? 1))) + 1);
++      const z1 = Math.min(D, Math.max(...zs.map(z => z.z + (z.d ?? 1))) + 1);
++      return { x: x0, z: z0, w: x1 - x0, d: z1 - z0 };
++    };
++
++    this.floorBounds = {};
++    if (f0Zones.length && f1Zones.length) {
++      const b0 = boundsOf(f0Zones);
++      const b1 = boundsOf(f1Zones);
++      if (b0.x + b0.w < b1.x) {
++        this.floorBounds['floor-0'] = b0;
++        this.floorBounds['floor-1'] = b1;
++        makePlatform(b0.x, b0.z, b0.w, b0.d, '#0ea5e9');
++        makePlatform(b1.x, b1.z, b1.w, b1.d, '#22c55e');
++        // Connecting skybridge between Floor 0 and Floor 1
++        const bw = b1.x - (b0.x + b0.w);
++        const bz = Math.max(b0.z, b1.z) + Math.min(b0.d, b1.d) / 2;
++        const bridge = new THREE.Mesh(new THREE.BoxGeometry(bw + 0.1, 0.14, 2.2), new THREE.MeshStandardMaterial({ color: '#cbd5e1', roughness: 0.75 }));
++        bridge.position.set(b0.x + b0.w + bw / 2, -0.07, bz);
++        bridge.receiveShadow = true;
++        this.staticGroup.add(bridge);
++      } else {
++        makePlatform(0, 0, W, D, '#22c55e');
++      }
++    } else {
++      makePlatform(0, 0, W, D, '#22c55e');
++    }
  
      // Shadow camera should cover the office
-@@ -280,8 +280,8 @@ export class World {
+     const m = Math.max(W, D);
+@@ -280,18 +327,30 @@ export class World {
  
      this.rebuildItems();
      if (first) {
 -      this.camera.position.set(m * 0.42, m * 0.72, m * 0.82);
--      this.controls.target.set(0, 0, 0);
-+      this.camera.position.set(m * 0.62, m * 1.05, m * 1.2);
-+      this.controls.target.set(3.5, 0, 0.5);
++      this.camera.position.set(m * 0.68, m * 1.18, m * 1.34);
+       this.controls.target.set(0, 0, 0);
++      this.frameBounds(0, 0, W, D, true);
      } else if (sizeChanged) {
        // When the office grows the root is re-centered; shift the camera the same amount so the view does not jump
        const shift = this.root.position.clone().sub(oldRoot);
-@@ -325,6 +325,7 @@ export class World {
+       this.camera.position.add(shift);
+       this.controls.target.add(shift);
+     }
++    const ceoFallback = this.ceoSeat();
+     for (const av of this.allAvatars()) {
+       av.goalKey = '';
+       av.idleGoal = null;
+-      if (av.x > W || av.z > D) av.group.position.set(W / 2, 0, D - 0.5);
++      if (!this.isOnPlatform(av.x, av.z)) {
++        if (av === this.player && ceoFallback) {
++          av.group.position.set(ceoFallback.x, 0, ceoFallback.z);
++          av.group.rotation.y = ceoFallback.face ?? Math.PI;
++        } else {
++          const b = this.floorBounds['floor-1'];
++          const fx = b ? b.x + b.w / 2 : W / 2;
++          const fz = b ? b.z + b.d - 0.5 : D - 0.5;
++          av.group.position.set(fx, 0, fz);
++        }
++      }
+       // When the layout changes, step out to the nearest free cell if inside an item/wall
+       const cx = Math.floor(av.x), cz = Math.floor(av.z);
+       if (this.grid[cz * W + cx]) {
+@@ -325,6 +384,7 @@ export class World {
      }
      this.mergedMeshes = mergeParts(parts);
      this.itemGroup.add(...this.mergedMeshes);
@@ -214,16 +360,18 @@ index 7934e3b..6a3e309 100644
      // Lamp lights are expensive: at most MAX_LAMP_LIGHTS stay lit, the rest only have a bright shade
      const lights: THREE.PointLight[] = [];
      this.itemGroup.traverse(o => o instanceof THREE.PointLight && lights.push(o));
-@@ -333,6 +334,48 @@ export class World {
+@@ -333,6 +393,47 @@ export class World {
      this.refreshDesks();
    }
  
-+  /** Floating crisp labels for floors (0 vs 1), key rooms, and the HR corner. */
++  /** Floating crisp labels: strictly one badge per room, directly above that room. */
 +  private addZoneBadges() {
-+    const makeBadge = (text: string, x: number, y: number, z: number, cls: string, dot: string, focusId?: string) => {
++    this.zoneBadges = [];
++    const makeBadge = (text: string, x: number, y: number, z: number, cls: string, dot: string, floor: 'floor-0' | 'floor-1', focusId?: string) => {
 +      const el = document.createElement('button');
 +      el.type = 'button';
 +      el.className = `zone-badge ${cls}`.trim();
++      if (this.floorFilter !== 'all' && this.floorFilter !== floor) el.hidden = true;
 +      const i = document.createElement('i');
 +      i.style.background = dot;
 +      el.append(i, document.createTextNode(text));
@@ -231,62 +379,245 @@ index 7934e3b..6a3e309 100644
 +      const obj = new CSS2DObject(el);
 +      obj.position.set(x, y, z);
 +      this.itemGroup.add(obj);
++      this.zoneBadges.push({ el, obj, floor });
 +    };
 +
 +    for (const item of this.office.items) {
 +      if (item.type !== 'zone' || !item.label) continue;
 +      const c = center(item);
-+      const isFloor0 = /этаж\s*0|платформа/i.test(item.label);
-+      if (isFloor0) {
-+        makeBadge('FLOOR 0 · ПЛАТФОРМА', c.x, 2.55, item.z + (item.d ?? 4) - 0.4, 'floor-0', '#0ea5e9', item.id);
++      if (item.label === 'HR-кабинет') {
++        makeBadge('Floor 0 · HR-кабинет', c.x, 2.35, c.z, 'floor-0', '#d946ef', 'floor-0', item.id);
++      } else if (isFloor0Label(item.label)) {
++        makeBadge('Floor 0 · Платформа', c.x, 2.35, c.z, 'floor-0', '#0ea5e9', 'floor-0', item.id);
 +      } else if (item.room === 'ceo') {
-+        makeBadge('Кабинет Начальника', c.x, 2.35, c.z, '', '#f59e0b', item.id);
++        makeBadge('Кабинет Начальника', c.x, 2.35, c.z, 'floor-1', '#f59e0b', 'floor-1', item.id);
 +      } else if (item.room === 'workspace') {
-+        makeBadge(`FLOOR 1 · ИГРА (${item.label})`, c.x, 2.45, c.z, 'floor-1', '#22c55e', item.id);
++        makeBadge('Босс и архив', c.x, 2.35, c.z, 'floor-1', '#64748b', 'floor-1', item.id);
 +      } else if (item.label === 'Разработка') {
-+        makeBadge('Dev-дески · Разработка', c.x, 2.35, c.z, '', '#3b82f6', item.id);
++        makeBadge('Dev-дески · Разработка', c.x, 2.35, c.z, 'floor-1', '#3b82f6', 'floor-1', item.id);
 +      } else if (item.label === 'Арт-лаб') {
-+        makeBadge('Арт-лаб', c.x, 2.35, c.z, '', '#ec4899', item.id);
++        makeBadge('Арт-лаб', c.x, 2.35, c.z, 'floor-1', '#ec4899', 'floor-1', item.id);
 +      } else if (item.room === 'meeting') {
-+        makeBadge('Переговорка (Ретро)', c.x, 2.35, c.z, '', '#64748b', item.id);
++        makeBadge('Переговорка (Ретро)', c.x, 2.35, c.z, 'floor-1', '#64748b', 'floor-1', item.id);
 +      } else if (item.label === 'QA') {
-+        makeBadge('QA', c.x, 2.35, c.z, '', '#22c55e', item.id);
++        makeBadge('QA', c.x, 2.35, c.z, 'floor-1', '#22c55e', 'floor-1', item.id);
 +      }
-+    }
-+
-+    const hrSeat = seatPoint(this.office.items, 'desk-office-hr');
-+    if (hrSeat) {
-+      makeBadge('HR-кабинет', hrSeat.x - 1.2, 2.15, hrSeat.z, 'sub-hr', '#d946ef');
 +    }
 +  }
 +
    // Desk monitors follow their owner's state
    refreshDesks() {
      const owners = new Map([...this.agents.values()].filter(a => a.deskId).map(a => [a.deskId, a]));
-@@ -1191,7 +1234,8 @@ export class World {
+@@ -359,9 +460,11 @@ export class World {
+       this.player.group.position.set(spot[0], 0, spot[1]);
+     } else if (seat) {
+       this.player.group.position.set(seat.x, 0, seat.z);
++      this.player.group.rotation.y = seat.face ?? Math.PI;
+       this.route(this.player, seat);
+     } else {
+-      this.player.group.position.set(W / 2, 0, D - 1);
++      const b = this.floorBounds['floor-1'];
++      this.player.group.position.set(b ? b.x + b.w / 2 : W / 2, 0, b ? b.z + b.d - 1 : D - 1);
+       this.player.group.rotation.y = Math.PI;
+     }
+   }
+@@ -837,17 +940,88 @@ export class World {
+   // Smoothly move the camera to a room (floor zone), or to the whole office when there is no id
+   focusZone(id?: string | null) {
+     const { width: W, depth: D } = this.office;
+-    const z = id ? this.office.items.find(i => i.id === id && i.type === 'zone') : { x: 0, z: 0, w: W, d: D, type: 'zone' as const };
++    if (!id) return this.frameBounds(0, 0, W, D, false);
++    const z = this.office.items.find(i => i.id === id && i.type === 'zone');
+     if (!z) return;
+     const zw = z.w ?? 1, zd = z.d ?? 1;
+     this.follow = false;
+     const c = center(z);
+     const toT = new THREE.Vector3(c.x, 0, c.z).add(this.root.position);
+     const offset = this.camera.position.clone().sub(this.controls.target);
+-    offset.setLength(Math.max(7, Math.max(zw, zd) * (id ? 1.25 : 1.05)));
++    offset.setLength(Math.max(7, Math.max(zw, zd) * 1.25));
+     this.camFly = { t: 0, fromT: this.controls.target.clone(), fromP: this.camera.position.clone(), toT, toP: toT.clone().add(offset) };
+   }
+ 
++  /** Focus camera on Floor 0, Floor 1, or the whole office, and filter floating zone badges. */
++  focusFloor(floor: 'all' | 'floor-0' | 'floor-1') {
++    this.floorFilter = floor;
++    for (const b of this.zoneBadges) b.el.hidden = floor !== 'all' && b.floor !== floor;
++    if (!this.office) return;
++    if (floor === 'all') return this.frameBounds(0, 0, this.office.width, this.office.depth, false);
++    const b = this.floorBounds[floor];
++    if (!b) return this.frameBounds(0, 0, this.office.width, this.office.depth, false);
++    this.frameBounds(b.x, b.z, b.x + b.w, b.z + b.d, false);
++  }
++
++  /** Frame a local-space rectangle [x0..x1] × [z0..z1] inside the safe viewport area (accounting for KPI HUD & top bar). */
++  private frameBounds(x0: number, z0: number, x1: number, z1: number, instant: boolean) {
++    this.follow = false;
++    const minX = x0 + this.root.position.x, maxX = x1 + this.root.position.x;
++    const minZ = z0 + this.root.position.z, maxZ = z1 + this.root.position.z;
++    const centerBox = new THREE.Vector3((minX + maxX) * 0.5, 0.8, (minZ + maxZ) * 0.5);
++
++    const dir = this.camera.position.clone().sub(this.controls.target);
++    if (dir.lengthSq() < 1e-4) dir.set(0.68, 1.18, 1.34);
++    dir.normalize();
++    const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), dir).normalize();
++    const up = new THREE.Vector3().crossVectors(dir, right).normalize();
++
++    const w = this.labelW || this.container.clientWidth || 1180;
++    const kpiEl = document.querySelector<HTMLElement>('.kpi-hud');
++    const kpiW = kpiEl && w >= 720 ? kpiEl.getBoundingClientRect().width + 20 : 0;
++    const leftFrac = 0.03;
++    const rightFrac = Math.max(0.55, 1 - Math.max(0.03, kpiW / w));
++    const topFrac = 0.13;
++    const bottomFrac = 0.94;
++    const safeHalfX = rightFrac - leftFrac;
++    const safeHalfY = bottomFrac - topFrac;
++    const centerNdcX = leftFrac + rightFrac - 1;
++    const centerNdcY = 1 - (topFrac + bottomFrac);
++
++    const tanHalfV = Math.tan(THREE.MathUtils.degToRad(this.camera.fov) * 0.5);
++    const tanHalfH = tanHalfV * (this.camera.aspect || (1180 / 840));
++
++    let dist = 10;
++    const v = new THREE.Vector3();
++    for (const cx of [minX, maxX]) {
++      for (const cy of [0, 2.5]) {
++        for (const cz of [minZ, maxZ]) {
++          v.set(cx - centerBox.x, cy - centerBox.y, cz - centerBox.z);
++          const rz = v.dot(dir);
++          const dx = Math.abs(v.dot(right)) / (tanHalfH * safeHalfX);
++          const dy = Math.abs(v.dot(up)) / (tanHalfV * safeHalfY);
++          dist = Math.max(dist, rz + dx, rz + dy);
++        }
++      }
++    }
++    dist *= 1.04;
++
++    const toT = centerBox.clone()
++      .addScaledVector(right, -centerNdcX * dist * tanHalfH)
++      .addScaledVector(up, -centerNdcY * dist * tanHalfV);
++    const toP = toT.clone().addScaledVector(dir, dist);
++    this.controls.maxDistance = Math.max(80, dist * 2);
++
++    if (instant) {
++      this.camFly = null;
++      this.controls.target.copy(toT);
++      this.camera.position.copy(toP);
++      this.controls.update();
++    } else {
++      this.camFly = { t: 0, fromT: this.controls.target.clone(), fromP: this.camera.position.clone(), toT, toP };
++    }
++  }
++
+   zones() {
+     return (this.office?.items || []).filter(i => i.type === 'zone').map(i => ({ id: i.id, label: i.label }));
+   }
+@@ -1092,14 +1266,25 @@ export class World {
+     this.resize();
+   }
+ 
+-  /** Saved position of an avatar if it is still inside the office and not inside a wall/item. */
++  private isOnPlatform(x: number, z: number): boolean {
++    if (!this.office) return false;
++    const b0 = this.floorBounds['floor-0'], b1 = this.floorBounds['floor-1'];
++    if (!b0 || !b1) return x > 0 && x < this.office.width && z > 0 && z < this.office.depth;
++    const inBox = (b: { x: number; z: number; w: number; d: number }) =>
++      x >= b.x + 0.15 && x <= b.x + b.w - 0.15 && z >= b.z + 0.15 && z <= b.z + b.d - 0.15;
++    if (inBox(b0) || inBox(b1)) return true;
++    const bz = Math.max(b0.z, b1.z) + Math.min(b0.d, b1.d) / 2;
++    return x >= b0.x + b0.w && x <= b1.x && Math.abs(z - bz) <= 1.05;
++  }
++
++  /** Saved position of an avatar if it is still inside a platform and not inside a wall/item. */
+   private rememberedSpot(id: string): [number, number] | null {
+     const p = this.positions[id];
+     const { width: W, depth: D } = this.office;
+-    if (!p || !(p[0] > 0 && p[0] < W && p[1] > 0 && p[1] < D)) return null;
++    if (!p || !this.isOnPlatform(p[0], p[1])) return null;
+     if (!this.grid[Math.floor(p[1]) * W + Math.floor(p[0])]) return p;
+     const free = nearestFree(this.grid, W, D, Math.floor(p[0]), Math.floor(p[1]));
+-    return free ? [free[0] + 0.5, free[1] + 0.5] : null;
++    return free && this.isOnPlatform(free[0] + 0.5, free[1] + 0.5) ? [free[0] + 0.5, free[1] + 0.5] : null;
+   }
+ 
+   private savePositions() {
+@@ -1191,8 +1376,55 @@ export class World {
        this.framesSinceShadow = 0;
        this.renderer.shadowMap.needsUpdate = true;
      }
 -    this.composer.render();
+-    this.labels.render(this.scene, this.camera);
 +    if (this.quality.occlusion > 0) this.composer.render();
 +    else this.renderer.render(this.scene, this.camera);
-     this.labels.render(this.scene, this.camera);
++    this.renderLabels();
++  }
++
++  /** Project CSS2D labels and write to the DOM only when position or visibility actually changed; hide off-screen labels. */
++  private renderLabels() {
++    this.camera.updateMatrixWorld();
++    this._projMat.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse);
++    const rootEl = this.labels.domElement;
++    const hw = this.labelW * 0.5, hh = this.labelH * 0.5;
++    const vec = this._projVec;
++
++    const updateLabel = (obj: CSS2DObject) => {
++      const el = obj.element;
++      if (!el.parentNode) {
++        el.style.position = 'absolute';
++        el.style.top = '0';
++        el.style.left = '0';
++        rootEl.appendChild(el);
++      }
++      const cache = (obj.userData._lbl ??= { t: '', d: '', z: '' }) as { t: string; d: string; z: string };
++      let visible = obj.visible && !el.hidden;
++      if (visible) {
++        for (let p = obj.parent; p; p = p.parent) {
++          if (!p.visible) { visible = false; break; }
++        }
++      }
++      if (!visible) {
++        if (cache.d !== 'none') { el.style.display = 'none'; cache.d = 'none'; }
++        return;
++      }
++      vec.setFromMatrixPosition(obj.matrixWorld).applyMatrix4(this._projMat);
++      if (vec.z < -1 || vec.z > 1 || vec.x < -1.1 || vec.x > 1.1 || vec.y < -1.1 || vec.y > 1.1) {
++        if (cache.d !== 'none') { el.style.display = 'none'; cache.d = 'none'; }
++        return;
++      }
++      if (cache.d !== '') { el.style.display = ''; cache.d = ''; }
++      const x = Math.round(vec.x * hw + hw);
++      const y = Math.round(-vec.y * hh + hh);
++      const tr = `translate(-50%,-50%) translate(${x}px,${y}px)`;
++      if (cache.t !== tr) { el.style.transform = tr; cache.t = tr; }
++      const zi = String(Math.round((1 - vec.z) * 200));
++      if (cache.z !== zi) { el.style.zIndex = zi; cache.z = zi; }
++    };
++
++    for (const b of this.zoneBadges) updateLabel(b.obj);
++    for (const av of this.allAvatars()) updateLabel(av.label);
++    for (const f of this.flights) if (f.mesh instanceof CSS2DObject) updateLabel(f.mesh);
    }
  
+   floorCell(e: PointerEvent | MouseEvent) {
 diff --git a/src/client/presentation/KpiHud.tsx b/src/client/presentation/KpiHud.tsx
 new file mode 100644
-index 0000000..1c7b2be
+index 0000000..9e99baa
 --- /dev/null
 +++ b/src/client/presentation/KpiHud.tsx
-@@ -0,0 +1,110 @@
+@@ -0,0 +1,116 @@
 +import { useMemo, useState } from 'react';
 +import { useOffice } from './store.tsx';
 +
 +const NO_DATA = 'нет данных';
 +
-+function fmtNum(v: number | null | undefined, suffix = ''): string {
++function fmtCount(v: number | null | undefined): string {
 +  if (v === null || v === undefined || Number.isNaN(v)) return NO_DATA;
-+  return `${Math.round(v)}${suffix}`;
++  return v > 0 ? String(Math.round(v)) : '—';
++}
++
++function fmtPill(v: number | null | undefined): string {
++  if (v === null || v === undefined || Number.isNaN(v)) return '—';
++  return v > 0 ? String(Math.round(v)) : '—';
 +}
 +
 +function fmtTokens(v: number | null | undefined): string {
@@ -310,6 +641,7 @@ index 0000000..1c7b2be
 +        floor: a.floor === 'floor-0' ? 'F0' : 'F1',
 +        streak: a.streak ?? 0,
 +      }))
++      .filter(a => a.streak > 0)
 +      .sort((a, b) => b.streak - a.streak || a.floor.localeCompare(b.floor))
 +      .slice(0, 6);
 +  }, [kpi, agents]);
@@ -322,9 +654,9 @@ index 0000000..1c7b2be
 +  return (
 +    <aside className={`kpi-hud ${collapsed ? 'collapsed' : ''}`} aria-label="KPI офиса">
 +      <div className="kpi-head">
-+        <span className="kpi-title">📊 KPI Офиса</span>
-+        <span className="kpi-floors-pill">
-+          <span className="f0-dot" />F0: {f0 ? f0.approved : NO_DATA} · <span className="f1-dot" />F1: {f1 ? f1.approved : NO_DATA}
++        <span className="kpi-title">📊 KPI</span>
++        <span className="kpi-floors-pill" title="Принято задач по этажам">
++          <span className="f0-dot" />F0 {fmtPill(f0?.approved)} · <span className="f1-dot" />F1 {fmtPill(f1?.approved)}
 +        </span>
 +        <button type="button" className="kpi-toggle" onClick={() => setCollapsed(c => !c)} title={collapsed ? 'Развернуть KPI' : 'Свернуть KPI'}>
 +          {collapsed ? '▾' : '▴'}
@@ -335,20 +667,20 @@ index 0000000..1c7b2be
 +          <div className="kpi-grid">
 +            <div className="kpi-cell">
 +              <span className="kpi-lbl">Принято</span>
-+              <span className="kpi-val">{off ? off.approved : NO_DATA}</span>
++              <span className="kpi-val">{fmtCount(off?.approved)}</span>
 +            </div>
 +            <div className="kpi-cell">
 +              <span className="kpi-lbl">С 1-й попытки</span>
-+              <span className="kpi-val">{fmtNum(off?.firstTryApprovalRate, '%')}</span>
++              <span className="kpi-val">{off?.firstTryApprovalRate != null ? `${Math.round(off.firstTryApprovalRate)}%` : NO_DATA}</span>
 +            </div>
 +            <div className="kpi-cell">
 +              <span className="kpi-lbl">Возвраты</span>
-+              <span className="kpi-val">{off ? off.reworkLoops : NO_DATA}</span>
++              <span className="kpi-val">{fmtCount(off?.reworkLoops)}</span>
 +            </div>
 +            <div className="kpi-cell">
 +              <span className="kpi-lbl">Бюджет F0</span>
 +              <span className={`kpi-val ${kpi?.floor0Budget?.overLimit ? 'warn' : ''}`}>
-+                {kpi?.floor0Budget ? `${fmtNum(kpi.floor0Budget.usedPctOfFloor1, '%')} / ${kpi.floor0Budget.limitPct}%` : NO_DATA}
++                {kpi?.floor0Budget?.usedPctOfFloor1 != null ? `${Math.round(kpi.floor0Budget.usedPctOfFloor1)}% / ${kpi.floor0Budget.limitPct}%` : NO_DATA}
 +              </span>
 +            </div>
 +          </div>
@@ -359,15 +691,15 @@ index 0000000..1c7b2be
 +              <span className="kpi-mono">{off ? fmtTokens(off.totalTokens) : NO_DATA}</span>
 +            </div>
 +            <div className="kpi-row-pair">
-+              <span>На задачу (оценка): <b>{fmtTokens(off?.avgTokensPerTask)}</b></span>
-+              <span>На запуск (оценка): <b>{fmtTokens(off?.avgTokensPerRun)}</b></span>
++              <span>На задачу <em className="kpi-est">(оценка)</em>: <b>{fmtTokens(off?.avgTokensPerTask)}</b></span>
++              <span>На запуск: <b>{fmtTokens(off?.avgTokensPerRun)}</b></span>
 +            </div>
 +          </div>
 +
 +          <div className="kpi-section">
 +            <div className="kpi-subhead">
 +              <span>Стрики (с 1-й попытки)</span>
-+              <span className="kpi-mono">🔥 макс {kpi ? maxStreak : NO_DATA}</span>
++              <span className="kpi-mono">{maxStreak > 0 ? `🔥 макс ${maxStreak}` : '—'}</span>
 +            </div>
 +            {streaks.length > 0 ? (
 +              <div className="kpi-streaks">
@@ -381,7 +713,7 @@ index 0000000..1c7b2be
 +                ))}
 +              </div>
 +            ) : (
-+              <div className="kpi-empty">{NO_DATA}</div>
++              <div className="kpi-empty">{kpi ? 'Пока нет' : NO_DATA}</div>
 +            )}
 +          </div>
 +        </div>
@@ -390,7 +722,7 @@ index 0000000..1c7b2be
 +  );
 +}
 diff --git a/src/client/presentation/StagePanel.tsx b/src/client/presentation/StagePanel.tsx
-index 02699e4..c5aaf65 100644
+index 02699e4..f238448 100644
 --- a/src/client/presentation/StagePanel.tsx
 +++ b/src/client/presentation/StagePanel.tsx
 @@ -8,6 +8,7 @@ import { unreadOf } from '../application/officeStore.ts';
@@ -401,6 +733,15 @@ index 02699e4..c5aaf65 100644
  import { useActions, useLocale, useOffice, useT } from './store.tsx';
  
  /** The 3D scene plus everything floating over it. */
+@@ -41,7 +42,7 @@ export function StagePanel({ holder }: { holder: StageHolder }) {
+   return (
+     <main id="stage-wrap">
+       <div id="stage" ref={container} />
+-      <Rooms />
++      <Rooms holder={holder} />
+       <div className="player-tools" role="toolbar" aria-label={t('hud.actions')}>
+         {([
+           ['none', '🚶', 'hud.freeMode'],
 @@ -64,6 +65,7 @@ export function StagePanel({ holder }: { holder: StageHolder }) {
          <span className="space-hint" title={t('hud.useMode')} aria-label={`Space: ${t('hud.useMode')}`}><kbd>Space</kbd></span>
        </div>
@@ -409,11 +750,59 @@ index 02699e4..c5aaf65 100644
        <div className="hud"><span className="k">W A S D</span> {t('hud.walk')} <span className="k">Shift</span> {t('hud.run')} <span className="k">E</span> {t('hud.talk')} <span className="k">F</span> {t('hud.follow')} · {t('hud.click')}</div>
        <Drawer />
        <Chat />
+@@ -71,16 +73,32 @@ export function StagePanel({ holder }: { holder: StageHolder }) {
+   );
+ }
+ 
+-function Rooms() {
++type FloorFilter = 'all' | 'floor-0' | 'floor-1';
++
++function Rooms({ holder }: { holder: StageHolder }) {
+   const office = useOffice(s => s.office);
+   const zones = useMemo(() => zonesOf(office), [office]);
+   const { focusZone } = useActions();
+-  const t = useT();
++  const [floor, setFloor] = useState<FloorFilter>('all');
++
++  const pickFloor = (next: FloorFilter) => {
++    setFloor(next);
++    holder.focusFloor(next);
++  };
++
+   return (
+     <nav id="rooms" className="rooms">
+-      <button onClick={() => focusZone('')}>{t('rooms.all')}</button>
++      <div className="floor-switch" role="group" aria-label="Этаж">
++        <button type="button" className={floor === 'all' ? 'active' : ''} onClick={() => pickFloor('all')}>Всё</button>
++        <button type="button" className={floor === 'floor-0' ? 'active' : ''} onClick={() => pickFloor('floor-0')}>
++          <i className="f0-dot" />Этаж 0
++        </button>
++        <button type="button" className={floor === 'floor-1' ? 'active' : ''} onClick={() => pickFloor('floor-1')}>
++          <i className="f1-dot" />Этаж 1
++        </button>
++      </div>
+       {zones.map(z => (
+-        <button key={z.id} onClick={() => focusZone(z.id)}>
++        <button key={z.id} onClick={() => { setFloor('all'); holder.focusFloor('all'); focusZone(z.id); }}>
+           <i style={{ background: z.tint, boxShadow: 'inset 0 0 0 1px rgba(15,23,42,.15)' }} />{z.label}
+         </button>
+       ))}
 diff --git a/src/client/style.css b/src/client/style.css
-index 7aeedb6..f34b8c9 100644
+index 7aeedb6..d52c728 100644
 --- a/src/client/style.css
 +++ b/src/client/style.css
-@@ -610,3 +610,45 @@ a.button-link.sm { font-size: 12px; padding: 3px 9px; }
+@@ -184,6 +184,10 @@ button:disabled { opacity: .45; cursor: default; }
+ .rooms button { pointer-events: auto; flex: none; height: 26px; padding: 3px 10px; font-size: 11.5px; background: var(--glass); backdrop-filter: blur(8px); border-color: var(--line); color: var(--muted); }
+ .rooms button:hover { color: var(--text); background: var(--panel); }
+ .rooms button i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; vertical-align: 0; }
++.floor-switch { pointer-events: auto; display: inline-flex; gap: 2px; padding: 2px; border-radius: 8px; background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(8px); margin-right: 4px; flex: none; }
++.floor-switch button { height: 22px; padding: 0 8px; border-radius: 6px; border: none; background: transparent; font-size: 11px; font-weight: 600; }
++.floor-switch button.active { background: var(--accent); color: #fff; }
++.floor-switch button.active i { box-shadow: 0 0 0 1px rgba(255,255,255,.7); }
+ .player-tools { position: absolute; top: 46px; left: 12px; z-index: 2; max-width: calc(100% - 24px); display: flex; align-items: center; gap: 3px; padding: 3px; border: 1px solid var(--line); border-radius: 9px; background: var(--glass); backdrop-filter: blur(8px); box-shadow: 0 2px 8px rgba(15,23,42,.08); overflow-x: auto; scrollbar-width: none; }
+ .player-tools::-webkit-scrollbar { display: none; }
+ .player-tools button { display: inline-flex; flex: 0 0 30px; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; background: transparent; border-color: transparent; font-size: 16px; }
+@@ -610,3 +614,45 @@ a.button-link.sm { font-size: 12px; padding: 3px 9px; }
  .journal-meta code { font: 11px var(--mono); }
  .journal-files { display: flex; flex-wrap: wrap; gap: 4px; }
  .files-tree .recent.journals .sec-label { padding: 2px 8px; }
@@ -424,7 +813,7 @@ index 7aeedb6..f34b8c9 100644
 +.kpi-head { display: flex; align-items: center; gap: 6px; padding: 7px 10px; border-bottom: 1px solid var(--line); }
 +.kpi-hud.collapsed .kpi-head { border-bottom: none; }
 +.kpi-title { font-weight: 700; font-size: 12px; white-space: nowrap; }
-+.kpi-floors-pill { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font: 10.5px var(--mono); color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 99px; padding: 1px 7px; }
++.kpi-floors-pill { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font: 10.5px var(--mono); color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 99px; padding: 1px 7px; white-space: nowrap; flex-shrink: 0; }
 +.f0-dot, .f1-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; }
 +.f0-dot { background: #0ea5e9; }
 +.f1-dot { background: #22c55e; }
@@ -459,3 +848,104 @@ index 7aeedb6..f34b8c9 100644
 +.zone-badge.floor-0 { border-color: rgba(14, 165, 233, 0.7); background: rgba(12, 34, 58, 0.9); }
 +.zone-badge.floor-1 { border-color: rgba(34, 197, 94, 0.65); background: rgba(15, 38, 28, 0.88); }
 +.zone-badge.sub-hr { border-color: rgba(217, 70, 239, 0.7); background: rgba(48, 16, 56, 0.88); font-size: 10.5px; }
+diff --git a/src/shared/layout.ts b/src/shared/layout.ts
+index 516140d..4b49697 100644
+--- a/src/shared/layout.ts
++++ b/src/shared/layout.ts
+@@ -214,9 +214,9 @@ function sleepRoom(cap: number, t: Translate): Zone {
+ // ---------------------------------------------------------------- placement
+ 
+ // Shelf layout: lay zones out in rows in order, spread leftover space a little between them, center the remainder
+-function pack(zones: Zone[]) {
++function pack(zones: Zone[], maxRowWidth?: number) {
+   const area = zones.reduce((s, z) => s + (z.w + GAP) * (z.d + GAP), 0);
+-  const target = Math.max(...zones.map(z => z.w), Math.round(Math.sqrt(area * 1.7)));
++  const target = maxRowWidth ?? Math.max(...zones.map(z => z.w), Math.round(Math.sqrt(area * 1.7)));
+   const rows: { zones: Zone[]; w: number; d: number }[] = [];
+   for (const z of zones) {
+     let row = rows.at(-1);
+@@ -241,6 +241,9 @@ function pack(zones: Zone[]) {
+   return { width: inner + MARGIN * 2, depth: z0 - GAP + MARGIN + 1 };
+ }
+ 
++const PLATFORM_GAP = 4;
++export const isFloor0Label = (label: string) => /этаж\s*0|платформа|hr-кабинет/i.test(label);
++
+ // Neighbor links of wall cells (so corners and ends join properly)
+ function linkWalls(items: OfficeItem[]) {
+   const set = new Set(items.filter(i => i.type === 'wall').map(i => i.x + ',' + i.z));
+@@ -272,25 +275,64 @@ export function planOffice(agents: PlanAgent[], t: Translate = createT(DEFAULT_L
+   const openIds = open.map(deskId);
+   for (let i = openIds.length; i < Math.max(tier - inRoom.size, 1); i++) openIds.push('desk-free-' + i);
+ 
+-  const zones = [
++  const f0Teams = roomTeams.filter(([name]) => isFloor0Label(name));
++  const f1Teams = roomTeams.filter(([name]) => !isFloor0Label(name));
++
++  const f1Zones: Zone[] = [
+     ceoOffice(t),
+-    ...roomTeams.map(([name, members]) => teamRoom(name, members.map(deskId), colors.get(name)!.tint)),
++    ...f1Teams.map(([name, members]) => teamRoom(name, members.map(deskId), colors.get(name)!.tint)),
+     workspace(openIds, t),
+     coffeeCorner(t),
+     meetingRoom(tier, t),
+     lounge(tier, t),
+   ];
+-  if (tier >= 7) zones.push(dining(tier, t), gameArea(tier, t));
+-  if (tier >= 10) zones.push(sleepRoom(tier, t));
++  if (tier >= 7) f1Zones.push(dining(tier, t), gameArea(tier, t));
++  if (tier >= 10) f1Zones.push(sleepRoom(tier, t));
+ 
+-  const { width, depth } = pack(zones);
+   const items: OfficeItem[] = [];
+-  for (const zone of zones) {
+-    const a = zone.area || { dx: 0, dz: 0, w: zone.w, d: zone.d };
+-    items.push({ id: `zone-${zone.x}-${zone.z}`, type: 'zone', x: zone.x! + a.dx, z: zone.z! + a.dz, w: a.w, d: a.d, rot: 0, label: zone.label, room: zone.room, tint: zone.tint });
+-    for (const it of shift(zone.items, zone.x!, zone.z!)) items.push({ rot: 0, ...it, id: it.id || `${it.type}-${it.x}-${it.z}` });
++  const pushZones = (zones: Zone[]) => {
++    for (const zone of zones) {
++      const a = zone.area || { dx: 0, dz: 0, w: zone.w, d: zone.d };
++      items.push({ id: `zone-${zone.x}-${zone.z}`, type: 'zone', x: zone.x! + a.dx, z: zone.z! + a.dz, w: a.w, d: a.d, rot: 0, label: zone.label, room: zone.room, tint: zone.tint });
++      for (const it of shift(zone.items, zone.x!, zone.z!)) items.push({ rot: 0, ...it, id: it.id || `${it.type}-${it.x}-${it.z}` });
++    }
++  };
++
++  if (f0Teams.length === 0) {
++    const { width, depth } = pack(f1Zones);
++    pushZones(f1Zones);
++    for (const [x, z] of [[0, 0], [width - 1, 0], [0, depth - 1], [width - 1, depth - 1]]) items.push({ id: `plant-${x}-${z}`, type: 'plant', x, z, rot: 0 });
++    linkWalls(items);
++    return { width, depth, tier, items, desks };
++  }
++
++  // Two physically separate platforms: Floor 0 (Platform) on the left, Floor 1 (Game) on the right
++  const f0Zones: Zone[] = [];
++  for (const [, members] of f0Teams) {
++    const hrMembers = members.filter(m => /\bhr\b|office-hr/i.test(m.id));
++    const labMembers = members.filter(m => !/\bhr\b|office-hr/i.test(m.id));
++    if (labMembers.length) f0Zones.push(teamRoom('Платформа · Лаб', labMembers.map(deskId), '#e0f2fe'));
++    if (hrMembers.length) f0Zones.push(teamRoom('HR-кабинет', hrMembers.map(deskId), '#fae8ff'));
+   }
+-  for (const [x, z] of [[0, 0], [width - 1, 0], [0, depth - 1], [width - 1, depth - 1]]) items.push({ id: `plant-${x}-${z}`, type: 'plant', x, z, rot: 0 });
++
++  const f0Size = pack(f0Zones, 12);
++  const f1Size = pack(f1Zones);
++  const f0Dz = Math.max(0, Math.floor((f1Size.depth - f0Size.depth) / 2));
++  const f1Dx = f0Size.width + PLATFORM_GAP;
++
++  for (const z of f0Zones) z.z = (z.z ?? 0) + f0Dz;
++  for (const z of f1Zones) z.x = (z.x ?? 0) + f1Dx;
++
++  pushZones(f0Zones);
++  pushZones(f1Zones);
++
++  const width = f1Dx + f1Size.width;
++  const depth = Math.max(f0Dz + f0Size.depth, f1Size.depth);
++  const corners = [
++    [0, f0Dz], [f0Size.width - 1, f0Dz], [0, f0Dz + f0Size.depth - 1], [f0Size.width - 1, f0Dz + f0Size.depth - 1],
++    [f1Dx, 0], [width - 1, 0], [f1Dx, f1Size.depth - 1], [width - 1, f1Size.depth - 1],
++  ];
++  for (const [x, z] of corners) items.push({ id: `plant-${x}-${z}`, type: 'plant', x, z, rot: 0 });
+   linkWalls(items);
+   return { width, depth, tier, items, desks };
+ }
