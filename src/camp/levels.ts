@@ -422,7 +422,10 @@ function skeleton(epoch: number, i: number, c: CampConfig, rnd: () => number): {
       const ey = Math.floor(L.exit / size);
       const sides = N4.filter(([dx, dy]) => {
         const q = cellIndex(L, ex + dx, ey + dy);
-        return q >= 0 && !keep.has(q);
+        // Щель и клетка за ней — внутри поля, без wrap-туннеля через край (бот и игрок упираются в тупик).
+        const bx = ex + 2 * dx;
+        const by = ey + 2 * dy;
+        return q >= 0 && !keep.has(q) && bx >= 0 && by >= 0 && bx < size && by < size && ex + dx >= 0 && ey + dy >= 0 && ex + dx < size && ey + dy < size;
       });
       const side = sides.length ? sides[Math.floor(rnd() * sides.length)] : null;
       const gap = side ? cellIndex(L, ex + side[0], ey + side[1]) : -1;
