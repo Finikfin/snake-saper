@@ -78,7 +78,7 @@
         "server/**"
       ],
       "metricTarget": "На 360×640 и 390×844 кнопки #camp-pause и #camp-exit (сейчас 30×30 px) и .icon-btn (сейчас 38×38 px) имеют hit-target ≥44×44 px",
-      "status": "todo",
+      "status": "in_progress",
       "artifacts": [],
       "floor": "floor-1"
     },
@@ -96,7 +96,7 @@
         "server/**"
       ],
       "metricTarget": "Telegram.WebApp.disableVerticalSwipes() вызван (isVerticalSwipesEnabled === false), overscroll-behavior: none, touchmove в игре preventDefault(), учтены safe-area-inset-top/bottom",
-      "status": "todo",
+      "status": "in_progress",
       "artifacts": [],
       "floor": "floor-1"
     },
@@ -115,7 +115,7 @@
         "server/**"
       ],
       "metricTarget": "Цифры 1–8 на открытых клетках поля имеют высокий контраст на тёмно-фиолетовом фоне и читаются без напряжения на 360×640",
-      "status": "todo",
+      "status": "in_progress",
       "artifacts": [],
       "floor": "floor-1"
     },
@@ -134,7 +134,7 @@
         "server/**"
       ],
       "metricTarget": "Убрать пустой зазор ~335 px между HUD и полем #camp-canvas (y=413) на 390×844",
-      "status": "todo",
+      "status": "in_progress",
       "artifacts": [],
       "floor": "floor-1"
     },
@@ -154,7 +154,7 @@
         "tests/**"
       ],
       "metricTarget": "Уровни 1–10 (--from 1 --levels 10): сейчас бот проходит уровень в среднем за 7 с, 2.7 каскада, мёртвых отрезков нет. Цель: каскадов не меньше 3, мёртвых отрезков по-прежнему 0, решаемость 100%, Flow Score не ниже",
-      "status": "todo",
+      "status": "in_progress",
       "artifacts": [],
       "floor": "floor-1"
     },
@@ -179,7 +179,7 @@
         "farm/IRON_RULES.md"
       ],
       "metricTarget": "bytes из pack-context для T-001, T-002, T-003 ниже минимум на 20% без потери ни одного правила; cargo test зелёный; цифры ДО → ПОСЛЕ",
-      "status": "todo",
+      "status": "in_progress",
       "artifacts": []
     },
     {
@@ -295,9 +295,32 @@
         "tests/**"
       ],
       "metricTarget": "Уровень 17 (--from 17 --levels 1 и --from 1 --levels 20): 0 мёртвых отрезков >3 с (было 299, longestDeadMs 4325), без bot-timeout, решаемость 100%, Flow Score в --from 1 --levels 20 >= 80",
-      "status": "todo",
+      "status": "in_progress",
       "artifacts": [],
       "floor": "floor-1"
+    },
+    {
+      "id": "T-009",
+      "title": "Нанять ui-dev: интерфейс и мобильная вёрстка игры",
+      "owner": "office-hr",
+      "engine": "claude",
+      "floor": "floor-0",
+      "branch": null,
+      "allowedPaths": [
+        "farm/agents.json",
+        "farm/OFFICE.md",
+        ".claude/agents/ui-dev.md",
+        ".agents/roles/ui-dev.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**",
+        "farm/IRON_RULES.md"
+      ],
+      "metricTarget": "Роль ui-dev (floor-1, runner agy, account joann, model claude-sonnet-5-5-medium, pendingApproval): файл .agents/roles/ui-dev.md до 1500 байт, запись в agents.json, строка в OFFICE.md. Владеет тикетами T-005, T-006, T-008. Заказчик найм одобрил",
+      "status": "done",
+      "artifacts": []
     }
   ]
 }

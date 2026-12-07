@@ -17,6 +17,7 @@
     "office-rust-optimizer": { "runner": "claude-code", "model": "opus", "zone": "platform_lab", "floor": "floor-0" },
     "office-hr": { "runner": "claude-code", "model": "sonnet", "zone": "hr_office", "floor": "floor-0" },
     "office-product": { "runner": "agy", "account": "joann", "model": "gemini-4-hydrogen-medium", "zone": "platform_lab", "floor": "floor-0" },
-    "office-designer": { "runner": "agy", "account": "joann", "model": "gemini-4-hydrogen-medium", "zone": "art_lab", "floor": "floor-0" }
+    "office-designer": { "runner": "agy", "account": "joann", "model": "gemini-4-hydrogen-medium", "zone": "art_lab", "floor": "floor-0" },
+    "ui-dev": { "runner": "agy", "account": "joann", "model": "claude-sonnet-5-5-medium", "zone": "dev_desks", "floor": "floor-1" }
   }
 }

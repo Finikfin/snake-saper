@@ -19,6 +19,7 @@
 | office-hr | Claude (Claude Code, sonnet) | свободен · floor-0 | 0 | 0 | — |
 | office-product | Gemini (agy, joann) | свободен · floor-0 | 0 | 0 | — |
 | office-designer | Gemini (agy, joann) | свободен · floor-0 | 0 | 0 | — |
+| ui-dev | Claude (agy, joann) | нанят, T-005/006/008 | 0 | 0 | — |
 
 ## Сотрудник смены
 
