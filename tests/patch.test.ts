@@ -110,7 +110,7 @@ describe('патч: генератор', () => {
           if (g.type === 'chests') {
             expect(lay.chests.length).toBe(g.n);
             expect(lay.buried).toBe(true);
-            // Рядом с каждым сундуком есть мина; сундук не открыт заранее.
+            // Рядом с каждым сундуком есть мина.
             const mines = new Set(lay.mines);
             for (const ch of lay.chests) {
               const cx = ch % lay.w;
@@ -123,7 +123,9 @@ describe('патч: генератор', () => {
               }
               expect(near).toBeGreaterThan(0);
               const w = new LevelWorld(loadConfig(), lv.epoch, 1, lay, lv.biome);
-              expect(w.isOpen(cx, cy)).toBe(false);
+              // Сундук лежит на траве: клетка открыта, мины под ним нет.
+              expect(w.isOpen(cx, cy)).toBe(true);
+              expect(mines.has(ch)).toBe(false);
             }
           }
         }
@@ -202,11 +204,14 @@ describe('патч: хвост и бонусы', () => {
   it('бонус — за 3 ягоды', () => {
     const { r, lv } = runOf(plain(), 3);
     expect(r.level!.alt!.rules.xpNeed).toBe(3);
-    expect(L.altRules(lv).bonuses!.length).toBe(10);
+    expect(L.altRules(lv).bonuses).toEqual(L.levelBonusSet(lv.epoch, lv.i));
+    T.saveTune({ ...T.TUNE_DEFAULTS, levelBonuses: false });
+    expect(L.altRules(lv).bonuses!.length).toBe(12);
+    T.saveTune({ ...T.TUNE_DEFAULTS });
   });
 
   it('каждый бонус срабатывает и реально помогает', () => {
-    const kinds: BonusKind[] = ['split', 'bubble', 'fry', 'pilot', 'scan', 'diet', 'golden', 'drill', 'slow', 'insight'];
+    const kinds: BonusKind[] = ['split', 'bubble', 'fry', 'pilot', 'scan', 'diet', 'golden', 'drill', 'slow', 'insight', 'meteor', 'zap', 'wave'];
     for (const kind of kinds) {
       // Мины кольцом на расстоянии 2 от головы — есть что искать радаром и что копать.
       const lay = plain([5 * 11 + 8, 3 * 11 + 5, 7 * 11 + 5]);
@@ -216,7 +221,14 @@ describe('патч: хвост и бонусы', () => {
       for (let k = 0; k < 6; k++) r.snake.push({ ...r.snake[r.snake.length - 1] });
       const len = r.snake.length;
       const closed0 = w.closedSafeLeft();
+      const mines0 = lay.mines.filter((q) => w.isMine(q % 11, Math.floor(q / 11))).length;
       r.fireBonus(A, kind);
+      if (kind === 'meteor') {
+        // Метеорит бьёт не сразу: после полёта раскрывает стены.
+        expect(w.closedSafeLeft()).toBe(closed0);
+        r.clock += 5000;
+        (r as unknown as { updateAltEvents(): void }).updateAltEvents();
+      }
       expect(r.fx.some((e) => e.t === 'bonus' && e.kind === kind), kind).toBe(true);
       switch (kind) {
         case 'scan':
@@ -237,6 +249,11 @@ describe('патч: хвост и бонусы', () => {
         case 'pilot':
           expect(r.pilot!.cells.length, kind).toBeGreaterThanOrEqual(10);
           break;
+        case 'zap':
+          expect(lay.mines.filter((q) => w.isMine(q % 11, Math.floor(q / 11))).length, kind).toBeLessThan(mines0);
+          break;
+        case 'meteor':
+        case 'wave':
         case 'fry':
         case 'insight':
           expect(w.closedSafeLeft(), kind).toBeLessThan(closed0 - 4);
@@ -261,23 +278,10 @@ describe('патч: хвост и бонусы', () => {
     expect(r.fx.some((e) => e.t === 'drill')).toBe(true);
   });
 
-  it('прогрессия: к концу игры сильные бонусы выпадают чаще', () => {
-    const count = (n: number) => {
-      const { r } = runOf(plain(), n, 11);
-      const A = r.level!.alt!;
-      let strong = 0;
-      for (let k = 0; k < 300; k++) {
-        r.fireBonus(A);
-        const e = r.fx.filter((x) => x.t === 'bonus').pop();
-        if (e && e.t === 'bonus' && BONUS_TIER[e.kind] === 3) strong++;
-        r.fx.length = 0;
-        A.given = 0;
-        A.golden = -1;
-        r.snake = r.snake.slice(0, 3);
-      }
-      return strong;
-    };
-    expect(count(L.TOTAL_LEVELS - 2)).toBeGreaterThan(count(2) * 1.5);
+  it('прогрессия: в поздних эпохах пул бонусов сильнее', () => {
+    const tier = (e: number) => L.EPOCH_BONUSES[e].reduce((a, k) => a + BONUS_TIER[k], 0) / L.EPOCH_BONUSES[e].length;
+    const late = (tier(6) + tier(7) + tier(8)) / 3;
+    expect(late).toBeGreaterThan(tier(0) + 0.5);
   });
 
   it('мина за обвивание даёт 2 деления полоски', () => {
@@ -325,6 +329,59 @@ describe('патч: сущности', () => {
       }
     }
   });
+});
+
+describe('патч 2: баланс', () => {
+  const all = () => Array.from({ length: L.TOTAL_LEVELS }, (_, k) => ({ n: k + 1, ...L.levelPos(k + 1) }));
+
+  it('на ранних уровнях нет резких пиков плотности', () => {
+    for (const { n, epoch, i } of all().slice(0, 2 * L.LEVELS_PER_EPOCH)) {
+      expect(L.levelParams(epoch, i, cfg).density, `уровень ${n}`).toBeLessThanOrEqual(L.earlyDensityCap(n) + 1e-9);
+    }
+    expect(L.levelParams(0, 10, cfg).density).toBeLessThan(0.2);
+  });
+
+  it('без окон с нулём — не раньше второй эпохи', () => {
+    for (const { n, epoch, i } of all()) if (epoch === 0) expect(L.windowShare(epoch, i), `уровень ${n}`).toBe(1);
+    expect(all().some(({ epoch, i }) => L.windowShare(epoch, i) < 1)).toBe(true);
+  });
+
+  it('у уровня 1–2 бонуса из пула своей эпохи, чаще один; пулы эпох различаются', () => {
+    let single = 0;
+    for (const { n, epoch, i } of all()) {
+      const set = L.levelBonusSet(epoch, i);
+      expect(set.length, `уровень ${n}`).toBeGreaterThanOrEqual(1);
+      expect(set.length).toBeLessThanOrEqual(2);
+      expect(new Set(set).size).toBe(set.length);
+      for (const k of set) expect(L.EPOCH_BONUSES[epoch]).toContain(k);
+      expect(set).not.toContain('slow');
+      if (set.length === 1) single++;
+    }
+    expect(single).toBeGreaterThan(L.TOTAL_LEVELS / 2);
+    expect(new Set(L.EPOCH_BONUSES.map((p) => [...p].sort().join())).size).toBe(L.EPOCH_BONUSES.length);
+    expect(L.levelBonusSet(0, 1)).toEqual(['meteor']);
+  });
+
+  it('сундуки, портал и предметы лежат на открытой траве без мин; предметы — по плану', async () => {
+    const E = await import('../src/camp/entities');
+    let planned = 0;
+    for (const n of [3, 4, 6, 9, 11, 14, 17, 27, 40]) {
+      const lv = L.buildLevel(n, cfg, 'alt');
+      for (const lay of lv.layouts) {
+        const w = new LevelWorld(loadConfig(), lv.epoch, 1, lay, lv.biome);
+        const items = (lay.items ?? []).filter((q) => q.kind !== 'door');
+        const under = [...lay.chests, ...(lay.exit >= 0 ? [lay.exit] : []), ...items.map((q) => q.at)];
+        for (const q of under) {
+          expect(w.isOpen(q % lay.w, Math.floor(q / lay.w)), `уровень ${n}`).toBe(true);
+          expect(lay.mines).not.toContain(q);
+        }
+        const kind = E.plannedEntity(lv.epoch, lv.i, lay.exit >= 0);
+        if (kind && items.length) planned++;
+        if (!kind) expect(items.length, `уровень ${n}`).toBe(0);
+      }
+    }
+    expect(planned).toBeGreaterThan(0);
+  }, 120000);
 });
 
 // Неиспользуемые импорты для типов.

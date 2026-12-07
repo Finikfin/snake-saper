@@ -6,67 +6,116 @@ type Ctx = CanvasRenderingContext2D;
 
 const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
 
-/**
- * Смерть на мине. t — мс с момента укуса. 0–200: голова вгрызается, мина видна;
- * 200+: взрыв — вспышка, ударная волна, брызги слизи, куски передней части тела.
- */
-export function drawMineDeath(ctx: Ctx, x: number, y: number, c: number, t: number, body: string, seed: number): void {
-  const BITE = 200;
-  if (t < BITE) {
-    // Мина набухает и краснеет под укусом.
-    const k = t / BITE;
-    ctx.fillStyle = `rgba(255,60,50,${0.25 + 0.5 * k})`;
-    ctx.beginPath();
-    ctx.arc(x, y, c * (0.3 + 0.15 * k), 0, Math.PI * 2);
-    ctx.fill();
-    return;
-  }
-  const e = (t - BITE) / 900;
-  // Пятно слизи остаётся до рестарта.
-  const splat = clamp01(e * 4);
-  ctx.save();
-  ctx.fillStyle = body;
-  ctx.globalAlpha = 0.55;
-  for (let i = 0; i < 9; i++) {
-    const a = (i / 9) * Math.PI * 2 + seed;
-    const d = c * (0.45 + ((seed * 13 + i * 29) % 60) / 100) * splat;
-    const r = c * (0.12 + ((seed * 7 + i * 17) % 20) / 100) * splat;
-    ctx.beginPath();
-    ctx.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, r, 0, Math.PI * 2);
-    ctx.fill();
-  }
+/** Заморозка кадра в момент взрыва, мс. */
+export const HITSTOP_MS = 130;
+
+/** Звезда с рваными лучами. */
+function star(ctx: CanvasRenderingContext2D, r: number, n: number, inner: number, seed: number, color: string): void {
+  ctx.fillStyle = color;
   ctx.beginPath();
-  ctx.arc(x, y, c * 0.55 * splat, 0, Math.PI * 2);
+  for (let i = 0; i < n * 2; i++) {
+    const a = (i / (n * 2)) * Math.PI * 2 + seed;
+    const k = i % 2 ? inner : 0.82 + 0.36 * (((seed * 13 + i * 29) % 17) / 17);
+    ctx.lineTo(Math.cos(a) * r * k, Math.sin(a) * r * k);
+  }
+  ctx.closePath();
   ctx.fill();
-  ctx.restore();
-  if (e < 1) {
-    // Вспышка и ударная волна.
-    const f = 1 - e;
-    const g = ctx.createRadialGradient(x, y, 0, x, y, c * (0.6 + e * 2.2));
-    g.addColorStop(0, `rgba(255,245,200,${0.9 * f})`);
-    g.addColorStop(0.35, `rgba(255,140,60,${0.6 * f})`);
-    g.addColorStop(1, 'rgba(255,60,40,0)');
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(x, y, c * (0.6 + e * 2.2), 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = `rgba(255,220,180,${0.7 * f})`;
-    ctx.lineWidth = c * 0.08 * f;
-    ctx.beginPath();
-    ctx.arc(x, y, c * (0.4 + e * 2.6), 0, Math.PI * 2);
-    ctx.stroke();
-    // Куски тела разлетаются по дугам.
-    ctx.fillStyle = body;
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * Math.PI * 2 + seed * 2;
-      const sp = c * (1.2 + ((seed * 11 + i * 23) % 100) / 60);
-      const px = x + Math.cos(a) * sp * e;
-      const py = y + Math.sin(a) * sp * e + c * 1.4 * e * e;
-      const r = c * (0.06 + ((i * 7) % 5) / 60) * (1 - e * 0.6);
-      ctx.beginPath();
-      ctx.arc(px, py, r, 0, Math.PI * 2);
-      ctx.fill();
+}
+
+/**
+ * Взрыв мины под головой. t — мс с наезда: первый же кадр — полный взрыв (без нарастания),
+ * держится на время заморозки, потом расходится и тает, открывая змейку.
+ */
+export function drawBlast(ctx: CanvasRenderingContext2D, x: number, y: number, c: number, t: number, seed: number, frameAt: (i: number) => HTMLImageElement | null): void {
+  const u0 = (v: number) => Math.max(0, Math.min(1, v));
+  ctx.save();
+  ctx.translate(x, y);
+  // Воронка остаётся до рестарта.
+  if (t >= HITSTOP_MS) {
+    ctx.globalAlpha = 0.5;
+    star(ctx, c * 0.8, 11, 0.7, seed, '#1A0610');
+    ctx.globalAlpha = 1;
+  }
+  if (t < 620) {
+    const e = u0((t - HITSTOP_MS) / 490);
+    const grow = t < HITSTOP_MS ? 1 : 1 + 0.28 * (1 - Math.pow(1 - e, 3));
+    ctx.globalAlpha = e < 0.35 ? 1 : Math.max(0, 1 - (e - 0.35) / 0.65);
+    // Сразу максимум (boom-1), затем кольцо и остатки: без нарастания.
+    const i = t < HITSTOP_MS || e < 0.14 ? 1 : e < 0.55 ? 2 : 3;
+    const f = frameAt(i);
+    if (f) {
+      const d = c * 3.4 * grow;
+      ctx.drawImage(f, -d / 2, -d / 2, d, d);
+    } else {
+      const r = c * 1.75 * grow;
+      star(ctx, r, 13, 0.52, seed, '#4A0A18');
+      star(ctx, r * 0.9, 13, 0.52, seed, '#FF4B3A');
+      if (e < 0.6) star(ctx, r * 0.62, 10, 0.55, seed + 0.4, '#FFC24A');
+      if (e < 0.3) star(ctx, r * 0.36, 8, 0.6, seed + 0.9, '#FFF8E0');
     }
+  }
+  ctx.restore();
+  // Ударная волна и осколки — после заморозки.
+  const u = (t - HITSTOP_MS) / 560;
+  if (u <= 0 || u >= 1) return;
+  const out = 1 - Math.pow(1 - u, 3);
+  ctx.save();
+  ctx.strokeStyle = `rgba(255,235,205,${0.8 * (1 - u)})`;
+  ctx.lineWidth = Math.max(1, c * 0.14 * (1 - u));
+  ctx.beginPath();
+  ctx.arc(x, y, c * (1 + 2.6 * out), 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = '#7A1830';
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2 + seed * 2;
+    const d = c * (1 + ((seed * 11 + i * 23) % 100) / 60) * (0.4 + 1.2 * out);
+    ctx.beginPath();
+    ctx.arc(x + Math.cos(a) * d, y + Math.sin(a) * d + c * 0.9 * u * u, c * (0.09 + (i % 3) * 0.03) * (1 - u), 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+/**
+ * Отдача змейки из той позы, в которой она наехала: во время заморозки голова в клетке мины,
+ * потом волна отбрасывает тело назад — от головы к хвосту — и затухает. Тело то же самое, без подмены.
+ */
+export function recoil(segs: { x: number; y: number }[], dx: number, dy: number, t: number): { x: number; y: number }[] {
+  const u0 = (v: number) => Math.max(0, Math.min(1, v));
+  return segs.map((q, i) => {
+    let tx = dx;
+    let ty = dy;
+    if (i > 0) {
+      const ex = segs[i - 1].x - q.x;
+      const ey = segs[i - 1].y - q.y;
+      const len = Math.hypot(ex, ey);
+      if (len > 1e-3 && len < 1.6) {
+        tx = ex / len;
+        ty = ey / len;
+      }
+    }
+    const u = Math.max(0, t - HITSTOP_MS - i * 38);
+    const into = i === 0 ? 0.4 * (1 - u0(u / 110)) : 0;
+    // Резкий отскок и мягкое возвращение к небольшой осадке назад.
+    const back = u < 90 ? 0.55 * Math.sin((u / 90) * (Math.PI / 2)) : 0.22 + 0.33 * Math.exp(-(u - 90) / 110);
+    const side = u > 0 ? Math.sin(u / 55 + i * 1.9) * 0.2 * Math.exp(-u / 260) * u0(u / 60) : 0;
+    const j = into - back * Math.max(0.25, 1 - i * 0.12);
+    return { x: q.x + tx * j - ty * side, y: q.y + ty * j + tx * side };
+  });
+}
+
+/** Капли тела, выбитые из головы взрывом (цвет самой змейки). */
+export function drawHurtDrops(ctx: CanvasRenderingContext2D, x: number, y: number, c: number, t: number, body: string, ang: number): void {
+  const u = Math.min(1, (t - HITSTOP_MS) / 700);
+  if (u <= 0) return;
+  const out = 1 - Math.pow(1 - u, 3);
+  ctx.fillStyle = body;
+  for (let i = 0; i < 7; i++) {
+    const a = ang + Math.PI + (i - 3) * 0.55;
+    const d = c * (0.5 + (0.5 + ((i * 37) % 11) / 11) * out);
+    ctx.beginPath();
+    ctx.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, c * (0.07 + (i % 3) * 0.035) * (1 - 0.3 * out), 0, Math.PI * 2);
+    ctx.fill();
   }
 }
 

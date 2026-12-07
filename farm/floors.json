@@ -1,0 +1,21 @@
+{
+  "isolationRule": "Жёсткое правило: агент читает только свой этаж. Этаж 1 не читает код этажа 0 и 3D-офиса; этаж 0 не читает игровой код. Исключение — файл, прямо названный в allowedPaths задачи. Запускать чужие скрипты можно, читать их — нет.",
+  "membership": "Кто на каком этаже: поле floor в farm/agents.json (единственное место).",
+  "floors": [
+    {
+      "id": "floor-0",
+      "name": "Office HQ & Platform",
+      "mission": "Развитие самого офиса: Rust-утилиты, токеномика, 3D-визуализация, найм агентов",
+      "denyRead": ["src/**", "server/**", "tests/**", "design/**", "public/**"]
+    },
+    {
+      "id": "floor-1",
+      "name": "sdvgsaper",
+      "mission": "Продуктовая команда «Змейка-сапёр»",
+      "denyRead": ["tools/**", "../sdvgsaper-office-3d/**", "scripts/farm/**"]
+    }
+  ],
+  "crossFloor": ["orchestrator"],
+  "floor0BudgetPct": 20,
+  "runTokenBudget": 300000
+}

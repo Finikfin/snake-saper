@@ -9,7 +9,7 @@ import { around, cluesHold, flood, type ClueGrid } from '../alt/clues';
 import { ALT, configSig, loadCampConfig, type CampConfig, type CampMode } from './config';
 import HAND from './hand-levels.json';
 import { cellIndex, chestPocket, LevelWorld, startPocket, type LevelLayout } from './level-world';
-import { entityOf, placeEntity } from './entities';
+import { entityOf, placeEntity, plannedEntity } from './entities';
 import { loadTune, onTuneChange, tuneSig } from './tune';
 
 const lpe = () => Math.max(6, Math.min(20, Math.round(loadTune().levelsPerEpoch)));
@@ -42,7 +42,8 @@ export function levelBiome(epoch: number, i: number): Biome {
 /** Множитель плотности биома в кампании. */
 function biomeDensity(b: Biome): number {
   if (b.id === 'acid') return 1.3;
-  if (b.id === 'shallows') return 0.8;
+  // Сложность не сбрасывается: отмель в начале 2-й эпохи лишь чуть спокойнее.
+  if (b.id === 'shallows') return loadTune().noEpochReset ? 0.92 : 0.8;
   return 1;
 }
 
@@ -115,19 +116,27 @@ export function levelEvents(epoch: number, i: number, c: CampConfig): { events: 
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
+/** Потолок плотности мин на ранних уровнях: от 14% на первом до 24% к третьей эпохе, дальше без потолка. */
+export function earlyDensityCap(n: number): number {
+  const g = (n - 1) / (2 * LEVELS_PER_EPOCH);
+  return g >= 1 ? Infinity : 0.14 + 0.1 * g;
+}
+
 /** Размер, плотность и тик уровня. */
 export function levelParams(epoch: number, i: number, c: CampConfig): { size: number; density: number; tickMs: number } {
   const t = (i - 1) / (LEVELS_PER_EPOCH - 1);
   const T = loadTune();
   if (T.noEpochReset) {
-    // Сложность идёт через всю игру (g) и чуть растёт внутри эпохи (t × epochRamp), без сброса в новой эпохе.
+    // Сложность идёт через всю игру (g), epochRamp добавляет крутизны; нигде не откатывается назад.
     const g = (levelNumber(epoch, i) - 1) / Math.max(1, TOTAL_LEVELS - 1);
-    const r = T.epochRamp * t;
+    const r = T.epochRamp * g;
     let size = 7 + Math.round(g * 7) + Math.round(r * 2);
     if (i === LEVELS_PER_EPOCH) size += c.challengeExtra;
     const density = Math.min(0.3, (0.15 + 0.09 * g + 0.05 * r) * T.difficulty);
     const tickMs = 450 - 110 * g - 30 * r;
-    return { size, density: density * biomeDensity(levelBiome(epoch, i)), tickMs: Math.round(tickMs) };
+    const d = density * biomeDensity(levelBiome(epoch, i));
+    const cap = T.easyStart ? earlyDensityCap(levelNumber(epoch, i)) * T.difficulty : Infinity;
+    return { size, density: Math.min(d, cap), tickMs: Math.round(tickMs) };
   }
   const e = Math.min(epoch, 2);
   let size = c.sizeFrom[e] + Math.floor((i - 1) / c.sizeEvery);
@@ -201,12 +210,14 @@ function solveRun(L: LevelLayout, epoch: number, subset: boolean, onDig: () => v
   for (let round = 0; round < 400; round++) {
     if (w.closedSafeLeft() === 0) return round;
     const safe = solveStep(w, cells, isClosed, subset);
+    // Островки травы под предметами дают цифры, но копать можно только от травы, связанной со стартом.
+    const reach = L.grass?.length ? new Set(w.gladeCells(L.start % L.w, Math.floor(L.start / L.w))) : null;
     let progress = false;
     for (const k of safe) {
       const x = kx(k);
       const y = ky(k);
       if (!isClosed(x, y)) continue;
-      if (!N4.some(([dx, dy]) => w.isOpen(x + dx, y + dy) && !w.isWall(x + dx, y + dy))) continue;
+      if (!N4.some(([dx, dy]) => w.isOpen(x + dx, y + dy) && !w.isWall(x + dx, y + dy) && (!reach || reach.has(w.k(x + dx, y + dy))))) continue;
       if (w.isMine(x, y)) return -1; // решатель ошибся бы — так не бывает, но лучше отказать
       if (w.open(x, y).length) onDig();
       progress = true;
@@ -451,6 +462,11 @@ function skeleton(epoch: number, i: number, c: CampConfig, rnd: () => number): {
     const cx = sx - 1;
     for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) busy.add(cellIndex(L, cx + dx, sy + dy));
   }
+  // Патч 2: сундуки и портал лежат на траве — под ними заведомо нет мины.
+  if (T.itemsOnGrass) {
+    const grass = [...L.chests, ...(L.exit >= 0 ? [L.exit] : [])];
+    if (grass.length) L.grass = grass;
+  }
   const cand = all.filter((q) => !walls.has(q) && !busy.has(q));
   return { L, cand, count: Math.max(1, Math.round(density * (size * size - L.walls.length))) };
 }
@@ -461,6 +477,8 @@ function skeleton(epoch: number, i: number, c: CampConfig, rnd: () => number): {
  */
 export function windowShare(epoch: number, i: number): number {
   const T = loadTune();
+  // Патч 2: уровни без окон с нулём — не раньше второй эпохи (в первой окна есть всегда).
+  if (T.easyStart && epoch < 1) return 1;
   const n = levelNumber(epoch, i);
   const h = ((Math.imul(n, 2246822519) >>> 0) % 1000) / 1000;
   return h < T.windowLevels ? 1 : Math.max(0, Math.min(1, T.windows));
@@ -506,6 +524,7 @@ export function clueGrid(L: LevelLayout): ClueGrid {
   for (const q of L.walls) g.wall[q] = 1;
   for (const q of L.mines) g.mine[q] = 1;
   for (const q of startPocket(L)) g.open[q] = 1;
+  for (const q of L.grass ?? []) g.open[q] = 1;
   if (!L.buried) for (const ch of L.chests) for (const q of chestPocket(L, ch)) if (!g.wall[q]) g.open[q] = 1;
   return g;
 }
@@ -580,8 +599,17 @@ export function generateAltLayout(epoch: number, i: number, c: CampConfig, seed:
   // Экспериментальная сущность — только на редких уровнях.
   const T = loadTune();
   if (T.entities) {
-    const kind = entityOf(levelNumber(epoch, i), T.entityRate, L.exit >= 0 && T.portalWalled);
-    if (kind) placeEntity(L, kind, rnd);
+    const walled = L.exit >= 0 && T.portalWalled;
+    const kind = T.placedItems ? plannedEntity(epoch, i, walled) : entityOf(levelNumber(epoch, i), T.entityRate, walled);
+    if (kind) placeEntity(L, kind, rnd, T.placedItems);
+    // Предметы на траве: клетки под ними открыты. Правило окна должно остаться в силе.
+    if (T.itemsOnGrass && L.items?.length) {
+      const under = L.items.filter((it) => it.kind !== 'door').map((it) => it.at);
+      L.grass = [...(L.grass ?? []), ...under];
+      for (const q of under) g.open[q] = 1;
+      if (windowShare(epoch, i) === 1 && !cluesHold(g, L.start)) return null;
+      if (!solvable(L, epoch)) return null;
+    }
   }
   // До каждой клетки без мины (сундуки, выход) можно доползти.
   const safe = flood(g, L.start, (q) => !g.mine[q] && !g.wall[q]);
@@ -714,7 +742,7 @@ export function buildLevel(n: number, c: CampConfig = loadCampConfig(), mode: Ca
     goals = hand.goals;
   } else {
     goals = levelGoals(epoch, i);
-    const sig = mode === 'alt' ? `${configSig(c)}:alt2:${ALT.groupCap.join()}:${ALT.tries}:${tuneSig()}` : configSig(c);
+    const sig = mode === 'alt' ? `${configSig(c)}:alt3:${ALT.groupCap.join()}:${ALT.tries}:${tuneSig()}` : configSig(c);
     const cache = readCache(sig, mode);
     layouts = cache.levels[n] ?? [];
     if (!layouts.length) {
@@ -743,13 +771,37 @@ export function runSpec(lv: CampLevel, L: LevelLayout, mode: CampMode = 'camp'):
   };
 }
 
+/** Пул бонусов эпохи (порядок — порядок знакомства по уровням: сначала самое понятное). */
+export const EPOCH_BONUSES: BonusKind[][] = [
+  ['meteor', 'bubble', 'zap', 'split'],
+  ['fry', 'wave', 'pilot', 'bubble', 'meteor'],
+  ['drill', 'meteor', 'scan', 'golden', 'diet'],
+  ['zap', 'diet', 'drill', 'wave', 'fry'],
+  ['wave', 'bubble', 'meteor', 'insight', 'split'],
+  ['fry', 'golden', 'zap', 'diet', 'drill'],
+  ['scan', 'zap', 'insight', 'pilot', 'wave'],
+  ['meteor', 'golden', 'wave', 'insight', 'zap'],
+  ['insight', 'golden', 'drill', 'zap', 'split'],
+];
+
+/** Набор бонусов уровня: один, на каждом третьем и на испытании эпохи — два. */
+export function levelBonusSet(epoch: number, i: number): BonusKind[] {
+  const pool = EPOCH_BONUSES[Math.min(epoch, EPOCH_BONUSES.length - 1)];
+  const first = pool[(i - 1) % pool.length];
+  if (i % 3 !== 0 && i !== LEVELS_PER_EPOCH) return [first];
+  return [first, pool[(i + 1) % pool.length]];
+}
+
 /** Правила «Альтернативного» уровня: базовые ALT + ручки из «Механик». */
 export function altRules(lv: CampLevel): AltRules {
   const T = loadTune();
   // Без новых бонусов и с силой 1 — старые хорошие события кубика (как до патча).
   const legacy = !T.newBonuses && T.bonusPower === 1;
-  const bonuses: BonusKind[] = ['split', 'bubble', 'fry', 'pilot'];
-  if (T.newBonuses) bonuses.push('scan', 'diet', 'golden', 'drill', 'slow', 'insight');
+  let bonuses: BonusKind[] = ['split', 'bubble', 'fry', 'pilot'];
+  if (T.newBonuses) {
+    bonuses.push('scan', 'diet', 'golden', 'drill', 'insight', 'meteor', 'zap', 'wave');
+    if (T.levelBonuses) bonuses = levelBonusSet(lv.epoch, lv.i);
+  }
   return {
     ...ALT,
     xpNeed: Math.max(1, Math.round(T.berriesPerBonus)),

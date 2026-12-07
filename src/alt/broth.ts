@@ -20,6 +20,9 @@ const hash = (x: number, y: number, k: number) => {
 };
 const wave = (x: number, y: number, t: number, r: number) => 0.5 + 0.5 * Math.sin((t / 1000) * (1.3 + 2.2 * r) - (x * 0.85 + y * 0.6));
 
+/** Цвет обычной (риск 0,15) клетки «бульона» — для кусков, крошек и краёв нор, чтобы совпадали со стеной. */
+export const brothWallColor = (base: string, r = 0.15): string => mix(base, '#7A2A50', 0.25 + r * 0.6);
+
 export interface BrothArgs {
   ctx: CanvasRenderingContext2D;
   /** Видимые клетки: x0…x1, y0…y1 (мировые). */
@@ -44,8 +47,44 @@ export interface BrothArgs {
 export class BrothWalls {
   private lo = document.createElement('canvas');
   private l = this.lo.getContext('2d')!;
+  /** Снимок области линз (один на кадр, холст переиспользуется). */
+  private snap = document.createElement('canvas');
+  private sn = this.snap.getContext('2d')!;
 
+  /** Готовая картинка стен с запасом по краям: каждый кадр только копируется на экран. */
+  private cache = document.createElement('canvas');
+  private cc = this.cache.getContext('2d')!;
+  private key = '';
+  private reg = { x0: 0, y0: 0, x1: -1, y1: -1 };
+
+  /** Перерисовка — только когда изменились клетки, камера вышла за запас или настал кадр бурления (8 раз в секунду). */
   draw(a: BrothArgs): void {
+    const g = this.reg;
+    const inside = a.x0 >= g.x0 && a.y0 >= g.y0 && a.x1 <= g.x1 && a.y1 <= g.y1;
+    const r = inside ? g : { x0: a.x0 - 2, y0: a.y0 - 2, x1: a.x1 + 2, y1: a.y1 + 2 };
+    let h = 0;
+    for (let y = r.y0; y <= r.y1; y++) for (let x = r.x0; x <= r.x1; x++) h = (Math.imul(h, 31) + (a.closed(x, y) ? 1 + Math.round(a.risk(x, y) * 100) : 0)) | 0;
+    const key = `${r.x0},${r.y0},${r.x1},${r.y1},${a.c},${a.dpr},${a.base},${a.still ? 's' : Math.floor(a.now / 125)},${h}`;
+    const w = (r.x1 - r.x0 + 1) * a.c;
+    const hh = (r.y1 - r.y0 + 1) * a.c;
+    if (key !== this.key) {
+      this.key = key;
+      this.reg = r;
+      const W = Math.ceil(w * a.dpr);
+      const H = Math.ceil(hh * a.dpr);
+      if (this.cache.width !== W || this.cache.height !== H) {
+        this.cache.width = W;
+        this.cache.height = H;
+      }
+      this.cc.setTransform(1, 0, 0, 1, 0, 0);
+      this.cc.clearRect(0, 0, W, H);
+      this.cc.setTransform(a.dpr, 0, 0, a.dpr, 0, 0);
+      this.paint({ ...a, ...r, ctx: this.cc, sx: (x) => (x - r.x0) * a.c, sy: (y) => (y - r.y0) * a.c });
+    }
+    a.ctx.drawImage(this.cache, 0, 0, w * a.dpr, hh * a.dpr, a.sx(r.x0), a.sy(r.y0), w, hh);
+  }
+
+  private paint(a: BrothArgs): void {
     const { ctx, x0, y0, x1, y1, sx, sy, c, closed, risk, base } = a;
     const t = a.still ? 0 : a.now;
     const SAFE = mix(base, '#CFF6F2', 0.42);
@@ -105,9 +144,10 @@ export class BrothWalls {
     ctx.clip(shape);
     ctx.imageSmoothingEnabled = true;
     ctx.globalAlpha = 1;
-    ctx.filter = 'brightness(0.62)';
+    // Нижний (тёмный) слой: та же картинка, затемнённая заливкой (ctx.filter нет в Safari и он дорогой).
     ctx.drawImage(this.lo, sx(x0), sy(y0), W * c, H * c);
-    ctx.filter = 'none';
+    ctx.fillStyle = 'rgba(0,0,0,0.38)';
+    ctx.fillRect(sx(x0), sy(y0), W * c, H * c);
     ctx.translate(0, -c * 0.07);
     ctx.drawImage(this.lo, sx(x0), sy(y0) + c * 0.07, W * c, H * c);
     ctx.restore();
@@ -179,28 +219,57 @@ export class BrothWalls {
     }
     // Линзы «рыбий глаз» — только на самых опасных и не в облегчённом режиме.
     if (!a.still) {
-      const src = ctx.canvas;
+      // Сначала собираем линзы, потом ОДИН снимок их области в запасной холст (а не копия всего холста на каждую линзу),
+      // и все линзы берут картинку из снимка — соседние линзы не «увеличивают» друг друга.
       const m = ctx.getTransform();
+      const L: number[] = [];
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
         const r = rk(x, y);
         if (r < 0.5) continue;
         const z = 1 + 0.16 * r * wave(x, y, t, r);
-        const cx = sx(x) + c / 2 + Math.sin(t / 1300 + y) * c * 0.12;
-        const cy = sy(y) + c / 2 + Math.cos(t / 1100 + x) * c * 0.12;
+        L.push(sx(x) + c / 2 + Math.sin(t / 1300 + y) * c * 0.12, sy(y) + c / 2 + Math.cos(t / 1100 + x) * c * 0.12, z);
+      }
+      if (L.length) {
         const Rr = c * 0.42;
-        const sr = Rr / z;
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(cx, cy, Rr, 0, Math.PI * 2);
-        ctx.clip();
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        const X = (v: number) => v * m.a + m.e;
-        const Y = (v: number) => v * m.d + m.f;
-        ctx.drawImage(src, X(cx - sr), Y(cy - sr), sr * 2 * m.a, sr * 2 * m.d, X(cx - Rr), Y(cy - Rr), Rr * 2 * m.a, Rr * 2 * m.d);
-        ctx.restore();
+        let bx0 = Infinity;
+        let by0 = Infinity;
+        let bx1 = -Infinity;
+        let by1 = -Infinity;
+        for (let i = 0; i < L.length; i += 3) {
+          bx0 = Math.min(bx0, L[i] - Rr);
+          by0 = Math.min(by0, L[i + 1] - Rr);
+          bx1 = Math.max(bx1, L[i] + Rr);
+          by1 = Math.max(by1, L[i + 1] + Rr);
+        }
+        const src = ctx.canvas;
+        const X0 = Math.max(0, Math.floor(bx0 * m.a + m.e));
+        const Y0 = Math.max(0, Math.floor(by0 * m.d + m.f));
+        const X1 = Math.min(src.width, Math.ceil(bx1 * m.a + m.e));
+        const Y1 = Math.min(src.height, Math.ceil(by1 * m.d + m.f));
+        if (X1 > X0 && Y1 > Y0) {
+          if (this.snap.width < X1 - X0 || this.snap.height < Y1 - Y0) {
+            this.snap.width = Math.max(this.snap.width, X1 - X0);
+            this.snap.height = Math.max(this.snap.height, Y1 - Y0);
+          }
+          this.sn.clearRect(0, 0, X1 - X0, Y1 - Y0);
+          this.sn.drawImage(src, X0, Y0, X1 - X0, Y1 - Y0, 0, 0, X1 - X0, Y1 - Y0);
+          for (let i = 0; i < L.length; i += 3) {
+            const cx = L[i];
+            const cy = L[i + 1];
+            const sr = Rr / L[i + 2];
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx, cy, Rr, 0, Math.PI * 2);
+            ctx.clip();
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            const X = (v: number) => v * m.a + m.e;
+            const Y = (v: number) => v * m.d + m.f;
+            ctx.drawImage(this.snap, X(cx - sr) - X0, Y(cy - sr) - Y0, sr * 2 * m.a, sr * 2 * m.d, X(cx - Rr), Y(cy - Rr), Rr * 2 * m.a, Rr * 2 * m.d);
+            ctx.restore();
+          }
+        }
       }
     }
     ctx.restore();
-    void a.dpr;
   }
 }

@@ -62,7 +62,11 @@ export type FxEvent =
   /** Бур спас от мины. */
   | { t: 'drill'; at: number; left: number }
   /** Радар показал мины. */
-  | { t: 'scan'; mines: number[] }
+  | { t: 'scan'; mines: number[]; at?: number; radius?: number }
+  | { t: 'darts'; from: number; lines: { from: number; to: number }[] }
+  | { t: 'meteor'; cells: number[]; gap: number }
+  | { t: 'zap'; from: number; cells: number[] }
+  | { t: 'wave'; at: number; radius: number; cells: number[] }
   /** Сработала экспериментальная сущность. */
   | { t: 'item'; kind: string; at: number };
 
@@ -108,10 +112,10 @@ export interface AltRules {
 }
 
 /** Бонусы за полную полоску ягод. */
-export type BonusKind = 'split' | 'bubble' | 'fry' | 'pilot' | 'scan' | 'diet' | 'golden' | 'drill' | 'slow' | 'insight';
+export type BonusKind = 'split' | 'bubble' | 'fry' | 'pilot' | 'scan' | 'diet' | 'golden' | 'drill' | 'slow' | 'insight' | 'meteor' | 'zap' | 'wave';
 
 /** Ступень бонуса: 1 — простой, 2 — средний, 3 — сильный (прогрессия бонусов). */
-export const BONUS_TIER: Record<BonusKind, number> = { diet: 1, slow: 1, bubble: 1, fry: 1, split: 2, pilot: 2, scan: 2, drill: 2, golden: 3, insight: 3 };
+export const BONUS_TIER: Record<BonusKind, number> = { diet: 1, slow: 1, bubble: 1, fry: 1, split: 2, pilot: 2, scan: 2, drill: 2, golden: 3, insight: 3, meteor: 1, zap: 2, wave: 2 };
 
 /** Состояние режима «Альтернативный» на уровне. */
 export interface AltState {
@@ -140,7 +144,11 @@ export interface AltState {
   drill?: number;
   /** Замедление до этого момента. */
   slowUntil?: number;
+  /** Метеориты в полёте: куда и когда ударят. */
+  strikes?: { k: number; at: number }[];
 }
+/** Сколько метеорит летит до удара, мс. */
+export const METEOR_MS = 650;
 
 export interface LevelState {
   spec: LevelRunSpec;
@@ -364,6 +372,8 @@ export class Run {
     const last = this.queue[this.queue.length - 1] ?? this.dir;
     if (d === last || d === OPP[last]) return;
     if (this.queue.length < 2) this.queue.push(d);
+    // Очередь полна: важнее последнее намерение игрока — заменяем второй поворот.
+    else if (d !== this.queue[0] && d !== OPP[this.queue[0]]) this.queue[1] = d;
   }
 
   /** Новый забег сразу с эпохи e (после смерти — продолжить с достигнутой эпохи). */
@@ -496,10 +506,7 @@ export class Run {
         const safeExists = this.cfg.noGuess ? w.solveLocal(h.x, h.y, 10).safe.size > 0 : true;
         // Обучение: мину, которую нельзя вычислить по цифрам, убираем — угадывать не нужно.
         const blind = this.mercy && !w.solveLocal(h.x, h.y, 8).mines.has(nk);
-        if (this.level && blind) {
-          // Учебный уровень кампании: мина, которую нельзя вычислить по цифрам, исчезает — угадывать не нужно.
-          w.removeMine(nx, ny);
-        } else if (!this.level && fair && (blind || (this.cfg.noGuess && !safeExists))) {
+        if (!this.level && fair && (blind || (this.cfg.noGuess && !safeExists))) {
           w.relocate(nx, ny, h.x, h.y, this.rnd);
         } else if (this.level?.alt?.drill) {
           // Бонус «Бур»: мина под головой обезвреживается.
@@ -509,6 +516,11 @@ export class Run {
         } else if (this.popBubble()) {
           w.defused.add(nk);
         } else {
+          // Учебный уровень кампании: смерти нет, мина остаётся на месте и становится видна — мины не пропадают сами.
+          if (this.level && this.mercy) {
+            if (this.level.alt) this.mark(this.level.alt, nk);
+            else w.exposed.add(nk);
+          }
           return this.hit(EPOCHS[Math.min(this.epoch, EPOCHS.length - 1)].mineName, nk);
         }
       }
@@ -709,10 +721,7 @@ export class Run {
           const k = w.k(h.x + dx, h.y + dy);
           if (!w.isOpen(h.x + dx, h.y + dy) && w.isMine(h.x + dx, h.y + dy) && !mines.includes(k)) mines.push(k);
         }
-        for (const k of mines) {
-          w.exposed.add(k);
-          A.found.add(k);
-        }
+        for (const k of mines) this.mark(A, k);
         this.fx.push({ t: 'scan', mines });
         break;
       }
@@ -837,7 +846,7 @@ export class Run {
     const h = this.head;
     const busy = new Set([...A.fresh, ...A.berries, ...this.occupancy()]);
     const free = w.gladeCells(h.x, h.y).filter((k) => {
-      if (busy.has(k)) return false;
+      if (busy.has(k) || (w as World & { itemAt?: (x: number, y: number) => unknown }).itemAt?.(kx(k), ky(k))) return false;
       const g = w.gladeAt(kx(k), ky(k));
       if (g && g.type !== 'start' && !w.claimed.has(g.id)) return false;
       const q = w.near(k, h.x, h.y);
@@ -889,6 +898,7 @@ export class Run {
   /** Событие за полную полоску XP: запускается, когда закончилось предыдущее. */
   private updateAltEvents(): void {
     const A = this.level?.alt;
+    if (A) this.landMeteors(A);
     if (!A || !A.events || this.clock < A.eventAt) return;
     if (this.diceWarn || this.virusJump || this.daughter || this.spikes.size) return;
     A.events--;
@@ -925,16 +935,7 @@ export class Run {
     A.given = (A.given ?? 0) + 1;
     this.fx.push({ t: 'bonus', kind, tier: BONUS_TIER[kind] });
     const h = this.head;
-    const openAt = (x: number, y: number): number[] => {
-      if (w.isOpen(x, y) || w.isWall(x, y) || w.isMine(x, y)) return [];
-      const op = w.open(x, y, 60);
-      if (op.length) {
-        this.fx.push({ t: 'open', keys: op, head: false });
-        if (this.level) this.level.cells += op.length;
-        A.fresh.push(...op);
-      }
-      return op;
-    };
+    const openAt = (x: number, y: number): number[] => this.bonusOpen(A, x, y);
     switch (kind) {
       case 'split':
         this.startSplit(Math.round(4 * P));
@@ -942,25 +943,78 @@ export class Run {
       case 'bubble':
         this.bubbleUntil = this.clock + 20000 * P;
         break;
-      case 'fry':
-        // Мальки прокапывают прямые впереди и по бокам; мину на пути подсвечивают и останавливаются.
-        for (const d of [this.dir, LEFT[this.dir], RIGHT[this.dir]]) {
-          let x = h.x;
-          let y = h.y;
+      case 'fry': {
+        // Прокол всегда бьёт по закрытым клеткам: три иглы в ближайшие стены в разных сторонах,
+        // дальше — прямо вглубь; мину на пути подсвечивают и останавливаются.
+        const used: { x: number; y: number }[] = [];
+        const lines: { from: number; to: number }[] = [];
+        for (let dart = 0; dart < 3; dart++) {
+          const targets = this.shutAround(12).filter((c) => this.shut(c.x, c.y) && !w.exposed.has(c.k));
+          const t = targets.find((c) => used.every((u) => Math.abs(u.x - c.x) + Math.abs(u.y - c.y) >= 3)) ?? targets[0];
+          if (!t) break;
+          used.push(t);
+          const dx = t.x - h.x;
+          const dy = t.y - h.y;
+          const [sx, sy] = Math.abs(dx) >= Math.abs(dy) ? [Math.sign(dx) || 1, 0] : [0, Math.sign(dy)];
+          let end = t.k;
           for (let s = 0; s < Math.round(3 * P); s++) {
-            x += DX[d];
-            y += DY[d];
+            const x = t.x + sx * s;
+            const y = t.y + sy * s;
             if (w.isWall(x, y)) break;
+            end = w.k(x, y);
             if (w.isOpen(x, y)) continue;
             if (w.isMine(x, y)) {
-              w.exposed.add(w.k(x, y));
-              A.found.add(w.k(x, y));
+              this.mark(A, end);
               break;
             }
             openAt(x, y);
           }
+          lines.push({ from: t.k, to: end });
         }
+        this.fx.push({ t: 'darts', from: w.k(h.x, h.y), lines });
         break;
+      }
+      case 'meteor': {
+        // Метеориты летят в самые глухие закрытые участки (много закрытых вокруг), не дальше 9 клеток.
+        const all = this.shutAround(9);
+        const weight = (c: { x: number; y: number; d: number }) => {
+          let n = 0;
+          for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (this.shut(c.x + dx, c.y + dy) && !w.exposed.has(w.k(c.x + dx, c.y + dy))) n++;
+          return n - c.d * 0.15;
+        };
+        const ranked = all.map((c) => ({ c, v: weight(c) + this.rnd() })).sort((a, b) => b.v - a.v);
+        const hits: { x: number; y: number; k: number }[] = [];
+        for (const { c } of ranked) {
+          if (hits.length >= Math.max(1, Math.round(P * 0.7))) break;
+          if (hits.every((o) => Math.max(Math.abs(o.x - c.x), Math.abs(o.y - c.y)) >= 3)) hits.push(c);
+        }
+        A.strikes = [...(A.strikes ?? []), ...hits.map((c, n) => ({ k: c.k, at: this.clock + METEOR_MS + n * 220 }))];
+        this.fx.push({ t: 'meteor', cells: hits.map((c) => c.k), gap: 220 });
+        break;
+      }
+      case 'zap': {
+        // Разряд: ближайшие мины сгорают насовсем.
+        const mines = this.shutAround(12).filter((c) => w.isMine(c.x, c.y)).slice(0, Math.max(1, Math.round(P)));
+        for (const m of mines) {
+          w.defused.add(m.k);
+          A.found.delete(m.k);
+          w.exposed.delete(m.k);
+          // Клетка открывается: удар виден, а не уходит в пустоту.
+          openAt(m.x, m.y);
+        }
+        this.fx.push({ t: 'zap', from: w.k(h.x, h.y), cells: mines.map((m) => m.k) });
+        break;
+      }
+      case 'wave': {
+        // Волна смывает край стен вокруг всей травы рядом: один слой безопасных клеток; мины на краю помечает.
+        const edge = this.shutAround(3 + Math.round(P)).filter((c) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => w.isOpen(c.x + dx, c.y + dy) && !w.isWall(c.x + dx, c.y + dy)));
+        for (const c of edge) {
+          if (w.isMine(c.x, c.y)) this.mark(A, c.k);
+          else openAt(c.x, c.y);
+        }
+        this.fx.push({ t: 'wave', at: w.k(h.x, h.y), radius: 3 + Math.round(P), cells: edge.map((c) => c.k) });
+        break;
+      }
       case 'pilot':
         this.sendPilot(Math.round(6 * P), 6000 * Math.min(P, 2));
         break;
@@ -974,11 +1028,8 @@ export class Run {
           const k = w.k(x, y);
           if (!w.isOpen(x, y) && w.isMine(x, y) && !mines.includes(k)) mines.push(k);
         }
-        for (const k of mines) {
-          w.exposed.add(k);
-          A.found.add(k);
-        }
-        this.fx.push({ t: 'scan', mines });
+        for (const k of mines) this.mark(A, k);
+        this.fx.push({ t: 'scan', mines, at: w.k(h.x, h.y), radius: r });
         break;
       }
       case 'diet': {
@@ -1025,11 +1076,77 @@ export class Run {
         break;
       }
     }
-    if (A.fresh.length) {
-      A.debt += A.fresh.length / A.rules.cellsPerBerry;
-      this.spawnBerries(A);
-      A.fresh = [];
+    this.afterBonus(A);
+  }
+
+  /** Закрытая клетка (не стена) — цель для бонусов. */
+  private shut(x: number, y: number): boolean {
+    return !this.world.isOpen(x, y) && !this.world.isWall(x, y);
+  }
+
+  /** Все закрытые клетки поля в радиусе R от головы: ключ и координаты рядом с головой. */
+  private shutAround(R: number): { k: number; x: number; y: number; d: number }[] {
+    const w = this.world;
+    const h = this.head;
+    const seen = new Set<number>();
+    const out: { k: number; x: number; y: number; d: number }[] = [];
+    for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
+      const x = h.x + dx;
+      const y = h.y + dy;
+      const k = w.k(x, y);
+      if (seen.has(k) || !this.shut(x, y)) continue;
+      seen.add(k);
+      out.push({ k, x, y, d: Math.abs(dx) + Math.abs(dy) });
     }
+    return out.sort((a, b) => a.d - b.d);
+  }
+
+  /** Открыть клетку бонусом (мины не трогает); открытое идёт в счёт травы для ягод. */
+  private bonusOpen(A: AltState, x: number, y: number): number[] {
+    const w = this.world;
+    if (w.isOpen(x, y) || w.isWall(x, y) || w.isMine(x, y)) return [];
+    const op = w.open(x, y, 60);
+    if (op.length) {
+      this.fx.push({ t: 'open', keys: op, head: false });
+      if (this.level) this.level.cells += op.length;
+      A.fresh.push(...op);
+    }
+    return op;
+  }
+
+  /** Метка на мине: видно, что она здесь. */
+  private mark(A: AltState, k: number): void {
+    this.world.exposed.add(k);
+    if (!A.found.has(k)) this.fx.push({ t: 'found', at: k });
+    A.found.add(k);
+  }
+
+  /** Метеорит долетел: клетки 3×3 вокруг удара раскрываются, мины в них помечаются. */
+  private landMeteors(A: AltState): void {
+    const due = A.strikes?.filter((s) => s.at <= this.clock);
+    if (!due?.length) return;
+    A.strikes = A.strikes!.filter((s) => s.at > this.clock);
+    const w = this.world;
+    for (const s of due) {
+      const c = w.near(s.k, this.head.x, this.head.y);
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const x = c.x + dx;
+        const y = c.y + dy;
+        if (!this.shut(x, y)) continue;
+        if (w.isMine(x, y)) this.mark(A, w.k(x, y));
+        else this.bonusOpen(A, x, y);
+      }
+    }
+    this.afterBonus(A);
+    this.findMines(A);
+    this.checkGoals();
+  }
+
+  private afterBonus(A: AltState): void {
+    if (!A.fresh.length) return;
+    A.debt += A.fresh.length / A.rules.cellsPerBerry;
+    this.spawnBerries(A);
+    A.fresh = [];
   }
 
   /** Золотой плод съеден: раскапывается всё, что следует из цифр на поле, и +2 к полоске. */

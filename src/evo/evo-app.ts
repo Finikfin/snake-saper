@@ -413,7 +413,7 @@ export class EvoApp {
       </div>
       <div class="evo-modal" id="evo-modal"></div>`;
     this.view = new EvoView($('evo-canvas') as HTMLCanvasElement);
-    this.teach = new EvoTeach((t, c) => this.toast(t, c));
+    this.teach = new EvoTeach();
     this.teach.bind($('evo-zoom'), $('evo-evolve'));
     this.view.overlay = (v) => this.teach.draw(v);
     $('evo-exit').addEventListener('click', () => this.exit());
@@ -693,7 +693,7 @@ export class EvoApp {
           this.toast(e.text, GLADE_INFO[e.glade.type as keyof typeof GLADE_INFO]?.color);
           break;
         case 'defuse':
-          if (e.mines.length) this.toast(`Обезврежено ×${e.mines.length}  +${e.xp} опыта`, '#FFC978');
+          
           break;
         case 'dice':
           if (!this.teach.introEvent(r, e.kind, now)) this.toast(DICE_NAME[e.kind], BAD.has(e.kind) ? '#FF6B5E' : '#7FE0E0');

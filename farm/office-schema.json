@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Событие ИИ-офиса (строка farm/events.jsonl)",
+  "type": "object",
+  "required": ["ts", "agent", "engine", "type", "zone"],
+  "additionalProperties": false,
+  "properties": {
+    "ts": { "type": "string", "format": "date-time" },
+    "agent": { "type": "string" },
+    "engine": { "enum": ["claude", "gemini"] },
+    "type": { "enum": ["move", "work", "handoff", "talk", "gate_pass", "gate_fail", "approved", "rejected", "retro_start", "retro_note", "retro_end"] },
+    "zone": { "enum": ["boss_office", "dev_desks", "art_lab", "qa_room", "meeting_room", "lounge", "platform_lab", "hr_office"] },
+    "targetAgent": { "type": ["string", "null"] },
+    "taskId": { "type": ["string", "null"] },
+    "bubble": { "type": "string", "maxLength": 80 },
+    "durationMs": { "type": "integer" },
+    "contextBytes": { "type": "integer" },
+    "contextTokens": { "type": "integer" },
+    "tokens": { "type": "integer", "description": "настоящий расход запуска по данным CLI" }
+  }
+}

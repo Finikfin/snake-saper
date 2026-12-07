@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eat Animation Lab — Amoeba</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 10px 12px 18px;
+      background: #140d24;
+      color: #e8dfff;
+      font: 13px/1.4 system-ui, -apple-system, sans-serif;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #bdf7e2;
+    }
+    #fps-bar {
+      margin-bottom: 8px;
+      padding: 6px 10px;
+      background: #23183d;
+      border: 1px solid #3c2c66;
+      border-radius: 8px;
+      font-variant-numeric: tabular-nums;
+      color: #cfc4ea;
+    }
+    .panel {
+      margin-bottom: 10px;
+      background: #1d1433;
+      border: 1px solid #342659;
+      border-radius: 10px;
+      padding: 8px;
+    }
+    .label {
+      font-size: 12px;
+      color: #b7aad8;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+    canvas {
+      display: block;
+      max-width: 100%;
+      border-radius: 6px;
+    }
+    .controls {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    button {
+      background: #312354;
+      color: #e8dfff;
+      border: 1px solid #4c3880;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font: 11px system-ui, sans-serif;
+      cursor: pointer;
+    }
+    button.active {
+      background: #4e3b82;
+      border-color: #7ae0be;
+      color: #bdf7e2;
+    }
+  </style>
+</head>
+<body>
+  <h1>Амёба ест ягоду (src/alt/eat.ts, 480 мс)</h1>
+  <div id="fps-bar">FPS: -- | кадр: -- мс</div>
+
+  <div class="panel">
+    <div class="label"><span>Прямо и поворот (c = 40 px)</span><span id="phase-info">t = 0 мс</span></div>
+    <canvas id="camp-canvas"></canvas>
+  </div>
+
+  <div class="panel">
+    <div class="label"><span>Фазы при c = 38 px (сверху) и c = 58 px (снизу)</span><span>0–480 мс</span></div>
+    <canvas id="strip-canvas"></canvas>
+  </div>
+
+  <script type="module" src="./eat-anim.ts"></script>
+</body>
+</html>

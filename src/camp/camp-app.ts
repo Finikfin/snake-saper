@@ -7,12 +7,12 @@ import { AltView } from '../alt/alt-view';
 import { sound } from '../audio/audio';
 import { loadConfig, type EvoConfig } from '../evo/config';
 import { EPOCHS } from '../evo/epochs';
-import { applyEpochBg, BAD, DICE_NAME, drawHubHero, drawSkinPreview, feel } from '../evo/evo-app';
+import { applyEpochBg, drawHubHero, drawSkinPreview, feel } from '../evo/evo-app';
 import { playEvolve } from '../evo/evolve-anim';
 import { introSeen, markIntroSeen, playIntro } from '../evo/intro';
 import { playSplash } from '../evo/splash';
 import { Run, type Dir } from '../evo/run';
-import { SKINS, skinById, unlockBiome } from '../evo/skins';
+import { SKINS, skinById } from '../evo/skins';
 import { EvoTeach } from '../evo/teach';
 import { EvoView } from '../evo/view';
 import { storage } from '../storage/storage';
@@ -20,10 +20,9 @@ import { haptic } from '../ui/haptic';
 import { CampCoach } from './coach';
 import { CAMP_DEFAULTS, features, loadCampConfig, saveCampConfig, type CampConfig, type CampMode } from './config';
 import { loadTune, saveTune, TUNE_DEFAULTS, TUNE_GROUPS, type Tune } from './tune';
-import type { BonusKind } from '../evo/run';
-import { ENTITY_INFO, type EntityKind } from './entities';
+import { preloadSprites } from '../alt/sprites';
 import { LevelWorld } from './level-world';
-import { buildLevel, goalHow, goalText, goalTitle, LEVELS_PER_EPOCH, levelNumber, levelPos, resetLevelCache, runSpec, TOTAL_LEVELS, type CampLevel } from './levels';
+import { buildLevel, goalTitle, LEVELS_PER_EPOCH, levelNumber, levelPos, resetLevelCache, runSpec, TOTAL_LEVELS, type CampLevel } from './levels';
 import {
   chosenSkin,
   epochOpen,
@@ -43,26 +42,21 @@ import {
 
 const $ = (id: string) => document.getElementById(id)!;
 
-/** Короткие имена бонусов (тост при выпадении). */
-const BONUS_NAME: Record<BonusKind, string> = {
-  split: 'Деление',
-  bubble: 'Щит',
-  fry: 'Прокоп',
-  pilot: 'Тропа',
-  scan: 'Радар',
-  diet: 'Хвост короче',
-  golden: 'Золотой плод',
-  drill: 'Бур',
-  slow: 'Замедление',
-  insight: 'Озарение',
-};
-
 export interface CampHooks {
   /** Показать экран игры кампании. */
   showGame(): void;
   /** Вернуться на главный экран (вкладка «Кампания»). */
   toHome(): void;
 }
+
+/** Значки целей. */
+const svg = (p: string) => `<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">${p}</svg>`;
+const GOAL_ICON = {
+  clear: svg('<rect x="3" y="3" width="8" height="8" rx="2.5"/><rect x="13" y="3" width="8" height="8" rx="2.5"/><rect x="3" y="13" width="8" height="8" rx="2.5"/><rect x="13" y="13" width="8" height="8" rx="2.5" opacity="0.3"/>'),
+  exit: svg('<path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12Z"/><circle cx="12" cy="12" r="2.5"/>'),
+  chests: svg('<path d="M3 10a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5H3Zm0 2h7v3h4v-3h7v7H3v-7Z"/>'),
+  defuse: svg('<circle cx="12" cy="12" r="6"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5M4 4l4 4M16 16l4 4M20 4l-4 4M8 16l-4 4" stroke="currentColor" stroke-width="2"/>'),
+};
 
 type Modal = 'none' | 'pause' | 'result' | 'evolve' | 'newEpoch' | 'final';
 
@@ -83,8 +77,9 @@ export class CampApp {
   private raf = 0;
   private lastT = 0;
   private hudAt = 0;
-  /** Сколько осталось по каждой цели (для «Цель выполнена»). */
-  private goalLeft: number[] = [];
+  /** Всего по каждой цели (для точек и полоски в шапке) и что сейчас нарисовано. */
+  private goalTotal: number[] = [];
+  private goalHtml = '';
   /** Когда убрать карточку цели (0 — пока ждёт свайпа). */
   private bannerOff = 0;
   private modal: Modal = 'none';
@@ -100,9 +95,8 @@ export class CampApp {
       <header class="hud evo-hud camp-hud">
         <div class="hud-top">
           <div class="hud-level evo-level">
-            <span id="camp-num">Уровень 1</span>
-            <span class="hud-dot">·</span>
-            <b id="camp-biome"></b>
+            <canvas class="camp-badge" id="camp-badge" width="560" height="360" aria-hidden="true"></canvas>
+            <b id="camp-num">1</b>
           </div>
           <div class="hud-actions">
             <button class="hud-btn" id="camp-pause" aria-label="Пауза">
@@ -113,7 +107,7 @@ export class CampApp {
             </button>
           </div>
         </div>
-        <div class="alt-xp" id="alt-xp" hidden><small>XP</small><div class="alt-xp-bar" id="alt-xp-bar"></div></div>
+        <div class="alt-xp" id="alt-xp" hidden><div class="alt-xp-bar" id="alt-xp-bar"></div></div>
         <div class="camp-goals" id="camp-goals"></div>
       </header>
       <div class="play evo-play camp-play">
@@ -125,13 +119,13 @@ export class CampApp {
           </div>
         </div>
         <aside class="dice-zone evo-bottom camp-bottom" id="camp-bottom">
-          <div class="camp-dice"><small id="camp-dice-label">кубик</small><b id="camp-dice">—</b></div>
           <div class="camp-stars-now" id="camp-starsnow"></div>
         </aside>
       </div>
       <div class="evo-modal" id="camp-modal"></div>`;
     this.view = new EvoView($('camp-canvas') as HTMLCanvasElement);
-    this.teach = new EvoTeach((t, c) => this.toast(t, c));
+    // Без всплывающих надписей: всё, что случилось, видно на поле.
+    this.teach = new EvoTeach();
     if (/[?&]debug/.test(location.search)) (window as unknown as { __camp: unknown }).__camp = this;
     this.view.overlay = (v) => this.teach.draw(v);
     this.coach = new CampCoach(this.teach);
@@ -151,11 +145,10 @@ export class CampApp {
     this.mode = loadMode();
     const p = loadProgress(this.mode);
     const n = p.current;
-    const { epoch, i } = levelPos(n);
+    const { epoch } = levelPos(n);
     const ep = EPOCHS[epoch];
     const passed = epochPassed(p, epoch);
     const stars = epochStars(p, epoch);
-    const allDone = n >= TOTAL_LEVELS && (p.stars[TOTAL_LEVELS] ?? 0) > 0;
     host.innerHTML = `
       <div class="camp-hub" style="--hub-accent:${ep.pal.head};--hub-body:${ep.pal.body}">
         ${features.classic ? `<div class="seg camp-mode" role="group" aria-label="Режим">
@@ -163,10 +156,9 @@ export class CampApp {
           <button data-mode="alt" class="${this.mode === 'alt' ? 'on' : ''}">Альтернативный</button>
         </div>` : ''}
         <div class="camp-hub-ep">Эпоха ${epoch} · ${ep.name}</div>
-        <div class="camp-hub-prog">${passed} из ${LEVELS_PER_EPOCH} · ★ ${stars}/${LEVELS_PER_EPOCH * 3}</div>
+        <div class="camp-hub-prog">★ ${stars}</div>
         <div class="camp-hub-bar"><i style="width:${(passed / LEVELS_PER_EPOCH) * 100}%"></i></div>
         <div class="camp-hub-hero-wrap"><canvas class="camp-hub-hero" id="camp-hub-hero" width="560" height="360"></canvas></div>
-        <div class="camp-hub-hint">${allDone ? 'Все эпохи пройдены — переигрывай ради звёзд' : `${i === LEVELS_PER_EPOCH ? 'Испытание эпохи' : `Уровень ${i} эпохи`} · ${buildGoalPreview(n, this.mode)}`}</div>
         <button class="btn btn-primary camp-big" data-a="play">Уровень ${n}</button>
         <div class="camp-hub-row">
           <button class="btn ghost" data-a="epochs">Эпохи</button>
@@ -328,27 +320,25 @@ export class CampApp {
     this.alt = this.mode === 'alt' ? new AltView(this.run, storage.loadSettings().reduceMotion) : null;
     this.view.alt = this.alt;
     this.view.reduce = storage.loadSettings().reduceMotion;
+    preloadSprites();
     this.view.deathAt = -1;
     this.view.golden = -1;
     this.later = [];
-    $('alt-xp').hidden = !this.alt;
+    $('alt-xp').hidden = !this.alt || loadTune().bonusShow !== 'bar';
     this.setXp(0);
     this.view.darkRadius = this.cfg.darkRadius + 0.3;
     this.view.fixedField = { w: L.w, h: L.h };
     this.view.snapCamera(this.run);
     this.setBg(lv.epoch);
     this.closeModal();
+    this.view.charge = 0;
+    this.view.chargeHoldUntil = 0;
+    this.goalTotal = [];
+    this.goalHtml = '';
     this.hud();
+    this.badge(lv.epoch, chosenSkin(p, lv.epoch));
     this.coach.begin(this.run, lv, performance.now(), this.deaths > 0, this.mode);
-    this.goalLeft = lv.goals.map((g) => this.run!.goalLeft(g));
     this.showBanner(lv, this.deaths > 0);
-    // На учебных уровнях говорит подсказчик — тосты не перекрывают его облачка (облик — после знакомства).
-    const taught = lv.i === 1 || (lv.epoch === 0 && lv.i <= 5);
-    const skins = unlockBiome(lv.biome.id);
-    window.setTimeout(() => {
-      if (this.lv === lv) for (const sk of skins) this.toast(`Новый облик: ${sk.name}`, '#FFD27A');
-    }, taught ? 6500 : 0);
-    if (this.deaths === 0 && !taught && lv.i === LEVELS_PER_EPOCH) this.toast('Испытание эпохи');
   }
 
   private setBg(epoch: number): void {
@@ -388,10 +378,8 @@ export class CampApp {
     const r = this.run;
     if (!r || this.modal !== 'none' || r.state === 'dead' || r.state === 'won') return;
     if (r.state === 'playing' || r.state === 'ready') r.state = 'paused';
-    const lv = this.lv!;
     this.showModal('pause', `
       <h2>Пауза</h2>
-      <p class="evo-sub">Уровень ${lv.n} · ${EPOCHS[lv.epoch].name} · ${lv.biome.name}</p>
       <div class="evo-btns">
         <button class="btn btn-primary" data-a="resume">Продолжить</button>
         <button class="btn ghost" data-a="again">Заново</button>
@@ -406,10 +394,12 @@ export class CampApp {
     let sx = 0;
     let sy = 0;
     let tracking = false;
+    let swiped: Dir | null = null; // поворот, уже сделанный этим касанием
     const area = this.root;
     area.addEventListener('touchstart', (e) => {
       if (this.modal !== 'none' || (e.target as HTMLElement).closest('button')) return;
       tracking = true;
+      swiped = null;
       sx = e.touches[0].clientX;
       sy = e.touches[0].clientY;
     }, { passive: true });
@@ -417,8 +407,19 @@ export class CampApp {
       if (!tracking) return;
       const dx = e.touches[0].clientX - sx;
       const dy = e.touches[0].clientY - sy;
-      if (Math.max(Math.abs(dx), Math.abs(dy)) < 22) return;
-      this.dirInput(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up');
+      const ax = Math.abs(dx);
+      const ay = Math.abs(dy);
+      const d: Dir = ax > ay ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
+      // Палец ведёт дальше туда же: переносим начало отсчёта, чтобы боковой снос не копился.
+      if (d === swiped && Math.max(ax, ay) >= 6) {
+        sx = e.touches[0].clientX;
+        sy = e.touches[0].clientY;
+        return;
+      }
+      // Первый поворот — короткий свайп; второй тем же касанием — длиннее и явно по другой оси (дуга пальца не считается).
+      if (Math.max(ax, ay) < (swiped ? 30 : 16) || Math.max(ax, ay) < Math.min(ax, ay) * (swiped ? 1.7 : 1.15)) return;
+      swiped = d;
+      this.dirInput(d);
       sx = e.touches[0].clientX;
       sy = e.touches[0].clientY;
     }, { passive: true });
@@ -463,7 +464,10 @@ export class CampApp {
     this.lastT = t;
     // Слабый телефон: если кадры долго идут дольше 24 мс, отключаем мелкие анимации (бурление, пузырьки).
     this.frameAvg += (dt - this.frameAvg) * 0.05;
-    if (!this.view.lite && this.frameAvg > 24 && t - this.liteCheck > 2000) this.view.lite = true;
+    if (!this.view.lite && this.frameAvg > 24 && t - this.liteCheck > 2000) {
+      this.view.lite = true;
+      this.view.resize(); // и рисуем в меньшем разрешении
+    }
     if (this.frameAvg <= 24) this.liteCheck = t;
     const r = this.run;
     if (r) {
@@ -472,7 +476,9 @@ export class CampApp {
       this.coach.frame(t);
       this.handleFx(r, t);
       this.bannerTick(r, t);
+      const t0 = performance.now();
       this.view.draw(r, t, dt);
+      if (this.meter) this.meterTick(performance.now() - t0);
       this.capture(t);
       if (t - this.hudAt > 120) {
         this.hudAt = t;
@@ -501,6 +507,33 @@ export class CampApp {
     }
   }
 
+  /** Замер скорости (?fps в адресе): кадры в секунду, время отрисовки и чем рисует браузер. */
+  private meter = /[?&]fps/.test(location.search) ? { el: null as HTMLElement | null, n: 0, js: 0, last: 0, prev: 0, worst: 0, gpu: '' } : null;
+
+  private meterTick(js: number): void {
+    const m = this.meter!;
+    const now = performance.now();
+    if (!m.el) {
+      const gl = document.createElement('canvas').getContext('webgl');
+      const info = gl?.getExtension('WEBGL_debug_renderer_info');
+      m.gpu = gl && info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : 'нет WebGL';
+      m.el = document.createElement('div');
+      m.el.style.cssText = 'position:fixed;left:0;bottom:0;z-index:99999;background:#000c;color:#0f0;font:14px monospace;padding:6px;max-width:100%;white-space:pre-wrap;pointer-events:none';
+      document.body.appendChild(m.el);
+      m.last = m.prev = now;
+    }
+    m.n++;
+    m.js += js;
+    m.worst = Math.max(m.worst, now - m.prev);
+    m.prev = now;
+    if (now - m.last < 1000) return;
+    const cv = $('camp-canvas') as HTMLCanvasElement;
+    m.el.textContent = `fps ${Math.round((m.n * 1000) / (now - m.last))} | худший кадр ${Math.round(m.worst)} мс | отрисовка ${(m.js / m.n).toFixed(1)} мс | холст ${cv.width}x${cv.height}${this.view.lite ? ' lite' : ''}
+${m.gpu}`;
+    m.n = m.js = m.worst = 0;
+    m.last = now;
+  }
+
   private frameAvg = 16;
   private liteCheck = 0;
 
@@ -513,26 +546,30 @@ export class CampApp {
     const arrive = loadTune().arriveFull;
     const wait = r.tickMs * (1 - r.tickProgress);
     const list: Run['fx'] = [];
+    // Отданный за мину хвост ждёт вместе с обезвреживанием: иначе витки пропадут раньше, чем задушат.
+    let choking = false;
     for (const e of fresh) {
-      if (arrive && wait > 30 && (e.t === 'glade' || e.t === 'defuse' || e.t === 'win' || e.t === 'goldenEat')) this.later.push({ at: now + wait, e });
-      else list.push(e);
+      if (arrive && wait > 30 && (e.t === 'glade' || e.t === 'defuse' || e.t === 'win' || e.t === 'goldenEat' || (e.t === 'shrink' && choking))) {
+        this.later.push({ at: now + wait, e });
+        if (e.t === 'defuse' && e.mines.length && this.alt && loadTune().chokeAnim) {
+          choking = true;
+          this.alt.holdUntil = now + wait + 60;
+          this.alt.await(e.mines, now);
+        }
+      } else list.push(e);
     }
     this.later = this.later.filter((d) => (d.at <= now ? (list.push(d.e), false) : true));
     for (const e of list) {
       feel(e);
       this.alt?.onFx(e, now);
       switch (e.t) {
-        case 'glade':
-          this.toast(e.text, '#FFC978');
-          break;
-        case 'note':
-          this.toast(e.text, '#9CF7C8');
-          break;
         case 'open':
           if (this.alt && e.head) sound.bite();
           break;
         case 'berry':
-          this.flyBerry(r, e.at, e.xp, e.need);
+          // Змейка «наливается», когда ягода доехала до рта.
+          this.view.chargeHoldUntil = now + (this.alt?.eatDelay ?? 0);
+          if (loadTune().bonusShow === 'bar') this.flyBerry(r, e.at, e.xp, e.need);
           break;
         case 'defuse':
           if (this.alt && e.mines.length) {
@@ -547,20 +584,14 @@ export class CampApp {
           
           break;
         case 'dice': {
-          // Знакомство с событием — один раз за всю кампанию: замедление, подсветка, облачко.
+          // Знакомство с событием — один раз за кампанию: замедление, подсветка, облачко.
           const p = loadProgress(this.mode);
           if (!p.introSeen.includes(e.kind) && this.teach.introEvent(r, e.kind, now)) {
             p.introSeen.push(e.kind);
             saveProgress(p, this.mode);
-          } else this.toast(DICE_NAME[e.kind], BAD.has(e.kind) ? '#FF6B5E' : '#7FE0E0');
+          }
           break;
         }
-        case 'infect':
-          this.toast('Заражение', '#9BE870');
-          break;
-        case 'virusMiss':
-          this.toast('Промах', '#EAF2F8');
-          break;
         case 'splitPop':
           this.view.addSplitPop(e.x, e.y, now);
           break;
@@ -570,12 +601,14 @@ export class CampApp {
         case 'mercy':
           this.view.flash = 0.6;
           break;
-        case 'bubblePop':
-          this.toast('Пузырь лопнул', '#8FC9FF');
-          break;
         case 'death': {
           // Смерть: пауза (ручка «Пауза после смерти»), чтобы было видно, что пошло не так, потом рестарт уровня.
-          this.view.flash = 1;
+          // Взрыв мины рисует вид (вспышка и тряска); прочие смерти — красная вспышка.
+          if (['себя', 'угорь', 'щупальце', 'иглы'].includes(r.deathCause)) this.view.flash = 1;
+          else {
+            sound.meteorBoom();
+            haptic.impact('heavy');
+          }
           this.deaths++;
           const n = this.lv!.n;
           this.view.deathAt = now;
@@ -583,11 +616,9 @@ export class CampApp {
           break;
         }
         case 'bonus':
-          this.toast(BONUS_NAME[e.kind], e.tier >= 3 ? '#FFD27A' : '#7FE0E0');
           this.view.levelUp(now, e.tier);
           break;
         case 'crust':
-          this.toast('Корка лопнула', '#FFC978');
           sound.meteorBoom();
           haptic.impact('heavy');
           break;
@@ -601,12 +632,9 @@ export class CampApp {
         case 'drill':
           haptic.impact('medium');
           break;
-        case 'item': {
-          const info = ENTITY_INFO[e.kind as EntityKind];
-          if (info) this.toast(e.kind === 'key' ? 'Ворота открыты' : info.name, '#FFC978');
+        case 'item':
           haptic.impact('light');
           break;
-        }
         case 'win':
           // В «Альтернативном» окно итога ждёт, пока доиграет взрыв мины.
           this.pendingRestart = window.setTimeout(() => this.win(), Math.max(500, (this.alt?.busyFor(now) ?? 0) + 250));
@@ -621,24 +649,24 @@ export class CampApp {
     const r = this.run;
     const lv = this.lv;
     if (!r || !lv || !r.level) return;
-    $('camp-num').textContent = lv.i === LEVELS_PER_EPOCH ? `Уровень ${lv.n} · испытание` : `Уровень ${lv.n}`;
-    $('camp-biome').textContent = lv.biome.name;
-    $('camp-goals').innerHTML = lv.goals
+    $('camp-num').textContent = String(lv.n);
+    // Цели — значками: сколько осталось, видно по точкам и полоске, без слов.
+    const html = lv.goals
       .map((g, k) => {
         const left = r.goalLeft(g);
-        if (left === 0 && (this.goalLeft[k] ?? 0) > 0 && lv.goals.length > 1 && r.state !== 'won') this.toast(`✓ ${goalTitle(g)}`, '#9CF7C8');
-        this.goalLeft[k] = left;
-        return `<span class="camp-goal${left === 0 ? ' done' : ''}">${goalText(g, left)}</span>`;
+        const total = (this.goalTotal[k] = Math.max(this.goalTotal[k] ?? 0, left, g.type === 'chests' || g.type === 'defuse' ? g.n : 1));
+        const body =
+          g.type === 'clear'
+            ? `<i class="camp-meter"><u style="width:${Math.round((1 - left / total) * 100)}%"></u></i>`
+            : g.type === 'exit'
+              ? ''
+              : Array.from({ length: total }, (_, j) => `<i class="camp-pip${j < total - left ? ' on' : ''}"></i>`).join('');
+        return `<span class="camp-goal ${g.type}${left === 0 ? ' done' : ''}" aria-label="${goalTitle(g)}">${GOAL_ICON[g.type]}${body}</span>`;
       })
       .join('');
-    const A = r.level.alt;
-    $('camp-dice-label').textContent = A ? 'до бонуса' : 'кубик';
-    const diceLeft = r.diceAt - r.clock;
-    if (A) $('camp-dice').textContent = A.events ? '★' : String(A.rules.xpNeed - A.xp);
-    else $('camp-dice').textContent = !lv.events.length ? 'нет' : Number.isFinite(diceLeft) ? (r.state === 'playing' ? `${Math.max(0, Math.ceil(diceLeft / 1000))} с` : 'ждёт') : '—';
-    const t = r.level.timeMs;
-    const two = t <= lv.parMs;
-    $('camp-starsnow').innerHTML = `<span title="Пройти">★</span><span class="${two ? '' : 'off'}" title="Быстрее ${Math.round(lv.parMs / 1000)} с">★</span><span class="${this.deaths === 0 ? '' : 'off'}" title="Без смертей">★</span><small>${Math.floor(t / 1000)} / ${Math.round(lv.parMs / 1000)} с</small>`;
+    if (html !== this.goalHtml) $('camp-goals').innerHTML = this.goalHtml = html;
+    const two = r.level.timeMs <= lv.parMs;
+    $('camp-starsnow').innerHTML = `<span>★</span><span class="${two ? '' : 'off'}">★</span><span class="${this.deaths === 0 ? '' : 'off'}">★</span>`;
   }
 
   /** Полоска XP: сколько делений закрашено; full — вспышка полной полоски. */
@@ -681,14 +709,24 @@ export class CampApp {
     }, this.alt?.eatDelay ?? 0);
   }
 
-  /** Карточка цели на старте уровня: крупно «что сделать», мелко «как». Уходит после первого свайпа. */
+  /** Существо уровня в шапке (ручка «Скелет существа в шапке»). */
+  private badge(epoch: number, skin: string | undefined): void {
+    const cv = $('camp-badge') as HTMLCanvasElement;
+    cv.hidden = !loadTune().skeletonBadge;
+    if (cv.hidden) return;
+    // Один кадр: холст не в документе, поэтому анимация портрета сразу останавливается.
+    const tmp = document.createElement('canvas');
+    drawHubHero(tmp, epoch, skin);
+    cv.width = tmp.width;
+    cv.height = tmp.height;
+    cv.getContext('2d')?.drawImage(tmp, 0, 0);
+  }
+
+  /** Карточка цели на старте уровня: значок и название; на повторе не показываем. */
   private showBanner(lv: CampLevel, restart: boolean): void {
     const el = $('camp-banner');
-    const head = lv.i === LEVELS_PER_EPOCH ? 'Испытание эпохи' : `Уровень ${lv.n}`;
-    el.innerHTML =
-      `<small>${head} · цель</small>` +
-      lv.goals.map((g) => `<b>${goalTitle(g)}</b>${restart ? '' : `<span>${goalHow(g)}</span>`}`).join('');
-    el.hidden = false;
+    el.innerHTML = lv.goals.map((g) => `<b>${GOAL_ICON[g.type]} ${goalTitle(g)}</b>`).join('');
+    el.hidden = restart;
     el.classList.remove('out');
     this.bannerOff = 0;
   }
@@ -701,17 +739,6 @@ export class CampApp {
       el.classList.add('out');
       if (now >= this.bannerOff + 400) el.hidden = true;
     }
-  }
-
-  private toast(text: string, color = '#EAF2F8'): void {
-    const el = document.createElement('div');
-    el.className = 'evo-toast';
-    el.style.color = color;
-    el.textContent = text;
-    const box = $('camp-toasts');
-    box.appendChild(el);
-    while (box.children.length > 3) box.firstElementChild!.remove();
-    window.setTimeout(() => el.remove(), 2200);
   }
 
   // ---------------- итог, эволюция ----------------
@@ -733,14 +760,8 @@ export class CampApp {
     const evolveNext = firstPass && lv.i === LEVELS_PER_EPOCH && lv.epoch < MAX_EPOCH;
     const finalDone = firstPass && lv.n === TOTAL_LEVELS;
     this.showModal('result', `
-      <h2>Уровень ${lv.n} пройден</h2>
+      <h2>Уровень ${lv.n}</h2>
       <div class="camp-res-stars">${[0, 1, 2].map((k) => `<span class="${k < stars ? 'on' : ''}">★</span>`).join('')}</div>
-      <dl class="stats evo-stats">
-        <dt>Время</dt><dd>${(r.level.timeMs / 1000).toFixed(1)} с <small>(норматив ${Math.round(lv.parMs / 1000)} с)</small></dd>
-        <dt>Смертей</dt><dd>${this.deaths}</dd>
-        <dt>Раскопано</dt><dd>${r.level.dug}</dd>
-        <dt>Лучший результат</dt><dd>${'★'.repeat(p.stars[lv.n])}</dd>
-      </dl>
       ${fresh.map((s) => `<p class="camp-newskin">Новый облик за звёзды: ${s.name}</p>`).join('')}
       <div class="evo-btns">
         <button class="btn btn-primary evo-big" data-a="${evolveNext ? 'evolve' : finalDone ? 'final' : 'next'}">${evolveNext ? 'Эволюционировать' : finalDone ? 'Финал' : `Уровень ${Math.min(TOTAL_LEVELS, lv.n + 1)}`}</button>
@@ -770,7 +791,6 @@ export class CampApp {
       this.showModal('newEpoch', `
         <h2>Новая эпоха</h2>
         <p class="camp-newep">${to}. ${ep.name}</p>
-        <p class="evo-sub">Теперь ты — ${ep.hero}. ${form ? `Открыт облик «${form.name}».` : ''} Мины здесь — ${ep.mineName}.</p>
         <canvas class="camp-hub-hero camp-newep-hero" id="camp-newep-hero" width="560" height="360"></canvas>
         <div class="evo-btns">
           <button class="btn btn-primary evo-big" data-a="next">Уровень ${lv.n + 1}</button>
@@ -852,6 +872,7 @@ export class CampApp {
     const field = (f: (typeof TUNE_GROUPS)[number]['fields'][number]) => {
       const v = t[f.k];
       if (f.kind === 'bool') return `<label class="tune-row tune-bool"><input type="checkbox" data-t="${f.k}" ${v ? 'checked' : ''}><span>${f.label}</span></label>`;
+      if (f.kind === 'select') return `<label class="tune-row"><span>${f.label}</span><select data-t="${f.k}">${f.options.map(([val, name]) => `<option value="${val}" ${val === v ? 'selected' : ''}>${name}</option>`).join('')}</select></label>`;
       return `<label class="tune-row"><span>${f.label} <b data-v="${f.k}">${v}</b></span><input type="range" data-t="${f.k}" min="${f.min}" max="${f.max}" step="${f.step}" value="${v}"></label>`;
     };
     host.innerHTML = `
@@ -861,11 +882,11 @@ export class CampApp {
       <div class="camp-set-btns"><button class="btn ghost" data-a="tune-defaults">Механики по умолчанию</button></div>
       <p class="muted small" data-tmsg></p>`;
     const msg = host.querySelector<HTMLElement>('[data-tmsg]')!;
-    host.querySelectorAll<HTMLInputElement>('[data-t]').forEach((el) => {
+    host.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-t]').forEach((el) => {
       const k = el.dataset.t as keyof Tune;
       el.addEventListener(el.type === 'range' ? 'input' : 'change', () => {
         const cur = { ...loadTune() } as unknown as Record<string, unknown>;
-        cur[k] = el.type === 'checkbox' ? el.checked : Number(el.value);
+        cur[k] = el instanceof HTMLSelectElement ? el.value : el.type === 'checkbox' ? (el as HTMLInputElement).checked : Number(el.value);
         saveTune(cur as unknown as Tune);
         const out = host.querySelector<HTMLElement>(`[data-v="${k}"]`);
         if (out) out.textContent = el.value;
@@ -942,15 +963,5 @@ export class CampApp {
       resetLevelCache();
       this.mountGen(host);
     });
-  }
-}
-
-/** Короткое описание целей следующего уровня для главного экрана. */
-function buildGoalPreview(n: number, mode: CampMode): string {
-  try {
-    const lv = buildLevel(n, undefined, mode);
-    return lv.goals.map((g) => (g.type === 'clear' ? 'расчистка' : g.type === 'defuse' ? `сапёр ×${g.n}` : g.type === 'exit' ? 'выход' : `сокровища ×${g.n}`)).join(' + ') + ` · ${lv.biome.name}`;
-  } catch {
-    return '';
   }
 }

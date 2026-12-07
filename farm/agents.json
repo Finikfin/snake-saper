@@ -1,0 +1,22 @@
+{
+  "accounts": {
+    "joann": {"home":null,"note":"Основной вход agy. Квоты Gemini и отдельная квота «Claude and GPT»."},
+    "finik": {"home":"~/.agy-profiles/finik","note":"Второй профиль. Войти один раз: npm run farm:login -- finik"}
+  },
+  "roles": {
+    "orchestrator": { "runner": "claude-code", "model": "opus", "zone": "boss_office", "floor": "floor-1" },
+    "core-balance": { "runner": "claude-code", "model": "sonnet", "zone": "dev_desks", "floor": "floor-1" },
+    "juice-audio": { "runner": "agy", "account": "joann", "model": "claude-sonnet-5-5-medium", "zone": "dev_desks", "floor": "floor-1" },
+    "judge": { "runner": "agy", "account": "joann", "model": "claude-sonnet-5-5-medium", "zone": "qa_room", "floor": "floor-1" },
+    "designer": { "runner": "agy", "account": "joann", "model": "gemini-4-hydrogen-medium", "zone": "art_lab", "floor": "floor-1" },
+    "playtester": { "runner": "agy", "account": "joann", "model": "gemini-4-hydrogen-medium", "zone": "qa_room", "floor": "floor-1" },
+    "mobile-qa": { "runner": "agy", "account": "joann", "model": "gemini-4-hydrogen-medium", "zone": "qa_room", "floor": "floor-1" },
+    "archivist": { "runner": "agy", "account": "joann", "model": "gemini-4-hydrogen-medium", "zone": "meeting_room", "floor": "floor-1" },
+    "marketer": { "runner": "agy", "account": "finik", "model": "gemini-4-hydrogen-medium", "zone": "lounge", "paused": true, "floor": "floor-1" },
+    "office-systems": { "runner": "claude-code", "model": "sonnet", "zone": "platform_lab", "floor": "floor-0" },
+    "office-rust-optimizer": { "runner": "claude-code", "model": "opus", "zone": "platform_lab", "floor": "floor-0" },
+    "office-hr": { "runner": "claude-code", "model": "sonnet", "zone": "hr_office", "floor": "floor-0" },
+    "office-product": { "runner": "agy", "account": "joann", "model": "gemini-4-hydrogen-medium", "zone": "platform_lab", "floor": "floor-0" },
+    "office-designer": { "runner": "agy", "account": "joann", "model": "gemini-4-hydrogen-medium", "zone": "art_lab", "floor": "floor-0" }
+  }
+}

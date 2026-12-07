@@ -1,5 +1,5 @@
-// Подсказчик кампании «Эволюция по уровням»: обучение прямо на первых уровнях, на графике «Эволюции»
-// (облачка, призрак-змейка, мигающие мины, прожектор). Каждое правило объясняется один раз —
+// Подсказчик кампании «Эволюция по уровням»: обучение прямо на первых уровнях, на графике «Эволюции».
+// Учит визуалом (призрак-змейка, мигающие мины, прожектор); пара коротких слов — только где без них непонятно. Каждое правило объясняется один раз —
 // когда впервые встречается: свайп, цифры, сквозные края, цели, стенки, впадина, новая эпоха.
 // На уровнях 1–3 эпохи 0 смерти нет: змейка останавливается, мина мигает (run.mercy).
 import { riskTiers } from '../alt/risk';
@@ -8,28 +8,19 @@ import type { EvoTeach } from '../evo/teach';
 import { kx, ky } from '../evo/world';
 import type { CampMode } from './config';
 import type { LevelWorld } from './level-world';
-import { LEVELS_PER_EPOCH, type CampLevel } from './levels';
+import type { CampLevel } from './levels';
 import { loadProgress, saveProgress } from './progress';
+import { loadTune } from './tune';
 
 const SAFE = '#7FE0E0';
-const DANGER = '#FF6B5E';
 const GOAL = '#FFC978';
 const INFO = '#EAF2F8';
-const SWIPE = 'Свайпни — поплывёшь';
+const SWIPE = 'Свайпни';
+const FREE = 'Копай смело';
+const WRAP = 'Обвей';
 const DXY = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] } as const;
 const N4 = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 type Dir = keyof typeof DXY;
-
-/** Как называть мины эпохи во множественном числе (для знакомства на старте). */
-const MINES_PL: Record<number, string> = { 0: 'вирусы', 1: 'фуги', 2: 'яйца-ловушки' };
-
-const BIOME_TIP: Record<string, string> = {
-  membrane: 'Стенки — ищи проход',
-  acid: 'Кислота: вирусов больше',
-  shallows: 'Отмель: фуг мало',
-  reef: 'Кораллы — это стены',
-  trench: 'Темно: видно лишь рядом',
-};
 
 export class CampCoach {
   private run: Run | null = null;
@@ -43,14 +34,32 @@ export class CampCoach {
   private warned = new Map<number, number>();
   private nextDemo = 0;
   private said = new Set<string>();
-  /** Стартовые подписи: убираются через 2,5 с после первого свайпа. */
-  private tips: string[] = [];
 
   /** Уроки «Альтернативного» ждут очереди: одновременно на поле одна подсказка. show вернёт false, если уже не к месту. */
   private queue: { id: string; show: (now: number) => boolean }[] = [];
   private busyUntil = 0;
 
   constructor(private teach: EvoTeach) {}
+
+  /** Обучаем свободным (светлым) стенам, а не обходу мин: в «Альтернативном» они видны по цвету. */
+  private get safeFirst(): boolean {
+    return this.mode === 'alt' && loadTune().teachSafe;
+  }
+
+  /** Ближайшая к голове закрытая светлая стена. */
+  private nearestSafe(run: Run): { x: number; y: number } | null {
+    const w = run.world as LevelWorld;
+    const h = run.head;
+    const safe = [...riskTiers(w)].filter(([, t]) => t === 'safe').map(([k]) => w.near(k, h.x, h.y));
+    safe.sort((a, b) => Math.hypot(a.x - h.x, a.y - h.y) - Math.hypot(b.x - h.x, b.y - h.y));
+    return safe.find((q) => !w.isOpen(q.x, q.y)) ?? null;
+  }
+
+  /** Строка для облачка у клетки: над ней, а если там мина — под ней (подпись не закрывает мину). */
+  private capY(run: Run, x: number, y: number): number {
+    const mined = (cy: number) => [-1, 0, 1].some((dx) => run.world.isMine(x + dx, cy));
+    return mined(y - 1) && !mined(y + 1) ? y + 1 : y - 1;
+  }
 
   private later(id: string, show: (now: number) => boolean): void {
     if (this.seen(id) || this.queue.some((q) => q.id === id)) return;
@@ -86,10 +95,13 @@ export class CampCoach {
     this.lv = lv;
     this.teach.clearAll();
     this.teach.attach(run);
-    this.guided = (lv.epoch === 0 && lv.i <= 5) || lv.i <= 2;
-    // Учебные уровни (1–5 эпохи 0 и первый уровень каждой эпохи) — без смерти, как обучение «Эволюции»:
+    // Новая эпоха не начинает обучение заново (ручка «Не сбрасывать сложность»): подсказки только в самом начале игры.
+    const keep = loadTune().noEpochReset;
+    const first = lv.epoch === 0 && lv.i <= 5;
+    this.guided = first || (!keep && lv.i <= 2);
+    // Учебные уровни (1–5 эпохи 0) — без смерти, как обучение «Эволюции»:
     // змейка останавливается и ждёт свайпа, а мину, которую нельзя вычислить по цифрам, убирают.
-    run.mercy = (lv.epoch === 0 && lv.i <= 5) || lv.i === 1;
+    run.mercy = first || (!keep && lv.i === 1);
     this.playingSince = -1;
     this.nextGhost = now + 900;
     this.lastOpenAt = now;
@@ -98,33 +110,31 @@ export class CampCoach {
     this.said.clear();
     const h = run.head;
     if (restart) return;
-    // Первый уровень эпохи: знакомство — мины вокруг по очереди мигают сквозь плиты (как в «Эволюции»).
+    // Самое начало игры: знакомство с полем (свободные стены или мигающие мины).
     let delay = 0;
-    if (lv.i === 1) delay = this.reveal(run, lv, now);
-    // Что делать на этом уровне — облачко у головы, пока змейка ждёт свайпа.
-    const tips: [string, string][] = [];
-    if (lv.n === 1) tips.push([SWIPE, SAFE]);
-    const bt = BIOME_TIP[lv.biome.id];
-    if (bt && !this.seen(`biome:${lv.biome.id}`)) {
-      this.markSeen(`biome:${lv.biome.id}`);
-      tips.push([bt, INFO]);
-    }
+    if (keep ? lv.n === 1 : lv.i === 1) delay = this.reveal(run, now);
+    // Первый свайп — словом; цели показывает прожектор (что это — видно по значку в шапке).
+    if (lv.n === 1) this.teach.sayAt(h.x, h.y - 1, SWIPE, SAFE, now + delay, 60000);
     for (const g of lv.goals) {
       if (this.seen(`goal:${g.type}`)) continue;
       this.markSeen(`goal:${g.type}`);
-      if (g.type === 'exit') this.spotGlade(run, 'exit', 'Найди портал', now);
-      if (g.type === 'chests') this.spotGlade(run, 'chest', 'Откопай сундук', now);
+      if (g.type === 'exit') this.spotGlade(run, 'exit', now + delay);
+      if (g.type === 'chests') this.spotGlade(run, 'chest', now + delay);
     }
-    if (lv.i === LEVELS_PER_EPOCH) tips.push(['Испытание: две цели', GOAL]);
-    this.tips = tips.map((t) => t[0]);
-    tips.forEach(([text, color], k) => this.teach.sayAt(h.x, h.y - 1 - k, text, color, now + delay + k * 250, 60000));
     this.nextGhost = now + delay + 900;
   }
 
-  /** Знакомство на старте эпохи: мины вокруг мигают, «Вокруг — вирусы» → «Выживи среди них». Возвращает задержку, мс. */
-  private reveal(run: Run, lv: CampLevel, now: number): number {
+  /** Знакомство с полем в самом начале: светится свободная стена (или мигают мины вокруг). Возвращает задержку, мс. */
+  private reveal(run: Run, now: number): number {
     const w = run.world as LevelWorld;
     const h = run.head;
+    if (this.safeFirst) {
+      const q = this.nearestSafe(run);
+      if (!q) return 0;
+      this.teach.spotAt(q.x, q.y, now + 300, 2400, false);
+      this.teach.sayAt(q.x, this.capY(run, q.x, q.y), FREE, SAFE, now + 300, 2300);
+      return 2600;
+    }
     const list: { k: number; d: number }[] = [];
     for (let y = 0; y < w.L.h; y++) {
       for (let x = 0; x < w.L.w; x++) {
@@ -135,19 +145,15 @@ export class CampCoach {
     }
     list.sort((a, b) => a.d - b.d);
     list.slice(0, 10).forEach((m, i) => this.teach.blink(m.k, now + 500 + i * 180));
-    const name = MINES_PL[lv.epoch] ?? 'мины';
-    this.teach.sayAt(h.x, h.y - 1, `Вокруг — ${name}`, DANGER, now + 400, 2500);
-    this.teach.sayAt(h.x, h.y - 1, 'Выживи среди них', GOAL, now + 3000, 2400);
-    return 5400;
+    return 2600;
   }
 
   /** Прожектор на сундук/портал при первом знакомстве с целью. */
-  private spotGlade(run: Run, type: 'exit' | 'chest', text: string, now: number): void {
+  private spotGlade(run: Run, type: 'exit' | 'chest', now: number): void {
     const w = run.world as unknown as { glades?: { type: string; x: number; y: number }[] };
     const g = w.glades?.find((q) => q.type === type);
     if (!g) return;
     this.teach.spotAt(g.x, g.y, now + 600, 1800, false);
-    this.teach.sayAt(g.x, g.y - 1, text, GOAL, now + 600, 3600);
   }
 
   frame(now: number): void {
@@ -169,29 +175,24 @@ export class CampCoach {
       this.playingSince = now;
       this.teach.unsay(SWIPE);
     }
-    if (this.tips.length && now - this.playingSince > 2500) {
-      for (const t of this.tips) this.teach.unsay(t);
-      this.tips = [];
-    }
-
     // «Альтернативный»: безопасная раскраска стены рядом с нулём.
+    // С teachSafe урок повторяется на каждом учебном уровне, а не только однажды.
+    const lesson = this.safeFirst && this.guided ? `alt-safe:${lv.n}` : 'alt-safe';
     if (r.level.alt && !this.said.has('alt-safe') && now - this.playingSince > 1500) {
       this.said.add('alt-safe');
-      const safe = [...riskTiers(w as LevelWorld)].filter(([, t]) => t === 'safe').map(([k]) => w.near(k, h.x, h.y));
-      safe.sort((a, b) => Math.hypot(a.x - h.x, a.y - h.y) - Math.hypot(b.x - h.x, b.y - h.y));
-      const q = safe[0];
+      const q = this.nearestSafe(r);
       if (q) {
-        this.later('alt-safe', (t) => {
+        this.later(lesson, (t) => {
           if (w.isOpen(q.x, q.y)) return false;
-          this.teach.spotAt(q.x, q.y, t, 1600);
-          this.teach.sayAt(q.x, q.y - 1, 'Светлые — без мин', SAFE, t, 3200);
+          this.teach.spotAt(q.x, q.y, t, 1600, false);
+          this.teach.sayAt(q.x, this.capY(r, q.x, q.y), FREE, SAFE, t, 2400);
           return true;
         });
       }
       // Клетку успели открыть до урока — попробуем другую.
-      if (!this.seen('alt-safe')) window.setTimeout(() => this.said.delete('alt-safe'), 2000);
+      if (!this.seen(lesson)) window.setTimeout(() => this.said.delete('alt-safe'), 2000);
     }
-    if (this.queue.length && !this.tips.length && now >= this.busyUntil) {
+    if (this.queue.length && now >= this.busyUntil) {
       const q = this.queue.shift()!;
       if (q.show(now)) {
         this.markSeen(q.id);
@@ -200,7 +201,7 @@ export class CampCoach {
     }
 
     // Цифры: первая открытая цифра рядом с головой.
-    if (!this.said.has('num')) {
+    if (!this.said.has('num') && now >= this.busyUntil) {
       for (const [dx, dy] of N4) {
         const x = h.x + dx;
         const y = h.y + dy;
@@ -208,27 +209,16 @@ export class CampCoach {
         if (n > 0) {
           this.said.add('num');
           this.once('numbers', () => {
-            this.teach.spotAt(x, y, now, 1600);
-            this.teach.sayAt(x, y - 1, `${n} — мин вокруг`, INFO, now, 3200);
+            this.teach.spotAt(x, y, now, 1600, false);
+            this.teach.sayAt(x, this.capY(r, x, y), `Мин рядом: ${n}`, INFO, now, 2400);
           });
           break;
         }
       }
     }
 
-    // Сквозные края: голова у края поля и плывёт наружу.
-    const P = w.period;
-    if (P && !this.said.has('wrap')) {
-      const [ddx, ddy] = DXY[r.dir as Dir];
-      const out = (h.x === P.w - 1 && ddx > 0) || (h.x === 0 && ddx < 0) || (h.y === P.h - 1 && ddy > 0) || (h.y === 0 && ddy < 0);
-      if (out) {
-        this.said.add('wrap');
-        this.once('wrap', () => this.teach.sayAt(h.x, h.y - 1, 'Край сквозной!', SAFE, now, 3200));
-      }
-    }
-
     // Опасность впереди: следующая клетка — вычислимая мина. Мигает, прожектор, «Сверни».
-    if (this.guided || !this.seen('danger')) {
+    if ((this.guided && !this.safeFirst) || !this.seen('danger')) {
       const d = (r.queue[0] ?? r.dir) as Dir;
       const nx = h.x + DXY[d][0];
       const ny = h.y + DXY[d][1];
@@ -237,10 +227,9 @@ export class CampCoach {
         this.warned.set(nk, now);
         if (!this.seen('danger')) this.markSeen('danger');
         this.teach.blink(nk, now);
-        this.teach.spotAt(nx, ny, now, 1700);
-        this.teach.sayAt(nx, ny - 1, 'Опасность! Сверни', DANGER, now, 2400);
+        this.teach.spotAt(nx, ny, now, 1200);
         // Следом — показ, как её обвить (если длины хватает).
-        if (this.guided) this.nextDemo = Math.min(this.nextDemo, now + 2500);
+        if (this.guided && !this.safeFirst) this.nextDemo = Math.min(this.nextDemo, now + 2500);
       }
     }
 
@@ -253,22 +242,17 @@ export class CampCoach {
         if (!this.seen('wrapdemo')) this.markSeen('wrapdemo');
         this.teach.ghostPath(plan.ring, now, true, plan.mine);
         this.teach.blink(plan.mine, now);
-        this.teach.sayAt(kx(plan.mine), ky(plan.mine) - 2, 'Обвей её кругом', GOAL, now, 3400);
+        this.teach.sayAt(kx(plan.mine), ky(plan.mine) - 2, WRAP, GOAL, now, 2400);
       }
     }
 
-    // Застрял: 6 с без новой клетки — призрак ведёт к вычислимо безопасной клетке.
-    if (this.guided && now >= this.nextGhost && now - this.lastOpenAt > 6000 && !this.teach.ghostBusy) {
+    // Застрял: без новой клетки — призрак ведёт к вычислимо безопасной клетке (со свободными стенами — раньше).
+    if (this.guided && now >= this.nextGhost && now - this.lastOpenAt > (this.safeFirst ? 3500 : 6000) && !this.teach.ghostBusy) {
       this.nextGhost = now + 7000;
       const path = this.pathToSafe().slice(1);
       if (path.length >= 1) {
         const full = [{ x: h.x, y: h.y }, ...path];
         this.teach.ghostPath(full.slice(1).length >= 2 ? full.slice(1) : full, now);
-        const t = path[path.length - 1];
-        if (!this.said.has('safe')) {
-          this.said.add('safe');
-          this.teach.sayAt(t.x, t.y - 1, 'Сюда можно', SAFE, now, 2200);
-        }
       }
     }
   }
@@ -282,37 +266,26 @@ export class CampCoach {
         const k = e.keys[0];
         this.later('alt-berry', (t) => {
           if (!r.level?.alt?.berries.has(k)) return false;
-          this.teach.spotAt(kx(k), ky(k), t, 1600);
-          this.teach.sayAt(kx(k), ky(k) - 1, 'Съешь ягоду', GOAL, t, 3200);
-          return true;
-        });
-      }
-      if (e.t === 'berry' && e.xp < e.need) {
-        this.later('alt-xp', (t) => {
-          const A = r.level!.alt!;
-          this.teach.sayAt(r.head.x, r.head.y - 1, `Ещё ${A.rules.xpNeed - A.xp} — событие`, GOAL, t, 2800);
+          this.teach.spotAt(kx(k), ky(k), t, 1400, false);
           return true;
         });
       }
       if (e.t === 'found') {
         this.later('alt-found', (t) => {
           if (!r.level?.alt?.found.has(e.at)) return false;
-          this.teach.sayAt(kx(e.at), ky(e.at) - 1, 'Обвей его!', DANGER, t, 3200);
+          this.teach.sayAt(kx(e.at), ky(e.at) - 1, WRAP, GOAL, t, 2400);
           return true;
         });
       }
       if (e.t === 'mercy') {
-        // Первые уровни: вместо смерти — остановка, мина мигает.
-        if (e.at >= 0) {
-          this.teach.blink(e.at, now);
-          this.teach.sayAt(kx(e.at), ky(e.at) - 1, 'Ай! Там мина', DANGER, now, 2400);
-        } else this.teach.sayAt(r.head.x, r.head.y - 1, e.cause === 'себя' ? 'Не кусай себя' : 'Ай! Осторожно', DANGER, now, 1800);
+        // Первые уровни: вместо смерти — остановка, мина мигает (без слов).
+        if (e.at >= 0) this.teach.blink(e.at, now);
         this.lastOpenAt = now - 4000;
       }
       if (e.t === 'defuse' && e.mines.length) {
-        const k = e.mines[0];
         this.teach.ghostPath([], now);
-        this.teach.sayAt(kx(k), ky(k) - 1, 'Обезврежено!', GOAL, now, 1800);
+        this.teach.hush();
+        this.queue = [];
       }
     }
   }

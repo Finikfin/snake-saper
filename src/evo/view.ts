@@ -2,9 +2,11 @@
 // арт эпох 0 (амёба и вирусы) и 1 (океан, кораллы, тёмная впадина), плавные тела для 2–8,
 // векторные иконки полян и полированные маячки у краёв.
 import { paintRisk, type RiskTier } from '../alt/art';
-import { drawCrust, drawDeathRing, drawDoor, drawEntity, drawGolden, drawLevelUp, drawMineDeath, drawSelfBite } from '../alt/juice';
+import { drawCrust, drawDeathRing, drawDoor, drawEntity, drawGolden, drawLevelUp, drawSelfBite, drawBlast, drawHurtDrops, recoil, HITSTOP_MS } from '../alt/juice';
 import { loadTune } from '../camp/tune';
-import { BrothWalls } from '../alt/broth';
+import { BrothWalls, brothWallColor } from '../alt/broth';
+import { boomFrame, drawItemSprite, drawMineAura, drawMobSprite, heartbeat, mobVariant } from '../alt/sprites';
+import { chargeColor, drawPearls } from '../alt/charge';
 import { drawCreature, type CreatureEmotion } from '../render/creatures';
 import { drawFugu, drawSpikeTips } from '../render/oceanfx';
 import { at, type GladeType } from './config';
@@ -135,26 +137,33 @@ function buildSpine(
 /** Обводит замкнутую оболочку вокруг позвоночника с радиусом rMul. */
 /** Залить тело как объединение круглых отрезков вдоль оси (радиус r*rMul + extra). */
 function tubeUnion(ctx: CanvasRenderingContext2D, sp: SpinePt[], rMul: number, col: string, extra = 0, offX = 0, offY = 0): void {
-  ctx.save();
-  ctx.strokeStyle = col;
-  ctx.fillStyle = col;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  for (let k = 1; k < sp.length; k++) {
-    const a = sp[k - 1];
+  // Одна заливка на всё тело: сотни отдельных обводок на кадр роняли частоту кадров.
+  const rad = (p: SpinePt) => Math.max(1, p.r * rMul + extra);
+  ctx.beginPath();
+  for (let k = 0; k < sp.length; k++) {
     const b = sp[k];
-    ctx.lineWidth = Math.max(1, ((a.r + b.r) / 2) * rMul + extra) * 2;
-    ctx.beginPath();
-    ctx.moveTo(a.x + offX, a.y + offY);
-    ctx.lineTo(b.x + offX, b.y + offY);
-    ctx.stroke();
+    const rb = rad(b);
+    const bx = b.x + offX;
+    const by = b.y + offY;
+    ctx.moveTo(bx + rb, by);
+    ctx.arc(bx, by, rb, 0, Math.PI * 2);
+    if (!k) continue;
+    const a = sp[k - 1];
+    const ax = a.x + offX;
+    const ay = a.y + offY;
+    const L = Math.hypot(bx - ax, by - ay);
+    if (L < 0.01) continue;
+    const ra = rad(a);
+    const nx = -(by - ay) / L;
+    const ny = (bx - ax) / L;
+    ctx.moveTo(ax - nx * ra, ay - ny * ra);
+    ctx.lineTo(bx - nx * rb, by - ny * rb);
+    ctx.lineTo(bx + nx * rb, by + ny * rb);
+    ctx.lineTo(ax + nx * ra, ay + ny * ra);
+    ctx.closePath();
   }
-  if (sp.length === 1) {
-    ctx.beginPath();
-    ctx.arc(sp[0].x + offX, sp[0].y + offY, Math.max(1, sp[0].r * rMul + extra), 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.restore();
+  ctx.fillStyle = col;
+  ctx.fill();
 }
 
 function traceTube(ctx: CanvasRenderingContext2D, sp: SpinePt[], rMul = 1, offX = 0, offY = 0): void {
@@ -403,6 +412,10 @@ export interface AltDraw {
   headAng: number;
   wallColor: string;
   bodyColor: string;
+  /** Палитра змейки (с учётом облика) и облик амёбы: оверлей поедания повторяет голову drawAmoeba. */
+  snakePal: { open: string; body: string; head: string };
+  plainLook: boolean;
+  scared: boolean;
   mineColor: string;
   /** Нарисовать мину эпохи с центром в точке холста. */
   mine: (x: number, y: number, angry: boolean) => void;
@@ -415,7 +428,12 @@ export interface AltLayer {
   tier(k: number, now: number): RiskTier | null;
   isFound(k: number): boolean;
   lunge(now: number): number;
+  /** Сдвиг сегмента i вдоль тела при поедании (клетки): волна от головы к хвосту (src/alt/eat.ts). */
+  eatOffset?(now: number, i: number): number;
   shake(now: number): { x: number; y: number };
+  /** Тело сжимает обвитую мину: куда сдвинуть сегмент (клетки). */
+  squeeze?(now: number, q: { x: number; y: number }): { x: number; y: number };
+  holdUntil?: number;
   under(v: AltDraw): void;
   over(v: AltDraw): void;
 }
@@ -467,6 +485,12 @@ export class EvoView {
   golden = -1;
   private levelUpAt = -1e9;
   private levelUpTier = 1;
+  /** Ягоды до бонуса на самой змейке: плавное значение и момент, когда ягода доедет до рта. */
+  charge = 0;
+  chargeHoldUntil = 0;
+  private chargeNeed = 0;
+  /** Тело прошлого кадра (без сжатия): пока мину душат, отданный хвост тянется следом. */
+  private held: { x: number; y: number }[] = [];
 
   /** Вспышка «уровень выше» при бонусе. */
   levelUp(now: number, tier: number): void {
@@ -482,7 +506,7 @@ export class EvoView {
 
   resize(): void {
     const r = this.canvas.getBoundingClientRect();
-    this.dpr = Math.min(2, window.devicePixelRatio || 1);
+    this.dpr = Math.min(this.lite ? 1 : 1.5, window.devicePixelRatio || 1);
     this.W = r.width;
     this.H = r.height;
     this.canvas.width = Math.round(r.width * this.dpr);
@@ -782,6 +806,16 @@ export class EvoView {
   // ---------- основной кадр ----------
 
   draw(run: Run, now: number, dt: number): void {
+    // Смерть: мир замирает на мгновение взрыва.
+    const deadFor = run.state === 'dead' && this.deathAt >= 0 ? now - this.deathAt : -1;
+    if (deadFor >= 0 && deadFor < HITSTOP_MS && !this.reduce) now = this.deathAt;
+    const A = run.level?.alt;
+    this.chargeNeed = this.alt && A ? A.rules.xpNeed : 0;
+    if (A && now >= this.chargeHoldUntil) {
+      // Полная — пока бонус не сработал, потом плавно в начало.
+      const want = A.events ? A.rules.xpNeed : A.xp;
+      this.charge += (want - this.charge) * (1 - Math.exp(-dt / (want < this.charge ? 260 : 140)));
+    }
     const ctx = this.ctx;
     const w = run.world;
     const ep = EPOCHS[Math.min(run.epoch, EPOCHS.length - 1)];
@@ -805,6 +839,8 @@ export class EvoView {
     } else if (this.last.length !== run.snake.length) {
       this.last = run.snake.map((p) => ({ ...p }));
     }
+    // Упёрлась или остановилась: ход закончен там, где змейка есть, без отката на клетку назад.
+    if (run.state === 'ready') this.prev = this.last;
     const tune = loadTune();
     // Уровень кампании: корка, ворота и сущности (src/camp/level-world.ts).
     const lw = run.world as typeof run.world & {
@@ -824,21 +860,56 @@ export class EvoView {
     const [ddx, ddy] = DXY[run.dir];
     const lunge = this.alt?.lunge(now) ?? 0;
     if (lunge && segs[0]) segs[0] = { x: segs[0].x + ddx * lunge, y: segs[0].y + ddy * lunge };
+    // Камера следит за головой без пружины поедания, иначе дёргается всё поле.
+    const camHead = segs[0];
+    // Поедание: замах, бросок на еду, затухающая пружина по телу — вдоль локальной касательной (и на повороте).
+    if (this.alt?.eatOffset && run.state !== 'dead') {
+      const src = segs;
+      segs = src.map((q, i) => {
+        const j = this.alt!.eatOffset!(now, i);
+        if (!j) return q;
+        let tx = ddx;
+        let ty = ddy;
+        if (i > 0) {
+          const ex = src[i - 1].x - q.x;
+          const ey = src[i - 1].y - q.y;
+          const len = Math.hypot(ex, ey);
+          if (len > 1e-3 && len < 1.6) {
+            tx = ex / len;
+            ty = ey / len;
+          }
+        }
+        return { x: q.x + tx * j, y: q.y + ty * j };
+      });
+    }
     // Смерть на мине — любая причина, кроме своего хвоста и событий (угорь, щупальце, иглы).
     const mineDeath = dying && run.deathCell >= 0 && !['себя', 'угорь', 'щупальце', 'иглы'].includes(run.deathCause);
-    const dt0 = now - this.deathAt;
-    if (dying && segs[0]) {
-      // Голова не останавливается: въезжает в клетку мины (или в свой хвост) и кусает.
-      const k = Math.min(1, dt0 / 200);
+    const dt0 = deadFor;
+    if (now < (this.alt?.holdUntil ?? -1e9) && this.held.length > segs.length && !dying) {
+      const body = segs.slice();
+      for (let i = body.length; i < this.held.length; i++) {
+        const lead = body[i - 1];
+        const old = this.held[i];
+        const d = Math.hypot(old.x - lead.x, old.y - lead.y);
+        const k = d > 1 && d < 3 ? 1 / d : 1;
+        body.push({ x: lead.x + (old.x - lead.x) * k, y: lead.y + (old.y - lead.y) * k });
+      }
+      segs = body;
+    }
+    this.held = segs;
+    if (this.alt?.squeeze && !dying) segs = segs.map((q) => this.alt!.squeeze!(now, q));
+    if (mineDeath) segs = recoil(segs, ddx, ddy, this.reduce ? 2000 : dt0);
+    else if (dying && segs[0]) {
+      // Свой хвост: голова въезжает в него.
+      const k = Math.min(1, dt0 / 80);
       segs[0] = { x: segs[0].x + ddx * 0.45 * k, y: segs[0].y + ddy * 0.45 * k };
-      // Взрыв мины разносит переднюю часть тела.
-      if (mineDeath && dt0 > 200) segs = segs.slice(Math.min(3, Math.max(0, segs.length - 1)));
     }
     const head = segs[0] ?? run.head;
+    const aim = dying ? head : (camHead ?? head);
 
     // Камера: за головой с упреждением.
-    const tx = head.x + 0.5 + ddx * 1.5;
-    const ty = head.y + 0.5 + ddy * 1.5;
+    const tx = aim.x + 0.5 + ddx * 1.5;
+    const ty = aim.y + 0.5 + ddy * 1.5;
     const k = 1 - Math.pow(0.002, dt / 1000);
     this.camX += (tx - this.camX) * k;
     this.camY += (ty - this.camY) * k;
@@ -859,6 +930,12 @@ export class EvoView {
     ctx.fillRect(0, 0, W, H);
     const shake = this.alt?.shake(now);
     if (shake) ctx.translate(shake.x * c, shake.y * c);
+    if (mineDeath && !this.reduce) {
+      // Ударная тряска: сразу полный размах.
+      const q = Math.max(0, 1 - Math.max(0, dt0 - HITSTOP_MS) / 340);
+      const a = c * 0.26 * q * q;
+      if (a > 0) ctx.translate(dt0 < HITSTOP_MS ? a * 0.8 : Math.sin(dt0 / 17) * a, dt0 < HITSTOP_MS ? -a * 0.5 : Math.cos(dt0 / 13) * a);
+    }
 
     const sx = (x: number) => W / 2 + (x - this.camX) * c;
     const sy = (y: number) => H / 2 + (y - this.camY) * c;
@@ -887,6 +964,27 @@ export class EvoView {
     const darkCells: { px: number; py: number; a: number }[] = [];
 
     const wallStyle: 'none' | 'old' | 'broth' = alt ? (tune.brothWalls ? 'broth' : 'old') : 'none';
+    if (wallStyle === 'old' && tune.fillCorners) {
+      // Сплошной массив: заливаем зазоры и уголки между соседними стенами, у прокопанного края остаются круглыми.
+      const shut = (ax: number, ay: number) => !w.isOpen(ax, ay) && !w.isWall(ax, ay);
+      const g = c * 0.045;
+      const r = c * 0.255;
+      const mass = new Path2D();
+      for (let y = y0; y <= y1; y++) {
+        for (let x = x0; x <= x1; x++) {
+          if (!shut(x, y)) continue;
+          const px = sx(x);
+          const py = sy(y);
+          mass.roundRect(px + g, py + g, c - 2 * g, c - 2 * g, r);
+          if (shut(x + 1, y)) mass.rect(px + c - g - r, py + g, 2 * (g + r), c - 2 * g);
+          if (shut(x, y + 1)) mass.rect(px + g, py + c - g - r, c - 2 * g, 2 * (g + r));
+          if (shut(x + 1, y) && shut(x, y + 1) && shut(x + 1, y + 1)) mass.rect(px + c - g - r, py + c - g - r, 2 * (g + r), 2 * (g + r));
+        }
+      }
+      ctx.fillStyle = mix(this.palOf(ep.pal, centerBiome).closed, this.palOf(ep.pal, centerBiome).closed2, 0.5);
+      ctx.fill(mass, 'nonzero');
+    }
+
     for (let y = y0; y <= y1; y++) {
       const py = sy(y);
       for (let x = x0; x <= x1; x++) {
@@ -931,9 +1029,9 @@ export class EvoView {
               const hz = 1.5 + 4 * hash(w.seed, x, y, 77);
               const ph = hash(w.seed, x, y, 78) * 6.283;
               const burst = Math.max(0, Math.sin((now / 1000) * (0.4 + hash(w.seed, x, y, 79) * 0.6) * 6.283 + ph));
-              const jx = Math.sin((now / 1000) * hz * 6.283 + ph) * c * 0.03 * r * burst;
-              const jy = Math.cos((now / 1000) * hz * 5.1 + ph) * c * 0.022 * r * burst;
-              const k = 1 + 0.045 * r * burst * Math.sin((now / 1000) * hz * 3.1 + ph);
+              const jx = Math.sin((now / 1000) * hz * 6.283 + ph) * c * 0.055 * r * burst;
+              const jy = Math.cos((now / 1000) * hz * 5.1 + ph) * c * 0.04 * r * burst;
+              const k = 1 + 0.06 * r * burst * Math.sin((now / 1000) * hz * 3.1 + ph);
               ctx.drawImage(sprite, px + jx + (c - c * k) / 2, py + jy + (c - c * k) / 2, c * k, c * k);
             } else ctx.drawImage(sprite, px, py, c, c);
           }
@@ -978,8 +1076,11 @@ export class EvoView {
     const altDraw: AltDraw | null = alt && {
       ctx, sx, sy, c, now, epoch: run.epoch, camX: this.camX, camY: this.camY,
       headX: sx(head.x + 0.5), headY: sy(head.y + 0.5), headAng: Math.atan2(ddy, ddx),
-      wallColor: this.palOf(ep.pal, centerBiome).closed,
+      wallColor: wallStyle === 'broth' ? brothWallColor(this.palOf(ep.pal, centerBiome).closed) : this.palOf(ep.pal, centerBiome).closed,
       bodyColor: skinById(run.skin)?.pal?.body ?? ep.pal.body,
+      snakePal: this.chargePal({ open: ep.pal.open, body: skinById(run.skin)?.pal?.body ?? ep.pal.body, head: skinById(run.skin)?.pal?.head ?? ep.pal.head }, now),
+      plainLook: (skinById(run.skin)?.look ?? 'base') !== 'base' || this.dizzy || run.state === 'dead',
+      scared: !!run.diceWarn || run.spikes.size > 0,
       mineColor: ep.pal.mine,
       mine: (x, y, angry) => this.drawMine(run.epoch, x, y, c, now, angry),
     };
@@ -1067,7 +1168,16 @@ export class EvoView {
     }
 
     // Проход 6: мины, метки «чуткого носа», предупреждения кубика и иглы.
-    for (const m of mines) this.drawMine(run.epoch, m.px, m.py, c, now, m.angry);
+    const boomKey = mineDeath ? run.deathCell : -1;
+    for (const m of mines) {
+      if (boomKey >= 0) {
+        const q = w.near(boomKey, this.camX - 0.5, this.camY - 0.5);
+        if (Math.hypot(sx(q.x + 0.5) - m.px, sy(q.y + 0.5) - m.py) < 1) continue;
+      }
+      // Эпоха 0 в «Альтернативном»: открытые мины — нарисованные мобы-вирусы.
+      const sd = Math.floor(hash(17, Math.round(m.px), Math.round(m.py), 9) * 1000);
+      if (!(alt && run.epoch === 0 && drawMobSprite(ctx, m.px, m.py, c, mobVariant(sd), 5000, m.angry ? 0.8 : 0, now, sd, this.reduce))) this.drawMine(run.epoch, m.px, m.py, c, now, m.angry);
+    }
     for (const sf of sniffs) {
       ctx.fillStyle = rgba(ep.pal.mine, 0.92);
       ctx.beginPath();
@@ -1226,7 +1336,7 @@ export class EvoView {
     if (lw.itemMap && lw.keyOf) {
       for (const it of lw.itemMap.values()) {
         const q = w.near(lw.keyOf(it.at), this.camX - 0.5, this.camY - 0.5);
-        drawEntity(ctx, it.kind, sx(q.x + 0.5), sy(q.y + 0.5), c, now, it.to ?? 0);
+        if (!drawItemSprite(ctx, it.kind, sx(q.x + 0.5), sy(q.y + 0.5), c, now, it.to ?? 0)) drawEntity(ctx, it.kind, sx(q.x + 0.5), sy(q.y + 0.5), c, now, it.to ?? 0);
       }
     }
     // Золотой плод бонуса.
@@ -1243,13 +1353,34 @@ export class EvoView {
       const dx = sx(q.x + 0.5);
       const dy = sy(q.y + 0.5);
       if (mineDeath) {
-        if (dt0 < 200) this.drawMine(run.epoch, dx, dy, c, now, true);
-        drawMineDeath(ctx, dx, dy, c, dt0, skinById(run.skin)?.pal?.body ?? ep.pal.body, hash(w.seed, q.x, q.y, 7));
+        const sd = Math.floor(hash(w.seed, q.x, q.y, 7) * 1000);
+        const body = skinById(run.skin)?.pal?.body ?? ep.pal.body;
+        drawBlast(ctx, dx, dy, c, dt0, sd, boomFrame);
+        drawHurtDrops(ctx, sx(head.x + 0.5), sy(head.y + 0.5), c, dt0, body, Math.atan2(ddy, ddx));
+        // Белая вспышка на весь экран в первый кадр, потом красный отсвет.
+        const white = this.reduce ? 0 : dt0 < 45 ? 0.7 : Math.max(0, 0.4 * (1 - (dt0 - 45) / 90));
+        ctx.fillStyle = `rgba(255,70,50,${Math.max(0, 0.3 * (1 - dt0 / 600))})`;
+        ctx.fillRect(-c, -c, W + 2 * c, H + 2 * c);
+        if (white > 0) {
+          ctx.fillStyle = `rgba(255,250,235,${white})`;
+          ctx.fillRect(-c, -c, W + 2 * c, H + 2 * c);
+          // Взрыв виден и сквозь вспышку.
+          if (dt0 < HITSTOP_MS) drawBlast(ctx, dx, dy, c, dt0, sd, boomFrame);
+        }
       } else if (run.deathCause === 'себя') drawSelfBite(ctx, dx, dy, c, dt0, W, H);
       else drawDeathRing(ctx, dx, dy, c, dt0);
     }
 
-    this.overlay?.({ ctx, sx, sy, c, W, H, now, epoch: run.epoch, drawMine: (x, y, angry) => this.drawMine(run.epoch, sx(x + 0.5), sy(y + 0.5), c, now, angry) });
+    this.overlay?.({
+      ctx, sx, sy, c, W, H, now, epoch: run.epoch,
+      // Подсказки («Опасность! Сверни» и т. п.) показывают того же моба, что и поле.
+      drawMine: (x, y, angry) => {
+        // Подсказка не рисуется там, где мины уже нет или уже лежит змейка.
+        const hk = w.k(x, y);
+        if (!w.isMine(x, y) || run.snake.some((q) => w.k(q.x, q.y) === hk)) return;
+        if (!(alt && run.epoch === 0 && drawMobSprite(ctx, sx(x + 0.5), sy(y + 0.5), c, mobVariant(0), 5000, angry ? 0.8 : 0, now, x * 31 + y, this.reduce))) this.drawMine(run.epoch, sx(x + 0.5), sy(y + 0.5), c, now, angry);
+      },
+    });
 
     if (this.flash > 0) {
       ctx.fillStyle = `rgba(255,107,94,${this.flash * 0.35})`;
@@ -1369,8 +1500,18 @@ export class EvoView {
     ctx.restore();
   }
 
+  /** Вариант «оттенок»: тело перекрашивается по числу набранных ягод. */
+  private chargePal<T extends { body: string; head: string }>(pal: T, now: number): T {
+    if (!this.chargeNeed || loadTune().bonusShow !== 'hue' || this.charge < 0.02) return pal;
+    return { ...pal, body: chargeColor(pal.body, this.charge, this.chargeNeed, now), head: chargeColor(pal.head, this.charge, this.chargeNeed, now) };
+  }
+
   drawMine(epoch: number, x: number, y: number, c: number, now: number, angry: boolean): void {
     const ctx = this.ctx;
+    // Крупнее клетки, пульсирует и светится красным: видно и страшно.
+    const beat = this.reduce ? 0 : heartbeat(now + x * 7 + y * 3, angry ? 520 : 1100);
+    drawMineAura(ctx, x, y, c * loadTune().mineScale, beat);
+    c *= loadTune().mineScale * (1 + 0.12 * beat);
     if (epoch === 1) {
       drawFugu(ctx, x, y, c, angry ? 'puffed' : 'calm', 1, now);
       return;
@@ -1525,6 +1666,13 @@ export class EvoView {
     const pts = segs.map((s) => ({ x: sx(s.x + 0.5), y: sy(s.y + 0.5) }));
     const [dx, dy] = DXY[run.dir];
     const headAng = Math.atan2(dy, dx);
+    pal = this.chargePal(pal, now);
+    const show = this.chargeNeed ? loadTune().bonusShow : 'bar';
+    // «Толщина»: с каждой ягодой тело полнее.
+    const cb = show === 'size' ? c * (1 + 0.24 * Math.min(1, this.charge / this.chargeNeed)) : c;
+    const pearls = () => {
+      if (show === 'pearls' && run.state !== 'dead') drawPearls(ctx, pts, c, this.charge, this.chargeNeed, now);
+    };
     const emo: CreatureEmotion = run.state === 'dead' ? 'hurt' : nearDanger ? 'scared' : run.canEvolve ? 'happy' : 'normal';
 
     if (run.epoch === 1) {
@@ -1548,12 +1696,14 @@ export class EvoView {
         hx: pts[0].x,
         hy: pts[0].y,
         headAng,
-        c,
+        c: cb,
+        tint: show === 'hue' && this.charge >= 0.02 ? chargeColor('#7A5687', this.charge, this.chargeNeed, now) : undefined,
         emotion: emo,
         now,
         reduceMotion: false,
         blink: false,
       });
+      pearls();
       return;
     }
 
@@ -1562,13 +1712,14 @@ export class EvoView {
         ctx,
         pts,
         headAng,
-        c,
+        c: cb,
         now,
         pal,
         emotion: emo,
         look: skin?.look,
         dizzy: this.dizzy,
       });
+      pearls();
       return;
     }
 
@@ -1578,17 +1729,19 @@ export class EvoView {
         ctx,
         pts,
         headAng,
-        c,
+        c: cb,
         now,
         pal,
         emotion: emo,
         look: skin?.lizardLook,
         stepPhase,
       });
+      pearls();
       return;
     }
 
-    this.drawSmoothSnake(ctx, pts, dx, dy, headAng, c, now, pal, emo);
+    this.drawSmoothSnake(ctx, pts, dx, dy, headAng, cb, now, pal, emo);
+    pearls();
   }
 
   /** Эпохи 2–8: единое плавное сужающееся тело без отдельных шаров. */
@@ -2145,6 +2298,10 @@ function drawAmoebaAcid(ctx: CanvasRenderingContext2D, sp: SpinePt[], totalLen: 
   }
 }
 
+/** Радиус головы амёбы (px) в последнем кадре drawAmoeba: по нему оверлей поедания (src/alt/eat.ts) повторяет контур без нахлёста. */
+let lastAmoebaHeadR = 0;
+export const amoebaHeadR = (): number => lastAmoebaHeadR;
+
 /** Рисует амёбу эпохи 0 (используется и в игре, и в превью выбора облика). */
 export function drawAmoeba(p: DrawAmoebaParams): void {
   const { ctx, pts, headAng, c, now, pal, emotion = 'normal', look = 'base', dizzy = false, reduceMotion = false } = p;
@@ -2170,6 +2327,7 @@ export function drawAmoeba(p: DrawAmoebaParams): void {
     (u, s) => Math.pow(u, 0.7) * Math.sin(t / 380 - (s / c) * 1.4) * c * (look === 'membrane' ? 0.045 : 0.06),
   );
   if (sp.length < 2) return;
+  lastAmoebaHeadR = (sp[0].r + sp[1].r) / 2;
 
   // Тело — объединение круглых отрезков вдоль оси: на крутых разворотах и при касании себя
   // не выворачивается. Цвета непрозрачные, смешаны с полом, чтобы наложения не темнели.

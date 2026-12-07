@@ -1,0 +1,461 @@
+diff --git a/src/client/application/officeStore.ts b/src/client/application/officeStore.ts
+index c18722c..d0624d3 100644
+--- a/src/client/application/officeStore.ts
++++ b/src/client/application/officeStore.ts
+@@ -11,7 +11,7 @@ import { coffeeBreak, drinkCoffee, freshFun, rollEvents, tickFun, type Fun, type
+ import { chainHoldLabel, chatItems, dropPrompt, dropProblem, pmAgent, standupLines, unreadCount, type StandupLine } from '../domain/views.ts';
+ import { addLiveEntry, emptyTranscript, mergeLoaded, type Transcript } from '../domain/transcript.ts';
+ import { readGraphics, type Graphics } from '../domain/quality.ts';
+-import type { Alerts, EventFeed, Gateway, KeyValueStorage, Preset, ScheduleDraft, ServerEvent, Snapshot, Stage } from './ports.ts';
++import type { Alerts, EventFeed, Gateway, KeyValueStorage, KpiSnapshot, Preset, ScheduleDraft, ServerEvent, Snapshot, Stage } from './ports.ts';
+ 
+ export type InspectorTab = 'tasks' | 'log' | 'settings';
+ export type Modal = 'hire' | 'settings' | 'priority' | 'visitor' | null;
+@@ -77,6 +77,8 @@ export interface OfficeState {
+   attention: Record<string, Attention>;
+   /** Per agent: failures that ended up to this time had their sign dismissed (this browser only). */
+   acknowledged: Record<string, number>;
++  /** Farm KPI metrics from GET /api/kpi. */
++  kpi: KpiSnapshot | null;
+ }
+ 
+ const CHAT_SEEN_KEY = 'agent-office:chat-seen';
+@@ -115,6 +117,7 @@ export function createOfficeStore({ gateway, events, stage, storage, alerts, loc
+     })(),
+     outputsFocus: null, outputPath: null, filesVersion: 0, attention: {},
+     acknowledged: (() => { try { return JSON.parse(storage.get(ACKNOWLEDGED_KEY) ?? '{}') as Record<string, number>; } catch { return {}; } })(),
++    kpi: null,
+     visitors: [], visitorId: null, weather: 'clear', funEvents: storage.get(FUN_EVENTS_KEY) !== 'off', standup: null,
+     fun: (() => { try { return { ...freshFun(Date.now()), ...JSON.parse(storage.get(FUN_KEY) ?? '{}') } as Fun; } catch { return freshFun(Date.now()); } })(),
+   }));
+@@ -270,6 +273,11 @@ export function createOfficeStore({ gateway, events, stage, storage, alerts, loc
+       case 'settings':
+         set({ settings: e.settings });
+         return applySettings(e.settings);
++      case 'standup':
++        return stage.standup(e.lines);
++      case 'flash':
++        stage.flash(e.agentId, e.text, 7000);
++        return announce([e.agentId], e.text);
+       case 'delegate':
+         stage.courier(e.from, e.to, 'delegate');
+         return announce([e.from, e.to], t('feed.delegated'));
+@@ -330,8 +338,11 @@ export function createOfficeStore({ gateway, events, stage, storage, alerts, loc
+         const snapshot = await gateway.loadState();
+         applySnapshot(snapshot);
+         greet(snapshot);
++        const refreshKpi = () => void gateway.loadKpi?.().then(kpi => { if (kpi) set({ kpi }); });
++        refreshKpi();
+         events.subscribe(receive, () => void catchUp());
+         setInterval(funTick, FUN_TICK_MS);
++        setInterval(refreshKpi, 15_000);
+       } catch (e) {
+         toast(t('toast.connect', { error: errorMessage(e) }));
+       }
+diff --git a/src/client/application/ports.ts b/src/client/application/ports.ts
+index fd95cbc..4778cd5 100644
+--- a/src/client/application/ports.ts
++++ b/src/client/application/ports.ts
+@@ -14,6 +14,33 @@ export interface OutputFile { path: string; size: number; mtime: number }
+ 
+ export interface Preset { id: string; role: string; color: string; prompt: string; allowedTools: string; permissionMode: string }
+ 
++export interface KpiMetrics {
++  approved: number;
++  firstTryApprovalRate: number | null;
++  avgTokensPerTask: number | null;
++  contextBytesPerRun: number | null;
++  avgGateDurationMs: number | null;
++  reworkLoops: number;
++  totalTokens: number;
++  avgTokensPerRun: number | null;
++}
++
++export interface KpiAgent extends KpiMetrics {
++  floor: string;
++  streak: number;
++}
++
++export interface KpiSnapshot {
++  updated: string;
++  office: KpiMetrics;
++  floors: Record<string, KpiMetrics>;
++  selfImprovementDelta: number;
++  floor0Budget: { limitPct: number; usedPctOfFloor1: number | null; overLimit: boolean };
++  brokenEventLines: number;
++  alerts: string[];
++  agents: Record<string, KpiAgent>;
++}
++
+ export interface Snapshot {
+   office: Office; agents: PublicAgent[]; tasks: Task[]; presets: Preset[]; providers: ProviderInfo[]; settings: Settings; schedules: Schedule[]; approvals: Approval[]; visitors: Visitor[]; notes?: Note[]; providerHolds?: Record<string, ProviderHold>;
+ }
+@@ -34,10 +61,13 @@ export type ServerEvent =
+   | { type: 'blocked'; agentId: string; kind: 'chainTurns' | 'chainBudget'; spent: number; cap: number }
+   | { type: 'blocked'; agentId: string; kind: 'providerLimit' | 'providerAuth'; label: string; until: number | null }
+   | { type: 'providerHolds'; holds: Record<string, ProviderHold> }
+-  | { type: 'delegate' | 'report'; from: string; to: string };
++  | { type: 'delegate' | 'report'; from: string; to: string }
++  | { type: 'standup'; lines: StandupLine[] }
++  | { type: 'flash'; agentId: string; text: string };
+ 
+ export interface Gateway {
+   loadState(): Promise<Snapshot>;
++  loadKpi?(): Promise<KpiSnapshot | null>;
+   hire(payload: Partial<AgentDraft>): Promise<PublicAgent>;
+   updateAgent(id: string, payload: Partial<AgentDraft>): Promise<void>;
+   fire(id: string): Promise<void>;
+diff --git a/src/client/domain/quality.ts b/src/client/domain/quality.ts
+index a98a50c..c92eb27 100644
+--- a/src/client/domain/quality.ts
++++ b/src/client/domain/quality.ts
+@@ -19,7 +19,7 @@ export interface QualityLevel {
+ export const QUALITY_LEVELS: QualityLevel[] = [
+   { pixelRatio: 1, shadows: 0, shadowEvery: 1, softShadows: false, occlusion: 0, msaa: 0, fps: 30, rainDrops: 300 },
+   { pixelRatio: 1, shadows: 1024, shadowEvery: 3, softShadows: false, occlusion: 0, msaa: 0, fps: 0, rainDrops: 500 },
+-  { pixelRatio: 1.5, shadows: 2048, shadowEvery: 1, softShadows: true, occlusion: 8, msaa: 4, fps: 0, rainDrops: 1000 },
++  { pixelRatio: 1.25, shadows: 1024, shadowEvery: 2, softShadows: true, occlusion: 0, msaa: 0, fps: 0, rainDrops: 1000 },
+   { pixelRatio: 2, shadows: 2048, shadowEvery: 1, softShadows: true, occlusion: 16, msaa: 4, fps: 0, rainDrops: 1400 },
+ ];
+ 
+diff --git a/src/client/infrastructure/httpGateway.ts b/src/client/infrastructure/httpGateway.ts
+index 1fca5bc..93e8aa0 100644
+--- a/src/client/infrastructure/httpGateway.ts
++++ b/src/client/infrastructure/httpGateway.ts
+@@ -11,6 +11,7 @@ const agent = (id: string) => `/api/agents/${id}`;
+ 
+ export const httpGateway: Gateway = {
+   loadState: () => request('GET', '/api/state'),
++  loadKpi: () => request('GET', '/api/kpi').catch(() => null),
+   hire: (payload) => request('POST', '/api/agents', payload),
+   updateAgent: (id, payload) => request('PATCH', agent(id), payload),
+   fire: (id) => request('DELETE', agent(id)),
+diff --git a/src/client/infrastructure/three/furniture.ts b/src/client/infrastructure/three/furniture.ts
+index 4699c84..2e0cef6 100644
+--- a/src/client/infrastructure/three/furniture.ts
++++ b/src/client/infrastructure/three/furniture.ts
+@@ -316,7 +316,9 @@ const BUILDERS: Record<string, Builder> = {
+     rbox(g, 0.38, 0.95, 0.38, PALETTE.white, 0, 0, 0, 0.05);
+     rbox(g, 0.12, 0.05, 0.04, PALETTE.mid, 0, 0.62, 0.19, 0.015);
+     const bottle = cyl(g, 0.15, 0.15, 0.42, PALETTE.accent, 0, 0.95, 0, 24);
+-    bottle.material = new THREE.MeshPhysicalMaterial({ color: '#93c5fd', roughness: 0.1, transmission: 0.6, thickness: 0.3, transparent: true, opacity: 0.85 });
++    // No `transmission`: any transmissive material makes three.js draw every opaque object a second time each frame
++    // into its own target and rebuild every material's program, which was the office's main lag. Plain see-through glass.
++    bottle.material = new THREE.MeshPhysicalMaterial({ color: '#93c5fd', roughness: 0.1, clearcoat: 0.6, transparent: true, opacity: 0.7, depthWrite: false });
+   },
+   pingpong(g, c) {
+     rbox(g, c.w * 0.86, 0.05, c.d * 0.76, '#3b82f6', 0, 0.7, 0, 0.02);
+@@ -380,9 +382,22 @@ const BUILDERS: Record<string, Builder> = {
+   },
+   // Floor zone: lightly tinted base and the zone name written on the lower corridor
+   zone(g, _c, item) {
+-    const floor = add(g, new THREE.PlaneGeometry(item.w - 0.1, item.d - 0.1), mat(item.tint || PALETTE.light, { roughness: 0.95 }), 0, 0.004, 0);
+-    floor.rotation.x = -Math.PI / 2;
+-    floor.castShadow = false;
++    const isFloor0 = /этаж\s*0|платформа/i.test(item.label || '');
++    if (isFloor0) {
++      // Raised tech platform deck for Floor 0 so it is visually distinct from Floor 1
++      const deck = rbox(g, item.w - 0.04, 0.08, item.d - 0.04, '#dbeafe', 0, 0, 0, 0.02);
++      deck.castShadow = false;
++      const trimMat = mat('#0ea5e9', { roughness: 0.4, metalness: 0.2 });
++      const t = 0.06, h = 0.09;
++      add(g, new THREE.BoxGeometry(item.w, h, t), trimMat, 0, h / 2, -item.d / 2 + t / 2);
++      add(g, new THREE.BoxGeometry(item.w, h, t), trimMat, 0, h / 2, item.d / 2 - t / 2);
++      add(g, new THREE.BoxGeometry(t, h, item.d), trimMat, -item.w / 2 + t / 2, h / 2, 0);
++      add(g, new THREE.BoxGeometry(t, h, item.d), trimMat, item.w / 2 - t / 2, h / 2, 0);
++    } else {
++      const floor = add(g, new THREE.PlaneGeometry(item.w - 0.1, item.d - 0.1), mat(item.tint || PALETTE.light, { roughness: 0.95 }), 0, 0.004, 0);
++      floor.rotation.x = -Math.PI / 2;
++      floor.castShadow = false;
++    }
+     if (!item.label) return;
+     const text = item.label.toLocaleUpperCase('tr-TR');
+     const cv = document.createElement('canvas');
+diff --git a/src/client/infrastructure/three/world.ts b/src/client/infrastructure/three/world.ts
+index 7934e3b..6a3e309 100644
+--- a/src/client/infrastructure/three/world.ts
++++ b/src/client/infrastructure/three/world.ts
+@@ -149,7 +149,7 @@ export class World {
+     this.flights = [];
+     this.selectedAgentId = null;
+     this.keys = new Set();
+-    this.follow = true;
++    this.follow = false;
+     this.nearId = null;
+ 
+     const renderer = (this.renderer = new THREE.WebGLRenderer({ antialias: true }));
+@@ -268,8 +268,8 @@ export class World {
+     slab.position.set(W / 2, -0.152, D / 2);
+     slab.receiveShadow = slab.castShadow = true;
+     this.staticGroup.add(slab);
+-    const edge = new THREE.Mesh(new THREE.BoxGeometry(W, 0.012, 0.06), new THREE.MeshBasicMaterial({ color: '#3b82f6' }));
+-    edge.position.set(W / 2, 0.006, D - 0.03);
++    const edge = new THREE.Mesh(new THREE.BoxGeometry(W, 0.014, 0.08), new THREE.MeshBasicMaterial({ color: '#22c55e' }));
++    edge.position.set(W / 2, 0.007, D - 0.04);
+     this.staticGroup.add(edge);
+ 
+     // Shadow camera should cover the office
+@@ -280,8 +280,8 @@ export class World {
+ 
+     this.rebuildItems();
+     if (first) {
+-      this.camera.position.set(m * 0.42, m * 0.72, m * 0.82);
+-      this.controls.target.set(0, 0, 0);
++      this.camera.position.set(m * 0.62, m * 1.05, m * 1.2);
++      this.controls.target.set(3.5, 0, 0.5);
+     } else if (sizeChanged) {
+       // When the office grows the root is re-centered; shift the camera the same amount so the view does not jump
+       const shift = this.root.position.clone().sub(oldRoot);
+@@ -325,6 +325,7 @@ export class World {
+     }
+     this.mergedMeshes = mergeParts(parts);
+     this.itemGroup.add(...this.mergedMeshes);
++    this.addZoneBadges();
+     // Lamp lights are expensive: at most MAX_LAMP_LIGHTS stay lit, the rest only have a bright shade
+     const lights: THREE.PointLight[] = [];
+     this.itemGroup.traverse(o => o instanceof THREE.PointLight && lights.push(o));
+@@ -333,6 +334,48 @@ export class World {
+     this.refreshDesks();
+   }
+ 
++  /** Floating crisp labels for floors (0 vs 1), key rooms, and the HR corner. */
++  private addZoneBadges() {
++    const makeBadge = (text: string, x: number, y: number, z: number, cls: string, dot: string, focusId?: string) => {
++      const el = document.createElement('button');
++      el.type = 'button';
++      el.className = `zone-badge ${cls}`.trim();
++      const i = document.createElement('i');
++      i.style.background = dot;
++      el.append(i, document.createTextNode(text));
++      if (focusId) el.addEventListener('click', (e) => { e.stopPropagation(); this.focusZone(focusId); });
++      const obj = new CSS2DObject(el);
++      obj.position.set(x, y, z);
++      this.itemGroup.add(obj);
++    };
++
++    for (const item of this.office.items) {
++      if (item.type !== 'zone' || !item.label) continue;
++      const c = center(item);
++      const isFloor0 = /этаж\s*0|платформа/i.test(item.label);
++      if (isFloor0) {
++        makeBadge('FLOOR 0 · ПЛАТФОРМА', c.x, 2.55, item.z + (item.d ?? 4) - 0.4, 'floor-0', '#0ea5e9', item.id);
++      } else if (item.room === 'ceo') {
++        makeBadge('Кабинет Начальника', c.x, 2.35, c.z, '', '#f59e0b', item.id);
++      } else if (item.room === 'workspace') {
++        makeBadge(`FLOOR 1 · ИГРА (${item.label})`, c.x, 2.45, c.z, 'floor-1', '#22c55e', item.id);
++      } else if (item.label === 'Разработка') {
++        makeBadge('Dev-дески · Разработка', c.x, 2.35, c.z, '', '#3b82f6', item.id);
++      } else if (item.label === 'Арт-лаб') {
++        makeBadge('Арт-лаб', c.x, 2.35, c.z, '', '#ec4899', item.id);
++      } else if (item.room === 'meeting') {
++        makeBadge('Переговорка (Ретро)', c.x, 2.35, c.z, '', '#64748b', item.id);
++      } else if (item.label === 'QA') {
++        makeBadge('QA', c.x, 2.35, c.z, '', '#22c55e', item.id);
++      }
++    }
++
++    const hrSeat = seatPoint(this.office.items, 'desk-office-hr');
++    if (hrSeat) {
++      makeBadge('HR-кабинет', hrSeat.x - 1.2, 2.15, hrSeat.z, 'sub-hr', '#d946ef');
++    }
++  }
++
+   // Desk monitors follow their owner's state
+   refreshDesks() {
+     const owners = new Map([...this.agents.values()].filter(a => a.deskId).map(a => [a.deskId, a]));
+@@ -1191,7 +1234,8 @@ export class World {
+       this.framesSinceShadow = 0;
+       this.renderer.shadowMap.needsUpdate = true;
+     }
+-    this.composer.render();
++    if (this.quality.occlusion > 0) this.composer.render();
++    else this.renderer.render(this.scene, this.camera);
+     this.labels.render(this.scene, this.camera);
+   }
+ 
+diff --git a/src/client/presentation/KpiHud.tsx b/src/client/presentation/KpiHud.tsx
+new file mode 100644
+index 0000000..1c7b2be
+--- /dev/null
++++ b/src/client/presentation/KpiHud.tsx
+@@ -0,0 +1,110 @@
++import { useMemo, useState } from 'react';
++import { useOffice } from './store.tsx';
++
++const NO_DATA = 'нет данных';
++
++function fmtNum(v: number | null | undefined, suffix = ''): string {
++  if (v === null || v === undefined || Number.isNaN(v)) return NO_DATA;
++  return `${Math.round(v)}${suffix}`;
++}
++
++function fmtTokens(v: number | null | undefined): string {
++  if (v === null || v === undefined || Number.isNaN(v)) return NO_DATA;
++  if (v >= 1000) return `${(v / 1000).toFixed(1)}k`;
++  return String(Math.round(v));
++}
++
++export function KpiHud() {
++  const kpi = useOffice(s => s.kpi);
++  const agents = useOffice(s => s.agents);
++  const [collapsed, setCollapsed] = useState(false);
++
++  const streaks = useMemo(() => {
++    if (!kpi?.agents) return [];
++    return Object.entries(kpi.agents)
++      .map(([id, a]) => ({
++        id,
++        name: agents[id]?.name ?? id,
++        color: agents[id]?.color ?? '#64748b',
++        floor: a.floor === 'floor-0' ? 'F0' : 'F1',
++        streak: a.streak ?? 0,
++      }))
++      .sort((a, b) => b.streak - a.streak || a.floor.localeCompare(b.floor))
++      .slice(0, 6);
++  }, [kpi, agents]);
++
++  const f0 = kpi?.floors?.['floor-0'];
++  const f1 = kpi?.floors?.['floor-1'];
++  const off = kpi?.office;
++  const maxStreak = streaks.reduce((m, s) => Math.max(m, s.streak), 0);
++
++  return (
++    <aside className={`kpi-hud ${collapsed ? 'collapsed' : ''}`} aria-label="KPI офиса">
++      <div className="kpi-head">
++        <span className="kpi-title">📊 KPI Офиса</span>
++        <span className="kpi-floors-pill">
++          <span className="f0-dot" />F0: {f0 ? f0.approved : NO_DATA} · <span className="f1-dot" />F1: {f1 ? f1.approved : NO_DATA}
++        </span>
++        <button type="button" className="kpi-toggle" onClick={() => setCollapsed(c => !c)} title={collapsed ? 'Развернуть KPI' : 'Свернуть KPI'}>
++          {collapsed ? '▾' : '▴'}
++        </button>
++      </div>
++      {!collapsed && (
++        <div className="kpi-body">
++          <div className="kpi-grid">
++            <div className="kpi-cell">
++              <span className="kpi-lbl">Принято</span>
++              <span className="kpi-val">{off ? off.approved : NO_DATA}</span>
++            </div>
++            <div className="kpi-cell">
++              <span className="kpi-lbl">С 1-й попытки</span>
++              <span className="kpi-val">{fmtNum(off?.firstTryApprovalRate, '%')}</span>
++            </div>
++            <div className="kpi-cell">
++              <span className="kpi-lbl">Возвраты</span>
++              <span className="kpi-val">{off ? off.reworkLoops : NO_DATA}</span>
++            </div>
++            <div className="kpi-cell">
++              <span className="kpi-lbl">Бюджет F0</span>
++              <span className={`kpi-val ${kpi?.floor0Budget?.overLimit ? 'warn' : ''}`}>
++                {kpi?.floor0Budget ? `${fmtNum(kpi.floor0Budget.usedPctOfFloor1, '%')} / ${kpi.floor0Budget.limitPct}%` : NO_DATA}
++              </span>
++            </div>
++          </div>
++
++          <div className="kpi-section">
++            <div className="kpi-subhead">
++              <span>Токены <em className="kpi-est">(оценка)</em></span>
++              <span className="kpi-mono">{off ? fmtTokens(off.totalTokens) : NO_DATA}</span>
++            </div>
++            <div className="kpi-row-pair">
++              <span>На задачу (оценка): <b>{fmtTokens(off?.avgTokensPerTask)}</b></span>
++              <span>На запуск (оценка): <b>{fmtTokens(off?.avgTokensPerRun)}</b></span>
++            </div>
++          </div>
++
++          <div className="kpi-section">
++            <div className="kpi-subhead">
++              <span>Стрики (с 1-й попытки)</span>
++              <span className="kpi-mono">🔥 макс {kpi ? maxStreak : NO_DATA}</span>
++            </div>
++            {streaks.length > 0 ? (
++              <div className="kpi-streaks">
++                {streaks.map(s => (
++                  <div key={s.id} className="kpi-streak-row">
++                    <span className={`kpi-fl ${s.floor === 'F0' ? 'f0' : 'f1'}`}>{s.floor}</span>
++                    <i className="kpi-dot" style={{ background: s.color }} />
++                    <span className="kpi-ag">{s.name}</span>
++                    <span className="kpi-st">{s.streak}</span>
++                  </div>
++                ))}
++              </div>
++            ) : (
++              <div className="kpi-empty">{NO_DATA}</div>
++            )}
++          </div>
++        </div>
++      )}
++    </aside>
++  );
++}
+diff --git a/src/client/presentation/StagePanel.tsx b/src/client/presentation/StagePanel.tsx
+index 02699e4..c5aaf65 100644
+--- a/src/client/presentation/StagePanel.tsx
++++ b/src/client/presentation/StagePanel.tsx
+@@ -8,6 +8,7 @@ import { unreadOf } from '../application/officeStore.ts';
+ import { Avatar, CopyButton, Markdown, RichText } from './common.tsx';
+ import { Drawer } from './Drawer.tsx';
+ import { Reactions, StandupPanel } from './Fun.tsx';
++import { KpiHud } from './KpiHud.tsx';
+ import { useActions, useLocale, useOffice, useT } from './store.tsx';
+ 
+ /** The 3D scene plus everything floating over it. */
+@@ -64,6 +65,7 @@ export function StagePanel({ holder }: { holder: StageHolder }) {
+         <span className="space-hint" title={t('hud.useMode')} aria-label={`Space: ${t('hud.useMode')}`}><kbd>Space</kbd></span>
+       </div>
+       <StandupPanel />
++      <KpiHud />
+       <div className="hud"><span className="k">W A S D</span> {t('hud.walk')} <span className="k">Shift</span> {t('hud.run')} <span className="k">E</span> {t('hud.talk')} <span className="k">F</span> {t('hud.follow')} · {t('hud.click')}</div>
+       <Drawer />
+       <Chat />
+diff --git a/src/client/style.css b/src/client/style.css
+index 7aeedb6..f34b8c9 100644
+--- a/src/client/style.css
++++ b/src/client/style.css
+@@ -610,3 +610,45 @@ a.button-link.sm { font-size: 12px; padding: 3px 9px; }
+ .journal-meta code { font: 11px var(--mono); }
+ .journal-files { display: flex; flex-wrap: wrap; gap: 4px; }
+ .files-tree .recent.journals .sec-label { padding: 2px 8px; }
++
++/* ---------- KPI HUD */
++.kpi-hud { position: absolute; top: 46px; right: 12px; z-index: 3; width: 242px; background: var(--glass); backdrop-filter: blur(10px); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 4px 16px rgba(15,23,42,.12); color: var(--text); font-size: 11.5px; transition: right .15s ease; }
++.layout:has(#inspector:not(.hidden)) .kpi-hud { right: 356px; }
++.kpi-head { display: flex; align-items: center; gap: 6px; padding: 7px 10px; border-bottom: 1px solid var(--line); }
++.kpi-hud.collapsed .kpi-head { border-bottom: none; }
++.kpi-title { font-weight: 700; font-size: 12px; white-space: nowrap; }
++.kpi-floors-pill { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font: 10.5px var(--mono); color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 99px; padding: 1px 7px; }
++.f0-dot, .f1-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; }
++.f0-dot { background: #0ea5e9; }
++.f1-dot { background: #22c55e; }
++.kpi-toggle { width: 22px; height: 22px; padding: 0; font-size: 11px; background: transparent; border-color: transparent; color: var(--muted); }
++.kpi-toggle:hover { background: var(--surface); color: var(--text); }
++.kpi-body { padding: 8px 10px; display: flex; flex-direction: column; gap: 8px; }
++.kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
++.kpi-cell { background: var(--surface); border: 1px solid var(--line); border-radius: 7px; padding: 5px 7px; display: flex; flex-direction: column; gap: 1px; }
++.kpi-lbl { font-size: 10px; color: var(--muted); }
++.kpi-val { font: 600 12px var(--mono); color: var(--text); }
++.kpi-val.warn { color: var(--err-text); }
++.kpi-section { display: flex; flex-direction: column; gap: 4px; padding-top: 6px; border-top: 1px solid var(--line); }
++.kpi-subhead { display: flex; align-items: center; justify-content: space-between; font-weight: 600; font-size: 11px; }
++.kpi-est { font-style: normal; font-weight: 500; color: var(--muted); font-size: 10px; }
++.kpi-mono { font: 600 11px var(--mono); color: var(--text); }
++.kpi-row-pair { display: flex; justify-content: space-between; gap: 6px; font-size: 10.5px; color: var(--muted); }
++.kpi-row-pair b { font-family: var(--mono); color: var(--text); }
++.kpi-streaks { display: flex; flex-direction: column; gap: 3px; }
++.kpi-streak-row { display: flex; align-items: center; gap: 5px; font-size: 11px; }
++.kpi-fl { font: 700 9px var(--mono); padding: 1px 4px; border-radius: 4px; }
++.kpi-fl.f0 { background: rgba(14,165,233,.18); color: #0ea5e9; }
++.kpi-fl.f1 { background: rgba(34,197,94,.18); color: #22c55e; }
++.kpi-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
++.kpi-ag { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
++.kpi-st { font: 700 11px var(--mono); color: var(--text); }
++.kpi-empty { color: var(--muted); font-size: 11px; }
++
++/* ---------- 3D floating zone & floor badges */
++.zone-badge { pointer-events: auto; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 99px; background: rgba(15, 23, 42, 0.82); color: #f8fafc; border: 1px solid rgba(255, 255, 255, 0.16); font: 600 11px/1.2 system-ui, -apple-system, sans-serif; white-space: nowrap; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28); backdrop-filter: blur(4px); transform: translateY(-4px); }
++.zone-badge:hover { background: rgba(30, 41, 59, 0.95); border-color: rgba(255, 255, 255, 0.35); }
++.zone-badge i { width: 7px; height: 7px; border-radius: 50%; flex: none; }
++.zone-badge.floor-0 { border-color: rgba(14, 165, 233, 0.7); background: rgba(12, 34, 58, 0.9); }
++.zone-badge.floor-1 { border-color: rgba(34, 197, 94, 0.65); background: rgba(15, 38, 28, 0.88); }
++.zone-badge.sub-hr { border-color: rgba(217, 70, 239, 0.7); background: rgba(48, 16, 56, 0.88); font-size: 10.5px; }

@@ -11,4 +11,16 @@ deploy/.pylib/
 deploy/upd.tgz
 deploy/
 build-lab/
+build-itch/
 deploy/lab.tgz
+
+# ИИ-офис: живая телеметрия и отчёты запусков
+farm/events.jsonl
+farm/state.json
+farm/state.json.tmp
+farm/runs/
+farm/baseline.playtest.json
+
+tools/office-core/target/
+farm/.emit.lock
+farm/*.tmp

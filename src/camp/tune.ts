@@ -72,6 +72,25 @@ export interface Tune {
   skeletonBadge: boolean;
   /** Стены «бульон» (сросшиеся подушки, цвет и волна опасности); иначе — «старые» с перемычками и трясущимися трещинами. */
   brothWalls: boolean;
+  /** «Старые» стены: залить уголки, чтобы массив был сплошным. */
+  fillCorners: boolean;
+  /** Размер мин на поле, × клетки. */
+  mineScale: number;
+  /** Обвитые мины сжимаются и лопаются под нажимом тела. */
+  chokeAnim: boolean;
+  /** «Ягоды до бонуса»: зёрна в теле, оттенок, толщина или прежняя полоска. */
+  bonusShow: 'pearls' | 'hue' | 'size' | 'bar';
+  // --- патч 2 ---
+  /** Ранние уровни без пиков: потолок плотности мин растёт постепенно первые две эпохи. */
+  easyStart: boolean;
+  /** У каждого уровня свой набор из 1–2 бонусов, у каждой эпохи — свой пул. */
+  levelBonuses: boolean;
+  /** Сундуки, порталы и сущности лежат на траве (клетка под ними открыта). */
+  itemsOnGrass: boolean;
+  /** Сущности на заданных уровнях и в осмысленных местах, а не случайно. */
+  placedItems: boolean;
+  /** Обучение про свободные (светлые) стены, а не про обход мин. */
+  teachSafe: boolean;
 }
 
 export const TUNE_DEFAULTS: Tune = {
@@ -106,7 +125,16 @@ export const TUNE_DEFAULTS: Tune = {
   arriveFull: true,
   levelUpGlow: true,
   skeletonBadge: true,
-  brothWalls: false,
+  brothWalls: true,
+  fillCorners: true,
+  mineScale: 1.3,
+  chokeAnim: true,
+  bonusShow: 'pearls',
+  easyStart: true,
+  levelBonuses: true,
+  itemsOnGrass: true,
+  placedItems: true,
+  teachSafe: true,
 };
 
 /** Как было до патча 2026-12-03 (для тестов старых правил и сравнения). */
@@ -140,12 +168,22 @@ export const LEGACY_TUNE: Tune = {
   arriveFull: false,
   levelUpGlow: false,
   skeletonBadge: false,
+  fillCorners: false,
+  mineScale: 1,
+  chokeAnim: false,
+  bonusShow: 'bar',
+  easyStart: false,
+  levelBonuses: false,
+  itemsOnGrass: false,
+  placedItems: false,
+  teachSafe: false,
 };
 
 /** Описание ручек для панели настроек: группа, подпись и тип. */
 export type TuneField =
   | { k: keyof Tune; label: string; kind: 'bool' }
-  | { k: keyof Tune; label: string; kind: 'range'; min: number; max: number; step: number };
+  | { k: keyof Tune; label: string; kind: 'range'; min: number; max: number; step: number }
+  | { k: keyof Tune; label: string; kind: 'select'; options: [string, string][] };
 
 export const TUNE_GROUPS: { title: string; fields: TuneField[] }[] = [
   {
@@ -162,6 +200,7 @@ export const TUNE_GROUPS: { title: string; fields: TuneField[] }[] = [
       { k: 'cellsPerBerry', label: 'Клеток на одну ягоду', kind: 'range', min: 2, max: 10, step: 1 },
       { k: 'bonusPower', label: 'Сила бонусов, ×', kind: 'range', min: 1, max: 5, step: 0.5 },
       { k: 'newBonuses', label: 'Новые бонусы', kind: 'bool' },
+      { k: 'levelBonuses', label: 'Свой набор бонусов у уровня', kind: 'bool' },
       { k: 'bonusTiers', label: 'Бонусы крепчают к концу игры', kind: 'bool' },
       { k: 'defuseCost', label: 'Хвост за обезвреженную мину, клеток', kind: 'range', min: 0, max: 8, step: 1 },
       { k: 'defuseXp', label: 'Полоска бонуса за мину, делений', kind: 'range', min: 0, max: 5, step: 1 },
@@ -181,6 +220,10 @@ export const TUNE_GROUPS: { title: string; fields: TuneField[] }[] = [
     title: 'Сложность',
     fields: [
       { k: 'difficulty', label: 'Плотность мин, ×', kind: 'range', min: 0.5, max: 2, step: 0.05 },
+      { k: 'easyStart', label: 'Мягкие ранние уровни', kind: 'bool' },
+      { k: 'itemsOnGrass', label: 'Сундуки, портал и предметы на траве', kind: 'bool' },
+      { k: 'placedItems', label: 'Предметы расставлены по уровням вручную', kind: 'bool' },
+      { k: 'teachSafe', label: 'Обучение про свободные стены', kind: 'bool' },
       { k: 'noEpochReset', label: 'Не сбрасывать сложность в новой эпохе', kind: 'bool' },
       { k: 'epochRamp', label: 'Рост сложности внутри эпохи', kind: 'range', min: 0, max: 1, step: 0.05 },
       { k: 'levelsPerEpoch', label: 'Уровней в эпохе', kind: 'range', min: 6, max: 20, step: 1 },
@@ -201,6 +244,10 @@ export const TUNE_GROUPS: { title: string; fields: TuneField[] }[] = [
       { k: 'levelUpGlow', label: 'Вспышка «уровень выше» за бонус', kind: 'bool' },
       { k: 'skeletonBadge', label: 'Скелет существа в шапке', kind: 'bool' },
       { k: 'brothWalls', label: 'Стены «бульон» (иначе «старые»)', kind: 'bool' },
+      { k: 'fillCorners', label: '«Старые» стены: залить уголки', kind: 'bool' },
+      { k: 'mineScale', label: 'Размер мин, ×', kind: 'range', min: 1, max: 1.6, step: 0.05 },
+      { k: 'chokeAnim', label: 'Тело душит обвитые мины', kind: 'bool' },
+      { k: 'bonusShow', label: 'Ягоды до бонуса', kind: 'select', options: [['pearls', 'Зёрна в теле'], ['hue', 'Оттенок тела'], ['size', 'Толщина тела'], ['bar', 'Полоска сверху']] },
     ],
   },
 ];
@@ -242,5 +289,5 @@ export function saveTune(t: Tune): void {
 
 /** Подпись ручек, от которых зависят раскладки (для кеша уровней). */
 export function tuneSig(t: Tune = loadTune()): string {
-  return JSON.stringify([t.goalDefuse, t.chestsHard, t.chestCount, t.portalFar, t.portalWalled, t.difficulty, t.noEpochReset, t.epochRamp, t.levelsPerEpoch, t.windows, t.windowLevels, t.traps, t.entities, t.entityRate]);
+  return JSON.stringify([t.goalDefuse, t.chestsHard, t.chestCount, t.portalFar, t.portalWalled, t.difficulty, t.noEpochReset, t.epochRamp, t.levelsPerEpoch, t.windows, t.windowLevels, t.traps, t.entities, t.entityRate, t.easyStart, t.itemsOnGrass, t.placedItems]);
 }

@@ -1,0 +1,18 @@
+{
+  "at": "2026-12-07T16:24:38.518Z",
+  "tests": 359,
+  "summary": {
+    "levels": 50,
+    "from": 1,
+    "mode": "alt",
+    "flowScore": 26.1,
+    "solvablePct": 100,
+    "botWinPct": 84,
+    "avgTimeSec": 37.9,
+    "avgCascades": 4.5,
+    "deadSegments": 303,
+    "deadTimePct": 68.9,
+    "guessMoves": 0,
+    "defuseSkipped": 0
+  }
+}

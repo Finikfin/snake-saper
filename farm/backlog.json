@@ -1,0 +1,303 @@
+{
+  "statuses": [
+    "todo",
+    "in_progress",
+    "review",
+    "approved",
+    "rejected",
+    "blocked"
+  ],
+  "tasks": [
+    {
+      "id": "T-001",
+      "title": "Аудит мёртвых секунд в эпохе 0",
+      "owner": "playtester",
+      "engine": "gemini",
+      "branch": "exp/T-001",
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/experiments.md",
+        "farm/backlog.json"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Список уровней эпохи 0 с отрезками >3 с без событий, с причиной и тикетом на каждую проблему",
+      "status": "review",
+      "artifacts": [
+        "farm/runs/T-001.md",
+        "farm/runs/T-001.playtest.json"
+      ],
+      "floor": "floor-1"
+    },
+    {
+      "id": "T-002",
+      "title": "Проверка мобильного UX на 360×640",
+      "owner": "mobile-qa",
+      "engine": "gemini",
+      "branch": "exp/T-002",
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "design/shots/**"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Скриншоты 360×640 и 390×844: читаемость цифр, HUD, свайпы; тикет на каждый дефект",
+      "status": "review",
+      "artifacts": [
+        "design/shots/t002-360-start.png",
+        "design/shots/t002-360-game.png",
+        "design/shots/t002-360-swipe.png",
+        "design/shots/t002-360-digits.png",
+        "design/shots/t002-390-start.png",
+        "design/shots/t002-390-game.png",
+        "design/shots/t002-390-swipe.png",
+        "farm/runs/T-002.mobile-audit.json",
+        "farm/runs/T-002.after.json"
+      ],
+      "floor": "floor-1"
+    },
+    {
+      "id": "T-005",
+      "title": "Мобильный HUD: увеличить зоны нажатия до ≥44×44 px",
+      "owner": "ui-dev",
+      "engine": "claude",
+      "branch": "exp/T-005",
+      "allowedPaths": [
+        "src/camp/camp.css",
+        "src/style.css"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**"
+      ],
+      "metricTarget": "На 360×640 и 390×844 кнопки #camp-pause и #camp-exit (сейчас 30×30 px) и .icon-btn (сейчас 38×38 px) имеют hit-target ≥44×44 px",
+      "status": "todo",
+      "artifacts": [],
+      "floor": "floor-1"
+    },
+    {
+      "id": "T-006",
+      "title": "Telegram Mini App: отключить вертикальные свайпы и добавить safe-area отступы",
+      "owner": "ui-dev",
+      "engine": "claude",
+      "branch": "exp/T-006",
+      "allowedPaths": [
+        "src/**",
+        "index.html"
+      ],
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "metricTarget": "Telegram.WebApp.disableVerticalSwipes() вызван (isVerticalSwipesEnabled === false), overscroll-behavior: none, touchmove в игре preventDefault(), учтены safe-area-inset-top/bottom",
+      "status": "todo",
+      "artifacts": [],
+      "floor": "floor-1"
+    },
+    {
+      "id": "T-007",
+      "title": "Читаемость цифр сапёра на тёмном фоне поля (360×640 и 390×844)",
+      "owner": "designer",
+      "engine": "gemini",
+      "branch": "exp/T-007",
+      "allowedPaths": [
+        "src/alt/**",
+        "src/render/**"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**"
+      ],
+      "metricTarget": "Цифры 1–8 на открытых клетках поля имеют высокий контраст на тёмно-фиолетовом фоне и читаются без напряжения на 360×640",
+      "status": "todo",
+      "artifacts": [],
+      "floor": "floor-1"
+    },
+    {
+      "id": "T-008",
+      "title": "Вертикальная компоновка игрового экрана на высоких телефонах (390×844)",
+      "owner": "ui-dev",
+      "engine": "claude",
+      "branch": "exp/T-008",
+      "allowedPaths": [
+        "src/camp/camp.css",
+        "src/evo/**"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**"
+      ],
+      "metricTarget": "Убрать пустой зазор ~335 px между HUD и полем #camp-canvas (y=413) на 390×844",
+      "status": "todo",
+      "artifacts": [],
+      "floor": "floor-1"
+    },
+    {
+      "id": "T-003",
+      "title": "Тюнинг пейсинга уровней 1–10",
+      "owner": "core-balance",
+      "engine": "claude",
+      "branch": "exp/T-003",
+      "allowedPaths": [
+        "src/camp/tune.ts",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Уровни 1–10 (--from 1 --levels 10): сейчас бот проходит уровень в среднем за 7 с, 2.7 каскада, мёртвых отрезков нет. Цель: каскадов не меньше 3, мёртвых отрезков по-прежнему 0, решаемость 100%, Flow Score не ниже",
+      "status": "todo",
+      "artifacts": [],
+      "floor": "floor-1"
+    },
+    {
+      "id": "T-101",
+      "title": "office-core: сжать стартовый контекст агентов",
+      "owner": "office-rust-optimizer",
+      "engine": "claude",
+      "floor": "floor-0",
+      "branch": "exp/T-101",
+      "allowedPaths": [
+        "tools/office-core/src/pack.rs",
+        "tools/office-core/src/main.rs",
+        "tools/office-core/src/util.rs",
+        ".claude/agents/orchestrator.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**",
+        "tools/office-core/src/kpi.rs",
+        "farm/IRON_RULES.md"
+      ],
+      "metricTarget": "bytes из pack-context для T-001, T-002, T-003 ниже минимум на 20% без потери ни одного правила; cargo test зелёный; цифры ДО → ПОСЛЕ",
+      "status": "todo",
+      "artifacts": []
+    },
+    {
+      "id": "T-102",
+      "title": "3D-офис: два этажа, зоны и HUD с KPI",
+      "owner": "office-designer",
+      "engine": "gemini",
+      "floor": "floor-0",
+      "repo": "office-3d",
+      "branch": null,
+      "allowedPaths": [
+        "../sdvgsaper-office-3d/src/client/**",
+        "../sdvgsaper-office-3d/src/shared/layout.ts",
+        "farm/kpi.json",
+        "farm/office-ideas.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**",
+        "../sdvgsaper-office-3d/src/server/**"
+      ],
+      "metricTarget": "Скриншоты 1440×900: этажи 0 и 1 различимы, подписаны кабинет Начальника, dev-дески, арт-лаб, переговорка, HR; HUD показывает KPI, стрики и токены; typecheck и build 3D-офиса зелёные; ≥25 fps",
+      "status": "in_progress",
+      "artifacts": []
+    },
+    {
+      "id": "T-103",
+      "title": "Первый аудит состава офиса",
+      "owner": "office-hr",
+      "engine": "claude",
+      "floor": "floor-0",
+      "branch": null,
+      "allowedPaths": [
+        "farm/RETRO.md",
+        "farm/OFFICE.md",
+        "farm/kpi.json",
+        "farm/agents.json",
+        ".claude/agents/**",
+        ".agents/roles/**"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**",
+        "farm/IRON_RULES.md"
+      ],
+      "metricTarget": "Таблица: каждый агент — оставить / поджать / объединить / уволить с причиной и байтами промпта; не больше 1 предложения о новом агенте (с pendingApproval)",
+      "status": "review",
+      "artifacts": [
+        "farm/RETRO.md",
+        "farm/runs/T-103.md"
+      ]
+    },
+    {
+      "id": "T-104",
+      "title": "Ресёрч: как сделать офис агентов удобнее и дешевле",
+      "owner": "office-product",
+      "engine": "gemini",
+      "floor": "floor-0",
+      "branch": null,
+      "allowedPaths": [
+        "farm/office-ideas.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**",
+        "farm/IRON_RULES.md"
+      ],
+      "metricTarget": "6–10 строк в farm/office-ideas.md с открытыми тобой URL: половина про визуализацию агентов и офисный дашборд (для дизайнера), половина про взаимодействие агентов и экономию токенов. Не больше 10 веб-запросов",
+      "status": "review",
+      "artifacts": [
+        "farm/office-ideas.md",
+        "farm/runs/T-104.md"
+      ]
+    },
+    {
+      "id": "T-105",
+      "title": "3D-офис лагает: ускорить",
+      "owner": "office-rust-optimizer",
+      "engine": "claude",
+      "floor": "floor-0",
+      "repo": "office-3d",
+      "branch": null,
+      "allowedPaths": [
+        "../sdvgsaper-office-3d/src/client/**",
+        "../sdvgsaper-office-3d/src/shared/layout.ts"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**",
+        "../sdvgsaper-office-3d/src/server/**"
+      ],
+      "metricTarget": "Время кадра и fps ДО → ПОСЛЕ на реальном GPU, 1440×900 и devicePixelRatio 1.5; без потери подписей, этажей и HUD; typecheck и build зелёные",
+      "status": "review",
+      "artifacts": []
+    },
+    {
+      "id": "T-004",
+      "title": "Устранить тупиковый выход на уровне 17 (299 мёртвых отрезков)",
+      "owner": "core-balance",
+      "engine": "claude",
+      "branch": "exp/T-004",
+      "allowedPaths": [
+        "src/camp/levels.ts",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Уровень 17 (--from 17 --levels 1 и --from 1 --levels 20): 0 мёртвых отрезков >3 с (было 299, longestDeadMs 4325), без bot-timeout, решаемость 100%, Flow Score в --from 1 --levels 20 >= 80",
+      "status": "todo",
+      "artifacts": [],
+      "floor": "floor-1"
+    }
+  ]
+}

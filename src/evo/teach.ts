@@ -1,5 +1,5 @@
 // Обучение «Эволюции» на первом забеге — тот же подход, что на уровнях-обучалках кампании:
-// игра на секунду замирает в нужный момент, объект в луче прожектора, рядом облачко ≤ 5 слов.
+// игра на секунду замирает в нужный момент, объект в луче прожектора; слова — только «Свайпни» и «Обвей».
 // Призрак-змейка показывает, куда можно плыть и как обвить мину. Пока обучение идёт — смерти нет
 // (змейка просто останавливается). Каждое событие кубика показывается по разу.
 import type { Dir, EvoEventKind, FxEvent, Run } from './run';
@@ -10,22 +10,9 @@ const DONE = 'snake-sweeper:evoTutDone';
 const DXY: Record<Dir, [number, number]> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 const N4: [number, number][] = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const SAFE = '#9BF0C8';
-const DANGER = '#FF8A7A';
 const GOAL = '#FFD27A';
-const INFO = '#EAF2F8';
-const SWIPE = 'Свайпни, чтобы двигаться';
-
-/** Знакомство с событием при первом появлении в забеге: облачко 2–3 слова и где его показать. */
-const INTRO: Record<EvoEventKind, [string, string]> = {
-  split: ['Деление!', SAFE],
-  virus: ['Вирус прыгает!', DANGER],
-  bubble: ['Пузырь-щит!', SAFE],
-  fry: ['Мальки!', SAFE],
-  eel: ['Угорь! Уйди', DANGER],
-  puff: ['Фуги раздуваются!', DANGER],
-  pilot: ['Лоцман ведёт!', SAFE],
-  tentacle: ['Щупальца! Назад', DANGER],
-};
+const SWIPE = 'Свайпни';
+const WRAP = 'Обвей';
 
 interface Caption {
   x: number;
@@ -34,6 +21,8 @@ interface Caption {
   color: string;
   t0: number;
   until: number;
+  /** Сторона от головы, выбранная при первом показе (чтобы облачко не прыгало). */
+  side?: number;
 }
 
 export function tutorialDone(): boolean {
@@ -61,7 +50,7 @@ export class EvoTeach {
   private zoomBtn: HTMLElement | null = null;
   private evoBtn: HTMLElement | null = null;
 
-  constructor(private toast: (text: string, color?: string) => void) {}
+
 
   bind(zoomBtn: HTMLElement, evoBtn: HTMLElement): void {
     this.zoomBtn = zoomBtn;
@@ -117,7 +106,7 @@ export class EvoTeach {
   }
 
   /**
-   * Первое появление события в забеге: замедление 1,5 с, подсветка, облачко.
+   * Первое появление события в забеге: замедление 1,5 с и подсветка, без слов.
    * true — знакомство показано (тогда обычный тост не нужен).
    */
   introEvent(run: Run, kind: EvoEventKind, now: number): boolean {
@@ -130,10 +119,8 @@ export class EvoTeach {
       x = kx(run.virusJump.from);
       y = ky(run.virusJump.from);
     }
-    const [text, color] = INTRO[kind];
     this.slowUntil = now + 1500;
     this.spot = { x, y, t0: now, until: now + 1700 };
-    this.say(x, y - 1, text, color, now, 2200);
     return true;
   }
 
@@ -155,6 +142,11 @@ export class EvoTeach {
   /** Убрать облачка с этим текстом. */
   unsay(text: string): void {
     this.caps = this.caps.filter((c) => c.text !== text);
+  }
+
+  /** Убрать все облачка (мину душат — ничего не должно её закрывать). */
+  hush(): void {
+    this.caps = this.caps.filter((c) => c.until === Infinity);
   }
 
   /** Прожектор на клетку и стоп-кадр на ms. */
@@ -192,12 +184,11 @@ export class EvoTeach {
     this.caps.push({ x, y, text, color, t0: now, until: now + ms });
   }
 
-  private moment(id: string, x: number, y: number, text: string, color: string, now: number, ms = 1500): boolean {
+  private moment(id: string, x: number, y: number, now: number, ms = 1500): boolean {
     if (this.done.has(id)) return false;
     this.done.add(id);
     this.pauseUntil = now + ms;
     this.spot = { x, y, t0: now, until: now + ms + 300 };
-    this.say(x, y - 1, text, color, now, ms + 600);
     return true;
   }
 
@@ -221,16 +212,6 @@ export class EvoTeach {
     }
     if (run.state !== 'playing' || this.frozen(now)) return;
 
-    // Куда плыть: первая поляна (на краю экрана уже горит маяк).
-    if (!this.done.has('glade') && now - this.playingSince > 2500) {
-      const g = w.firstGlade;
-      const dx = g.x - h.x;
-      const dy = g.y - h.y;
-      const arrow = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? '→' : '←') : dy > 0 ? '↓' : '↑';
-      this.done.add('glade');
-      this.say(h.x, h.y - 1, `Плыви к поляне ${arrow}`, GOAL, now, 3200);
-    }
-
     // Опасность впереди: мина вычислима — мигает сквозь плиту и прячется, змейка замирает.
     const d = run.queue[0] ?? run.dir;
     const nx = h.x + DXY[d][0];
@@ -238,7 +219,7 @@ export class EvoTeach {
     const nk = key(nx, ny);
     if (!w.isOpen(nx, ny) && w.isMine(nx, ny) && now - (this.hints.get(nk) ?? -1e9) > 6000 && w.solveLocal(h.x, h.y, 6).mines.has(nk)) {
       this.hints.set(nk, now);
-      this.moment('danger', nx, ny, 'Опасность! Сверни', DANGER, now, 1700);
+      this.moment('danger', nx, ny, now, 1200);
       // Показ «обвей» — только про ту мину, на которую хватает длины (иначе просто «Опасность»).
       if (!this.done.has('demo') && this.wrapPlan(run, nk)) {
         this.demoMine = nk;
@@ -252,75 +233,40 @@ export class EvoTeach {
       this.nextGhost = now + 7000;
       // Призрак начинается со следующей клетки — не закрывает голову.
       const path = this.pathToSafe(run).slice(1);
-      if (path.length >= 2) {
-        this.ghost = { path, t0: now, loop: false };
-        const t = path[path.length - 1];
-        if (!this.done.has('safe')) {
-          this.done.add('safe');
-          this.say(t.x, t.y - 1, 'Сюда можно', SAFE, now, 2200);
-        }
-      }
+      if (path.length >= 2) this.ghost = { path, t0: now, loop: false };
     }
 
     // Через 30 с игры — кнопка «Зоркость».
     if (now - this.playingSince > 30000 && !this.done.has('zoom')) {
       this.done.add('zoom');
       this.zoomBtn?.classList.add('evo-teach-pulse');
-      this.toast('Зоркость — осмотреться вокруг', GOAL);
-    }
+      }
     if (run.canEvolve && !this.done.has('evolve')) {
       this.done.add('evolve');
       this.evoBtn?.classList.add('evo-teach-pulse');
-      this.toast('Опыт набран — эволюционируй!', GOAL);
-    }
+      }
   }
 
   onFx(run: Run, events: FxEvent[], now: number): void {
     if (!this.active) return;
     for (const e of events) {
-      if (e.t === 'reverse') {
-        this.say(run.head.x, run.head.y - 1, 'Развернулась!', SAFE, now, 1600);
-        continue;
-      }
-      if (e.t === 'mercy' || e.t === 'bump') {
-        // Тупик: все выходы — тело, стена или вычислимая мина. Подсказываем разворот.
-        if (this.trapped(run)) {
-          const t = run.snake[run.snake.length - 1];
-          this.say(t.x, t.y - 1, 'Тупик — свайпни назад', GOAL, now, 4000);
+      // Первые уровни: вместо смерти остановка, мина мигает — без слов.
+      if (e.t === 'mercy' && e.at >= 0) {
+        this.hints.set(e.at, now);
+        if (this.demoMine < 0 && this.wrapPlan(run, e.at)) {
+          this.demoMine = e.at;
+          this.demoAt = now + 2500;
         }
-      }
-      if (e.t === 'mercy') {
-        const h = run.head;
-        if (e.at >= 0) {
-          this.hints.set(e.at, now);
-          // Долго ехал по прямой вслепую — защиты от угадывания больше нет.
-          this.say(kx(e.at), ky(e.at) - 1, run.blindStreak > 3 ? 'Не плыви вслепую — смотри на цифры' : 'Ай! Туда нельзя', DANGER, now, 2200);
-          if (this.demoMine < 0 && this.wrapPlan(run, e.at)) {
-            this.demoMine = e.at;
-            this.demoAt = now + 2500;
-          }
-        } else this.say(h.x, h.y - 1, e.cause === 'себя' ? 'Не кусай себя' : 'Ай! Осторожно', DANGER, now, 1800);
       } else if (e.t === 'defuse' && this.ghost?.loop) {
         // Обвил — показ больше не нужен.
         this.ghost = null;
-      }
-      if (e.t === 'defuse' && e.mines.length) {
-        const k = e.mines[0];
-        this.say(kx(k), ky(k) - 1, `Обезврежено! +${e.xp}`, GOAL, now, 1800);
-      } else if (e.t === 'glade' && !this.done.has('reward')) {
-        this.done.add('reward');
-        this.moment('reward', e.glade.x, e.glade.y, 'Поляна — награда', GOAL, now, 1400);
-      }
+      } else if (e.t === 'glade' && !this.done.has('reward')) this.moment('reward', e.glade.x, e.glade.y, now, 1000);
     }
   }
 
-  /** Вне обучения (эпоха 0 без смерти): мина, в которую ткнулись, мигает и прячется, подпись у неё. */
-  onSafeHit(run: Run, at: number, now: number): void {
-    if (this.active) return;
-    if (at >= 0) {
-      this.hints.set(at, now);
-      this.say(kx(at), ky(at) - 1, run.blindStreak > 3 ? 'Не плыви вслепую' : 'Ай! Туда нельзя', DANGER, now, 1800);
-    } else this.say(run.head.x, run.head.y - 1, 'Ай! Осторожно', DANGER, now, 1600);
+  /** Вне обучения (эпоха 0 без смерти): мина, в которую ткнулись, мигает и прячется. */
+  onSafeHit(_run: Run, at: number, now: number): void {
+    if (!this.active && at >= 0) this.hints.set(at, now);
   }
 
   onZoom(): void {
@@ -348,7 +294,7 @@ export class EvoTeach {
     this.ghost = { path: ring, t0: now, loop: true, mine: this.demoMine };
     this.pauseUntil = now + 2800;
     this.spot = { x: mx, y: my, t0: now, until: now + 3100 };
-    this.say(mx, my - 2, 'Обвей телом — обезвредишь', GOAL, now, 3400);
+    this.say(mx, my - 2, WRAP, GOAL, now, 3000);
   }
 
   /**
@@ -394,7 +340,7 @@ export class EvoTeach {
 
   /**
    * Амёба на поле: ближайшие спрятанные вирусы по очереди мигают сквозь плиты,
-   * подписи «Вокруг — вирусы» → «Выживи среди них», затем «Свайпни, чтобы двигаться».
+   * затем «Свайпни».
    */
   private reveal(run: Run, now: number): void {
     const w = run.world;
@@ -409,18 +355,10 @@ export class EvoTeach {
     }
     near.sort((a, b) => a.d - b.d);
     near.slice(0, 10).forEach((m, i) => this.hints.set(m.k, now + 500 + i * 180));
-    const at = (t0: number, until: number, text: string, color: string) =>
-      this.caps.push({ x: h.x, y: h.y - 1, text, color, t0: now + t0, until: now + until });
-    at(400, 2900, 'Вокруг — вирусы', DANGER);
-    at(3000, 5400, 'Выживи среди них', GOAL);
-    this.caps.push({ x: h.x, y: h.y - 1, text: SWIPE, color: SAFE, t0: now + 5500, until: Infinity });
-    this.nextGhost = now + 5800;
+    this.caps.push({ x: h.x, y: h.y - 1, text: SWIPE, color: SAFE, t0: now + 2600, until: Infinity });
+    this.nextGhost = now + 2900;
   }
 
-  /** Нет ни одного хода вперёд/вбок, кроме как в тело, стену или вычислимую мину. */
-  private trapped(run: Run): boolean {
-    return run.stuck();
-  }
   private mineAlive(k: number): boolean {
     const w = this.run?.world;
     return !!w && !w.isOpen(kx(k), ky(k)) && w.isMine(kx(k), ky(k));
@@ -482,12 +420,17 @@ export class EvoTeach {
 
   draw(v: OverlayCtx): void {
     const { ctx, sx, sy, c, W, H, now } = v;
+    // Сквозные края: подсветку и облачко берём из той копии клетки, что на экране.
+    const P = this.run?.world.period;
+    const wrapPx = (p: number, mid: number, n: number | undefined) => (n ? p - Math.round((p - mid) / (n * c)) * n * c : p);
+    const cellX = (x: number) => wrapPx(sx(x + 0.5), W / 2, P?.w);
+    const cellY = (y: number) => wrapPx(sy(y + 0.5), H / 2, P?.h);
     // Прожектор: поле притухает, нужная клетка — в круге света.
     if (this.spot && now < this.spot.until) {
       const s = this.spot;
       const a = Math.min(1, (now - s.t0) / 200, (s.until - now) / 250) * 0.55;
-      const px = sx(s.x + 0.5);
-      const py = sy(s.y + 0.5);
+      const px = cellX(s.x);
+      const py = cellY(s.y);
       const g = ctx.createRadialGradient(px, py, c * 0.9, px, py, c * 2.6);
       g.addColorStop(0, 'rgba(2,10,18,0)');
       g.addColorStop(1, `rgba(2,10,18,${a})`);
@@ -546,10 +489,32 @@ export class EvoTeach {
       const tw = ctx.measureText(q.text).width;
       const bw = tw + fs * 1.3;
       const bh = fs * 2;
-      let x = sx(q.x + 0.5);
+      let x = cellX(q.x);
       x = Math.max(bw / 2 + 6, Math.min(W - bw / 2 - 6, x));
-      let y = sy(q.y + 0.5) - (1 - pop) * 6;
+      let y = cellY(q.y) - (1 - pop) * 6;
       y = Math.max(bh / 2 + 6, Math.min(H - bh / 2 - 6, y));
+      // Не закрывать голову: сторона выбирается один раз; если змейка потом наплыла — облачко гаснет.
+      const head = this.run?.head;
+      if (head && t >= 0) {
+        const hx = cellX(head.x);
+        const hy = cellY(head.y);
+        const covers = (py: number) => Math.abs(x - hx) < bw / 2 + c * 0.4 && Math.abs(py - hy) < bh / 2 + c * 0.4;
+        if (q.side === undefined) {
+          q.side = 0;
+          if (covers(y)) {
+            // Сначала — по другую сторону цели (чтобы не лечь на неё), потом под/над головой.
+            const below = hy + c * 0.5 + bh / 2 + 4;
+            const other = y + c * 2;
+            const spotY = other < H - bh / 2 - 6 && !covers(other) ? other : below > H - bh / 2 - 6 ? hy - c * 0.5 - bh / 2 - 4 : below;
+            q.side = spotY - y;
+          }
+          y += q.side;
+        } else {
+          y += q.side;
+          // «Свайпни» стоит, пока змейка ждёт, — гаснуть ему незачем.
+          if (covers(y) && Number.isFinite(q.until)) q.until = Math.min(q.until, now + 150);
+        }
+      }
       // Не налезать на уже нарисованные облачка: сдвигаем вверх.
       for (let guard = 0; guard < 6; guard++) {
         const hit = placed.find((r) => Math.abs(r.x - x) < (r.w + bw) / 2 + 4 && Math.abs(r.y - y) < (r.h + bh) / 2 + 3);
@@ -567,7 +532,7 @@ export class EvoTeach {
       ctx.lineWidth = 1.5;
       ctx.stroke();
       ctx.globalAlpha = pop * out;
-      ctx.fillStyle = q.color === INFO ? INFO : q.color;
+      ctx.fillStyle = q.color;
       ctx.fillText(q.text, x, y + 1);
     }
     ctx.restore();

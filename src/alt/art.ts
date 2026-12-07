@@ -307,6 +307,10 @@ export interface BerryParams {
   seed: number;
   epoch: number;
   reduce: boolean;
+  /** Захват ложноножками (src/alt/eat.ts): 0 — лежит, 1 — схвачена: без ореола, тени, искр, листиков и покачивания. */
+  grab?: number;
+  /** Только сама ягода: без ореола, тени на земле и искр (ягода уже под мембраной). */
+  bare?: boolean;
 }
 
 /** Ягода на траве: золотой (награда) круглый шарик с листиками. */
@@ -324,8 +328,11 @@ export function drawBerry(p: BerryParams): void {
   const scaleY = Math.max(0.01, bScale * (1 - squashWave) * suckScale * (1 + Math.sin(eaten * Math.PI) * 0.38));
   const suckY = -c * 0.24 * Math.pow(eaten, 1.35);
 
-  const bob = p.reduce || eaten > 0.05 ? 0 : Math.sin(p.now / 420 + p.seed * 1.7) * c * 0.036;
-  const sway = p.reduce || eaten > 0.05 ? 0 : Math.sin(p.now / 650 + p.seed * 2.3) * 0.07;
+  const grab = clamp01(p.grab ?? 0);
+  const still = 1 - grab;
+  const ground = p.bare ? 0 : still;
+  const bob = p.reduce || eaten > 0.05 ? 0 : Math.sin(p.now / 420 + p.seed * 1.7) * c * 0.036 * still;
+  const sway = p.reduce || eaten > 0.05 ? 0 : Math.sin(p.now / 650 + p.seed * 2.3) * 0.07 * still;
 
   // Колечко «чпока» при рождении.
   if (born > 0.12 && born < 0.85 && eaten < 0.1) {
@@ -341,7 +348,7 @@ export function drawBerry(p: BerryParams): void {
   }
 
   // Тёплый золотой ореол на земле — читается и на тёмной, и на светлой траве.
-  const vis = Math.min(1, bScale) * (1 - eaten);
+  const vis = Math.min(1, bScale) * (1 - eaten) * ground;
   if (vis > 0.05) {
     ctx.save();
     const halo = ctx.createRadialGradient(p.x, p.y + bob, c * 0.05, p.x, p.y + bob, c * 0.44);
@@ -381,8 +388,8 @@ export function drawBerry(p: BerryParams): void {
   ctx.rotate(sway);
   ctx.scale(scaleX, scaleY);
 
-  if (eaten < 0.6) {
-    ctx.fillStyle = `rgba(6,8,12,${0.36 * (1 - eaten / 0.6)})`;
+  if (eaten < 0.6 && ground > 0.02) {
+    ctx.fillStyle = `rgba(6,8,12,${0.36 * (1 - eaten / 0.6) * ground})`;
     ctx.beginPath();
     ctx.ellipse(0, c * 0.24, c * 0.20, c * 0.06, 0, 0, Math.PI * 2);
     ctx.fill();
@@ -418,6 +425,15 @@ export function drawBerry(p: BerryParams): void {
   ctx.arc(-rx * 0.12, -ry * 0.56, c * 0.022, 0, Math.PI * 2);
   ctx.fill();
 
+  // Схваченная ягода теряет хвостик и листики: они плавно сжимаются к макушке.
+  const leafK = 1 - grab;
+  if (leafK < 0.02) {
+    ctx.restore();
+    return;
+  }
+  ctx.translate(0, -ry * 0.8);
+  ctx.scale(leafK, leafK);
+  ctx.translate(0, ry * 0.8);
   ctx.strokeStyle = '#5C310C';
   ctx.lineWidth = Math.max(1.4, c * 0.044);
   ctx.lineCap = 'round';
@@ -445,13 +461,13 @@ export function drawBerry(p: BerryParams): void {
 
   ctx.restore();
 
-  if (!p.reduce && born > 0.9 && eaten < 0.25) {
+  if (!p.reduce && born > 0.9 && eaten < 0.25 && ground > 0.02) {
     const twinkle = 0.5 + 0.5 * Math.sin(p.now / 260 + p.seed * 3.1);
     ctx.save();
     ctx.fillStyle = '#FFF0B2';
-    ctx.globalAlpha = (1 - eaten * 4) * (0.35 + 0.55 * twinkle);
+    ctx.globalAlpha = (1 - eaten * 4) * (0.35 + 0.55 * twinkle) * ground;
     drawFourPointStar(ctx, p.x + c * 0.26, p.y + bob - c * 0.14, c * 0.055 * (0.7 + 0.4 * twinkle));
-    ctx.globalAlpha = (1 - eaten * 4) * (0.35 + 0.55 * (1 - twinkle));
+    ctx.globalAlpha = (1 - eaten * 4) * (0.35 + 0.55 * (1 - twinkle)) * ground;
     drawFourPointStar(ctx, p.x - c * 0.24, p.y + bob + c * 0.12, c * 0.042 * (0.7 + 0.4 * (1 - twinkle)));
     ctx.restore();
   }

@@ -11,7 +11,14 @@
     "typecheck": "tsc --noEmit",
     "bake": "vite-node scripts/bake.ts",
     "build:server": "esbuild server/index.ts --bundle --platform=node --format=esm --outfile=server/dist/index.mjs",
-    "server": "node server/dist/index.mjs"
+    "server": "node server/dist/index.mjs",
+    "farm:playtest": "vite-node scripts/farm/playtest.ts --",
+    "farm:gate": "node scripts/farm/gate.mjs",
+    "farm:watch": "node scripts/farm/watch.mjs",
+    "farm:office": "node scripts/farm/office-bridge.mjs",
+    "farm:kpi": "cargo run --release --quiet --manifest-path tools/office-core/Cargo.toml -- --root . kpi",
+    "farm:hr": "claude --agent office-hr \"Проанализируй офис и предложи или создай агента по задаче T-103\"",
+    "farm:login": "node scripts/farm/login.mjs"
   },
   "devDependencies": {
     "typescript": "^5.6.3",

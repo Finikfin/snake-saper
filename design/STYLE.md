@@ -69,6 +69,7 @@ These three are reserved: never use them for decoration or as a main skin colour
 
 ## Tech
 
-- Canvas 2D only, no image files.
+- Rendering is Canvas 2D. Characters, creatures, tiles, walls and effects are GENERATED IMAGES: transparent PNG sprites in `public/sprites/<epoch>/<name>.png` (cells of at least 256 px), placed with `drawImage`. Code only places, scales, tweens, adds simple particles and draws UI chrome. The designer skill follows this same rule.
 - Cache heavy drawing as sprites; keep 60 fps on a phone.
 - Respect «Уменьшить анимации».
+- APPROVED 2026-12-04: virus mob A (design/gen/mob-a.png → public/sprites/e0/mob-a-0..3.png): a round wine-red capsid with coral knob spikes, faceless, in the snake style (flat fill, thick soft outline, light rim). The client preferred it over B (hexagon) and C (horns).

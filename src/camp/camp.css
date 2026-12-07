@@ -62,8 +62,18 @@
   font-weight: 800; font-size: 13px; color: #FFC978; padding: 4px 10px; border-radius: 99px;
   background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(255, 201, 120, 0.3);
 }
+.camp-goal { display: inline-flex; align-items: center; gap: 5px; min-height: 18px; }
+.camp-goal.defuse { color: #FF8A7E; }
+.camp-meter { width: 72px; height: 7px; border-radius: 99px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+.camp-meter u { display: block; height: 100%; background: currentColor; transition: width 0.25s; }
+.camp-pip { width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, 0.18); }
+.camp-pip.on { background: currentColor; }
+.camp-badge { width: 56px; height: 36px; vertical-align: middle; margin-right: 6px; }
+.camp-badge[hidden] { display: none; }
+.camp-hud .evo-level { display: flex; align-items: center; }
+.camp-banner b { display: flex; align-items: center; justify-content: center; gap: 6px; }
 .camp-goal.done { color: #9CF7C8; border-color: rgba(156, 247, 200, 0.4); }
-.camp-bottom { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; }
+.camp-bottom { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 10px 16px; }
 .camp-dice { display: flex; flex-direction: column; line-height: 1.15; }
 .camp-dice small { opacity: 0.6; font-size: 11px; }
 .camp-dice b { font-size: 16px; }
@@ -130,3 +140,7 @@
 @keyframes alt-xp-pop { 0% { transform: scale(1); } 45% { transform: scaleY(1.9) scaleX(1.08); } 100% { transform: none; } }
 @keyframes alt-xp-full { 0% { transform: scale(1); } 35% { transform: scale(1.07); box-shadow: 0 0 26px #FFC978; } 100% { transform: none; } }
 .reduce-motion .alt-xp-bar i.new, .reduce-motion .alt-xp-bar.full { animation: none; }
+
+/* Во время игры фон неподвижен и без размытых лучей: анимации под полем съедали кадры. */
+.camp-screen .bg-fx * { animation: none !important; filter: none !important; }
+.camp-screen .bg-fx .m-rays, .camp-screen .bg-fx .l-rays { display: none; }

@@ -26,6 +26,8 @@ export interface LevelLayout {
   crust?: number[];
   /** Экспериментальные сущности (src/camp/entities.ts). */
   items?: { at: number; kind: string; to?: number }[];
+  /** Заранее открытые клетки под сундуками, порталом и предметами (трава). */
+  grass?: number[];
 }
 
 const N8 = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
@@ -117,6 +119,7 @@ export class LevelWorld extends World {
       this.pocket.add(i);
       this.gladeOf.set(i, start);
     }
+    for (const i of L.grass ?? []) this.pocket.add(i);
     this.crustSet = new Set(L.crust ?? []);
     for (const it of L.items ?? []) {
       if (it.kind === 'door') this.doors.add(it.at);

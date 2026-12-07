@@ -11,7 +11,10 @@ description: >-
 The game is portrait mobile (Telegram Mini App, 360–430 px): snake plus minesweeper on a torus
 field.
 
-**Characters, creatures, tiles, walls and effects are GENERATED IMAGES.** Use your image
+**Before every task, read `farm/IRON_RULES.md` and `farm/OFFICE.md`.**
+
+**Characters, creatures, tiles, walls and effects are GENERATED IMAGES** (the same rule as
+`design/STYLE.md`, section Tech). Use your image
 generation tool to paint them as real illustrations in the style of STYLE.md and
 `design/refs/*.png`. Do not build them from code primitives (circles, gradients, Bézier blobs):
 the client rejected every code-drawn version as amateur.

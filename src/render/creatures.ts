@@ -1,4 +1,4 @@
-import { rgba } from './theme';
+import { mix, rgba } from './theme';
 
 export type CreatureVariant = 'catboss' | 'slick' | 'noodle' | 'bramble' | 'axolotl' | 'neon' | 'xray' | 'xray2';
 export type CreatureEmotion = 'normal' | 'happy' | 'scared' | 'hurt';
@@ -26,6 +26,8 @@ export interface DrawCreatureParams {
   blink: boolean;
   /** Locked silhouette preview in profile collection. */
   silhouette?: boolean;
+  /** Перекраска тела («ягоды до бонуса: оттенок»), только основной сом. */
+  tint?: string;
   lenScale?: number;
   widScale?: number;
   /** Optional static wave phase override for previews. */
@@ -520,7 +522,7 @@ export function drawCreature(p: DrawCreatureParams): void {
 
   switch (variant) {
     case 'catboss':
-      drawCatBoss(ctx, chunks, hx, hy, headAng, c, emotion, blinkNow, flat, flatCol, flatDark, lenScale, widScale, wavePhase, barbelSway);
+      drawCatBoss(ctx, chunks, hx, hy, headAng, c, emotion, blinkNow, flat, flatCol, flatDark, lenScale, widScale, wavePhase, barbelSway, p.tint);
       break;
     case 'slick':
       drawSlickWhisker(ctx, chunks, hx, hy, headAng, c, emotion, blinkNow, flat, flatCol, flatDark, lenScale, widScale, wavePhase, barbelSway);
@@ -568,12 +570,13 @@ function drawCatBoss(
   widScale: number,
   wavePhase: number,
   barbelSway: number,
+  tint?: string,
 ): void {
-  const col = flat ? flatCol : '#7A5687';
-  const dark = flat ? flatDark : '#4A2F54';
-  const hi = flat ? flatCol : '#AE86BD';
-  const spot = flat ? flatDark : '#4E3159';
-  const barbelCol = flat ? flatCol : '#A379B3';
+  const col = flat ? flatCol : (tint ?? '#7A5687');
+  const dark = flat ? flatDark : tint ? mix(tint, '#000000', 0.4) : '#4A2F54';
+  const hi = flat ? flatCol : tint ? mix(tint, '#FFFFFF', 0.3) : '#AE86BD';
+  const spot = flat ? flatDark : tint ? mix(tint, '#000000', 0.35) : '#4E3159';
+  const barbelCol = flat ? flatCol : tint ? mix(tint, '#FFFFFF', 0.22) : '#A379B3';
   const browCol = flat ? flatDark : '#2B1733';
 
   const { spines, totalLen, neckBackAng } = buildSpines(
