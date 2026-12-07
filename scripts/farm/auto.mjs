@@ -50,10 +50,15 @@ function floor0OverBudget() {
   return spent['floor-0'] > (spent['floor-1'] * pct) / 100;
 }
 
-const engineOf = (t) => {
+const GEMINI_FALLBACK = { model: 'gemini-4-hydrogen-medium', account: 'joann' };
+const family = (model) => (model.startsWith('claude') ? 'claude' : 'gemini');
+/** Чем запускать задачу сейчас: свой движок роли, а пока он без квоты — другой. null — оба отдыхают. */
+function engineFor(t) {
   const role = roster().roles[t.owner];
-  return (role.runner === 'agy' ? role.model : CLAUDE_FALLBACK.model).startsWith('claude') ? 'claude' : 'gemini';
-};
+  const own = role.runner === 'agy' ? { model: role.model, account: role.account } : CLAUDE_FALLBACK;
+  const other = family(own.model) === 'claude' ? GEMINI_FALLBACK : CLAUDE_FALLBACK;
+  return [own, other].find((e) => !(cooldown[family(e.model)] > Date.now())) ?? null;
+}
 const touchesGame = (t) => (t.allowedPaths ?? []).some((p) => /^(src|tests|public|server|scripts|tools|index\.html)/.test(p));
 
 const running = new Map();
@@ -67,7 +72,7 @@ function pick() {
     .filter((t) => t.status === 'todo' && !running.has(t.id) && !t.repo)
     .filter((t) => roles[t.owner] && !roles[t.owner].paused && !roles[t.owner].pendingApproval && !busy.has(t.owner))
     .filter((t) => !(t.floor === 'floor-0' && skip0))
-    .filter((t) => !(cooldown[engineOf(t)] > Date.now()))
+    .filter((t) => engineFor(t))
     .sort((x, y) => (x.floor === y.floor ? 0 : x.floor === 'floor-1' ? -1 : 1))[0];
 }
 
@@ -115,8 +120,8 @@ function finished(task, code) {
   running.delete(task.id);
   if (code === 3) {
     const infra = (task.infra ?? 0) + 1;
-    cooldown[engineOf(task)] = Date.now() + COOLDOWN;
-    log(`${task.id}: сбой запуска или квота, ${engineOf(task)} отдыхает 30 минут`);
+    cooldown[task.engine] = Date.now() + COOLDOWN;
+    log(`${task.id}: сбой запуска или квота, ${task.engine} отдыхает 30 минут`);
     update(task.id, { infra, status: infra < 6 ? 'todo' : 'blocked' });
     return;
   }
@@ -148,12 +153,13 @@ function start(task) {
       return;
     }
   }
-  const role = roster().roles[task.owner];
-  const extra = role.runner === 'agy' ? [] : ['--model', CLAUDE_FALLBACK.model, '--account', CLAUDE_FALLBACK.account];
+  const engine = engineFor(task);
+  const extra = ['--model', engine.model, '--account', engine.account];
   const note = task.note ? ['--note', task.note] : [];
   update(task.id, { status: 'in_progress' });
   running.set(task.id, task);
-  log(`${task.id}: запускаю ${task.owner}`);
+  task.engine = family(engine.model);
+  log(`${task.id}: запускаю ${task.owner} на ${engine.model}`);
   const out = openSync(join(RUNS, `${task.id}.log`), 'a');
   const child = spawn(process.execPath, [join(ROOT, 'scripts', 'farm', 'run-gemini.mjs'), '--task', task.id, ...extra, ...note], { cwd: ROOT, stdio: ['ignore', out, out], windowsHide: true });
   child.on('close', (code) => {
