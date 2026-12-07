@@ -88,7 +88,7 @@ function accept(task) {
     return;
   }
   const dir = worktreeDir(task.id);
-  git(['add', '-A', '--', '.', ':!node_modules'], dir);
+  git(['add', '-A'], dir);
   if (git(['diff', '--cached', '--name-only'], dir)) git(['commit', '-q', '-m', `${task.id}: ${task.title}`], dir);
   commitMain(`Ферма: состояние перед слиянием ${task.id}`);
   try {
