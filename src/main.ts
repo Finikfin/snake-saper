@@ -10,6 +10,19 @@ interface TelegramWebApp {
   setHeaderColor?: (c: string) => void;
   setBackgroundColor?: (c: string) => void;
   initData: string;
+  isVerticalSwipesEnabled?: boolean;
+  safeAreaInset?: Inset;
+  contentSafeAreaInset?: Inset;
+  onEvent?: (e: string, cb: () => void) => void;
+}
+interface Inset { top: number; bottom: number; left: number; right: number }
+
+/** Отступы Telegram (системные + шапка Mini App) в CSS-переменные --tg-top/--tg-bottom. */
+function applyInsets(tg: TelegramWebApp): void {
+  const s = tg.safeAreaInset; const c = tg.contentSafeAreaInset;
+  const root = document.documentElement.style;
+  root.setProperty('--tg-top', `${(s?.top ?? 0) + (c?.top ?? 0)}px`);
+  root.setProperty('--tg-bottom', `${(s?.bottom ?? 0) + (c?.bottom ?? 0)}px`);
 }
 
 /** Внутри Telegram Mini App: на весь экран, без закрытия свайпом вниз, тёмные цвета. */
@@ -23,6 +36,9 @@ function setupTelegram(): void {
     tg.setHeaderColor?.('#14161A');
     tg.setBackgroundColor?.('#14161A');
     document.body.classList.add('in-telegram');
+    applyInsets(tg);
+    tg.onEvent?.('safeAreaChanged', () => applyInsets(tg));
+    tg.onEvent?.('contentSafeAreaChanged', () => applyInsets(tg));
   } catch {
     /* старый клиент Telegram — играем как в браузере */
   }
