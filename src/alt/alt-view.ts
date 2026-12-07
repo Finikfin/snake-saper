@@ -35,7 +35,7 @@ interface Puff {
 const seedOf = (k: number) => Math.floor(hash(17, kx(k), ky(k), 9) * 1000);
 
 export class AltView implements AltLayer {
-  readonly numAlpha = 0.5;
+  readonly numAlpha = 1;
   private tiers = new Map<number, RiskTier>();
   private tiersAt = -1e9;
   private born = new Map<number, number>();
