@@ -181,7 +181,7 @@
         "farm/IRON_RULES.md"
       ],
       "metricTarget": "bytes из pack-context для T-001, T-002, T-003 ниже минимум на 20% без потери ни одного правила; cargo test зелёный; цифры ДО → ПОСЛЕ",
-      "status": "review",
+      "status": "done",
       "artifacts": []
     },
     {
