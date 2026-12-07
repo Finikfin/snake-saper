@@ -8,7 +8,8 @@ use std::path::{Path, PathBuf};
 const SKIP_DIRS: [&str; 7] = ["node_modules", "target", "dist", ".git", "deploy", "runs", ".secrets"];
 /// Журналы и снимки: большие, а нужное из них уже есть в задаче.
 const SKIP_FILES: [&str; 5] = ["events.jsonl", "state.json", "kpi.json", "backlog.json", "package-lock.json"];
-const MAX_FILE: usize = 12_000;
+/// Крупные файлы идут в список с размером: агент откроет их, если понадобятся.
+const MAX_FILE: usize = 1_500;
 
 fn secret(name: &str) -> bool {
     name.contains(".env") || name.ends_with(".pem") || name.ends_with(".key") || name.contains("credential") || name.contains("token")
@@ -16,7 +17,7 @@ fn secret(name: &str) -> bool {
 
 /// Без `1. Культура` и вступления: остальные разделы правил идут дословно.
 fn rules_digest(rules: &str) -> String {
-    let mut out = String::from("# Железные правила (выжимка). Сдавай с первой попытки, экономь токены, не ври.\nПравила и доска уже здесь: farm/IRON_RULES.md и farm/OFFICE.md не открывай.\n");
+    let mut out = String::from("# Железные правила (выжимка; IRON_RULES.md и OFFICE.md не открывай)\n");
     let mut keep = false;
     for line in rules.lines() {
         if let Some(title) = line.strip_prefix("## ") {
@@ -38,7 +39,7 @@ fn board_excerpt(board: &str, role: &str) -> String {
             lessons = line.contains("граблей");
         }
         let own_row = line.starts_with('|') && line.split('|').nth(1).map(str::trim) == Some(role);
-        if line.starts_with("| Агент") || own_row || (lessons && !line.trim().is_empty()) {
+        if line.starts_with("| Агент") || own_row || (lessons && (line.starts_with("- ") || line.starts_with("## "))) {
             out.push_str(line);
             out.push('\n');
         }
@@ -46,9 +47,59 @@ fn board_excerpt(board: &str, role: &str) -> String {
     out
 }
 
+/// Роль без строк «прочитай IRON_RULES/OFFICE» (выжимка уже выше) и без пустых строк подряд.
+fn role_body(text: &str) -> String {
+    let mut out = String::new();
+    let mut blank = true;
+    for line in strip_front_matter(text).lines().filter(|l| !l.contains("farm/IRON_RULES.md")) {
+        let empty = line.trim().is_empty();
+        if !(empty && blank) {
+            out.push_str(line.trim_end());
+            out.push('\n');
+        }
+        blank = empty;
+    }
+    out.trim_end().to_string()
+}
+
+/// Поля, которые агент и так знает (его роль, этаж в заголовке) или которые пусты.
+fn compact_task(task: &Value) -> Result<String, String> {
+    let mut task = task.clone();
+    if let Some(map) = task.as_object_mut() {
+        for key in ["owner", "engine", "floor", "status"] {
+            map.remove(key);
+        }
+        if map.get("artifacts").and_then(Value::as_array).is_some_and(Vec::is_empty) {
+            map.remove("artifacts");
+        }
+    }
+    serde_json::to_string(&task).map_err(|e| e.to_string())
+}
+
 fn strip_front_matter(text: &str) -> &str {
     let Some(rest) = text.strip_prefix("---") else { return text.trim() };
     rest.find("\n---").map_or(text, |i| &rest[i + 4..]).trim()
+}
+
+/// Список по папкам, без размеров; длинный хвост заменяет счётчик (сотни скриншотов сами стоят токенов).
+fn manifest_text(paths: &[String]) -> String {
+    const SHOWN: usize = 24;
+    let mut out = String::new();
+    let mut dir = None;
+    for rel in paths.iter().take(SHOWN) {
+        let (d, name) = rel.rsplit_once('/').unwrap_or(("", rel));
+        if dir != Some(d) {
+            out.push_str(&format!("{}{d}/: {name}", if dir.is_some() { "\n" } else { "" }));
+            dir = Some(d);
+        } else {
+            out.push_str(&format!(", {name}"));
+        }
+    }
+    if paths.len() > SHOWN {
+        out.push_str(&format!(" … и ещё {}", paths.len() - SHOWN));
+    }
+    out.push('\n');
+    out
 }
 
 fn list(value: &Value) -> Vec<String> {
@@ -98,16 +149,16 @@ pub fn run(root: &Path, role: &str, task_id: &str, flags: &HashMap<String, Strin
         .map(|d| d.join(format!("{role}.md")))
         .find(|p| p.is_file())
         .ok_or_else(|| format!("нет файла роли {role}"))?;
-    let rules = read_text(&farm.join("IRON_RULES.md"))?;
-    let board = read_text(&farm.join("OFFICE.md"))?;
-    let role_text = read_text(&role_file)?;
+    let rules = read_text(&farm.join("IRON_RULES.md"))?.replace("\r\n", "\n");
+    let board = read_text(&farm.join("OFFICE.md"))?.replace("\r\n", "\n");
+    let role_text = read_text(&role_file)?.replace("\r\n", "\n");
 
     let head = format!(
         "{}\n---\n# Твоя строка на доске\n{}\n---\n{}\n\n---\n# Задача {task_id} ({floor_id})\n```json\n{}\n```\nНе читай: {}\n",
         rules_digest(&rules),
         board_excerpt(&board, role),
-        strip_front_matter(&role_text),
-        serde_json::to_string_pretty(task).map_err(|e| e.to_string())?,
+        role_body(&role_text),
+        compact_task(task)?,
         list(&floor["denyRead"]).join(", "),
     );
 
@@ -132,7 +183,7 @@ pub fn run(root: &Path, role: &str, task_id: &str, flags: &HashMap<String, Strin
         .get("max-bytes")
         .map_or(Ok(40_000), |v| v.parse().map_err(|_| "--max-bytes: нужно целое число".to_string()))?;
     let mut files = String::new();
-    let mut manifest = String::new();
+    let mut manifest: Vec<String> = Vec::new();
     let mut inlined = 0usize;
     let mut seen = BTreeSet::new();
     for (rel, path) in found {
@@ -145,12 +196,11 @@ pub fn run(root: &Path, role: &str, task_id: &str, flags: &HashMap<String, Strin
         let text = if named && size <= MAX_FILE && files.len() + size <= budget { fs::read_to_string(&path).ok() } else { None };
         match text {
             Some(text) if !text.contains('\0') => {
-                files.push_str(&format!("\n## {rel}\n````\n{}\n````\n", text.trim_end()));
+                files.push_str(&format!("\n## {rel}\n````\n{}\n````\n", text.replace("\r\n", "\n").trim_end()));
                 inlined += 1;
             }
             // Список ограничен: сотни скриншотов в нём сами стоят токенов.
-            _ if manifest.lines().count() < 60 => manifest.push_str(&format!("- {rel} ({size} байт)\n")),
-            _ => {}
+            _ => manifest.push(rel),
         }
     }
     let mut context = head;
@@ -158,7 +208,7 @@ pub fn run(root: &Path, role: &str, task_id: &str, flags: &HashMap<String, Strin
         context.push_str(&format!("\n# Файлы задачи (уже прочитаны, не перечитывай)\n{files}"));
     }
     if !manifest.is_empty() {
-        context.push_str(&format!("\n# Остальные файлы задачи — открывай только нужные\n{manifest}"));
+        context.push_str(&format!("\n# Остальные файлы задачи — открывай только нужные\n{}", manifest_text(&manifest)));
     }
 
     let out = flags.get("out").map_or_else(|| farm.join("runs").join(format!("{task_id}.{role}.context.md")), PathBuf::from);
@@ -186,6 +236,25 @@ mod tests {
     fn digest_keeps_every_rule_after_culture() {
         let d = rules_digest("# T\nвступление\n## 1. Культура\nвода\n## 4. Anti-Hack\n- нельзя\n## Формат отчёта\n1. итог\n");
         assert!(d.contains("- нельзя") && d.contains("1. итог") && !d.contains("вода"));
+    }
+
+    #[test]
+    fn manifest_groups_by_dir_and_caps() {
+        let paths: Vec<String> = (0..30).map(|i| format!("d/s/{i}.png")).collect();
+        let m = manifest_text(&paths);
+        assert!(m.starts_with("d/s/: 0.png, 1.png") && m.contains("и ещё 6") && !m.contains("байт"));
+    }
+
+    #[test]
+    fn role_drops_reread_line_and_blank_runs() {
+        let r = role_body("---\nname: x\n---\n# x\n\n\n**Прочитай `farm/IRON_RULES.md`.**\n\nДелай дело.\n");
+        assert_eq!(r, "# x\n\nДелай дело.");
+    }
+
+    #[test]
+    fn task_drops_known_fields_keeps_rules() {
+        let t = compact_task(&json!({"id":"T","owner":"a","status":"s","artifacts":[],"allowedPaths":["x"],"metricTarget":"m"})).unwrap();
+        assert!(t.contains("allowedPaths") && t.contains("metricTarget") && !t.contains("owner") && !t.contains("artifacts"));
     }
 
     #[test]
