@@ -19,7 +19,7 @@
 }
 
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); }
+html, body { overscroll-behavior: none; margin: 0; height: 100%; background: var(--bg); color: var(--text); }
 body {
   font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -35,6 +35,8 @@ kbd {
 }
 
 #app { position: fixed; inset: 0; }
+/* Mini App: отступы Telegram сверху/снизу (в браузере переменные не заданы, = 0) */
+body.in-telegram #app { top: var(--tg-top, 0px); bottom: var(--tg-bottom, 0px); }
 .screen { position: absolute; inset: 0; display: none; overflow-y: auto; }
 .screen.active { display: block; }
 .game-screen.active { display: flex; flex-direction: column; overflow: hidden; }
