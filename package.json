@@ -18,6 +18,8 @@
     "farm:office": "node scripts/farm/office-bridge.mjs",
     "farm:kpi": "cargo run --release --quiet --manifest-path tools/office-core/Cargo.toml -- --root . kpi",
     "farm:hr": "claude --agent office-hr \"Проанализируй офис и предложи или создай агента по задаче T-103\"",
+    "farm:auto": "node scripts/farm/auto.mjs",
+    "farm:stop": "node -e \"require('fs').writeFileSync('farm/AUTO_STOP','')\"",
     "farm:login": "node scripts/farm/login.mjs"
   },
   "devDependencies": {

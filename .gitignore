@@ -24,3 +24,5 @@ farm/baseline.playtest.json
 tools/office-core/target/
 farm/.emit.lock
 farm/*.tmp
+farm/.auto.lock
+farm/AUTO_STOP

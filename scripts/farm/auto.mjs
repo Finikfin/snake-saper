@@ -1,0 +1,247 @@
+// Автодиспетчер фермы: берёт задачу → запускает агента → ворота → слияние в локальный main → следующая.
+// Не пушит и не деплоит. Запуск: npm run farm:auto. Остановка: npm run farm:stop.
+//   --dry-run  только показать, что было бы взято
+import { spawn, spawnSync } from 'node:child_process';
+import { appendFileSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { args, FARM, git, readJson, ROOT, roster, worktreeDir } from './lib.mjs';
+
+const a = args();
+const LANES = 3;
+const DAY_TOKENS = Number(process.env.FARM_DAY_TOKENS ?? 5_000_000);
+const COOLDOWN = 30 * 60_000;
+const REFILL_EVERY = 3 * 60 * 60_000;
+const CLAUDE_FALLBACK = { model: 'claude-sonnet-5-5-medium', account: 'joann' };
+
+const STOP = join(FARM, 'AUTO_STOP');
+const LOCK = join(FARM, '.auto.lock');
+const RUNS = join(FARM, 'runs');
+const BACKLOG = join(FARM, 'backlog.json');
+mkdirSync(RUNS, { recursive: true });
+
+const log = (msg) => {
+  const line = `${new Date().toISOString()} ${msg}`;
+  console.log(line);
+  appendFileSync(join(RUNS, 'auto.log'), `${line}\n`);
+};
+
+const tasks = () => readJson(BACKLOG).tasks;
+function update(id, patch) {
+  const data = readJson(BACKLOG);
+  Object.assign(data.tasks.find((t) => t.id === id), patch);
+  writeFileSync(BACKLOG, `${JSON.stringify(data, null, 2)}\n`);
+}
+
+const events = () =>
+  existsSync(join(FARM, 'events.jsonl'))
+    ? readFileSync(join(FARM, 'events.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l))
+    : [];
+const tokensToday = () => {
+  const day = new Date().toISOString().slice(0, 10);
+  return events().reduce((s, e) => s + (e.ts.startsWith(day) ? (e.tokens ?? 0) : 0), 0);
+};
+/** Этажу 0 нельзя тратить больше доли от этажа 1 (farm/floors.json), считаем за сегодня. */
+function floor0OverBudget() {
+  const roles = roster().roles;
+  const day = new Date().toISOString().slice(0, 10);
+  const spent = { 'floor-0': 0, 'floor-1': 0 };
+  for (const e of events()) if (e.ts.startsWith(day) && e.tokens) spent[roles[e.agent]?.floor ?? 'floor-1'] += e.tokens;
+  const pct = readJson(join(FARM, 'floors.json')).floor0BudgetPct ?? 20;
+  return spent['floor-0'] > (spent['floor-1'] * pct) / 100;
+}
+
+const engineOf = (t) => {
+  const role = roster().roles[t.owner];
+  return (role.runner === 'agy' ? role.model : CLAUDE_FALLBACK.model).startsWith('claude') ? 'claude' : 'gemini';
+};
+const touchesGame = (t) => (t.allowedPaths ?? []).some((p) => /^(src|tests|public|server|scripts|tools|index\.html)/.test(p));
+
+const running = new Map();
+const cooldown = {};
+
+function pick() {
+  const roles = roster().roles;
+  const busy = new Set([...running.values()].map((t) => t.owner));
+  const skip0 = floor0OverBudget();
+  return tasks()
+    .filter((t) => t.status === 'todo' && !running.has(t.id) && !t.repo)
+    .filter((t) => roles[t.owner] && !roles[t.owner].paused && !roles[t.owner].pendingApproval && !busy.has(t.owner))
+    .filter((t) => !(t.floor === 'floor-0' && skip0))
+    .filter((t) => !(cooldown[engineOf(t)] > Date.now()))
+    .sort((x, y) => (x.floor === y.floor ? 0 : x.floor === 'floor-1' ? -1 : 1))[0];
+}
+
+/** Состояние фермы в main коммитим отдельно, иначе git не даст влить ветку. */
+function commitMain(message) {
+  git(['add', '-A', '--', 'farm', '.agents', '.claude/agents'], ROOT);
+  if (git(['diff', '--cached', '--name-only'], ROOT)) git(['commit', '-q', '-m', message], ROOT);
+}
+
+function accept(task) {
+  const gate = spawnSync(process.execPath, [join(ROOT, 'scripts', 'farm', 'gate.mjs'), '--task', task.id], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  appendFileSync(join(RUNS, `${task.id}.gate.log`), gate.stdout + gate.stderr);
+  if (gate.status !== 0) {
+    const why = gate.stdout.split('GATE FAIL')[1]?.trim().slice(0, 900) ?? gate.stderr.slice(-900);
+    const attempts = (task.attempts ?? 0) + 1;
+    log(`${task.id}: ворота не пройдены (попытка ${attempts})`);
+    update(task.id, { attempts, status: attempts < 2 ? 'todo' : 'blocked', note: `Ворота отклонили, исправь:\n${why}` });
+    return;
+  }
+  const dir = worktreeDir(task.id);
+  git(['add', '-A', '--', '.', ':!node_modules'], dir);
+  if (git(['diff', '--cached', '--name-only'], dir)) git(['commit', '-q', '-m', `${task.id}: ${task.title}`], dir);
+  commitMain(`Ферма: состояние перед слиянием ${task.id}`);
+  try {
+    git(['merge', '--no-ff', '-q', '-m', `Слияние ${task.id}: ${task.title}`, `exp/${task.id}`], ROOT);
+  } catch (e) {
+    git(['merge', '--abort'], ROOT);
+    log(`${task.id}: конфликт слияния`);
+    update(task.id, { status: 'blocked', note: `Конфликт слияния с main: ${String(e.stderr ?? e.message).slice(0, 400)}` });
+    return;
+  }
+  update(task.id, { status: 'done' });
+  const removed = spawnSync(process.execPath, [join(ROOT, 'scripts', 'farm', 'worktree.mjs'), 'remove', task.id], { cwd: ROOT, encoding: 'utf8' });
+  if (removed.status !== 0) log(`${task.id}: копию не удалил: ${removed.stderr.trim()}`);
+  log(`${task.id}: принято и влито`);
+}
+
+const reportOf = (id) => {
+  const file = join(RUNS, `${id}.md`);
+  return existsSync(file) ? readFileSync(file, 'utf8').split(/\n(?=## \d{4}-)/).at(-1) : '';
+};
+const changed = (dir) => git(['status', '--porcelain', '--', '.', ':!node_modules'], dir) + git(['log', '--oneline', 'main..HEAD'], dir);
+
+function finished(task, code) {
+  running.delete(task.id);
+  if (code === 3) {
+    const infra = (task.infra ?? 0) + 1;
+    cooldown[engineOf(task)] = Date.now() + COOLDOWN;
+    log(`${task.id}: сбой запуска или квота, ${engineOf(task)} отдыхает 30 минут`);
+    update(task.id, { infra, status: infra < 6 ? 'todo' : 'blocked' });
+    return;
+  }
+  const report = reportOf(task.id);
+  const dir = worktreeDir(task.id);
+  if (code !== 0 || /БЛОКЕР/.test(report)) {
+    const attempts = (task.attempts ?? 0) + 1;
+    log(`${task.id}: агент не сдал (попытка ${attempts})`);
+    update(task.id, { attempts, status: attempts < 2 ? 'todo' : 'blocked', note: 'Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.' });
+  } else if (!existsSync(dir)) {
+    update(task.id, { status: 'done' });
+    log(`${task.id}: отчёт сдан`);
+  } else if (!changed(dir)) {
+    update(task.id, { status: 'blocked', note: 'Агент сдал работу без единого изменения.' });
+    log(`${task.id}: изменений нет`);
+  } else {
+    accept(task);
+  }
+}
+
+function start(task) {
+  const dir = worktreeDir(task.id);
+  if (touchesGame(task) && !existsSync(dir)) {
+    commitMain('Ферма: состояние перед новой задачей');
+    const wt = spawnSync(process.execPath, [join(ROOT, 'scripts', 'farm', 'worktree.mjs'), 'add', task.id], { cwd: ROOT, encoding: 'utf8' });
+    if (wt.status !== 0) {
+      log(`${task.id}: нет рабочей копии: ${wt.stderr.trim().slice(-300)}`);
+      update(task.id, { status: 'blocked', note: wt.stderr.trim().slice(-300) });
+      return;
+    }
+  }
+  const role = roster().roles[task.owner];
+  const extra = role.runner === 'agy' ? [] : ['--model', CLAUDE_FALLBACK.model, '--account', CLAUDE_FALLBACK.account];
+  const note = task.note ? ['--note', task.note] : [];
+  update(task.id, { status: 'in_progress' });
+  running.set(task.id, task);
+  log(`${task.id}: запускаю ${task.owner}`);
+  const out = openSync(join(RUNS, `${task.id}.log`), 'a');
+  const child = spawn(process.execPath, [join(ROOT, 'scripts', 'farm', 'run-gemini.mjs'), '--task', task.id, ...extra, ...note], { cwd: ROOT, stdio: ['ignore', out, out], windowsHide: true });
+  child.on('close', (code) => {
+    try {
+      finished(task, code);
+    } catch (e) {
+      log(`${task.id}: ошибка приёмки: ${e.message}`);
+      update(task.id, { status: 'blocked', note: `Ошибка приёмки: ${e.message.slice(0, 300)}` });
+    }
+  });
+}
+
+/** Очередь пуста — даём аудиторам новый обход, они сами заводят тикеты. */
+function refill() {
+  const stamp = join(RUNS, 'auto.refill');
+  if (existsSync(stamp) && Date.now() - statSync(stamp).mtimeMs < REFILL_EVERY) return;
+  writeFileSync(stamp, '');
+  const data = readJson(BACKLOG);
+  let n = Math.max(...data.tasks.map((t) => Number(t.id.slice(2))).filter((x) => x < 100));
+  for (const [owner, title, metricTarget] of [
+    ['playtester', 'Новый обход: скучные и непроходимые места', 'Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей'],
+    ['mobile-qa', 'Новый обход мобильного UX', 'Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей'],
+  ]) {
+    n += 1;
+    const id = `T-${String(n).padStart(3, '0')}`;
+    data.tasks.push({ id, title, owner, floor: 'floor-1', branch: null, allowedPaths: ['farm/runs/**', 'farm/backlog.json', 'farm/experiments.md'], forbiddenPaths: ['src/**', 'server/**', 'tests/**'], metricTarget, status: 'todo', artifacts: [] });
+    log(`${id}: добавил в пустую очередь (${owner})`);
+  }
+  writeFileSync(BACKLOG, `${JSON.stringify(data, null, 2)}\n`);
+}
+
+if (a['dry-run']) {
+  const t = pick();
+  console.log(`токенов сегодня: ${tokensToday()} из ${DAY_TOKENS}; этаж 0 сверх доли: ${floor0OverBudget()}; следующая: ${t ? `${t.id} ${t.owner}` : 'нет'}`);
+  console.log(`на приёмке с копией: ${tasks().filter((x) => x.status === 'review' && existsSync(worktreeDir(x.id))).map((x) => x.id).join(', ') || 'нет'}`);
+  process.exit(0);
+}
+
+if (existsSync(LOCK)) {
+  const pid = Number(readFileSync(LOCK, 'utf8'));
+  let alive = true;
+  try {
+    process.kill(pid, 0);
+  } catch {
+    alive = false;
+  }
+  if (alive) {
+    console.error(`Диспетчер уже работает (pid ${pid})`);
+    process.exit(1);
+  }
+}
+writeFileSync(LOCK, String(process.pid));
+rmSync(STOP, { force: true });
+process.on('exit', () => rmSync(LOCK, { force: true }));
+
+// Задачи, оставшиеся «в работе» от прошлого запуска, возвращаем в очередь.
+for (const t of tasks()) if (t.status === 'in_progress' && !t.repo) update(t.id, { status: 'todo' });
+log('диспетчер запущен');
+
+let paused = '';
+function tick() {
+  if (existsSync(STOP)) {
+    if (running.size === 0) {
+      log('остановлен по farm/AUTO_STOP');
+      process.exit(0);
+    }
+    return;
+  }
+  for (const t of tasks()) if (t.status === 'review' && !t.repo && existsSync(worktreeDir(t.id))) accept(t);
+  if (tokensToday() >= DAY_TOKENS) {
+    if (paused !== 'tokens') log(`дневной лимит ${DAY_TOKENS} токенов исчерпан, жду завтра`);
+    paused = 'tokens';
+    return;
+  }
+  paused = '';
+  while (running.size < LANES) {
+    const t = pick();
+    if (!t) break;
+    start(t);
+  }
+  if (running.size === 0 && !tasks().some((t) => t.status === 'todo' && t.floor !== 'floor-0')) refill();
+}
+function loop() {
+  try {
+    tick();
+  } catch (e) {
+    log(`ошибка цикла: ${e.message}`);
+  }
+  setTimeout(loop, 60_000);
+}
+loop();

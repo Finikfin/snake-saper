@@ -25,7 +25,7 @@
         "tests/**"
       ],
       "metricTarget": "Список уровней эпохи 0 с отрезками >3 с без событий, с причиной и тикетом на каждую проблему",
-      "status": "review",
+      "status": "done",
       "artifacts": [
         "farm/runs/T-001.md",
         "farm/runs/T-001.playtest.json"
@@ -49,7 +49,7 @@
         "tests/**"
       ],
       "metricTarget": "Скриншоты 360×640 и 390×844: читаемость цифр, HUD, свайпы; тикет на каждый дефект",
-      "status": "review",
+      "status": "done",
       "artifacts": [
         "design/shots/t002-360-start.png",
         "design/shots/t002-360-game.png",
@@ -78,9 +78,10 @@
         "server/**"
       ],
       "metricTarget": "На 360×640 и 390×844 кнопки #camp-pause и #camp-exit (сейчас 30×30 px) и .icon-btn (сейчас 38×38 px) имеют hit-target ≥44×44 px",
-      "status": "review",
+      "status": "todo",
       "artifacts": [],
-      "floor": "floor-1"
+      "floor": "floor-1",
+      "note": "Код уже написан в твоей рабочей копии. Доделай проверку: плейтест и скриншоты 360×640 и 390×844, потом сдай."
     },
     {
       "id": "T-006",
@@ -96,9 +97,10 @@
         "server/**"
       ],
       "metricTarget": "Telegram.WebApp.disableVerticalSwipes() вызван (isVerticalSwipesEnabled === false), overscroll-behavior: none, touchmove в игре preventDefault(), учтены safe-area-inset-top/bottom",
-      "status": "in_progress",
+      "status": "todo",
       "artifacts": [],
-      "floor": "floor-1"
+      "floor": "floor-1",
+      "note": "Код уже написан в твоей рабочей копии. Доделай проверку: плейтест и скриншоты 360×640 и 390×844, потом сдай."
     },
     {
       "id": "T-007",
@@ -115,7 +117,7 @@
         "server/**"
       ],
       "metricTarget": "Цифры 1–8 на открытых клетках поля имеют высокий контраст на тёмно-фиолетовом фоне и читаются без напряжения на 360×640",
-      "status": "in_progress",
+      "status": "review",
       "artifacts": [],
       "floor": "floor-1"
     },
@@ -134,7 +136,7 @@
         "server/**"
       ],
       "metricTarget": "Убрать пустой зазор ~335 px между HUD и полем #camp-canvas (y=413) на 390×844",
-      "status": "in_progress",
+      "status": "todo",
       "artifacts": [],
       "floor": "floor-1"
     },
@@ -153,8 +155,8 @@
         "server/**",
         "tests/**"
       ],
-      "metricTarget": "Уровни 1–10 (--from 1 --levels 10): сейчас бот проходит уровень в среднем за 7 с, 2.7 каскада, мёртвых отрезков нет. Цель: каскадов не меньше 3, мёртвых отрезков по-прежнему 0, решаемость 100%, Flow Score не ниже",
-      "status": "blocked",
+      "metricTarget": "Решение Начальника: цель 2.9 каскада принята. Поставь difficulty 1.2 в src/camp/tune.ts, если уровни 11–50 не хуже по решаемости и мёртвым отрезкам; иначе напиши цифры и не меняй",
+      "status": "todo",
       "artifacts": [],
       "floor": "floor-1"
     },
@@ -228,7 +230,7 @@
         "farm/IRON_RULES.md"
       ],
       "metricTarget": "Таблица: каждый агент — оставить / поджать / объединить / уволить с причиной и байтами промпта; не больше 1 предложения о новом агенте (с pendingApproval)",
-      "status": "review",
+      "status": "done",
       "artifacts": [
         "farm/RETRO.md",
         "farm/runs/T-103.md"
@@ -251,7 +253,7 @@
         "farm/IRON_RULES.md"
       ],
       "metricTarget": "6–10 строк в farm/office-ideas.md с открытыми тобой URL: половина про визуализацию агентов и офисный дашборд (для дизайнера), половина про взаимодействие агентов и экономию токенов. Не больше 10 веб-запросов",
-      "status": "review",
+      "status": "done",
       "artifacts": [
         "farm/office-ideas.md",
         "farm/runs/T-104.md"
