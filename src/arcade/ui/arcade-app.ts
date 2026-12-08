@@ -1,0 +1,231 @@
+// Играбельный экран аркады (T-207): только вызовы Arena, рендер — EvoView + AltView (src/alt/alt-view.ts).
+// HUD — одна полоса «длина → цель». Каждое событие арены уходит в src/arcade/fx (onArenaEvent).
+import '../../evo/evo.css';
+import '../arcade.css';
+import { AltView } from '../../alt/alt-view';
+import { preloadSprites } from '../../alt/sprites';
+import type { Dir } from '../../evo/run';
+import { EvoView } from '../../evo/view';
+import { feel } from '../../evo/evo-app';
+import { loadTune } from '../../camp/tune';
+import { storage } from '../../storage/storage';
+import { onArenaEvent } from '../fx';
+import { Arena } from '../sim/arena';
+import { arenaRules, seedFor, type ArenaRules } from '../sim/rules';
+import type { ArenaEvent } from '../sim/metrics';
+import { drainArenaEvents, lengthBar } from './hud';
+
+const $ = (root: HTMLElement, sel: string) => root.querySelector(sel) as HTMLElement;
+
+export interface ArcadeHooks {
+  showGame(): void;
+  toHome(): void;
+}
+
+export class ArcadeApp {
+  private view: EvoView;
+  private arena: Arena | null = null;
+  private alt: AltView | null = null;
+  private active = false;
+  private raf = 0;
+  private lastT = 0;
+  private logAt = 0;
+  private rules: ArenaRules = arenaRules('classic');
+  private paused = false;
+  private ended = false;
+
+  constructor(
+    private root: HTMLElement,
+    private hooks: ArcadeHooks,
+    /** Приёмник событий арены; по умолчанию — заглушка fx. */
+    private sink: (e: ArenaEvent) => void = onArenaEvent,
+  ) {
+    root.innerHTML = `
+      <header class="arc-top">
+        <div class="arc-bar" id="arc-bar"><div class="arc-fill" id="arc-fill"></div><div class="arc-num" id="arc-num"></div></div>
+        <button class="arc-btn" id="arc-pause" aria-label="Пауза"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+        <button class="arc-btn" id="arc-exit" aria-label="В меню"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M10 19l-7-7 7-7v4.5h10v5H10V19Z"/></svg></button>
+      </header>
+      <div class="arc-play"><div class="arc-box" id="arc-box"><canvas id="arc-canvas"></canvas></div></div>
+      <div class="arc-modal" id="arc-modal"></div>`;
+    this.view = new EvoView($(root, '#arc-canvas') as HTMLCanvasElement);
+    $(root, '#arc-pause').addEventListener('click', () => this.pause());
+    $(root, '#arc-exit').addEventListener('click', () => this.exit());
+    if (/[?&]debug/.test(location.search)) (window as unknown as { __arcade: unknown }).__arcade = this;
+    this.bindInput();
+    window.addEventListener('resize', () => this.active && this.view.resize());
+    document.addEventListener('visibilitychange', () => document.hidden && this.active && this.pause());
+  }
+
+  /** Запустить уровень (по умолчанию — пресет `classic`). */
+  play(rules: ArenaRules = arenaRules('classic'), seed?: number): void {
+    this.rules = rules;
+    const s = seed ?? seedFor(rules, { date: new Date().toISOString().slice(0, 10), entropy: (Date.now() ^ Math.floor(Math.random() * 4294967296)) >>> 0 });
+    this.hooks.showGame();
+    this.begin(s);
+  }
+
+  private begin(seed: number): void {
+    this.active = true;
+    this.ended = false;
+    this.paused = false;
+    this.logAt = 0;
+    const arena = new Arena(this.rules, seed);
+    // В аркаде «зёрна в теле» не нужны (HUD — только длина), а при xpNeed=Infinity (бонусов нет в BONUS_TIER) drawPearls зацикливается.
+    // Меняем только кэш настройки в памяти, в хранилище не пишем.
+    loadTune().bonusShow = 'bar';
+    this.arena = arena;
+    const reduce = storage.loadSettings().reduceMotion;
+    this.alt = new AltView(arena.run, reduce);
+    this.view.alt = this.alt;
+    this.view.reduce = reduce;
+    this.view.deathAt = -1;
+    this.view.golden = -1;
+    this.view.darkRadius = 99;
+    this.view.fixedField = { w: this.rules.width, h: this.rules.height };
+    preloadSprites();
+    this.closeModal();
+    this.view.resize();
+    this.view.snapCamera(arena.run);
+    this.hud();
+    requestAnimationFrame(() => this.active && this.view.resize());
+    this.lastT = performance.now();
+    cancelAnimationFrame(this.raf);
+    this.raf = requestAnimationFrame((t) => this.frame(t));
+  }
+
+  private bindInput(): void {
+    let sx = 0;
+    let sy = 0;
+    let tracking = false;
+    this.root.addEventListener('touchstart', (e) => {
+      if ((e.target as HTMLElement).closest('button')) return;
+      tracking = true;
+      sx = e.touches[0].clientX;
+      sy = e.touches[0].clientY;
+    }, { passive: true });
+    this.root.addEventListener('touchmove', (e) => {
+      if (!tracking) return;
+      const dx = e.touches[0].clientX - sx;
+      const dy = e.touches[0].clientY - sy;
+      const ax = Math.abs(dx);
+      const ay = Math.abs(dy);
+      if (Math.max(ax, ay) < 16) return;
+      this.dir(ax > ay ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up');
+      sx = e.touches[0].clientX;
+      sy = e.touches[0].clientY;
+    }, { passive: true });
+    this.root.addEventListener('touchend', () => (tracking = false));
+    window.addEventListener('keydown', (e) => {
+      if (!this.active) return;
+      const map: Record<string, Dir> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right' };
+      if (map[e.code]) {
+        e.preventDefault();
+        this.dir(map[e.code]);
+      } else if (e.code === 'Escape') {
+        if (this.paused) this.resume();
+        else this.pause();
+      }
+    });
+  }
+
+  private dir(d: Dir): void {
+    if (this.arena && !this.paused && !this.ended) this.arena.input(d);
+  }
+
+  private frame(t: number): void {
+    if (!this.active) return;
+    const dt = Math.min(100, t - this.lastT);
+    this.lastT = t;
+    const a = this.arena;
+    if (a) {
+      if (!this.paused) this.advance(a, dt);
+      this.flush(a, t);
+      this.view.draw(a.run, t, dt);
+      this.hud();
+      if (!this.ended && a.outcome !== 'playing') {
+        this.ended = true;
+        window.setTimeout(() => this.arena === a && this.result(a), 900);
+      }
+    }
+    this.raf = requestAnimationFrame((tt) => this.frame(tt));
+  }
+
+  /** Время идёт плавно (для интерполяции вида); ход, который заканчивается в этом кадре, делает arena.tick(). */
+  private advance(a: Arena, dt: number): void {
+    const r = a.run;
+    if (a.outcome !== 'playing' || r.state !== 'playing') {
+      r.update(dt);
+      return;
+    }
+    const left = r.tickMs * (1 - r.tickProgress);
+    if (dt < left - 1) r.update(dt);
+    else a.tick();
+  }
+
+  /** События Run — в слой вида, журнал арены — в fx. */
+  private flush(a: Arena, now: number): void {
+    for (const e of a.run.fx.splice(0)) {
+      feel(e);
+      this.alt?.onFx(e, now);
+    }
+    this.logAt = drainArenaEvents(a, this.logAt, this.sink);
+  }
+
+  private hud(): void {
+    const a = this.arena;
+    if (!a) return;
+    const b = lengthBar(a);
+    $(this.root, '#arc-fill').style.width = `${Math.round(b.fill * 100)}%`;
+    $(this.root, '#arc-bar').classList.toggle('danger', b.danger);
+    $(this.root, '#arc-num').textContent = b.target ? `${b.length} → ${b.target}` : String(b.length);
+  }
+
+  private showModal(html: string): void {
+    const m = $(this.root, '#arc-modal');
+    m.innerHTML = html;
+    m.classList.add('show');
+    this.root.querySelectorAll<HTMLElement>('#arc-modal [data-a]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const act = b.dataset.a;
+        if (act === 'resume') this.resume();
+        else if (act === 'again') this.play(this.rules);
+        else this.exit();
+      }),
+    );
+  }
+
+  private closeModal(): void {
+    $(this.root, '#arc-modal').classList.remove('show');
+  }
+
+  private pause(): void {
+    if (!this.arena || this.paused || this.ended) return;
+    this.paused = true;
+    this.showModal(`<h2>Пауза</h2><div class="row"><button data-a="resume">Дальше</button><button class="ghost" data-a="again">Заново</button><button class="ghost" data-a="exit">Меню</button></div>`);
+  }
+
+  private resume(): void {
+    this.paused = false;
+    this.closeModal();
+    this.lastT = performance.now();
+  }
+
+  private result(a: Arena): void {
+    const won = a.outcome === 'won';
+    this.showModal(`<h2>${won ? 'Победа!' : 'Конец'}</h2><div>Длина: ${a.maxLength}</div><div class="row"><button data-a="again">Заново</button><button class="ghost" data-a="exit">Меню</button></div>`);
+  }
+
+  private exit(): void {
+    this.active = false;
+    cancelAnimationFrame(this.raf);
+    this.closeModal();
+    this.arena = null;
+    this.hooks.toHome();
+  }
+
+  /** Для отладки и тестов. */
+  get current(): Arena | null {
+    return this.arena;
+  }
+}
