@@ -89,7 +89,8 @@ let tests = run('npm test');
 if (!tests.ok) {
   console.log(`tests: первый прогон упал, повторяю один раз (если пройдёт — это флак, запиши в отчёт):
 ${tail(tests.out)}`);
-  tests = run('npm test');
+  // Повтор по одному файлу: тесты на скорость генерации не должны падать из-за соседних агентов.
+  tests = run('npm test -- --no-file-parallelism');
 }
 const passed = Number(/Tests\s+(?:\d+ failed \| )?(\d+) passed/.exec(tests.out)?.[1] ?? 0);
 console.log(`tests: ${tests.ok ? 'OK' : 'FAIL'} (passed ${passed})`);
