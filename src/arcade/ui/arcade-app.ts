@@ -13,7 +13,7 @@ import { onArenaEvent } from '../fx';
 import { Arena } from '../sim/arena';
 import { arenaRules, seedFor, type ArenaRules } from '../sim/rules';
 import type { ArenaEvent } from '../sim/metrics';
-import { drainArenaEvents, lengthBar } from './hud';
+import { drainArenaEvents, endInfo, formatClock, lengthBar, timeLeftSec } from './hud';
 
 const $ = (root: HTMLElement, sel: string) => root.querySelector(sel) as HTMLElement;
 
@@ -43,6 +43,7 @@ export class ArcadeApp {
     root.innerHTML = `
       <header class="arc-top">
         <div class="arc-bar" id="arc-bar"><div class="arc-fill" id="arc-fill"></div><div class="arc-num" id="arc-num"></div></div>
+        <div class="arc-time" id="arc-time" aria-label="Время"></div>
         <button class="arc-btn" id="arc-pause" aria-label="Пауза"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
         <button class="arc-btn" id="arc-exit" aria-label="В меню"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M10 19l-7-7 7-7v4.5h10v5H10V19Z"/></svg></button>
       </header>
@@ -179,6 +180,14 @@ export class ArcadeApp {
     $(this.root, '#arc-fill').style.width = `${Math.round(b.fill * 100)}%`;
     $(this.root, '#arc-bar').classList.toggle('danger', b.danger);
     $(this.root, '#arc-num').textContent = b.target ? `${b.length} → ${b.target}` : String(b.length);
+    const left = timeLeftSec(a);
+    const tm = $(this.root, '#arc-time');
+    tm.hidden = left === null;
+    if (left !== null) {
+      const txt = formatClock(left);
+      if (tm.textContent !== txt) tm.textContent = txt;
+      tm.classList.toggle('low', left <= 10);
+    }
   }
 
   private showModal(html: string): void {
@@ -212,8 +221,10 @@ export class ArcadeApp {
   }
 
   private result(a: Arena): void {
-    const won = a.outcome === 'won';
-    this.showModal(`<h2>${won ? 'Победа!' : 'Конец'}</h2><div>Длина: ${a.maxLength}</div><div class="row"><button data-a="again">Заново</button><button class="ghost" data-a="exit">Меню</button></div>`);
+    const e = endInfo(a);
+    this.showModal(
+      `<h2>${e.title}</h2>${e.reason ? `<div class="arc-reason" id="arc-reason">${e.reason}</div>` : ''}<div id="arc-len">Длина: ${e.length}</div>${e.best ? `<div class="arc-best">Максимум за забег: ${e.best}</div>` : ''}<div class="row"><button data-a="again">Заново</button><button class="ghost" data-a="exit">Меню</button></div>`,
+    );
   }
 
   private exit(): void {
