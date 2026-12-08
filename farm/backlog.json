@@ -808,7 +808,7 @@
         "scripts/farm/**"
       ],
       "metricTarget": "scripts/arcade-playtest.ts (запуск: npx vite-node scripts/arcade-playtest.ts -- --levels 10 --out farm/runs/arcade.json) гоняет бота трёх уровней навыка по пресетам и печатает JSON метрик из metrics.ts по каждому уровню и сводку",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 1,
       "dependsOn": [
         "T-203"
