@@ -26,3 +26,47 @@ export function drainArenaEvents(arena: Arena, from: number, sink: (e: ArenaEven
   for (let i = from; i < arena.log.length; i++) sink(arena.log[i]);
   return arena.log.length;
 }
+
+/** Сколько секунд осталось до конца (округлено вверх); null — лимита времени нет. */
+export function timeLeftSec(arena: Arena): number | null {
+  const d = arena.rules.durationSec;
+  if (d <= 0) return null;
+  const left = d - (arena.tickCount * arena.rules.tickMs) / 1000;
+  return Math.max(0, Math.ceil(left));
+}
+
+/** «1:30» из секунд. */
+export function formatClock(sec: number): string {
+  const s = Math.max(0, Math.floor(sec));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+const CAUSE_TEXT: Record<string, string> = {
+  mine: 'Подорвался на мине',
+  self: 'Укусил себя',
+  hunter: 'Поймал охотник',
+  time: 'Время вышло',
+};
+
+export interface EndInfo {
+  title: string;
+  /** Длина ровно та, что показывал HUD в последнем кадре. */
+  length: number;
+  /** Максимум за забег, если он больше итоговой длины; иначе null. */
+  best: number | null;
+  /** Причина проигрыша; null — не проигрыш. */
+  reason: string | null;
+}
+
+export function endInfo(arena: Arena): EndInfo {
+  const length = arena.length;
+  const best = arena.maxLength > length ? arena.maxLength : null;
+  if (arena.outcome === 'won') return { title: 'Победа!', length, best, reason: null };
+  if (arena.outcome === 'timeout' && arena.rules.goal.kind === 'maxLength') return { title: 'Время вышло', length, best, reason: null };
+  let cause = 'time';
+  if (arena.outcome === 'dead') {
+    const d = [...arena.log].reverse().find((e) => e.type === 'death');
+    cause = d?.cause ?? arena.run.deathCause ?? 'mine';
+  }
+  return { title: 'Конец', length, best, reason: CAUSE_TEXT[cause] ?? 'Змейка погибла' };
+}
