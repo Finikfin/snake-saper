@@ -78,15 +78,23 @@ const touchesGame = (t) => (t.allowedPaths ?? []).some((p) => /^(src|tests|publi
 const running = new Map();
 const cooldown = {};
 
+/** Сколько задач роль ведёт сразу. Вторая берётся только если правит другие файлы. */
+const SLOTS = { 'core-balance': 2 };
+const roots = (t) => (t.allowedPaths ?? []).map((p) => p.split('/*')[0]);
+const overlap = (a, b) => roots(a).some((x) => roots(b).some((y) => x === y || x.startsWith(`${y}/`) || y.startsWith(`${x}/`)));
+function hasSlot(t) {
+  const own = [...running.values()].filter((x) => x.owner === t.owner);
+  return own.length < (SLOTS[t.owner] ?? 1) && !own.some((x) => overlap(x, t));
+}
+
 function pick() {
   const roles = roster().roles;
-  const busy = new Set([...running.values()].map((t) => t.owner));
   const skip0 = floor0OverBudget();
   const all = tasks();
   const done = new Set(all.filter((t) => t.status === 'done').map((t) => t.id));
   return all
     .filter((t) => t.status === 'todo' && !running.has(t.id) && !t.repo)
-    .filter((t) => roles[t.owner] && !roles[t.owner].paused && !roles[t.owner].pendingApproval && !busy.has(t.owner))
+    .filter((t) => roles[t.owner] && !roles[t.owner].paused && !roles[t.owner].pendingApproval && hasSlot(t))
     .filter((t) => !(t.floor === 'floor-0' && skip0 && !t.byClient))
     .filter((t) => (t.dependsOn ?? []).every((id) => done.has(id)))
     .filter((t) => engineFor(t))
