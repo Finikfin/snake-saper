@@ -34,6 +34,7 @@ import { CampApp } from '../camp/camp-app';
 import { features } from '../camp/config';
 import { totalStars as campStars } from '../camp/progress';
 import type { ProtoVariant } from '../core/level';
+import { ArcadeApp } from '../arcade/ui/arcade-app';
 import { PROTO_LEVELS, VARIANTS, protoDef } from '../proto/levels';
 import { ProtoScreen } from '../proto/proto-ui';
 import { addAttempt, levelOpen as protoLevelOpen, markPassed, protoSettings, rateSession, type ProtoResult } from '../proto/stats';
@@ -43,7 +44,7 @@ import { OCEAN_EVENTS } from '../core/types';
 import { storage, type RecordTable, type Settings } from '../storage/storage';
 import { continueLevel, levelOpen, modeLock, passed, skinOpen, starsNeeded, totalStars, worldOpen, worldPassed, worldStars } from './progress';
 
-type Screen = 'home' | 'howto' | 'settings' | 'game' | 'evo' | 'proto' | 'camp';
+type Screen = 'home' | 'howto' | 'settings' | 'game' | 'evo' | 'proto' | 'camp' | 'arcade';
 type Tab = 'campaign' | 'modes' | 'rating' | 'profile' | 'evo';
 
 const EVENT_INFO: Record<EventKind, { name: string; kind: 'debuff' | 'buff' | 'none' | 'mixed'; desc: string; icon?: string }> = {
@@ -252,6 +253,7 @@ export class App {
     this.input.debugEnabled = this.debug;
     this.setupProfile();
     this.bindNav();
+    this.mountArcadeButton();
     this.bindSettings();
     this.bindGameUi();
     this.bindRating();
@@ -313,6 +315,43 @@ export class App {
       });
     return this.camp;
   }
+  private arcade: ArcadeApp | null = null;
+
+  /** Аркада (прототип): свой экран создаётся при первом запуске. */
+  private arcadeApp(): ArcadeApp {
+    if (!this.arcade) {
+      let el = document.getElementById('screen-arcade');
+      if (!el) {
+        el = document.createElement('section');
+        el.id = 'screen-arcade';
+        el.className = 'screen arcade-screen';
+        $('screen-camp').after(el);
+      }
+      this.arcade = new ArcadeApp(el, {
+        showGame: () => this.show('arcade'),
+        toHome: () => {
+          this.show('home');
+          this.setTab('campaign');
+        },
+      });
+    }
+    return this.arcade;
+  }
+
+  /** Кнопка «Аркада (прототип)» на главной (вкладка «Кампания»), вне перерисовки хаба. */
+  private mountArcadeButton(): void {
+    if (document.getElementById('arcade-menu-btn')) return;
+    const b = document.createElement('button');
+    b.id = 'arcade-menu-btn';
+    b.className = 'btn btn-primary arc-menu-btn';
+    b.textContent = 'Аркада (прототип)';
+    b.addEventListener('click', () => {
+      sound.unlock();
+      this.arcadeApp().play();
+    });
+    $('camp-hub').after(b);
+  }
+
   private protoUi: ProtoScreen | null = null;
   /** Сессия прототипа: заход на уровень до победы или 3-й смерти. */
   private protoRun: { variant: ProtoVariant; level: number; session: string; deaths: number; swipes: number; totalMs: number; totalDug: number; won: boolean } | null = null;

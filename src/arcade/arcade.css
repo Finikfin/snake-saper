@@ -1,0 +1,20 @@
+/* Аркада (T-207): один экран, HUD — только полоса «длина → цель». */
+.arcade-screen { position: fixed; inset: 0; touch-action: none; overscroll-behavior: none; user-select: none; -webkit-user-select: none; background: #0d1b24; color: #eaf6f2; flex-direction: column; overflow: hidden; }
+.arcade-screen.active { display: flex; }
+.arc-top { display: flex; align-items: center; gap: 10px; padding: 10px 12px; position: relative; z-index: 1; }
+.arc-bar { position: relative; flex: 1; height: 32px; border-radius: 16px; background: rgba(255,255,255,.12); overflow: hidden; }
+.arc-fill { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 16px; background: linear-gradient(90deg, #5fd38d, #b6f06a); transition: width .18s ease-out; }
+.arc-bar.danger .arc-fill { background: linear-gradient(90deg, #e2574c, #ff9a5a); animation: arc-pulse .5s infinite alternate; }
+.arc-num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 700 16px/1 system-ui, sans-serif; text-shadow: 0 1px 2px #000a; }
+.arc-btn { width: 44px; height: 44px; border-radius: 22px; border: 0; background: rgba(255,255,255,.14); color: #fff; display: grid; place-items: center; cursor: pointer; }
+.arc-play { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 0 8px 12px; position: relative; z-index: 1; }
+.arc-box { width: min(100%, 460px); aspect-ratio: 1; max-height: 100%; border-radius: 18px; overflow: hidden; background: #14303a; }
+.arc-box canvas { width: 100%; height: 100%; display: block; }
+.arc-modal { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 14px; background: rgba(5,12,16,.72); z-index: 5; text-align: center; }
+.arc-modal.show { display: flex; }
+.arc-modal h2 { margin: 0; font-size: 28px; }
+.arc-modal .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: calc(100% - 24px); }
+.arc-modal button { min-width: 120px; min-height: 48px; border-radius: 24px; border: 0; font: 700 16px system-ui, sans-serif; background: #5fd38d; color: #08261a; cursor: pointer; }
+.arc-modal button.ghost { background: rgba(255,255,255,.16); color: #fff; }
+.arc-menu-btn { position: absolute; z-index: 3; left: 50%; bottom: 10px; transform: translateX(-50%); width: min(320px, calc(100% - 32px)); min-height: 48px; }
+@keyframes arc-pulse { from { opacity: .75; } to { opacity: 1; } }
