@@ -68,7 +68,7 @@ if (role.paused && !a.force) die(`${name} на паузе. Запуск толь
 if (role.runner !== 'agy' && !a.model) die(`${name} работает нативно в Claude Code (инструмент Agent). Через раннер — только с --model и --account.`);
 const account = a.account ?? role.account ?? 'joann';
 const model = a.model ?? role.model;
-const engine = model.startsWith('claude') ? 'claude' : 'gemini';
+const engine = cli === 'claude' || model.startsWith('claude') ? 'claude' : 'gemini';
 
 const roleFile = [join(ROOT, '.agents', 'roles', `${name}.md`), join(ROOT, '.claude', 'agents', `${name}.md`)].find(existsSync);
 if (!roleFile) die(`Нет файла роли ${name}`);
@@ -112,7 +112,8 @@ if (a['dry-run']) {
   process.exit(0);
 }
 
-const status = check(account);
+// --cli claude — подписка пользователя в Claude Code, аккаунты Antigravity тут ни при чём.
+const status = cli === 'claude' ? { ok: true } : check(account);
 if (!status.ok) die(status.text, INFRA);
 const quota = quotaProblem(account, model);
 if (quota) die(quota, INFRA);
@@ -121,11 +122,14 @@ const report = join(FARM, 'runs', `${task.id}.md`);
 const before = cwd === ROOT ? '' : git(['status', '--porcelain', '--', 'src', 'server', 'tests', 'scripts'], ROOT);
 emit({ agent: name, engine, type: 'work', taskId: task.id, bubble: task.title, contextBytes, contextTokens });
 
+const claudeEnv = Object.fromEntries(Object.entries(process.env).filter(([k]) => k !== 'CLAUDECODE' && !k.startsWith('CLAUDE_CODE_')));
 const child =
-  cli === 'gemini'
+  cli === 'claude'
+    ? spawn('claude', ['-p', '--model', model, '--output-format', 'json', '--permission-mode', 'acceptEdits', '--allowedTools', 'Bash,Read,Edit,Write,Glob,Grep', '--strict-mcp-config', '--add-dir', FARM], { cwd, env: claudeEnv })
+    : cli === 'gemini'
     ? spawn(`gemini --yolo --model ${a.model ?? 'gemini-2.5-pro'}`, { cwd, shell: true, env: accountEnv(account) })
     : spawn('agy', ['-p', prompt, '--model', model, '--add-dir', FARM, ...(task.repo === 'office-3d' ? ['--add-dir', OFFICE3D] : []), '--dangerously-skip-permissions', '--output-format', 'json', '--print-timeout', '60m'], { cwd, env: accountEnv(account) });
-child.stdin.end(cli === 'gemini' ? prompt : '');
+child.stdin.end(cli === 'agy' ? '' : prompt);
 
 let out = '';
 let err = '';
@@ -139,8 +143,13 @@ child.on('close', (code) => {
   let tokens;
   try {
     const res = JSON.parse(out);
-    out = String(res.response ?? '');
-    tokens = res.usage?.total_tokens;
+    const u = res.usage;
+    out = String(res.response ?? res.result ?? '');
+    tokens = u?.total_tokens ?? (u && u.input_tokens + u.output_tokens + (u.cache_creation_input_tokens ?? 0));
+    if (res.is_error) {
+      err += out;
+      code ||= 1;
+    }
     if (res.status && res.status !== 'SUCCESS') code ||= 1;
   } catch {
     console.error('Расход токенов не получен: ответ не JSON');

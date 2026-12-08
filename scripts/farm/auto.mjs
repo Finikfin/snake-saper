@@ -11,7 +11,9 @@ const LANES = 5;
 const DAY_TOKENS = Number(process.env.FARM_DAY_TOKENS ?? 5_000_000);
 const COOLDOWN = 30 * 60_000;
 const REFILL_EVERY = 3 * 60 * 60_000;
-const CLAUDE_FALLBACK = { model: 'claude-sonnet-5-5-medium', account: 'joann' };
+/** Подписка пользователя (Claude Code). Её же тратит он сам, поэтому не больше двух агентов сразу. */
+const PRO = { key: 'pro', cli: 'claude', model: 'sonnet', account: 'joann' };
+const PRO_LANES = 2;
 
 const STOP = join(FARM, 'AUTO_STOP');
 const LOCK = join(FARM, '.auto.lock');
@@ -53,15 +55,19 @@ function floor0OverBudget() {
   return spent['floor-0'] > (spent['floor-1'] * pct) / 100;
 }
 
-const GEMINI_FALLBACK = { model: 'gemini-4-hydrogen-medium', account: 'joann' };
+const GEMINI_FALLBACK = { key: 'gemini', cli: 'agy', model: 'gemini-4-hydrogen-medium', account: 'joann' };
 const family = (model) => (model.startsWith('claude') ? 'claude' : 'gemini');
-/** Чем запускать задачу сейчас: свой движок роли, а пока он без квоты — другой. null — оба отдыхают. */
+/** Чем запускать задачу сейчас. Claude-роли: подписка → Gemini; Gemini-роли: только Gemini. null — ждём. */
 function engineFor(t) {
   const role = roster().roles[t.owner];
-  const own = role.runner === 'agy' ? { model: role.model, account: role.account } : CLAUDE_FALLBACK;
-  const other = family(own.model) === 'claude' ? GEMINI_FALLBACK : CLAUDE_FALLBACK;
-  if (frozen() && family(own.model) === 'claude') return null;
-  return [own, other].find((e) => !(frozen() && family(e.model) === 'claude') && !(cooldown[family(e.model)] > Date.now())) ?? null;
+  const claude = role.runner !== 'agy' || family(role.model) === 'claude';
+  if (claude && frozen()) return null;
+  const gemini = claude ? GEMINI_FALLBACK : { ...GEMINI_FALLBACK, model: role.model, account: role.account };
+  const order = claude ? [PRO, gemini] : [gemini];
+  const proBusy = [...running.values()].filter((x) => x.engine === PRO.key).length;
+  const free = order.filter((e) => !(frozen() && e !== gemini) && !(cooldown[e.key] > Date.now()));
+  // Подписка занята — задача ждёт свободного места, а не уезжает на слабую модель.
+  return free[0] === PRO && proBusy >= PRO_LANES ? null : (free[0] ?? null);
 }
 const touchesGame = (t) => (t.allowedPaths ?? []).some((p) => /^(src|tests|public|server|scripts|tools|index\.html)/.test(p));
 
@@ -161,11 +167,11 @@ function start(task) {
     }
   }
   const engine = engineFor(task);
-  const extra = ['--model', engine.model, '--account', engine.account];
+  const extra = ['--cli', engine.cli, '--model', engine.model, '--account', engine.account];
   const note = task.note ? ['--note', task.note] : [];
   update(task.id, { status: 'in_progress' });
   running.set(task.id, task);
-  task.engine = family(engine.model);
+  task.engine = engine.key;
   log(`${task.id}: запускаю ${task.owner} на ${engine.model}`);
   const out = openSync(join(RUNS, `${task.id}.log`), 'a');
   const child = spawn(process.execPath, [join(ROOT, 'scripts', 'farm', 'run-gemini.mjs'), '--task', task.id, ...extra, ...note], { cwd: ROOT, stdio: ['ignore', out, out], windowsHide: true });
