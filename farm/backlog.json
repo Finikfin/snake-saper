@@ -1583,10 +1583,10 @@
         "tests/**"
       ],
       "metricTarget": "office-core board пересчитывает таблицу farm/OFFICE.md из backlog/events: «Всего APPROVED» +1 за done, «Стрик» +1 если принято с первого захода ворот (attempts пусто), иначе 0; статус — текущая задача; «Последний разбор» — первая строка последней причины отказа. auto.mjs вызывает board после каждой приёмки/отказа и шлёт события approved/rejected с --task. Нулевой расход токенов; cargo test зелёный; доска после прогона по текущему бэклогу совпадает с историей",
-      "status": "in_progress",
+      "status": "blocked",
       "priority": 1,
       "dependsOn": [],
-      "note": "Остальную часть OFFICE.md (Зал граблей и т. п.) не трогай — меняй только таблицу между маркерами, которые добавишь.",
+      "note": "Конфликт слияния с main: warning: in the working copy of 'docs/GDD.md', LF will be replaced by CRLF the next time Git touches it\n",
       "artifacts": [],
       "byClient": true,
       "infra": 2
@@ -1670,7 +1670,7 @@
       ],
       "forbiddenPaths": [],
       "metricTarget": "Одно предложение (≤15 строк) после T-243: как выглядит карточка handoff и доска решений, чтобы её читал человек и не раздувались токены; пример карточки",
-      "status": "in_progress",
+      "status": "done",
       "priority": 3,
       "dependsOn": [
         "T-243"

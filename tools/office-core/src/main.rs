@@ -1,4 +1,5 @@
 //! Горячие утилиты ИИ-офиса. `office-core help` — список команд.
+mod board;
 mod emit;
 mod kpi;
 mod pack;
@@ -12,6 +13,7 @@ const HELP: &str = "office-core [--root <репозиторий>] <команд�
   emit --agent <id> --type <тип> [--zone z] [--engine claude|gemini] [--task T] [--target id]
        [--bubble текст] [--duration-ms N] [--context-bytes N] [--context-tokens N] [--tokens N]
   kpi
+  board [--dry-run 1]   пересчитать таблицу farm/OFFICE.md между <!-- board:start/end --> из backlog и events
   pack-context <role> <task-id> [--cwd <копия>] [--out <файл>] [--max-bytes N]";
 
 fn main() -> ExitCode {
@@ -36,6 +38,7 @@ fn main() -> ExitCode {
     let result = match positional.first().map(String::as_str) {
         Some("emit") => emit::run(&root, &flags),
         Some("kpi") => kpi::run(&root),
+        Some("board") if positional.len() == 1 => board::run(&root, &flags),
         Some("pack-context") if positional.len() == 3 => pack::run(&root, &positional[1], &positional[2], &flags),
         _ => Err(HELP.to_string()),
     };
