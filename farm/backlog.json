@@ -651,7 +651,7 @@
         "tests/**"
       ],
       "metricTarget": "docs/mechanics/threats.md: 6–8 угроз и способов «оживить» одно поле (включая зарастание и вылупление охотника из §1); для каждой — что игрок видит за 2 с, какое решение принимает, как меняется маршрут, каким полем ArenaRules задаётся; отметь 2 лучшие для прототипа (T-204, T-205)",
-      "status": "in_progress",
+      "status": "done",
       "priority": 1,
       "dependsOn": [],
       "artifacts": []
@@ -722,7 +722,7 @@
         "public/**"
       ],
       "metricTarget": "src/arcade/sim/metrics.ts: чистая функция «журнал событий → метрики» со всеми 12 метриками из §5 DESIGN_DECISIONS; тест на каждую метрику",
-      "status": "in_progress",
+      "status": "done",
       "priority": 1,
       "dependsOn": [],
       "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Ничего не запускай в игре: только тип события ArenaEvent (тик, тип, клетка, длина) и подсчёт по журналу. Это фундамент всех следующих задач аркады. Доказательства: npm run typecheck, npm test (тестов не меньше базы, старые не трогать), плейтест ворот не хуже базы; для аркады — вывод npx vite-node scripts/arcade-playtest.ts ДО → ПОСЛЕ (когда скрипт уже есть).",
@@ -1583,13 +1583,11 @@
         "tests/**"
       ],
       "metricTarget": "office-core board пересчитывает таблицу farm/OFFICE.md из backlog/events: «Всего APPROVED» +1 за done, «Стрик» +1 если принято с первого захода ворот (attempts пусто), иначе 0; статус — текущая задача; «Последний разбор» — первая строка последней причины отказа. auto.mjs вызывает board после каждой приёмки/отказа и шлёт события approved/rejected с --task. Нулевой расход токенов; cargo test зелёный; доска после прогона по текущему бэклогу совпадает с историей",
-      "status": "blocked",
+      "status": "done",
       "priority": 1,
       "dependsOn": [],
-      "note": "Конфликт слияния с main: warning: in the working copy of 'docs/GDD.md', LF will be replaced by CRLF the next time Git touches it\n",
       "artifacts": [],
-      "byClient": true,
-      "infra": 2
+      "byClient": true
     },
     {
       "id": "T-241",
