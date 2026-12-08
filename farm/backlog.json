@@ -723,7 +723,7 @@
         "public/**"
       ],
       "metricTarget": "src/arcade/sim/metrics.ts: чистая функция «журнал событий → метрики» со всеми 12 метриками из §5 DESIGN_DECISIONS; тест на каждую метрику",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 1,
       "dependsOn": [],
       "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Ничего не запускай в игре: только тип события ArenaEvent (тик, тип, клетка, длина) и подсчёт по журналу. Это фундамент всех следующих задач аркады. Доказательства: npm run typecheck, npm test (тестов не меньше базы, старые не трогать), плейтест ворот не хуже базы; для аркады — вывод npx vite-node scripts/arcade-playtest.ts ДО → ПОСЛЕ (когда скрипт уже есть).",
