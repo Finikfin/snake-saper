@@ -20,7 +20,7 @@
 | office-hr | Claude (Claude Code, sonnet) | свободен · floor-0 | 2 | 2 | — |
 | office-product | Gemini (agy, joann) | свободен · floor-0 | 2 | 2 | — |
 | office-designer | Gemini (agy, joann) | свободен · floor-0 | 1 | 1 | — |
-| ui-dev | Claude (Claude Code, sonnet) | в работе, T-301 | 3 | 4 | - tests: |
+| ui-dev | Claude (Claude Code, sonnet) | свободен | 4 | 5 | - tests: |
 | mechanic-writer | Gemini (agy, joann) | свободен | 8 | 8 | — |
 <!-- board:end -->
 
