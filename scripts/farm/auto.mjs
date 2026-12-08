@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { args, FARM, git, readJson, ROOT, roster, worktreeDir } from './lib.mjs';
 
 const a = args();
-const LANES = 6;
+const LANES = 8;
 const DAY_TOKENS = Number(process.env.FARM_DAY_TOKENS ?? 60_000_000);
 const COOLDOWN = 10 * 60_000;
 const REFILL_EVERY = 3 * 60 * 60_000;
@@ -69,8 +69,9 @@ function engineFor(t) {
   const order = ART.includes(t.owner) ? [gemini] : [pro, gemini];
   const proBusy = [...running.values()].filter((x) => x.engine?.startsWith('pro')).length;
   const free = order.filter((e) => !(frozen() && e !== gemini) && !(cooldown[e.key] > Date.now()));
-  // Подписка занята — задача ждёт свободного места, а не уезжает на слабую модель.
-  return free[0] === pro && proBusy >= PRO_LANES ? null : (free[0] ?? null);
+  // Подписка занята: Claude-роли ждут места, Gemini-роли работают на своём Gemini.
+  if (free[0] === pro && proBusy >= PRO_LANES) return claude ? null : (free[1] ?? null);
+  return free[0] ?? null;
 }
 const touchesGame = (t) => (t.allowedPaths ?? []).some((p) => /^(src|tests|public|server|scripts|tools|index\.html)/.test(p));
 
