@@ -671,7 +671,7 @@
         "tests/**"
       ],
       "metricTarget": "docs/mechanics/arena-elements.md: 8 элементов (клапаны, гнездо, зараза, ягодный куст + свои); для каждого — какая уникальная ситуация возникает и какой метрикой §5 её измерить; не «ещё одна иконка»; ранжируй, 4 лучших — для T-215/T-216",
-      "status": "in_progress",
+      "status": "done",
       "priority": 1,
       "dependsOn": [
         "T-250"
@@ -1536,7 +1536,7 @@
       "dependsOn": [
         "T-230"
       ],
-      "note": "Секреты: GDOCS_SA_JSON (secret), GDD_DOC_ID (variable) — только ссылки, не значения. package.json не трогать.",
+      "note": "Прошлый заход отклонён из-за посторонней проверки на скорость (tests/camp.test.ts), это не твоя вина. Тесты не меняй.",
       "artifacts": [],
       "byClient": true
     },
