@@ -34,6 +34,18 @@ export interface ArenaRules {
   regrowWarnSec: number;
   /** Через сколько секунд нетронутая мина вылупляется в охотника; 0 — не вылупляется. */
   hatchSec: number;
+  /** Сколько охотников живёт на поле одновременно. */
+  maxHunters: number;
+  /** Охотник делает шаг раз в столько тиков змейки (3 — втрое медленнее игрока). */
+  hunterStepTicks: number;
+  /** Сколько ягод сыплется, когда охотника обвили. */
+  hunterBerryDrop: number;
+  /** За сколько секунд трескающаяся мина предупреждает о вылуплении. */
+  hatchWarnSec: number;
+  /** Пауза между двумя вылуплениями (чтобы охотники не лезли пачкой), с. */
+  hatchGapSec: number;
+  /** После укуса охотники замирают на столько секунд: два укуса подряд не добивают змейку. */
+  biteGraceSec: number;
   /** Волны угроз растут со временем (бесконечный). */
   waves: boolean;
   /** Наборы: id угроз, бонусов, элементов арены. */
@@ -62,7 +74,13 @@ const BASE: ArenaRules = {
   regrowMineChance: 0.2,
   regrowMinOpen: 6,
   regrowWarnSec: 2,
-  hatchSec: 20,
+  hatchSec: 30,
+  maxHunters: 1,
+  hunterStepTicks: 3,
+  hunterBerryDrop: 2,
+  hatchWarnSec: 2,
+  hatchGapSec: 12,
+  biteGraceSec: 3,
   waves: false,
   threats: ['mine', 'hunter'],
   bonuses: ['bomb', 'magnet'],

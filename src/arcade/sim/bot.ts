@@ -113,6 +113,14 @@ export class ArenaBot {
       const p = risk(nx, ny);
       const loss = Math.max(1, Math.floor(run.snake.length / 2));
       score += p * (this.skill >= 2 ? 40 : 14) * (loss / 2 + 1);
+      // Охотники: не лезть им под нос (навык 1+), мастер ещё и держит дистанцию 2.
+      if (this.skill >= 1) {
+        for (const hn of a.hunters) {
+          const dd = dist(nx, ny, hn.cell.x, hn.cell.y);
+          if (dd <= 1) score += 30;
+          else if (dd === 2 && this.skill >= 2) score += 6;
+        }
+      }
       score += this.rnd() * 0.01; // детерминированная развязка ничьих
       if (score < bestScore) {
         bestScore = score;

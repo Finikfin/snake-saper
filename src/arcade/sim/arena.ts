@@ -14,7 +14,7 @@ import { ALT } from '../../camp/config';
 import { LevelWorld, startPocket, type LevelLayout } from '../../camp/level-world';
 import { loadConfig } from '../../evo/config';
 import { BONUS_TIER, Run, type ArenaHooks, type BonusKind, type Dir, type LevelRunSpec } from '../../evo/run';
-import { kx, ky } from '../../evo/world';
+import { kx, ky, MAX_AREA } from '../../evo/world';
 import type { ArenaRules } from './rules';
 import { computeLevelMetrics, type ArenaEvent, type ArenaEventType, type LevelMetrics } from './metrics';
 
@@ -98,6 +98,16 @@ export class Arena implements ArenaHooks {
   private nextRegrowAt = 0;
   private readonly regrowRnd: () => number;
   private readonly closedCells: number;
+  /** Мины: ключ → тик, когда её впервые заметили (возраст нетронутой мины). */
+  private readonly mineSince = new Map<number, number>();
+  /** Мины, которые трескаются (телеграф): ключ → тик вылупления. */
+  private readonly hatching = new Map<number, number>();
+  /** Живые охотники (вылупившиеся из мин): клетка мира и тик рождения. */
+  /** Тик, до которого охотники замерли после укуса. */
+  private biteGraceUntil = 0;
+  /** Тик последнего объявленного вылупления. */
+  private lastHatchAt = -1e9;
+  private readonly hunterList: { k: number; born: number }[] = [];
 
   constructor(
     readonly rules: ArenaRules,
@@ -254,6 +264,8 @@ export class Arena implements ArenaHooks {
       }
     }
     if (this.isDead) return true;
+    this.hunterStep();
+    if (this.isDead) return true;
     this.regrowStep();
     const after = this.nearestBerry(run.head.x, run.head.y);
     this.record('move', { x: run.head.x, y: run.head.y }, { toward: progress || (before !== null && after !== null && after < before) });
@@ -291,6 +303,167 @@ export class Arena implements ArenaHooks {
         this.log.push({ tick: this.tickCount, type: 'death', cell: { x: this.run.head.x, y: this.run.head.y }, length: this.run.snake.length, cause: 'time' });
       }
     }
+  }
+
+  // ---------- охотник из мины (T-205) ----------
+
+  /** Охотники на поле (для рисования): клетка и сколько тиков живёт. */
+  get hunters(): { cell: { x: number; y: number }; age: number }[] {
+    return this.hunterList.map((h) => ({ cell: this.xy(h.k), age: this.tickCount - h.born }));
+  }
+
+  /** Мины, которые трескаются: клетка и тиков до вылупления (красная зона 2 с). */
+  get hatchWarnings(): { cell: { x: number; y: number }; ticksLeft: number }[] {
+    return [...this.hatching].map(([k, due]) => ({ cell: this.xy(k), ticksLeft: Math.max(0, due - this.tickCount) }));
+  }
+
+  private get hatchTicks(): number {
+    return Math.max(1, Math.round((this.rules.hatchSec * 1000) / this.rules.tickMs));
+  }
+
+  private get hatchWarnTicks(): number {
+    return Math.max(1, Math.ceil((Math.min(this.rules.hatchWarnSec, this.rules.hatchSec) * 1000) / this.rules.tickMs));
+  }
+
+  /** Проходимая для охотника клетка: любая, кроме стены (под закрытыми клетками он ползёт, не раскрывая их). */
+  private walkable(w: LevelWorld, x: number, y: number): boolean {
+    return !w.isWall(x, y);
+  }
+
+  private hunterStep(): void {
+    const r = this.rules;
+    if (r.hatchSec <= 0 || r.maxHunters <= 0) return;
+    const w = this.run.world as LevelWorld;
+    // Возраст мин и отмена вылупления, если мину обвили (или убрали).
+    const mines = new Set<number>();
+    for (let y = 0; y < this.layout.h; y++) {
+      for (let x = 0; x < this.layout.w; x++) {
+        if (w.isMine(x, y) && !w.isOpen(x, y)) {
+          const k = w.k(x, y);
+          mines.add(k);
+          if (!this.mineSince.has(k)) this.mineSince.set(k, this.tickCount);
+        }
+      }
+    }
+    for (const k of [...this.mineSince.keys()]) if (!mines.has(k)) this.mineSince.delete(k);
+    for (const k of [...this.hatching.keys()]) {
+      if (mines.has(k)) continue;
+      // Мину обвили до вылупления: угроза не сработала.
+      this.hatching.delete(k);
+      this.record('dodge', this.xy(k), { kind: 'hunter' });
+    }
+    // Созревшие трещины → охотник.
+    for (const [k, due] of [...this.hatching]) {
+      if (due > this.tickCount) continue;
+      this.hatching.delete(k);
+      this.mineSince.delete(k);
+      w.removeMine(kx(k), ky(k));
+      w.opened.add(k);
+      w.ver++;
+      this.hunterList.push({ k, born: this.tickCount });
+    }
+    // Охотники: укус, обвивание, шаг.
+    if (this.checkHunters(w)) return;
+    if (this.tickCount >= this.biteGraceUntil && this.tickCount % Math.max(1, r.hunterStepTicks) === 0) {
+      for (const h of this.hunterList) h.k = this.stepHunter(w, h.k);
+      if (this.checkHunters(w)) return;
+    }
+    // Новая трещина: самая старая нетронутая мина у открытой травы.
+    if (this.hunterList.length + this.hatching.size >= r.maxHunters) return;
+    if (this.tickCount - this.lastHatchAt < Math.ceil((r.hatchGapSec * 1000) / r.tickMs)) return;
+    const ripe = this.hatchTicks - this.hatchWarnTicks;
+    let best: number | null = null;
+    for (const [k, since] of this.mineSince) {
+      if (this.tickCount - since < ripe || this.hatching.has(k)) continue;
+      if (best === null || since < (this.mineSince.get(best) as number)) best = k;
+    }
+    if (best === null) return;
+    this.lastHatchAt = this.tickCount;
+    this.hatching.set(best, this.tickCount + this.hatchWarnTicks);
+    this.record('threat', this.xy(best), { kind: 'hunter' });
+  }
+
+  /** Один шаг охотника к хвосту по открытой траве (кратчайший путь, детерминированно). */
+  private stepHunter(w: LevelWorld, from: number): number {
+    const snake = this.run.snake;
+    const tail = snake[snake.length - 1];
+    const target = w.k(tail.x, tail.y);
+    // Охотник кусает хвост: клетки передней половины тела для него закрыты, заднюю он может занять (укус).
+    const front = new Set(snake.slice(0, Math.ceil(snake.length / 2)).map((p) => w.k(p.x, p.y)));
+    const prev = new Map<number, number>([[from, -1]]);
+    const q = [from];
+    for (let i = 0; i < q.length; i++) {
+      const cur = q[i];
+      if (cur === target) break;
+      for (const [nx, ny] of w.nbrs4(kx(cur), ky(cur))) {
+        const nk = w.k(nx, ny);
+        if (prev.has(nk) || front.has(nk) || !this.walkable(w, nx, ny)) continue;
+        prev.set(nk, cur);
+        q.push(nk);
+      }
+    }
+    if (!prev.has(target) || target === from) return from;
+    let k = target;
+    while (prev.get(k) !== from) k = prev.get(k) as number;
+    return k;
+  }
+
+  /** Укусы и обвивания. true — змейка погибла. */
+  private checkHunters(w: LevelWorld): boolean {
+    const body = this.run.occupancy();
+    for (const h of [...this.hunterList]) {
+      if (body.has(h.k)) {
+        // Охотник и тело в одной клетке: укус, охотник выдохся; остальные замирают.
+        this.hunterList.splice(this.hunterList.indexOf(h), 1);
+        this.biteGraceUntil = this.tickCount + Math.ceil((this.rules.biteGraceSec * 1000) / this.rules.tickMs);
+        if (!this.hurt('hunter', h.k)) return true;
+        continue;
+      }
+      const area = this.floodAround(w, h.k, body);
+      if (area.length > MAX_AREA) continue;
+      // Обвит: стены, край поля и тело — закрытые стороны.
+      this.hunterList.splice(this.hunterList.indexOf(h), 1);
+      this.record('wrap', this.xy(h.k), { kind: 'hunter' });
+      this.record('dodge', this.xy(h.k), { kind: 'hunter' });
+      this.dropBerries(w, h.k, area, body);
+    }
+    return false;
+  }
+
+  /** Клетки, достижимые от k, не пересекая тело и стены; обрывается, как только их больше MAX_AREA. */
+  private floodAround(w: LevelWorld, k: number, body: Set<number>): number[] {
+    const seen = new Set<number>([k]);
+    const q = [k];
+    for (let i = 0; i < q.length && q.length <= MAX_AREA; i++) {
+      for (const [nx, ny] of w.nbrs4(kx(q[i]), ky(q[i]))) {
+        const nk = w.k(nx, ny);
+        if (seen.has(nk) || body.has(nk) || w.isWall(nx, ny)) continue;
+        seen.add(nk);
+        q.push(nk);
+      }
+    }
+    return q;
+  }
+
+  /** Лопнувший охотник сыплет ягоды: сначала в обвитой области, потом на ближайшей свободной траве. */
+  private dropBerries(w: LevelWorld, k: number, area: number[], body: Set<number>): void {
+    const A = this.run.level!.alt!;
+    const hx = kx(k);
+    const hy = ky(k);
+    const inArea = new Set(area);
+    const free: number[] = [];
+    for (let y = 0; y < this.layout.h; y++) {
+      for (let x = 0; x < this.layout.w; x++) {
+        const c = w.k(x, y);
+        if (!w.isOpen(x, y) || w.isWall(x, y) || body.has(c) || A.berries.has(c) || this.hunterList.some((h) => h.k === c)) continue;
+        free.push(c);
+      }
+    }
+    const rank = (c: number) => (inArea.has(c) ? 0 : 100) + Math.abs(kx(c) - hx) + Math.abs(ky(c) - hy);
+    free.sort((a, b) => rank(a) - rank(b) || a - b);
+    const born = free.slice(0, this.rules.hunterBerryDrop);
+    for (const c of born) A.berries.add(c);
+    if (born.length) this.run.fx.push({ t: 'berrySpawn', keys: born });
   }
 
   // ---------- зарастание (T-204) ----------
@@ -359,6 +532,7 @@ export class Arena implements ArenaHooks {
   }
 
   private regrowBlocked(w: LevelWorld, k: number): boolean {
+    if (this.hunterList.some((h) => h.k === k) || this.hatching.has(k)) return true;
     if (w.defused.has(k) || this.run.level!.alt!.berries.has(k)) return true;
     if (this.run.level!.alt!.golden === k) return true;
     for (const p of this.run.snake) if (w.k(p.x, p.y) === k) return true;
