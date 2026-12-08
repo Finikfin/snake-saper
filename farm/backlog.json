@@ -2375,7 +2375,7 @@
         "scripts/**"
       ],
       "metricTarget": "tests/arcade-sim-regrow.test.ts укладывается в 20 с. Проверяемое не ослаблять: те же 50 сидов и 1000 тиков, ускорять симуляцию или проверку окна. Если без ослабления не выходит — БЛОКЕР с замерами.",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 1,
       "dependsOn": [
         "T-205"
