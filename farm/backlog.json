@@ -138,10 +138,11 @@
         "server/**"
       ],
       "metricTarget": "Убрать пустой зазор ~335 px между HUD и полем #camp-canvas (y=413) на 390×844",
-      "status": "in_progress",
+      "status": "hold",
       "artifacts": [],
       "floor": "floor-1",
-      "infra": 1
+      "infra": 1,
+      "note": "Заморожено клиентом 2026-12-08: игра переделывается. Начальник решает, нужна ли задача после смены задумки."
     },
     {
       "id": "T-003",
@@ -387,8 +388,9 @@
         "server/**"
       ],
       "metricTarget": "На 360×640 и 390×844 все кнопки меню (#nick-btn 40px, .btn.ghost 43px, .btn.btn-primary в Режимах 42px), сегменты 10×10/14×14/18×18 и фильтры в Рейтинге (35px), а также .evo-intro-skip имеют высоту ≥44 px",
-      "status": "todo",
-      "artifacts": []
+      "status": "hold",
+      "artifacts": [],
+      "note": "Заморожено клиентом 2026-12-08: игра переделывается. Начальник решает, нужна ли задача после смены задумки."
     },
     {
       "id": "T-013",
@@ -404,8 +406,9 @@
         "server/**"
       ],
       "metricTarget": "При открытии вкладки «Рейтинг» модалку «Как вас назвать?» можно закрыть кнопкой отмены/крестиком (≥44×44 px) без ввода ника",
-      "status": "todo",
-      "artifacts": []
+      "status": "hold",
+      "artifacts": [],
+      "note": "Заморожено клиентом 2026-12-08: игра переделывается. Начальник решает, нужна ли задача после смены задумки."
     },
     {
       "id": "T-014",
@@ -424,7 +427,7 @@
         "tests/**"
       ],
       "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
-      "status": "in_progress",
+      "status": "done",
       "artifacts": [],
       "infra": 4
     },
@@ -465,8 +468,9 @@
         "tests/**"
       ],
       "metricTarget": "Уровень 106 (--from 106 --levels 1): 0 мёртвых отрезков >3 с (сейчас 183, timeMs 996000, longestDeadMs 5325), без bot-timeout, решаемость 100%",
-      "status": "in_progress",
-      "artifacts": []
+      "status": "hold",
+      "artifacts": [],
+      "note": "Заморожено клиентом 2026-12-08: игра переделывается. Начальник решает, нужна ли задача после смены задумки."
     },
     {
       "id": "T-017",
@@ -484,8 +488,9 @@
         "tests/**"
       ],
       "metricTarget": "Уровни 71 и 79 (--from 61 --levels 48): guessMoves = 0 (сейчас 3: L71 oracleMoves=2, L79 oracleMoves=1), решаемость 100%",
-      "status": "todo",
-      "artifacts": []
+      "status": "hold",
+      "artifacts": [],
+      "note": "Заморожено клиентом 2026-12-08: игра переделывается. Начальник решает, нужна ли задача после смены задумки."
     },
     {
       "id": "T-018",
@@ -504,8 +509,9 @@
         "tests/**"
       ],
       "metricTarget": "На уровнях 40–108 убрать мёртвые отрезки >3 с на проходимых уровнях (L44 longestDeadMs 4825, L57 5425, L86 deadMs 7100, L108 deadMs 6925 / 68.6s); flowScore >= 60 на 61–108",
-      "status": "todo",
-      "artifacts": []
+      "status": "hold",
+      "artifacts": [],
+      "note": "Заморожено клиентом 2026-12-08: игра переделывается. Начальник решает, нужна ли задача после смены задумки."
     },
     {
       "id": "T-019",
@@ -524,8 +530,9 @@
         "tests/**"
       ],
       "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
-      "status": "todo",
-      "artifacts": []
+      "status": "hold",
+      "artifacts": [],
+      "note": "Заморожено клиентом 2026-12-08: игра переделывается. Начальник решает, нужна ли задача после смены задумки."
     },
     {
       "id": "T-020",
@@ -544,9 +551,10 @@
         "tests/**"
       ],
       "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
-      "status": "todo",
+      "status": "hold",
       "artifacts": [],
-      "infra": 1
+      "infra": 1,
+      "note": "Заморожено клиентом 2026-12-08: игра переделывается. Начальник решает, нужна ли задача после смены задумки."
     },
     {
       "id": "T-021",
@@ -565,8 +573,9 @@
         "tests/**"
       ],
       "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
-      "status": "todo",
-      "artifacts": []
+      "status": "hold",
+      "artifacts": [],
+      "note": "Заморожено клиентом 2026-12-08: игра переделывается. Начальник решает, нужна ли задача после смены задумки."
     },
     {
       "id": "T-022",
@@ -585,8 +594,9 @@
         "tests/**"
       ],
       "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
-      "status": "todo",
-      "artifacts": []
+      "status": "hold",
+      "artifacts": [],
+      "note": "Заморожено клиентом 2026-12-08: игра переделывается. Начальник решает, нужна ли задача после смены задумки."
     },
     {
       "id": "T-023",
@@ -603,8 +613,9 @@
         "server/**"
       ],
       "metricTarget": "При активном Telegram.WebApp (safeAreaInset + contentSafeAreaInset) верхний HUD кампании (#camp-hud, #camp-pause, #camp-exit) сдвинут ниже системной шапки Telegram (y >= safeTop + contentSafeTop), а нижняя панель звёзд учитывает safeBottom на 360×640 и 390×844",
-      "status": "todo",
-      "artifacts": []
+      "status": "hold",
+      "artifacts": [],
+      "note": "Заморожено клиентом 2026-12-08: игра переделывается. Начальник решает, нужна ли задача после смены задумки."
     },
     {
       "id": "T-024",
@@ -621,8 +632,1050 @@
         "server/**"
       ],
       "metricTarget": "На 360×640 и 390×844: .btn.ghost.back («← Назад» 89×39), селекты #set-controls/#set-touch (37px), чекбоксы настроек (#set-hints не сжимается до 13×20, flex-shrink: 0 и зона нажатия ≥44 px), а также #camp-pop-x (41×41) и .camp-ep (42px) имеют hit-target ≥44 px",
+      "status": "hold",
+      "artifacts": [],
+      "note": "Заморожено клиентом 2026-12-08: игра переделывается. Начальник решает, нужна ли задача после смены задумки."
+    },
+    {
+      "id": "T-250",
+      "title": "Механики: угрозы и живое поле аркады (II.1)",
+      "owner": "mechanic-writer",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "docs/mechanics/threats.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "docs/mechanics/threats.md: 6–8 угроз и способов «оживить» одно поле (включая зарастание и вылупление охотника из §1); для каждой — что игрок видит за 2 с, какое решение принимает, как меняется маршрут, каким полем ArenaRules задаётся; отметь 2 лучшие для прототипа (T-204, T-205)",
       "status": "todo",
+      "priority": 1,
+      "dependsOn": [],
+      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Код не пишешь. Чек-лист механики — .agents/skills/game-design/SKILL.md. Никаких систем вне ArenaRules (§2): механики и так перегружены.",
       "artifacts": []
+    },
+    {
+      "id": "T-251",
+      "title": "Механики: элементы арены с уникальным поведением (I.4)",
+      "owner": "mechanic-writer",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "docs/mechanics/arena-elements.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "docs/mechanics/arena-elements.md: 8 элементов (клапаны, гнездо, зараза, ягодный куст + свои); для каждого — какая уникальная ситуация возникает и какой метрикой §5 её измерить; не «ещё одна иконка»; ранжируй, 4 лучших — для T-215/T-216",
+      "status": "todo",
+      "priority": 1,
+      "dependsOn": [
+        "T-250"
+      ],
+      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Код не пишешь. Каждый элемент — поле ArenaRules.",
+      "artifacts": []
+    },
+    {
+      "id": "T-252",
+      "title": "Механики: кривая открытий эпохи 0 и шаги обучения (I.1, I.2, I.6)",
+      "owner": "mechanic-writer",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "docs/mechanics/progression.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "docs/mechanics/progression.md: таблица уровней 1–10 эпохи 0 (что открывается, угрозы/бонусы/элементы, целевая длина) и шаги «Первой минуты» с доказательством понимания каждого навыка",
+      "status": "todo",
+      "priority": 1,
+      "dependsOn": [
+        "T-251"
+      ],
+      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Код не пишешь. Одно новое на уровень (принцип 5 SKILL.md).",
+      "artifacts": []
+    },
+    {
+      "id": "T-201",
+      "title": "Аркада: модуль метрик уровня (I.4)",
+      "owner": "core-balance",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "src/arcade/sim/**",
+        "tests/arcade-sim-metrics.test.ts"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**",
+        "src/camp/**",
+        "src/alt/**",
+        "src/ui/**",
+        "src/arcade/ui/**",
+        "public/**"
+      ],
+      "metricTarget": "src/arcade/sim/metrics.ts: чистая функция «журнал событий → метрики» со всеми 12 метриками из §5 DESIGN_DECISIONS; тест на каждую метрику",
+      "status": "todo",
+      "priority": 1,
+      "dependsOn": [],
+      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Ничего не запускай в игре: только тип события ArenaEvent (тик, тип, клетка, длина) и подсчёт по журналу. Это фундамент всех следующих задач аркады. Доказательства: npm run typecheck, npm test (тестов не меньше базы, старые не трогать), плейтест ворот не хуже базы; для аркады — вывод npx vite-node scripts/arcade-playtest.ts ДО → ПОСЛЕ (когда скрипт уже есть).",
+      "artifacts": []
+    },
+    {
+      "id": "T-202",
+      "title": "Аркада: ArenaRules — одна система для уровней и режимов (II.0, I.12)",
+      "owner": "core-balance",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "src/arcade/sim/**",
+        "tests/arcade-sim-rules.test.ts"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**",
+        "src/camp/**",
+        "src/alt/**",
+        "src/ui/**",
+        "src/arcade/ui/**",
+        "public/**"
+      ],
+      "metricTarget": "src/arcade/sim/rules.ts: тип ArenaRules и 4 пресета (classic, endless, blitz, daily) по таблице §2; политика сида по §3; тесты: пресеты различаются только полями, daily даёт один сид на дату, остальные — новый сид на попытку",
+      "status": "todo",
+      "priority": 1,
+      "dependsOn": [
+        "T-201"
+      ],
+      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Никаких новых сущностей ради режимов: режим = набор значений полей. Значения по умолчанию возьми из ALT в src/camp/config.ts (читать можно, менять нельзя). Доказательства: npm run typecheck, npm test (тестов не меньше базы, старые не трогать), плейтест ворот не хуже базы; для аркады — вывод npx vite-node scripts/arcade-playtest.ts ДО → ПОСЛЕ (когда скрипт уже есть).",
+      "artifacts": []
+    },
+    {
+      "id": "T-203",
+      "title": "Аркада: прототип кора «длина — это жизнь»",
+      "owner": "core-balance",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "src/arcade/sim/**",
+        "src/evo/run.ts",
+        "tests/arcade-sim-core.test.ts"
+      ],
+      "forbiddenPaths": [
+        "server/**",
+        "src/camp/**",
+        "src/alt/**",
+        "src/ui/**",
+        "src/arcade/ui/**",
+        "public/**",
+        "src/core/**"
+      ],
+      "metricTarget": "src/arcade/sim/arena.ts: мина/укус −половина длины, смерть при длине <3, укус себя режет хвост, ягода +1, цель — целевая длина; пишет ArenaEvent для metrics.ts; тесты на каждое правило; Flow Score старого режима не меняется",
+      "status": "todo",
+      "priority": 1,
+      "dependsOn": [
+        "T-202"
+      ],
+      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Строй на Run из src/evo/run.ts (правило окна, ягоды, мобы уже там). В run.ts — только точечные хуки за флагом из ArenaRules; без флага поведение побайтно прежнее, иначе ворота упадут по Flow Score. Доказательства: npm run typecheck, npm test (тестов не меньше базы, старые не трогать), плейтест ворот не хуже базы; для аркады — вывод npx vite-node scripts/arcade-playtest.ts ДО → ПОСЛЕ (когда скрипт уже есть).",
+      "artifacts": []
+    },
+    {
+      "id": "T-206",
+      "title": "Аркада: бот и headless-плейтест scripts/arcade-playtest.ts",
+      "owner": "core-balance",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "src/arcade/sim/**",
+        "scripts/arcade-playtest.ts",
+        "tests/arcade-sim-bot.test.ts"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**",
+        "src/camp/**",
+        "src/alt/**",
+        "src/ui/**",
+        "src/arcade/ui/**",
+        "public/**",
+        "scripts/farm/**"
+      ],
+      "metricTarget": "scripts/arcade-playtest.ts (запуск: npx vite-node scripts/arcade-playtest.ts -- --levels 10 --out farm/runs/arcade.json) гоняет бота трёх уровней навыка по пресетам и печатает JSON метрик из metrics.ts по каждому уровню и сводку",
+      "status": "todo",
+      "priority": 1,
+      "dependsOn": [
+        "T-203"
+      ],
+      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. scripts/farm/** не трогай и не читай. Бот детерминирован по сиду. В отчёте приложи первую сводку — это база аркады. Доказательства: npm run typecheck, npm test (тестов не меньше базы, старые не трогать), плейтест ворот не хуже базы; для аркады — вывод npx vite-node scripts/arcade-playtest.ts ДО → ПОСЛЕ (когда скрипт уже есть).",
+      "artifacts": []
+    },
+    {
+      "id": "T-207",
+      "title": "Аркада: играбельный экран прототипа",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "src/arcade/ui/**",
+        "src/arcade/fx/**",
+        "src/arcade/arcade.css",
+        "src/ui/app.ts",
+        "tests/arcade-ui-*.test.ts"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**",
+        "src/arcade/sim/**",
+        "src/evo/run.ts"
+      ],
+      "metricTarget": "В меню кнопка «Аркада (прототип)» запускает уровень на ArenaRules.classic; HUD — только полоса «длина → цель»; рендер переиспользует src/alt/alt-view.ts; GIF 30 fps 20 с непрерывной игры в farm/runs/T-207.gif",
+      "status": "todo",
+      "priority": 1,
+      "dependsOn": [
+        "T-203"
+      ],
+      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Создай заглушку src/arcade/fx/index.ts с onArenaEvent(e) и вызывай её из вида на каждое событие — её наполнит juice-audio. Логику не пиши: только вызовы src/arcade/sim/arena.ts. Доказательства: npm run typecheck, npm test (тестов не меньше базы, старые не трогать), плейтест ворот не хуже базы; для аркады — вывод npx vite-node scripts/arcade-playtest.ts ДО → ПОСЛЕ (когда скрипт уже есть).",
+      "artifacts": []
+    },
+    {
+      "id": "T-204",
+      "title": "Аркада: поле живёт — зарастание",
+      "owner": "core-balance",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "src/arcade/sim/**",
+        "src/evo/run.ts",
+        "tests/arcade-sim-regrow.test.ts"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**",
+        "src/camp/**",
+        "src/alt/**",
+        "src/ui/**",
+        "src/arcade/ui/**",
+        "public/**"
+      ],
+      "metricTarget": "Раскопанная трава зарастает новыми стенами с минами по скорости из ArenaRules, с соблюдением правила окна; по arcade-playtest: «самая долгая пауза без событий» ≤ 5 с, «событий в минуту» выросло относительно базы T-206",
+      "status": "todo",
+      "priority": 1,
+      "dependsOn": [
+        "T-206",
+        "T-250"
+      ],
+      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Зарастающая клетка предупреждает за 2 с (флаг «скоро зарастёт» в состоянии, рисовать будет ui-dev). Тест: правило окна держится после 1000 тиков зарастания на 50 сидах. Доказательства: npm run typecheck, npm test (тестов не меньше базы, старые не трогать), плейтест ворот не хуже базы; для аркады — вывод npx vite-node scripts/arcade-playtest.ts ДО → ПОСЛЕ (когда скрипт уже есть). Механику бери из docs/mechanics/threats.md.",
+      "artifacts": []
+    },
+    {
+      "id": "T-205",
+      "title": "Аркада: угроза — мина вылупляется в охотника",
+      "owner": "core-balance",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "src/arcade/sim/**",
+        "src/evo/run.ts",
+        "tests/arcade-sim-hunter.test.ts"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**",
+        "src/camp/**",
+        "src/alt/**",
+        "src/ui/**",
+        "src/arcade/ui/**",
+        "public/**"
+      ],
+      "metricTarget": "Нетронутая мина через hatchSec вылупляется в моба, он ползёт к хвосту и кусает (−половина длины); обвитый моб лопается и сыплет ягоды; телеграф 2 с; по arcade-playtest: «угроз в минуту» ≥ 3, выживаемость среднего бота 60–85%",
+      "status": "todo",
+      "priority": 1,
+      "dependsOn": [
+        "T-204",
+        "T-250"
+      ],
+      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Используй существующего моба из мины, не новую сущность. Кружение на месте больше не безопасно — проверь это тестом (бот-кружильщик теряет длину). Доказательства: npm run typecheck, npm test (тестов не меньше базы, старые не трогать), плейтест ворот не хуже базы; для аркады — вывод npx vite-node scripts/arcade-playtest.ts ДО → ПОСЛЕ (когда скрипт уже есть). Механику бери из docs/mechanics/threats.md.",
+      "artifacts": []
+    },
+    {
+      "id": "T-208",
+      "title": "Аркада: первый плейтест прототипа",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/experiments.md",
+        "farm/backlog.json"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Отчёт farm/runs/T-208.json: метрики arcade-playtest по 10 уровням + 3 живые партии в браузере с GIF; вердикт «скучно/не скучно» по метрикам §5; не больше 3 тикетов (owner core-balance или ui-dev), без дублей",
+      "status": "todo",
+      "priority": 1,
+      "dependsOn": [
+        "T-205",
+        "T-207"
+      ],
+      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Сравнивай с базой T-206 и старым режимом. Главный вопрос: что-то происходит каждые 3–5 секунд?",
+      "artifacts": []
+    },
+    {
+      "id": "T-209",
+      "title": "Аркада: трекер понимания механик (I.5, I.6)",
+      "owner": "core-balance",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "src/arcade/sim/**",
+        "tests/arcade-sim-learn.test.ts"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**",
+        "src/camp/**",
+        "src/alt/**",
+        "src/ui/**",
+        "src/arcade/ui/**",
+        "public/**"
+      ],
+      "metricTarget": "src/arcade/sim/learn.ts: навыки (копать ноль, обойти клетку по цифре, есть ягоду, потерять длину на мине, обвить мину, увернуться от телеграфа) засчитываются только по факту действия из журнала ArenaEvent, с гарантией (≥2 подтверждения или однозначное действие); тест на каждый навык и на ложные срабатывания",
+      "status": "todo",
+      "priority": 2,
+      "dependsOn": [
+        "T-203",
+        "T-252"
+      ],
+      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Показ подсказки навыком не считается — только действие игрока. Доказательства: npm run typecheck, npm test (тестов не меньше базы, старые не трогать), плейтест ворот не хуже базы; для аркады — вывод npx vite-node scripts/arcade-playtest.ts ДО → ПОСЛЕ (когда скрипт уже есть). Механику бери из docs/mechanics/progression.md.",
+      "artifacts": []
+    },
+    {
+      "id": "T-210",
+      "title": "Аркада: обучение «Первая минута» (I.5, I.6)",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "src/arcade/ui/**",
+        "src/arcade/levels/first-minute.json",
+        "tests/arcade-ui-*.test.ts"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**",
+        "src/arcade/sim/**",
+        "src/evo/run.ts"
+      ],
+      "metricTarget": "Один ручной уровень ≤ 60 с: шаги открываются по learn.ts; облачка ≤ 4 слов; ни одного повтора «избегай мин»; объяснены цвет клеток, цифры, длина-жизнь, обвивание; новичок проходит за ≤ 60 с (замер ботом и GIF)",
+      "status": "todo",
+      "priority": 2,
+      "dependsOn": [
+        "T-209",
+        "T-207"
+      ],
+      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Старое обучение в аркаде не запускается, но код и его тесты не удаляй. Медленный момент (замедление 1–2 с + подсветка) — по SKILL.md игрового дизайна. Доказательства: npm run typecheck, npm test (тестов не меньше базы, старые не трогать), плейтест ворот не хуже базы; для аркады — вывод npx vite-node scripts/arcade-playtest.ts ДО → ПОСЛЕ (когда скрипт уже есть).",
+      "artifacts": []
+    },
+    {
+      "id": "T-211",
+      "title": "Аркада: кривая открытий — новое каждый уровень (I.1, I.2)",
+      "owner": "core-balance",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "src/arcade/sim/**",
+        "tests/arcade-sim-levels.test.ts"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**",
+        "src/camp/**",
+        "src/alt/**",
+        "src/ui/**",
+        "src/arcade/ui/**",
+        "public/**"
+      ],
+      "metricTarget": "src/arcade/sim/levels.ts + unlocks.ts: эпоха = 10 уровней, у каждого свои ArenaRules и минимум одно открытие (бонус, угроза, элемент, скин); бонус на первой минуте уровня 1; тест: каждый уровень 1–30 открывает ≥1 новое; по arcade-playtest «время до первого бонуса» ≤ 40 с",
+      "status": "todo",
+      "priority": 2,
+      "dependsOn": [
+        "T-205",
+        "T-252"
+      ],
+      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Используй существующие бонусы (BonusKind в src/evo/run.ts, читать) и правило одного нового на уровень (SKILL.md, принцип 5). Доказательства: npm run typecheck, npm test (тестов не меньше базы, старые не трогать), плейтест ворот не хуже базы; для аркады — вывод npx vite-node scripts/arcade-playtest.ts ДО → ПОСЛЕ (когда скрипт уже есть). Механику бери из docs/mechanics/progression.md.",
+      "artifacts": []
+    },
+    {
+      "id": "T-212",
+      "title": "Аркада: карточка «Новое!» и полоса пути эпохи (I.1, I.10)",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "src/arcade/ui/**",
+        "tests/arcade-ui-*.test.ts"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**",
+        "src/arcade/sim/**",
+        "src/evo/run.ts"
+      ],
+      "metricTarget": "После уровня — карточка открытия (иконка + ≤4 слова, ≤2 с, тап пропускает); на экране уровня — полоса эпохи 1–10 с силуэтом следующей формы змейки; GIF",
+      "status": "todo",
+      "priority": 2,
+      "dependsOn": [
+        "T-211",
+        "T-210"
+      ],
+      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Рисунки бери из существующих спрайтов; новые нарисует designer в T-219, до тех пор без самодельной Canvas-графики персонажей. Доказательства: npm run typecheck, npm test (тестов не меньше базы, старые не трогать), плейтест ворот не хуже базы; для аркады — вывод npx vite-node scripts/arcade-playtest.ts ДО → ПОСЛЕ (когда скрипт уже есть).",
+      "artifacts": []
+    },
+    {
+      "id": "T-213",
+      "title": "Бонусы не сносят уровень: потолок 15% (I.8)",
+      "owner": "core-balance",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "src/evo/run.ts",
+        "src/arcade/sim/**",
+        "tests/arcade-sim-bonus-cap.test.ts"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**",
+        "src/ui/**",
+        "src/arcade/ui/**"
+      ],
+      "metricTarget": "Метеор, разряд, волна, бур и прочие площадные бонусы разрушают ≤ 15% закрытых клеток уровня за срабатывание; тест на всех BonusKind по 50 сидам; Flow Score старого режима не падает на 2+",
+      "status": "todo",
+      "priority": 3,
+      "dependsOn": [
+        "T-211"
+      ],
+      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Потолок — одно число в ArenaRules (для старого режима — константа рядом с ALT, читать config можно, менять нельзя: положи её в run.ts). Доказательства: npm run typecheck, npm test (тестов не меньше базы, старые не трогать), плейтест ворот не хуже базы; для аркады — вывод npx vite-node scripts/arcade-playtest.ts ДО → ПОСЛЕ (когда скрипт уже есть).",
+      "artifacts": []
+    },
+    {
+      "id": "T-214",
+      "title": "Нет застреваний в элементах карты (I.9)",
+      "owner": "core-balance",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "src/evo/run.ts",
+        "src/arcade/sim/**",
+        "tests/arcade-sim-stuck.test.ts"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**",
+        "src/ui/**",
+        "src/arcade/ui/**"
+      ],
+      "metricTarget": "Fuzz-тест: 200 сидов × 2000 тиков случайного бота, в каждом состоянии есть ход, который не убивает 3 тика (стены, порталы, потоки, улитки, края); все найденные застревания исправлены",
+      "status": "todo",
+      "priority": 3,
+      "dependsOn": [
+        "T-213"
+      ],
+      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Сначала напиши тест и приложи найденные случаи ДО исправления. Доказательства: npm run typecheck, npm test (тестов не меньше базы, старые не трогать), плейтест ворот не хуже базы; для аркады — вывод npx vite-node scripts/arcade-playtest.ts ДО → ПОСЛЕ (когда скрипт уже есть).",
+      "artifacts": []
+    },
+    {
+      "id": "T-215",
+      "title": "Элементы арены 1: клапаны и гнездо (I.4, II.1)",
+      "owner": "core-balance",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "src/arcade/sim/**",
+        "tests/arcade-sim-elements.test.ts"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**",
+        "src/camp/**",
+        "src/alt/**",
+        "src/ui/**",
+        "src/arcade/ui/**",
+        "public/**"
+      ],
+      "metricTarget": "Клапан — стена, открывающаяся по ритму с телеграфом; гнездо — кластер мин, вылупляющий охотника каждые N с, пока его не обвили. Тест на каждый: бот с элементом ведёт себя иначе (маршрут/цель меняются, измерь метрикой «уникальных ситуаций»), а не просто видит иконку",
+      "status": "todo",
+      "priority": 3,
+      "dependsOn": [
+        "T-214",
+        "T-251"
+      ],
+      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Элемент = поле в ArenaRules, без новых систем. Включаются через levels.ts на своих уровнях. Доказательства: npm run typecheck, npm test (тестов не меньше базы, старые не трогать), плейтест ворот не хуже базы; для аркады — вывод npx vite-node scripts/arcade-playtest.ts ДО → ПОСЛЕ (когда скрипт уже есть). Механику бери из docs/mechanics/arena-elements.md.",
+      "artifacts": []
+    },
+    {
+      "id": "T-216",
+      "title": "Элементы арены 2: ползучая зараза и ягодный куст (I.4, II.1)",
+      "owner": "core-balance",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "src/arcade/sim/**",
+        "tests/arcade-sim-elements2.test.ts"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**",
+        "src/camp/**",
+        "src/alt/**",
+        "src/ui/**",
+        "src/arcade/ui/**",
+        "public/**"
+      ],
+      "metricTarget": "Зараза наползает с края арены и вынуждает двигаться; ягодный куст растёт в опасной зоне (риск/награда). Тест на изменённое поведение бота, как в T-215; «событий в минуту» и «уникальных ситуаций» выше, чем после T-215",
+      "status": "todo",
+      "priority": 3,
+      "dependsOn": [
+        "T-215",
+        "T-251"
+      ],
+      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Цвет заразы — по STYLE.md (не огонь и не дым). Доказательства: npm run typecheck, npm test (тестов не меньше базы, старые не трогать), плейтест ворот не хуже базы; для аркады — вывод npx vite-node scripts/arcade-playtest.ts ДО → ПОСЛЕ (когда скрипт уже есть). Механику бери из docs/mechanics/arena-elements.md.",
+      "artifacts": []
+    },
+    {
+      "id": "T-217",
+      "title": "Спрайты аркады: охотник, клапан, гнездо, куст, зараза",
+      "owner": "designer",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "public/sprites/arcade/**",
+        "design/gen/arcade/**",
+        "design/shots/arcade/**"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "PNG с прозрачностью, клетка ≥256 px, читается на 30 px; охотник — на базе одобренного моба A (public/sprites/e0/mob-a-*.png); контактный лист в design/shots/arcade/",
+      "status": "todo",
+      "priority": 3,
+      "dependsOn": [
+        "T-208"
+      ],
+      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Прочитай design/STYLE.md (Approved/Rejected) — отвергнутое не повторять. Только генерация, без рисования кодом.",
+      "artifacts": []
+    },
+    {
+      "id": "T-218",
+      "title": "Приёмка спрайтов аркады",
+      "owner": "judge",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "public/sprites/arcade/**",
+        "design/gen/arcade/**",
+        "design/shots/arcade/**"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Каждый спрайт из T-217 проверен покадрово на 30 px и 4×, все косяки исправлены; вердикт APPROVED или список исправленного; без этого клиенту не показываем",
+      "status": "todo",
+      "priority": 3,
+      "dependsOn": [
+        "T-217"
+      ],
+      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Сравни со STYLE.md и одобренным мобом A.",
+      "artifacts": []
+    },
+    {
+      "id": "T-224",
+      "title": "Отклик аркады: удар по длине, телеграф, открытия",
+      "owner": "juice-audio",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "src/arcade/fx/**",
+        "src/audio/audio.ts"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**",
+        "src/arcade/sim/**",
+        "src/arcade/ui/**"
+      ],
+      "metricTarget": "onArenaEvent наполнен: потеря длины — резкий удар + звук ≤100 мс, телеграф угрозы — звук-предупреждение, обвивание — крупный момент, открытие — фанфары; «Уменьшить анимации» соблюдается; GIF 30 fps",
+      "status": "todo",
+      "priority": 3,
+      "dependsOn": [
+        "T-205",
+        "T-207"
+      ],
+      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Только src/arcade/fx и audio.ts; в вид не лезь. Доказательства: npm run typecheck, npm test (тестов не меньше базы, старые не трогать), плейтест ворот не хуже базы; для аркады — вывод npx vite-node scripts/arcade-playtest.ts ДО → ПОСЛЕ (когда скрипт уже есть).",
+      "artifacts": []
+    },
+    {
+      "id": "T-219",
+      "title": "UI-кит: панели, кнопки, иконки режимов, полоса эволюции (I.10, I.11)",
+      "owner": "designer",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "public/sprites/ui/**",
+        "design/gen/ui/**",
+        "design/shots/ui/**"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Единый кит спрайтов: кнопка (обычная/нажатая), панель, вкладка, 4 иконки режимов, силуэты форм змейки эпох 0–2 для полосы пути, значок открытия; макет главного экрана и экрана уровня 360×640 в design/shots/ui/",
+      "status": "todo",
+      "priority": 4,
+      "dependsOn": [
+        "T-218"
+      ],
+      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Казуально и лаконично, без следов дешёвого ИИ: ровные формы, единая толщина линии. Читай STYLE.md.",
+      "artifacts": []
+    },
+    {
+      "id": "T-220",
+      "title": "Приёмка UI-кита",
+      "owner": "judge",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "public/sprites/ui/**",
+        "design/gen/ui/**",
+        "design/shots/ui/**"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Кит T-219 проверен на 360×640 и 390×844, косяки исправлены, вердикт APPROVED",
+      "status": "todo",
+      "priority": 4,
+      "dependsOn": [
+        "T-219"
+      ],
+      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Без этого ui-dev кит не применяет.",
+      "artifacts": []
+    },
+    {
+      "id": "T-221",
+      "title": "Новый HUD и главный экран: цель и развитие видны (I.10, I.11)",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "src/arcade/ui/**",
+        "src/ui/app.ts",
+        "src/style.css",
+        "src/arcade/arcade.css",
+        "tests/arcade-ui-*.test.ts"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**",
+        "src/arcade/sim/**",
+        "src/evo/run.ts"
+      ],
+      "metricTarget": "Кит T-220 применён: на главном экране — путь эпохи и следующая форма, на уровне — полоса длины к цели, текста ≤ 3 надписей на экране; скриншоты 360×640 и 390×844",
+      "status": "todo",
+      "priority": 4,
+      "dependsOn": [
+        "T-220",
+        "T-212"
+      ],
+      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Только спрайты кита, без самодельной графики. Доказательства: npm run typecheck, npm test (тестов не меньше базы, старые не трогать), плейтест ворот не хуже базы; для аркады — вывод npx vite-node scripts/arcade-playtest.ts ДО → ПОСЛЕ (когда скрипт уже есть).",
+      "artifacts": []
+    },
+    {
+      "id": "T-222",
+      "title": "Мета режимов: мастерство, рекорды, сид дня (II.0, I.7)",
+      "owner": "core-balance",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "src/arcade/sim/**",
+        "tests/arcade-sim-meta.test.ts"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**",
+        "src/camp/**",
+        "src/alt/**",
+        "src/ui/**",
+        "src/arcade/ui/**",
+        "public/**"
+      ],
+      "metricTarget": "src/arcade/sim/meta.ts: на режим — рекорды и ранг мастерства 1–10, награды в общий пул скинов/бонусов; Испытание дня — один сид на дату (через src/core/daily.ts, читать), одна попытка в зачёт, серия дней; сохранение в localStorage; тесты",
+      "status": "todo",
+      "priority": 4,
+      "dependsOn": [
+        "T-216"
+      ],
+      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Режимы — только пресеты ArenaRules из T-202. Доказательства: npm run typecheck, npm test (тестов не меньше базы, старые не трогать), плейтест ворот не хуже базы; для аркады — вывод npx vite-node scripts/arcade-playtest.ts ДО → ПОСЛЕ (когда скрипт уже есть).",
+      "artifacts": []
+    },
+    {
+      "id": "T-223",
+      "title": "Окно «Режимы»: 4 вкладки с инфографикой, старая вкладка удалена (II.0)",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "src/arcade/ui/**",
+        "src/ui/app.ts",
+        "src/style.css",
+        "tests/arcade-ui-*.test.ts"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**",
+        "src/arcade/sim/**",
+        "src/evo/run.ts"
+      ],
+      "metricTarget": "Вкладки Классика / Бесконечный / Блиц 90 с / Испытание дня, у каждой инфографика меты из meta.ts (рекорды, ранг, следующая награда); старое содержимое вкладки «Режимы» убрано; скриншоты 360×640",
+      "status": "todo",
+      "priority": 4,
+      "dependsOn": [
+        "T-222",
+        "T-221"
+      ],
+      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Удаляя старую вкладку, тесты не удаляй: если тест проверяет старую вкладку — БЛОКЕР с вопросом, Начальник решит. Доказательства: npm run typecheck, npm test (тестов не меньше базы, старые не трогать), плейтест ворот не хуже базы; для аркады — вывод npx vite-node scripts/arcade-playtest.ts ДО → ПОСЛЕ (когда скрипт уже есть).",
+      "artifacts": []
+    },
+    {
+      "id": "T-225",
+      "title": "Аркада — главная кнопка «Играть» (I.3)",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "src/arcade/ui/**",
+        "src/ui/app.ts",
+        "tests/arcade-ui-*.test.ts"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**",
+        "src/arcade/sim/**",
+        "src/evo/run.ts"
+      ],
+      "metricTarget": "Новый игрок: запуск → «Первая минута» → уровень 1 аркады без промежуточных экранов; от запуска до первого бонуса ≤ 90 с (замер и GIF); старый режим доступен из настроек",
+      "status": "todo",
+      "priority": 4,
+      "dependsOn": [
+        "T-208",
+        "T-221"
+      ],
+      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Код кампании не удалять. Доказательства: npm run typecheck, npm test (тестов не меньше базы, старые не трогать), плейтест ворот не хуже базы; для аркады — вывод npx vite-node scripts/arcade-playtest.ts ДО → ПОСЛЕ (когда скрипт уже есть).",
+      "artifacts": []
+    },
+    {
+      "id": "T-226",
+      "title": "Мобильный обход аркады",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/experiments.md",
+        "farm/backlog.json",
+        "design/shots/arcade-qa/**"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Скриншоты 360×640 и 390×844: обучение, уровень, карточка открытия, окно «Режимы»; до 3 тикетов ui-dev, без дублей",
+      "status": "todo",
+      "priority": 4,
+      "dependsOn": [
+        "T-223",
+        "T-225"
+      ],
+      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Проверяй, что цель и прогресс видны за полсекунды.",
+      "artifacts": []
+    },
+    {
+      "id": "T-227",
+      "title": "Аркада: плейтест 2 — метрики после элементов и обучения",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/experiments.md",
+        "farm/backlog.json"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "arcade-playtest по 30 уровням ДО (T-208) → ПОСЛЕ; живые партии первых 3 минут с GIF; таблица метрик §5 по уровням; до 3 тикетов; вывод: нужен ли престиж (§4)",
+      "status": "todo",
+      "priority": 4,
+      "dependsOn": [
+        "T-216",
+        "T-212",
+        "T-225"
+      ],
+      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Выделяй уровни, где метрики похожи друг на друга: это однообразие.",
+      "artifacts": []
+    },
+    {
+      "id": "T-228",
+      "title": "ГДД v1: человекочитаемый docs/GDD.md",
+      "owner": "archivist",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "docs/GDD.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Структура: 1) кор в 5 строк, 2) мета в 5 строк, 3) режимы, 4) механики по одной, 5) бестиарий: мины, мобы, бонусы, элементы, скины — таблицы; старое — в конце в разделе «Архив»; без ссылок на код в основном тексте",
+      "status": "todo",
+      "priority": 2,
+      "dependsOn": [],
+      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Источник — farm/DESIGN_DECISIONS.md и текущий docs/GDD.md. Пиши для человека, не для программиста.",
+      "artifacts": []
+    },
+    {
+      "id": "T-229",
+      "title": "ГДД v2: по готовой аркаде и режимам",
+      "owner": "archivist",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "docs/GDD.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "ГДД сверен с кодом после T-216/T-222/T-223: все бонусы, угрозы, элементы, режимы и открытия по уровням; таблица уровней эпохи 0",
+      "status": "todo",
+      "priority": 5,
+      "dependsOn": [
+        "T-223",
+        "T-216",
+        "T-210"
+      ],
+      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Читай src/arcade/sim/rules.ts, levels.ts, unlocks.ts, meta.ts.",
+      "artifacts": []
+    },
+    {
+      "id": "T-230",
+      "title": "CI/CD: автопубликация на itch.io (III.1)",
+      "owner": "office-systems",
+      "floor": "floor-0",
+      "branch": null,
+      "allowedPaths": [
+        ".github/workflows/itch.yml",
+        "scripts/ci/**"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**",
+        "scripts/farm/**"
+      ],
+      "metricTarget": ".github/workflows/itch.yml: на push в main и вручную — npm ci, typecheck, test, сборка как в scripts/itch.sh (VITE_API), butler push в mikluhamaklaha/snake-saper:html5 с --userversion из git; ключ только из secrets.BUTLER_API_KEY; actionlint/yaml-проверка проходит",
+      "status": "todo",
+      "priority": 1,
+      "dependsOn": [],
+      "note": "Секреты не создавай и не пиши. butler ставь официальной загрузкой в шаге. Пуш в GitHub не делай. В отчёт — что клиент должен настроить руками.",
+      "artifacts": [],
+      "byClient": true
+    },
+    {
+      "id": "T-231",
+      "title": "CI/CD: ГДД в Google Docs (III.2)",
+      "owner": "office-systems",
+      "floor": "floor-0",
+      "branch": null,
+      "allowedPaths": [
+        ".github/workflows/gdd.yml",
+        "scripts/ci/**"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**",
+        "scripts/farm/**"
+      ],
+      "metricTarget": "scripts/ci/gdd-to-gdocs.mjs без новых npm-зависимостей (JWT сервисного аккаунта через node:crypto, Drive API v3 files.update с конвертацией markdown → Google Doc, всегда один и тот же документ); .github/workflows/gdd.yml на изменение docs/GDD.md; --dry-run печатает запрос без сети и проверен",
+      "status": "todo",
+      "priority": 2,
+      "dependsOn": [
+        "T-230"
+      ],
+      "note": "Секреты: GDOCS_SA_JSON (secret), GDD_DOC_ID (variable) — только ссылки, не значения. package.json не трогать.",
+      "artifacts": [],
+      "byClient": true
+    },
+    {
+      "id": "T-232",
+      "title": "Ворота на метриках аркады (ждёт решения клиента)",
+      "owner": "office-systems",
+      "floor": "floor-0",
+      "branch": null,
+      "allowedPaths": [
+        "scripts/farm/gate.mjs"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "gate.mjs дополнительно запускает scripts/arcade-playtest.ts и сравнивает с базой аркады; старые проверки не ослаблены",
+      "status": "blocked",
+      "priority": 5,
+      "dependsOn": [
+        "T-206",
+        "T-227"
+      ],
+      "note": "НЕ ЗАПУСКАТЬ до решения клиента: утвердить метрики аркады как новую базу (farm/baseline.json пишет только Начальник через --save-baseline).",
+      "artifacts": [],
+      "byClient": true
+    },
+    {
+      "id": "T-240",
+      "title": "Доска почёта и стрики обновляются сами, без LLM",
+      "owner": "office-rust-optimizer",
+      "floor": "floor-0",
+      "branch": null,
+      "allowedPaths": [
+        "tools/office-core/src/board.rs",
+        "tools/office-core/src/main.rs",
+        "scripts/farm/auto.mjs",
+        "farm/OFFICE.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "office-core board пересчитывает таблицу farm/OFFICE.md из backlog/events: «Всего APPROVED» +1 за done, «Стрик» +1 если принято с первого захода ворот (attempts пусто), иначе 0; статус — текущая задача; «Последний разбор» — первая строка последней причины отказа. auto.mjs вызывает board после каждой приёмки/отказа и шлёт события approved/rejected с --task. Нулевой расход токенов; cargo test зелёный; доска после прогона по текущему бэклогу совпадает с историей",
+      "status": "todo",
+      "priority": 1,
+      "dependsOn": [],
+      "note": "Остальную часть OFFICE.md (Зал граблей и т. п.) не трогай — меняй только таблицу между маркерами, которые добавишь.",
+      "artifacts": [],
+      "byClient": true
+    },
+    {
+      "id": "T-241",
+      "title": "Компактная JSON-передача между агентами",
+      "owner": "office-systems",
+      "floor": "floor-0",
+      "branch": null,
+      "allowedPaths": [
+        "scripts/farm/run-gemini.mjs",
+        "farm/office-schema.json"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Раннер требует от агента финальный JSON {task,status,files,proof,open} (схема в office-schema.json), сохраняет farm/runs/<id>.handoff.json и при повторе передаёт его вместо полного отчёта; совместимость с проверкой «БЛОКЕР» в auto.mjs сохранена; байты промпта повторного захода ДО → ПОСЛЕ",
+      "status": "todo",
+      "priority": 3,
+      "dependsOn": [
+        "T-231"
+      ],
+      "note": "auto.mjs не трогай (его меняет T-240).",
+      "artifacts": [],
+      "byClient": true
+    },
+    {
+      "id": "T-242",
+      "title": "Общая память решений в pack-context, меньше перечитывания",
+      "owner": "office-rust-optimizer",
+      "floor": "floor-0",
+      "branch": null,
+      "allowedPaths": [
+        "tools/office-core/src/pack.rs",
+        "tools/office-core/src/util.rs"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "pack-context кладёт выжимку farm/DESIGN_DECISIONS.md (≤1,5 КБ, только раздел по роли/задаче) и note задачи, не дублирует файлы, уже вложенные в контекст; tokensApprox ДО → ПОСЛЕ для core-balance, ui-dev, designer; cargo test зелёный",
+      "status": "todo",
+      "priority": 2,
+      "dependsOn": [
+        "T-240"
+      ],
+      "note": "Измерения — по 3 реальным задачам из бэклога.",
+      "artifacts": [],
+      "byClient": true
+    },
+    {
+      "id": "T-243",
+      "title": "Ресёрч: асинхронная коммуникация агентов дёшево и качественно",
+      "owner": "office-product",
+      "floor": "floor-0",
+      "branch": null,
+      "allowedPaths": [
+        "farm/office-ideas.md"
+      ],
+      "forbiddenPaths": [],
+      "metricTarget": "Одно точечное предложение (≤15 строк) по kpi.json: доска решений / JSON-передачи / кеш контекста — с ожидаемой экономией токенов в цифрах и источником",
+      "status": "todo",
+      "priority": 3,
+      "dependsOn": [],
+      "note": "Без реализации. Опирайся на farm/kpi.json, а не на репозиторий.",
+      "artifacts": [],
+      "byClient": true
+    },
+    {
+      "id": "T-244",
+      "title": "Формат карточки передачи: читают и агенты, и человек",
+      "owner": "office-designer",
+      "floor": "floor-0",
+      "branch": null,
+      "allowedPaths": [
+        "farm/office-ideas.md"
+      ],
+      "forbiddenPaths": [],
+      "metricTarget": "Одно предложение (≤15 строк) после T-243: как выглядит карточка handoff и доска решений, чтобы её читал человек и не раздувались токены; пример карточки",
+      "status": "todo",
+      "priority": 3,
+      "dependsOn": [
+        "T-243"
+      ],
+      "note": "Без реализации, дописывай под предложением T-243.",
+      "artifacts": [],
+      "byClient": true
     }
   ]
 }
