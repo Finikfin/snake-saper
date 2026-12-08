@@ -7,13 +7,15 @@ import { join } from 'node:path';
 import { args, FARM, git, readJson, ROOT, roster, worktreeDir } from './lib.mjs';
 
 const a = args();
-const LANES = 5;
-const DAY_TOKENS = Number(process.env.FARM_DAY_TOKENS ?? 5_000_000);
+const LANES = 6;
+const DAY_TOKENS = Number(process.env.FARM_DAY_TOKENS ?? 60_000_000);
 const COOLDOWN = 30 * 60_000;
 const REFILL_EVERY = 3 * 60 * 60_000;
 /** Подписка пользователя (Claude Code). Её же тратит он сам, поэтому не больше двух агентов сразу. */
 const PRO = { key: 'pro', cli: 'claude', model: 'sonnet', account: 'joann' };
-const PRO_LANES = 2;
+const PRO_LANES = 5;
+const MANAGERS = ['orchestrator', 'office-hr', 'office-product']; // только они на opus
+const ART = ['designer', 'office-designer']; // рисуют в Antigravity
 
 const STOP = join(FARM, 'AUTO_STOP');
 const LOCK = join(FARM, '.auto.lock');
@@ -57,17 +59,18 @@ function floor0OverBudget() {
 
 const GEMINI_FALLBACK = { key: 'gemini', cli: 'agy', model: 'gemini-4-hydrogen-medium', account: 'joann' };
 const family = (model) => (model.startsWith('claude') ? 'claude' : 'gemini');
-/** Чем запускать задачу сейчас. Claude-роли: подписка → Gemini; Gemini-роли: только Gemini. null — ждём. */
+/** Чем запускать задачу сейчас. Все, кроме художников: подписка Claude → Gemini. null — ждём. */
 function engineFor(t) {
   const role = roster().roles[t.owner];
   const claude = role.runner !== 'agy' || family(role.model) === 'claude';
   if (claude && frozen()) return null;
   const gemini = claude ? GEMINI_FALLBACK : { ...GEMINI_FALLBACK, model: role.model, account: role.account };
-  const order = claude ? [PRO, gemini] : [gemini];
-  const proBusy = [...running.values()].filter((x) => x.engine === PRO.key).length;
+  const pro = MANAGERS.includes(t.owner) ? { ...PRO, key: 'pro-opus', model: 'opus' } : PRO;
+  const order = ART.includes(t.owner) ? [gemini] : [pro, gemini];
+  const proBusy = [...running.values()].filter((x) => x.engine?.startsWith('pro')).length;
   const free = order.filter((e) => !(frozen() && e !== gemini) && !(cooldown[e.key] > Date.now()));
   // Подписка занята — задача ждёт свободного места, а не уезжает на слабую модель.
-  return free[0] === PRO && proBusy >= PRO_LANES ? null : (free[0] ?? null);
+  return free[0] === pro && proBusy >= PRO_LANES ? null : (free[0] ?? null);
 }
 const touchesGame = (t) => (t.allowedPaths ?? []).some((p) => /^(src|tests|public|server|scripts|tools|index\.html)/.test(p));
 

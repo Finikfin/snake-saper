@@ -78,7 +78,7 @@
     },
     "office-rust-optimizer": {
       "runner": "claude-code",
-      "model": "opus",
+      "model": "sonnet",
       "zone": "platform_lab",
       "floor": "floor-0"
     },

@@ -1,6 +1,6 @@
 ---
 name: office-rust-optimizer
-model: opus
+model: sonnet
 description: Rust-оптимизатор и токеномист ИИ-офиса (floor-0). Минимум токенов на задачу и максимум скорости — tools/office-core, аудит промптов и пайплайнов.
 ---
 
