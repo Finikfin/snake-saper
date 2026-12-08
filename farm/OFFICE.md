@@ -7,11 +7,11 @@
 <!-- board:start -->
 | Агент | Движок (Claude/Gemini) | Статус | Стрик (с 1-й попытки) | Всего APPROVED | Последний разбор от Начальника |
 | --- | --- | --- | --- | --- | --- |
-| core-balance | Claude (Claude Code, sonnet) | свободен | 5 | 5 | — |
-| juice-audio | Claude (Claude Code, sonnet) | свободен | 0 | 0 | — |
+| core-balance | Claude (Claude Code, sonnet) | в работе, T-204 | 5 | 5 | — |
+| juice-audio | Claude (Claude Code, sonnet) | в работе, T-281 | 0 | 0 | - tests: |
 | designer | Gemini (agy, joann) | свободен | 2 | 2 | — |
-| judge | Claude (Claude Code, sonnet) | свободен | 0 | 0 | — |
-| playtester | Gemini (agy, joann) | свободен | 3 | 3 | — |
+| judge | Claude (Claude Code, sonnet) | свободен | 1 | 1 | — |
+| playtester | Gemini (agy, joann) | в работе, T-273 | 4 | 4 | — |
 | mobile-qa | Gemini (agy, joann) | свободен | 3 | 3 | — |
 | archivist | Gemini (agy, joann) | свободен | 1 | 1 | — |
 | marketer | Gemini (agy, finik) | Phase 2 — в отпуске | 0 | 0 | — |
@@ -20,8 +20,8 @@
 | office-hr | Claude (Claude Code, sonnet) | свободен · floor-0 | 2 | 2 | — |
 | office-product | Gemini (agy, joann) | свободен · floor-0 | 2 | 2 | — |
 | office-designer | Gemini (agy, joann) | свободен · floor-0 | 1 | 1 | — |
-| ui-dev | Claude (Claude Code, sonnet) | свободен | 1 | 2 | - tests: |
-| mechanic-writer | Gemini (agy, joann) | свободен | 5 | 5 | — |
+| ui-dev | Claude (Claude Code, sonnet) | в работе, T-207 | 1 | 2 | - tests: |
+| mechanic-writer | Gemini (agy, joann) | в работе, T-264 | 6 | 6 | — |
 <!-- board:end -->
 
 ## Сотрудник смены

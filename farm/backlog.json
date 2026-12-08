@@ -843,7 +843,7 @@
       ],
       "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Создай заглушку src/arcade/fx/index.ts с onArenaEvent(e) и вызывай её из вида на каждое событие — её наполнит juice-audio. Логику не пиши: только вызовы src/arcade/sim/arena.ts. Доказательства: npm run typecheck, npm test (тестов не меньше базы, старые не трогать), плейтест ворот не хуже базы; для аркады — вывод npx vite-node scripts/arcade-playtest.ts ДО → ПОСЛЕ (когда скрипт уже есть).",
       "artifacts": [],
-      "infra": 2
+      "infra": 12
     },
     {
       "id": "T-204",
@@ -874,7 +874,7 @@
       ],
       "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Зарастающая клетка предупреждает за 2 с (флаг «скоро зарастёт» в состоянии, рисовать будет ui-dev). Тест: правило окна держится после 1000 тиков зарастания на 50 сидах. Доказательства: npm run typecheck, npm test (тестов не меньше базы, старые не трогать), плейтест ворот не хуже базы; для аркады — вывод npx vite-node scripts/arcade-playtest.ts ДО → ПОСЛЕ (когда скрипт уже есть). Механику бери из docs/mechanics/threats.md.",
       "artifacts": [],
-      "infra": 1
+      "infra": 12
     },
     {
       "id": "T-205",
@@ -1764,7 +1764,7 @@
         "public/**"
       ],
       "metricTarget": "docs/mechanics/modes.md: для 3 новых режимов — таблица значений всех полей ArenaRules (src/arcade/sim/rules.ts, только чтение), правила волн Бесконечного, 8–10 модификаторов дня (каждый — одно поле ArenaRules), что даёт мастерство и рекорды, как это выглядит во вкладке (инфографика словами); ни одной новой сущности сверх §2",
-      "status": "in_progress",
+      "status": "done",
       "priority": 2,
       "dependsOn": [],
       "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Только документ. Нужен для T-222 и T-223.",
@@ -1788,11 +1788,12 @@
         "public/**"
       ],
       "metricTarget": "docs/mechanics/situations.md: 12–15 ситуаций («на волосок», обвил охотника у ягоды, ушёл от телеграфа в зарастающий коридор…) — для каждой: из каких событий симуляции она складывается (точное условие, которое может проверить metrics.ts), какие элементы/угрозы её рождают, как часто должна случаться за уровень 60–90 с",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 2,
       "dependsOn": [],
       "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Только документ. Даёт определение метрике «уникальных ситуаций за уровень» (§5). metrics.ts читаешь, не меняешь.",
-      "artifacts": []
+      "artifacts": [],
+      "infra": 6
     },
     {
       "id": "T-265",
@@ -1990,7 +1991,7 @@
         "public/**"
       ],
       "metricTarget": "farm/runs/T-272.json + .md: scripts/arcade-playtest.ts по всем пресетам × 3 навыка × 5 сидов; среднее и разброс каждой метрики §5, «мёртвые» метрики (всегда 0 или не меняются), уровни, где самая долгая пауза > 5 с; вердикт: что-то происходит каждые 3–5 с — да/нет",
-      "status": "in_progress",
+      "status": "done",
       "priority": 2,
       "dependsOn": [],
       "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Скрипт только запускаешь, не правишь. Код игры только читаешь, ничего в src/ не меняешь. Тикеты не заводишь в backlog.json сам: предложения (до 3, owner + одна измеримая цель) пиши в конце отчёта, их заведёт Начальник.",
@@ -2016,11 +2017,12 @@
         "public/**"
       ],
       "metricTarget": "farm/runs/T-273.*: 3 живые партии текущей классики в браузере (уровни 1–5) — время до первого бонуса, события/мин, самая долгая пауза, сколько раз игрок кружит без цели, на какой минуте скучно; GIF 30 fps каждой партии в design/shots/T-273/; те же метрики, что §5, чтобы сравнить с аркадой",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 2,
       "dependsOn": [],
       "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Это точка отсчёта «до» для отчёта клиенту. Код игры только читаешь, ничего в src/ не меняешь. Тикеты не заводишь в backlog.json сам: предложения (до 3, owner + одна измеримая цель) пиши в конце отчёта, их заведёт Начальник.",
-      "artifacts": []
+      "artifacts": [],
+      "infra": 8
     },
     {
       "id": "T-274",
@@ -2088,12 +2090,12 @@
         "public/**"
       ],
       "metricTarget": "farm/runs/T-276.md: обход всех экранов текущей игры — каждый косяк (разнобой шрифтов и стилей, эмодзи вместо иконок, кривые отступы, лишний текст, градиенты-заглушки) со скрином в design/shots/T-276/, экраном и приоритетом; итог — 10 главных правил для UI-кита T-219",
-      "status": "in_progress",
+      "status": "done",
       "priority": 2,
       "dependsOn": [],
       "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Только аудит, ничего не перерисовываешь. Вход для T-219.",
       "artifacts": [],
-      "infra": 2
+      "infra": 13
     },
     {
       "id": "T-277",
@@ -2209,11 +2211,13 @@
         "scripts/**"
       ],
       "metricTarget": "src/audio/arcade-sfx.ts: синтезированные звуки для событий аркады — потеря длины (≤100 мс атака), телеграф угрозы, вылупление, обвивание, ягода, открытие; громкость и «тихий режим» уважаются; tests/audio-arcade-sfx.test.ts — у каждого события есть звук, длительность в пределах; ни один файл, кроме этих двух, не меняется",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 2,
       "dependsOn": [],
-      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. audio.ts не трогаешь — подключение сделает T-224. Модуль чистый, без глобального состояния. Доказательства: npm run typecheck, npm test (тестов не меньше базы, старые не трогать), плейтест ворот не хуже базы; для аркады — вывод npx vite-node scripts/arcade-playtest.ts ДО → ПОСЛЕ.",
-      "artifacts": []
+      "note": "Ворота отклонили, исправь:\n- tests:\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  tests/patch.test.ts > патч: генератор > уровень 24: решается без угадываний; портал далеко и за стенами; сундуки закопаны среди мин\nAssertionError: expected 15367.0678 to be less than 15000\n ❯ tests/patch.test.ts:87:38\n     85|       const t0 = performance.now();\n     86|       const lv = L.buildLevel(n, cfg, 'alt');\n     87|       expect(performance.now() - t0).toBeLessThan(15000);\n       |                                      ^\n     88|       expect(lv.layouts.length).toBeGreaterThan(0);\n     89|       for (const lay of lv.layouts) {\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯\n\n FAIL  tests/patch.test.ts > патч: генератор > уровень 60: решается без угадываний; портал далеко и за стенами; сундуки закопаны среди мин\nAssertionError: expected 19597.7494 to be less than 15000\n ❯ tests/patch.test.ts:87:38\n     85|       const t0 = performance.now();\n     8",
+      "artifacts": [],
+      "infra": 9,
+      "attempts": 1
     },
     {
       "id": "T-282",
@@ -2309,6 +2313,46 @@
       "priority": 3,
       "dependsOn": [],
       "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Только тексты. Вход для T-210 и T-212.",
+      "artifacts": []
+    },
+    {
+      "id": "T-025",
+      "title": "Новый обход: скучные и непроходимые места",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
+      "status": "todo",
+      "artifacts": []
+    },
+    {
+      "id": "T-026",
+      "title": "Новый обход мобильного UX",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
+      "status": "todo",
       "artifacts": []
     }
   ]
