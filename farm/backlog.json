@@ -778,7 +778,7 @@
         "src/core/**"
       ],
       "metricTarget": "src/arcade/sim/arena.ts: мина/укус −половина длины, смерть при длине <3, укус себя режет хвост, ягода +1, цель — целевая длина; пишет ArenaEvent для metrics.ts; тесты на каждое правило; Flow Score старого режима не меняется",
-      "status": "in_progress",
+      "status": "done",
       "priority": 1,
       "dependsOn": [
         "T-202"
