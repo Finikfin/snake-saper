@@ -1605,7 +1605,7 @@
         "tests/**"
       ],
       "metricTarget": "Раннер требует от агента финальный JSON {task,status,files,proof,open} (схема в office-schema.json), сохраняет farm/runs/<id>.handoff.json и при повторе передаёт его вместо полного отчёта; совместимость с проверкой «БЛОКЕР» в auto.mjs сохранена; байты промпта повторного захода ДО → ПОСЛЕ",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 3,
       "dependsOn": [
         "T-231"
