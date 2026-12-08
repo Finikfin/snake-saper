@@ -836,7 +836,7 @@
         "src/evo/run.ts"
       ],
       "metricTarget": "В меню кнопка «Аркада (прототип)» запускает уровень на ArenaRules.classic; HUD — только полоса «длина → цель»; рендер переиспользует src/alt/alt-view.ts; GIF 30 fps 20 с непрерывной игры в farm/runs/T-207.gif",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 1,
       "dependsOn": [
         "T-203"
