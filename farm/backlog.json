@@ -99,7 +99,7 @@
         "server/**"
       ],
       "metricTarget": "Telegram.WebApp.disableVerticalSwipes() вызван (isVerticalSwipesEnabled === false), overscroll-behavior: none, touchmove в игре preventDefault(), учтены safe-area-inset-top/bottom",
-      "status": "in_progress",
+      "status": "done",
       "artifacts": [],
       "floor": "floor-1",
       "note": "Код уже написан в твоей рабочей копии. Доделай проверку: плейтест и скриншоты 360×640 и 390×844, потом сдай."
@@ -138,9 +138,10 @@
         "server/**"
       ],
       "metricTarget": "Убрать пустой зазор ~335 px между HUD и полем #camp-canvas (y=413) на 390×844",
-      "status": "todo",
+      "status": "in_progress",
       "artifacts": [],
-      "floor": "floor-1"
+      "floor": "floor-1",
+      "infra": 1
     },
     {
       "id": "T-003",
@@ -327,6 +328,300 @@
       ],
       "metricTarget": "Роль ui-dev (floor-1, runner agy, account joann, model claude-sonnet-5-5-medium, pendingApproval): файл .agents/roles/ui-dev.md до 1500 байт, запись в agents.json, строка в OFFICE.md. Владеет тикетами T-005, T-006, T-008. Заказчик найм одобрил",
       "status": "done",
+      "artifacts": []
+    },
+    {
+      "id": "T-010",
+      "title": "Новый обход: скучные и непроходимые места",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
+      "status": "done",
+      "artifacts": [],
+      "infra": 2
+    },
+    {
+      "id": "T-011",
+      "title": "Новый обход мобильного UX",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
+      "status": "done",
+      "artifacts": []
+    },
+    {
+      "id": "T-012",
+      "title": "Мобильный UI: увеличить зоны нажатия в меню, вкладках и интро до ≥44 px",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "src/style.css",
+        "src/evo/**",
+        "src/camp/camp.css"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**"
+      ],
+      "metricTarget": "На 360×640 и 390×844 все кнопки меню (#nick-btn 40px, .btn.ghost 43px, .btn.btn-primary в Режимах 42px), сегменты 10×10/14×14/18×18 и фильтры в Рейтинге (35px), а также .evo-intro-skip имеют высоту ≥44 px",
+      "status": "todo",
+      "artifacts": []
+    },
+    {
+      "id": "T-013",
+      "title": "Модалка ввода ника на вкладке «Рейтинг»: добавить кнопку закрытия/отмены",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "src/**"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**"
+      ],
+      "metricTarget": "При открытии вкладки «Рейтинг» модалку «Как вас назвать?» можно закрыть кнопкой отмены/крестиком (≥44×44 px) без ввода ника",
+      "status": "todo",
+      "artifacts": []
+    },
+    {
+      "id": "T-014",
+      "title": "Новый обход: скучные и непроходимые места",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
+      "status": "in_progress",
+      "artifacts": [],
+      "infra": 4
+    },
+    {
+      "id": "T-015",
+      "title": "Новый обход мобильного UX",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
+      "status": "done",
+      "artifacts": [],
+      "infra": 2
+    },
+    {
+      "id": "T-016",
+      "title": "Уровень 106 (alt): таймаут и 183 мёртвых отрезка у тупикового выхода",
+      "owner": "core-balance",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "src/camp/levels.ts",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Уровень 106 (--from 106 --levels 1): 0 мёртвых отрезков >3 с (сейчас 183, timeMs 996000, longestDeadMs 5325), без bot-timeout, решаемость 100%",
+      "status": "todo",
+      "artifacts": []
+    },
+    {
+      "id": "T-017",
+      "title": "Уровни 71 и 79 (alt): убрать ходы угадывания (bot-guessed)",
+      "owner": "core-balance",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "src/camp/levels.ts",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Уровни 71 и 79 (--from 61 --levels 48): guessMoves = 0 (сейчас 3: L71 oracleMoves=2, L79 oracleMoves=1), решаемость 100%",
+      "status": "todo",
+      "artifacts": []
+    },
+    {
+      "id": "T-018",
+      "title": "Пейсинг эпох 3–8 (уровни 40–108): сократить мёртвые отрезки >3 с",
+      "owner": "core-balance",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "src/camp/levels.ts",
+        "src/camp/tune.ts",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "На уровнях 40–108 убрать мёртвые отрезки >3 с на проходимых уровнях (L44 longestDeadMs 4825, L57 5425, L86 deadMs 7100, L108 deadMs 6925 / 68.6s); flowScore >= 60 на 61–108",
+      "status": "todo",
+      "artifacts": []
+    },
+    {
+      "id": "T-019",
+      "title": "Новый обход: скучные и непроходимые места",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
+      "status": "todo",
+      "artifacts": []
+    },
+    {
+      "id": "T-020",
+      "title": "Новый обход мобильного UX",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
+      "status": "todo",
+      "artifacts": [],
+      "infra": 1
+    },
+    {
+      "id": "T-021",
+      "title": "Новый обход: скучные и непроходимые места",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
+      "status": "todo",
+      "artifacts": []
+    },
+    {
+      "id": "T-022",
+      "title": "Новый обход мобильного UX",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
+      "status": "todo",
+      "artifacts": []
+    },
+    {
+      "id": "T-023",
+      "title": "Telegram Mini App: safe-area отступы на игровом экране кампании",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "src/camp/camp.css",
+        "src/style.css"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**"
+      ],
+      "metricTarget": "При активном Telegram.WebApp (safeAreaInset + contentSafeAreaInset) верхний HUD кампании (#camp-hud, #camp-pause, #camp-exit) сдвинут ниже системной шапки Telegram (y >= safeTop + contentSafeTop), а нижняя панель звёзд учитывает safeBottom на 360×640 и 390×844",
+      "status": "todo",
+      "artifacts": []
+    },
+    {
+      "id": "T-024",
+      "title": "Настройки и модалки («Эпохи»/«Облик»): зоны нажатия ≥44 px и запрет сжатия чекбокса #set-hints",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "src/style.css",
+        "src/camp/camp.css"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**"
+      ],
+      "metricTarget": "На 360×640 и 390×844: .btn.ghost.back («← Назад» 89×39), селекты #set-controls/#set-touch (37px), чекбоксы настроек (#set-hints не сжимается до 13×20, flex-shrink: 0 и зона нажатия ≥44 px), а также #camp-pop-x (41×41) и .camp-ep (42px) имеют hit-target ≥44 px",
+      "status": "todo",
       "artifacts": []
     }
   ]

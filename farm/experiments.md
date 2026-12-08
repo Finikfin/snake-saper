@@ -2,6 +2,37 @@
 
 Гипотеза → метрика ДО/ПОСЛЕ → GIF и скрины → merge или reject. Новое — сверху.
 
+### `T-015` — Новый обход мобильного UX (`360×640` и `390×844`, обычный режим и Telegram Mini App)
+
+- Гипотеза: проверить мобильный UX во всех экранах (старт, модалки «Эпохи»/«Облик»/«Настройки», вкладки «Режимы»/«Рейтинг»/«Профиль», геймплей кампании, свайпы, пауза) и при эмуляции `Telegram.WebApp` (`safeAreaInset`, `contentSafeAreaInset`, `disableVerticalSwipes`).
+- Метрика ДО → ПОСЛЕ: аудит без правок кода игры.
+  - Общее: `overflowX: false`, `overflowY: false`, `scrollY: 0` до и после свайпов, `overscrollBehavior: "none"`, `#camp-pause` и `#camp-exit` = `44×44 px`, `Telegram.WebApp.disableVerticalSwipes()` вызывается (`isVerticalSwipesEnabled: false`), свайпы двигают змейку и открывают поле.
+  - Найдены 2 новых дефекта (без дублей с `T-008`, `T-012`, `T-013`):
+    1. Игровой экран кампании (`#camp-hud`) не применяет `safe-area` / `--tg-content-safe-top`: при `safeAreaInset.top=24` и `contentSafeAreaInset.top=44` кнопки `#camp-pause`/`#camp-exit` остаются на `y=8 px` под системной шапкой Telegram Mini App (тикет `T-023`).
+    2. В «Настройках» мелкие таргеты (`← Назад` `89×39`, селекты `37 px`, чекбоксы `20×20`, `#set-hints` сжимается длинным описанием до `13×20 px` на `360×640`) и в модалке «Эпохи» на `390×844` (`#camp-pop-x` `41×41`, `.camp-ep` `42 px`) (тикет `T-024`).
+- GIF / скриншоты: `farm/runs/T-015-360-start.png`, `farm/runs/T-015-360-tg-start.png`, `farm/runs/T-015-360-modal-Эпохи.png`, `farm/runs/T-015-360-modal-Облик.png`, `farm/runs/T-015-360-modal-Настройки.png`, `farm/runs/T-015-360-game.png`, `farm/runs/T-015-360-tg-game.png`, `farm/runs/T-015-360-swipe.png`, `farm/runs/T-015-360-pause.png`, `farm/runs/T-015-390-game.png`, `farm/runs/T-015-390-tg-game.png`, `farm/runs/T-015-390-swipe.png`, отчёт `farm/runs/T-015.mobile-audit.json`.
+- Решение: заведены тикеты `T-023` и `T-024` в `farm/backlog.json`.
+
+### `T-010` — Полный обход уровней 1–108 (`alt`) на скуку и непроходимость
+
+- Гипотеза: прогнать плейтест всех 108 уровней режима `alt`, сравнить 1–50 с `farm/baseline.playtest.json` и проверить раскладки проблемных уровней.
+- Метрика ДО → ПОСЛЕ (аудит без правок кода игры):
+  - Сравнение 1–50 (`farm/runs/T-010.after.json` vs `farm/baseline.playtest.json`): `flowScore` `26.1 → 81.9`, `avgTimeSec` `37.9 → 11.8`, `avgCascades` `4.5 → 4.4`, `deadSegments` `303 → 4`, `deadTimePct` `68.9 → 2.4`.
+  - Уровни 1–60 (`farm/runs/T-010.playtest.json`): `flowScore = 82.8`, `solvablePct = 100%`, `botWinPct = 85%`, `avgTimeSec = 12.6`, `deadSegments = 5` (L40, L44, L46, L57; макс. `longestDeadMs = 5425` на L57), `guessMoves = 0`.
+  - Уровни 61–108 (`farm/runs/T-010.61-200.playtest.json`, всего 48 уровней): `flowScore = 38.3`, `solvablePct = 100%`, `botWinPct = 77.1%`, `avgTimeSec = 41.6`, `deadSegments = 193`, `deadTimePct = 50.3%`, `guessMoves = 3`.
+  - Новые подтверждённые проблемы: L106 `timeout` (`183` мёртвых отрезка, `996 с`, выход `E(14,12)` в 2-клеточном тупиковом коридоре из `#`), угадывания на L71 (`oracleMoves=2`) и L79 (`oracleMoves=1`), мёртвые отрезки >3 с в эпохах 3–8 (L44, L57, L86, L108).
+- GIF / скриншоты: — (аудит симуляцией, код игры не менялся).
+- Решение: заведены тикеты `T-016`, `T-017`, `T-018` в `farm/backlog.json`.
+
+### `T-011` — Новый обход мобильного UX (`360×640` и `390×844`)
+
+- Гипотеза: проверить мобильный UX после фиксов `T-005` / `T-006` (зоны нажатия, свайпы, overflow, Telegram Mini App, читаемость).
+- Метрика ДО → ПОСЛЕ: аудит без правок кода игры.
+  - `360×640` и `390×844`: `overflowX: false`, `overflowY: false`, `scrollY: 0` после свайпов, `overscrollBehavior: "none"`, `#camp-pause` / `#camp-exit` / `.icon-btn` = `44×44 px`.
+  - Найдены новые дефекты: мелкие таргеты `<44 px` в меню/вкладках/интро (`35–43 px`, тикет `T-012`) и отсутствие кнопки закрытия у модалки ника на вкладке «Рейтинг» (тикет `T-013`). Зазор на `390×844` (`y=413`) уже в `T-008`, контраст цифр — в `T-007`.
+- GIF / скриншоты: `farm/runs/T-011-360-start.png`, `farm/runs/T-011-360-game.png`, `farm/runs/T-011-360-swipe.png`, `farm/runs/T-011-360-tab-Режимы.png`, `farm/runs/T-011-360-tab-Рейтинг.png`, `farm/runs/T-011-390-start.png`, `farm/runs/T-011-390-game.png`, `farm/runs/T-011-390-swipe.png`, отчёт `farm/runs/T-011.mobile-audit.json`.
+- Решение: заведены тикеты `T-012` и `T-013` в `farm/backlog.json`.
+
 ### `T-003` — Тюнинг пейсинга уровней 1–10 (БЛОКЕР, `tune.ts` не менялся)
 
 - Гипотеза: поднять каскады с 2.7 до ≥3 ручками `tune.ts` без потери Flow/решаемости; после решения Начальника о принятии цели 2.9 проверить `difficulty: 1.2` на уровнях 11–50 и прогнать тесты.
