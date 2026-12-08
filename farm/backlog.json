@@ -671,7 +671,7 @@
         "tests/**"
       ],
       "metricTarget": "docs/mechanics/arena-elements.md: 8 элементов (клапаны, гнездо, зараза, ягодный куст + свои); для каждого — какая уникальная ситуация возникает и какой метрикой §5 её измерить; не «ещё одна иконка»; ранжируй, 4 лучших — для T-215/T-216",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 1,
       "dependsOn": [
         "T-250"
@@ -1506,7 +1506,7 @@
         "scripts/farm/**"
       ],
       "metricTarget": ".github/workflows/itch.yml: на push в main и вручную — npm ci, typecheck, test, сборка как в scripts/itch.sh (VITE_API), butler push в mikluhamaklaha/snake-saper:html5 с --userversion из git; ключ только из secrets.BUTLER_API_KEY; actionlint/yaml-проверка проходит",
-      "status": "in_progress",
+      "status": "done",
       "priority": 1,
       "dependsOn": [],
       "note": "Секреты не создавай и не пиши. butler ставь официальной загрузкой в шаге. Пуш в GitHub не делай. В отчёт — что клиент должен настроить руками.",
