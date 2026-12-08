@@ -1506,7 +1506,7 @@
         "scripts/farm/**"
       ],
       "metricTarget": ".github/workflows/itch.yml: на push в main и вручную — npm ci, typecheck, test, сборка как в scripts/itch.sh (VITE_API), butler push в mikluhamaklaha/snake-saper:html5 с --userversion из git; ключ только из secrets.BUTLER_API_KEY; actionlint/yaml-проверка проходит",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 1,
       "dependsOn": [],
       "note": "Секреты не создавай и не пиши. butler ставь официальной загрузкой в шаге. Пуш в GitHub не делай. В отчёт — что клиент должен настроить руками.",
