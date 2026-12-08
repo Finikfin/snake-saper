@@ -778,7 +778,7 @@
         "src/core/**"
       ],
       "metricTarget": "src/arcade/sim/arena.ts: мина/укус −половина длины, смерть при длине <3, укус себя режет хвост, ягода +1, цель — целевая длина; пишет ArenaEvent для metrics.ts; тесты на каждое правило; Flow Score старого режима не меняется",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 1,
       "dependsOn": [
         "T-202"
@@ -1531,7 +1531,7 @@
         "scripts/farm/**"
       ],
       "metricTarget": "scripts/ci/gdd-to-gdocs.mjs без новых npm-зависимостей (JWT сервисного аккаунта через node:crypto, Drive API v3 files.update с конвертацией markdown → Google Doc, всегда один и тот же документ); .github/workflows/gdd.yml на изменение docs/GDD.md; --dry-run печатает запрос без сети и проверен",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 2,
       "dependsOn": [
         "T-230"
