@@ -1,0 +1,29 @@
+name: gdd
+
+on:
+  push:
+    branches: [main]
+    paths: [docs/GDD.md]
+  workflow_dispatch:
+
+concurrency:
+  group: gdd-sync
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Publish docs/GDD.md to Google Docs
+        env:
+          GDOCS_SA_JSON: ${{ secrets.GDOCS_SA_JSON }}
+          GDD_DOC_ID: ${{ vars.GDD_DOC_ID }}
+        run: node scripts/ci/gdd-to-gdocs.mjs
