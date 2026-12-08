@@ -1630,7 +1630,7 @@
         "tests/**"
       ],
       "metricTarget": "pack-context кладёт выжимку farm/DESIGN_DECISIONS.md (≤1,5 КБ, только раздел по роли/задаче) и note задачи, не дублирует файлы, уже вложенные в контекст; tokensApprox ДО → ПОСЛЕ для core-balance, ui-dev, designer; cargo test зелёный",
-      "status": "in_progress",
+      "status": "done",
       "priority": 2,
       "dependsOn": [
         "T-240"
