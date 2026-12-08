@@ -156,7 +156,7 @@ const child =
     ? spawn('claude', ['-p', '--model', model, '--output-format', 'json', '--permission-mode', 'acceptEdits', '--allowedTools', 'Bash,Read,Edit,Write,Glob,Grep', '--strict-mcp-config', '--add-dir', FARM], { cwd, env: claudeEnv })
     : cli === 'gemini'
     ? spawn(`gemini --yolo --model ${a.model ?? 'gemini-2.5-pro'}`, { cwd, shell: true, env: accountEnv(account) })
-    : spawn('agy', ['-p', prompt, '--model', model, '--add-dir', FARM, ...(task.repo === 'office-3d' ? ['--add-dir', OFFICE3D] : []), '--dangerously-skip-permissions', '--output-format', 'json', '--print-timeout', '60m'], { cwd, env: accountEnv(account) });
+    : spawn('agy', ['-p', prompt, '--model', model, '--add-dir', FARM, ...(task.repo === 'office-3d' ? ['--add-dir', OFFICE3D] : []), '--dangerously-skip-permissions', '--output-format', 'json', '--print-timeout', '25m'], { cwd, env: accountEnv(account) });
 child.stdin.end(cli === 'agy' ? '' : prompt);
 
 let out = '';
