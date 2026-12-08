@@ -904,7 +904,8 @@
         "T-250"
       ],
       "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Используй существующего моба из мины, не новую сущность. Кружение на месте больше не безопасно — проверь это тестом (бот-кружильщик теряет длину). Доказательства: npm run typecheck, npm test (тестов не меньше базы, старые не трогать), плейтест ворот не хуже базы; для аркады — вывод npx vite-node scripts/arcade-playtest.ts ДО → ПОСЛЕ (когда скрипт уже есть). Механику бери из docs/mechanics/threats.md.",
-      "artifacts": []
+      "artifacts": [],
+      "infra": 2
     },
     {
       "id": "T-208",
@@ -1812,11 +1813,12 @@
         "public/**"
       ],
       "metricTarget": "docs/mechanics/progression-epochs.md: таблицы уровней 11–30 в формате progression.md — что открывается на каждом уровне, ручки ArenaRules, целевая длина и длительность; только комбинации уже описанных угроз, элементов и бонусов (§2); проверка «каждый уровень что-то открывает» и что первая эволюция ~12–15 мин",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 3,
       "dependsOn": [],
       "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Только документ. Продолжение docs/mechanics/progression.md (его не правишь).",
-      "artifacts": []
+      "artifacts": [],
+      "infra": 1
     },
     {
       "id": "T-266",
@@ -1967,11 +1969,12 @@
         "public/**"
       ],
       "metricTarget": "farm/runs/T-271.md: ревью arena.ts, rules.ts, metrics.ts — баги, неочевидные места, что помешает подключить UI (T-207) и элементы арены (T-215/T-216): нужные события и геттеры; каждое замечание — файл:строка, серьёзность; итог ≤3 тикета",
-      "status": "todo",
+      "status": "done",
       "priority": 3,
       "dependsOn": [],
       "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Только ревью. Автор кода — core-balance, ты смотришь как потребитель API.",
-      "artifacts": []
+      "artifacts": [],
+      "infra": 2
     },
     {
       "id": "T-272",
@@ -2022,7 +2025,7 @@
       "dependsOn": [],
       "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Это точка отсчёта «до» для отчёта клиенту. Код игры только читаешь, ничего в src/ не меняешь. Тикеты не заводишь в backlog.json сам: предложения (до 3, owner + одна измеримая цель) пиши в конце отчёта, их заведёт Начальник.",
       "artifacts": [],
-      "infra": 8
+      "infra": 9
     },
     {
       "id": "T-274",
@@ -2066,11 +2069,12 @@
         "public/**"
       ],
       "metricTarget": "farm/runs/T-275.md: текущая сборка на 360×640 и 412×915 — читаемость цифр сапёра, зоны касания < 44 px, свайпы против прокрутки, где можно застрять в меню, FPS; скрин на каждую проблему в design/shots/T-275/; список того, что новый HUD (T-221) обязан учесть",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 3,
       "dependsOn": [],
       "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Код не правишь. Код игры только читаешь, ничего в src/ не меняешь. Тикеты не заводишь в backlog.json сам: предложения (до 3, owner + одна измеримая цель) пиши в конце отчёта, их заведёт Начальник.",
-      "artifacts": []
+      "artifacts": [],
+      "infra": 1
     },
     {
       "id": "T-276",
@@ -2115,7 +2119,7 @@
         "public/**"
       ],
       "metricTarget": "farm/runs/T-277.md: каждый спрайт в public/sprites — соответствует ли STYLE.md (палитра, контур, масштаб, читаемость на 360 px); таблица спрайт → оценка → что не так; список «переделать до релиза» не длиннее 10 пунктов",
-      "status": "todo",
+      "status": "done",
       "priority": 3,
       "dependsOn": [],
       "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Только аудит. Спрайты не правишь.",
@@ -2211,7 +2215,7 @@
         "scripts/**"
       ],
       "metricTarget": "src/audio/arcade-sfx.ts: синтезированные звуки для событий аркады — потеря длины (≤100 мс атака), телеграф угрозы, вылупление, обвивание, ягода, открытие; громкость и «тихий режим» уважаются; tests/audio-arcade-sfx.test.ts — у каждого события есть звук, длительность в пределах; ни один файл, кроме этих двух, не меняется",
-      "status": "in_progress",
+      "status": "done",
       "priority": 2,
       "dependsOn": [],
       "note": "Ворота отклонили, исправь:\n- tests:\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  tests/patch.test.ts > патч: генератор > уровень 24: решается без угадываний; портал далеко и за стенами; сундуки закопаны среди мин\nAssertionError: expected 15367.0678 to be less than 15000\n ❯ tests/patch.test.ts:87:38\n     85|       const t0 = performance.now();\n     86|       const lv = L.buildLevel(n, cfg, 'alt');\n     87|       expect(performance.now() - t0).toBeLessThan(15000);\n       |                                      ^\n     88|       expect(lv.layouts.length).toBeGreaterThan(0);\n     89|       for (const lay of lv.layouts) {\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯\n\n FAIL  tests/patch.test.ts > патч: генератор > уровень 60: решается без угадываний; портал далеко и за стенами; сундуки закопаны среди мин\nAssertionError: expected 19597.7494 to be less than 15000\n ❯ tests/patch.test.ts:87:38\n     85|       const t0 = performance.now();\n     8",
@@ -2267,7 +2271,8 @@
       "priority": 2,
       "dependsOn": [],
       "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Только документ. Им будут пользоваться ГДД, облачка обучения и UI.",
-      "artifacts": []
+      "artifacts": [],
+      "infra": 1
     },
     {
       "id": "T-284",
