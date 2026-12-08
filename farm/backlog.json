@@ -749,7 +749,7 @@
         "public/**"
       ],
       "metricTarget": "src/arcade/sim/rules.ts: тип ArenaRules и 4 пресета (classic, endless, blitz, daily) по таблице §2; политика сида по §3; тесты: пресеты различаются только полями, daily даёт один сид на дату, остальные — новый сид на попытку",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 1,
       "dependsOn": [
         "T-201"
