@@ -694,7 +694,7 @@
         "tests/**"
       ],
       "metricTarget": "docs/mechanics/progression.md: таблица уровней 1–10 эпохи 0 (что открывается, угрозы/бонусы/элементы, целевая длина) и шаги «Первой минуты» с доказательством понимания каждого навыка",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 1,
       "dependsOn": [
         "T-251"
@@ -749,7 +749,7 @@
         "public/**"
       ],
       "metricTarget": "src/arcade/sim/rules.ts: тип ArenaRules и 4 пресета (classic, endless, blitz, daily) по таблице §2; политика сида по §3; тесты: пресеты различаются только полями, daily даёт один сид на дату, остальные — новый сид на попытку",
-      "status": "in_progress",
+      "status": "done",
       "priority": 1,
       "dependsOn": [
         "T-201"
