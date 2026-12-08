@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-08T16:13:04.472Z",
+  "updated": "2026-12-08T16:16:26.675Z",
   "definitions": {
     "firstTryApprovalRate": "% принятых задач без единого возврата",
     "avgTokensPerTask": "оценка токенов собранного контекста на задачу (не биллинг)",
@@ -10,22 +10,22 @@
   },
   "sprintStart": null,
   "office": {
-    "approved": 5,
-    "firstTryApprovalRate": 80.0,
+    "approved": 6,
+    "firstTryApprovalRate": 83.33,
     "avgTokensPerTask": 6175.12,
     "contextBytesPerRun": 13623.98,
-    "avgGateDurationMs": 187534.79,
+    "avgGateDurationMs": 186429.13,
     "reworkLoops": 2,
-    "totalTokens": 5114354,
-    "avgTokensPerRun": 96497.25
+    "totalTokens": 5259383,
+    "avgTokensPerRun": 97395.98
   },
   "floors": {
     "floor-0": {
-      "approved": 2,
-      "firstTryApprovalRate": 50.0,
+      "approved": 3,
+      "firstTryApprovalRate": 66.67,
       "avgTokensPerTask": 6604.75,
       "contextBytesPerRun": 15129.95,
-      "avgGateDurationMs": 234559.83,
+      "avgGateDurationMs": 225472.71,
       "reworkLoops": 1,
       "totalTokens": 1968750,
       "avgTokensPerRun": 98437.5
@@ -37,14 +37,14 @@
       "contextBytesPerRun": 12813.08,
       "avgGateDurationMs": 152266.0,
       "reworkLoops": 1,
-      "totalTokens": 3145604,
-      "avgTokensPerRun": 95321.33
+      "totalTokens": 3290633,
+      "avgTokensPerRun": 96783.32
     }
   },
-  "selfImprovementDelta": 2,
+  "selfImprovementDelta": 3,
   "floor0Budget": {
     "limitPct": 20.0,
-    "usedPctOfFloor1": 62.59,
+    "usedPctOfFloor1": 59.83,
     "overLimit": true
   },
   "brokenEventLines": 0,
@@ -88,8 +88,8 @@
       "contextBytesPerRun": 11322.0,
       "avgGateDurationMs": 143520.0,
       "reworkLoops": 0,
-      "totalTokens": 504581,
-      "avgTokensPerRun": 72083.0,
+      "totalTokens": 649610,
+      "avgTokensPerRun": 81201.25,
       "floor": "floor-1",
       "streak": 3
     },
@@ -178,16 +178,16 @@
       "streak": 0
     },
     "office-systems": {
-      "approved": 1,
-      "firstTryApprovalRate": 0.0,
+      "approved": 2,
+      "firstTryApprovalRate": 50.0,
       "avgTokensPerTask": 4474.33,
       "contextBytesPerRun": 8969.33,
-      "avgGateDurationMs": 191190.33,
+      "avgGateDurationMs": 186130.25,
       "reworkLoops": 1,
       "totalTokens": 128278,
       "avgTokensPerRun": 25655.6,
       "floor": "floor-0",
-      "streak": 2
+      "streak": 3
     },
     "office-rust-optimizer": {
       "approved": 1,
