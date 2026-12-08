@@ -694,7 +694,7 @@
         "tests/**"
       ],
       "metricTarget": "docs/mechanics/progression.md: таблица уровней 1–10 эпохи 0 (что открывается, угрозы/бонусы/элементы, целевая длина) и шаги «Первой минуты» с доказательством понимания каждого навыка",
-      "status": "in_progress",
+      "status": "done",
       "priority": 1,
       "dependsOn": [
         "T-251"
@@ -1630,7 +1630,7 @@
         "tests/**"
       ],
       "metricTarget": "pack-context кладёт выжимку farm/DESIGN_DECISIONS.md (≤1,5 КБ, только раздел по роли/задаче) и note задачи, не дублирует файлы, уже вложенные в контекст; tokensApprox ДО → ПОСЛЕ для core-balance, ui-dev, designer; cargo test зелёный",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 2,
       "dependsOn": [
         "T-240"
