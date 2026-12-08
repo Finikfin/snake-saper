@@ -83,6 +83,17 @@ function pick() {
     .sort((x, y) => (x.priority ?? 5) - (y.priority ?? 5) || (x.floor === y.floor ? 0 : x.floor === 'floor-1' ? -1 : 1))[0];
 }
 
+const CORE = join(ROOT, 'tools', 'office-core', 'target', 'release', process.platform === 'win32' ? 'office-core.exe' : 'office-core');
+/** Приёмка/отказ → событие approved|rejected и пересчёт доски в farm/OFFICE.md. Без LLM, токенов не стоит. */
+function board(task, type, bubble) {
+  if (!existsSync(CORE)) return log(`${task.id}: нет ${CORE}, доска не обновлена (cargo build --release в tools/office-core)`);
+  for (const cmd of [['emit', '--agent', task.owner, '--type', type, '--task', task.id, '--bubble', bubble], ['board']]) {
+    const r = spawnSync(CORE, cmd, { cwd: ROOT, encoding: 'utf8' });
+    if (r.status !== 0) log(`${task.id}: office-core ${cmd[0]} упал: ${(r.stderr || r.error?.message || '').trim().slice(-300)}`);
+  }
+}
+const firstLine = (s) => (s.split('\n').map((l) => l.trim()).find(Boolean) ?? '').slice(0, 80);
+
 /** Состояние фермы в main коммитим отдельно, иначе git не даст влить ветку. */
 function commitMain(message) {
   git(['add', '-A', '--', 'farm', '.agents', '.claude/agents'], ROOT);
@@ -97,6 +108,7 @@ function accept(task) {
     const attempts = (task.attempts ?? 0) + 1;
     log(`${task.id}: ворота не пройдены (попытка ${attempts})`);
     update(task.id, { attempts, status: attempts < 2 ? 'todo' : 'blocked', note: `Ворота отклонили, исправь:\n${why}` });
+    board(task, 'rejected', firstLine(why));
     return;
   }
   const dir = worktreeDir(task.id);
@@ -112,6 +124,7 @@ function accept(task) {
     return;
   }
   update(task.id, { status: 'done' });
+  board(task, 'approved', task.title);
   const removed = spawnSync(process.execPath, [join(ROOT, 'scripts', 'farm', 'worktree.mjs'), 'remove', task.id], { cwd: ROOT, encoding: 'utf8' });
   if (removed.status !== 0) log(`${task.id}: копию не удалил: ${removed.stderr.trim()}`);
   log(`${task.id}: принято и влито`);
@@ -138,8 +151,10 @@ function finished(task, code) {
     const attempts = (task.attempts ?? 0) + 1;
     log(`${task.id}: агент не сдал (попытка ${attempts})`);
     update(task.id, { attempts, status: attempts < 2 ? 'todo' : 'blocked', note: 'Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.' });
+    board(task, 'rejected', firstLine(report.split('БЛОКЕР')[1] ?? '') || 'агент не сдал: блокер');
   } else if (!existsSync(dir)) {
     update(task.id, { status: 'done' });
+    board(task, 'approved', task.title);
     log(`${task.id}: отчёт сдан`);
   } else if (!changed(dir)) {
     update(task.id, { status: 'blocked', note: 'Агент сдал работу без единого изменения.' });
