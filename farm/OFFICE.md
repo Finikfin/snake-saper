@@ -8,12 +8,12 @@
 | Агент | Движок (Claude/Gemini) | Статус | Стрик (с 1-й попытки) | Всего APPROVED | Последний разбор от Начальника |
 | --- | --- | --- | --- | --- | --- |
 | core-balance | Claude (Claude Code, sonnet) | в работе, T-205 | 6 | 6 | — |
-| juice-audio | Claude (Claude Code, sonnet) | в работе, T-282 | 0 | 1 | - tests: |
-| designer | Gemini (agy, joann) | свободен | 2 | 2 | — |
+| juice-audio | Claude (Claude Code, sonnet) | свободен | 1 | 2 | - tests: |
+| designer | Gemini (agy, joann) | в работе, T-279 | 2 | 2 | — |
 | judge | Claude (Claude Code, sonnet) | свободен | 2 | 2 | — |
-| playtester | Gemini (agy, joann) | свободен | 5 | 5 | — |
+| playtester | Gemini (agy, joann) | в работе, T-274 | 5 | 5 | — |
 | mobile-qa | Gemini (agy, joann) | в работе, T-275 | 3 | 3 | — |
-| archivist | Gemini (agy, joann) | в работе, T-283 | 1 | 1 | — |
+| archivist | Gemini (agy, joann) | свободен | 3 | 3 | — |
 | marketer | Gemini (agy, finik) | Phase 2 — в отпуске | 0 | 0 | — |
 | office-systems | Claude (Claude Code, sonnet) | свободен · floor-0 | 3 | 3 | - tests: |
 | office-rust-optimizer | Claude (Claude Code, sonnet) | свободен · floor-0 | 3 | 3 | — |
@@ -21,7 +21,7 @@
 | office-product | Gemini (agy, joann) | свободен · floor-0 | 2 | 2 | — |
 | office-designer | Gemini (agy, joann) | свободен · floor-0 | 1 | 1 | — |
 | ui-dev | Claude (Claude Code, sonnet) | свободен | 3 | 4 | - tests: |
-| mechanic-writer | Gemini (agy, joann) | в работе, T-265 | 7 | 7 | — |
+| mechanic-writer | Gemini (agy, joann) | свободен | 8 | 8 | — |
 <!-- board:end -->
 
 ## Сотрудник смены

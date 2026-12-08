@@ -1813,12 +1813,12 @@
         "public/**"
       ],
       "metricTarget": "docs/mechanics/progression-epochs.md: таблицы уровней 11–30 в формате progression.md — что открывается на каждом уровне, ручки ArenaRules, целевая длина и длительность; только комбинации уже описанных угроз, элементов и бонусов (§2); проверка «каждый уровень что-то открывает» и что первая эволюция ~12–15 мин",
-      "status": "in_progress",
+      "status": "done",
       "priority": 3,
       "dependsOn": [],
       "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Только документ. Продолжение docs/mechanics/progression.md (его не правишь).",
       "artifacts": [],
-      "infra": 1
+      "infra": 2
     },
     {
       "id": "T-266",
@@ -2074,7 +2074,7 @@
       "dependsOn": [],
       "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Код не правишь. Код игры только читаешь, ничего в src/ не меняешь. Тикеты не заводишь в backlog.json сам: предложения (до 3, owner + одна измеримая цель) пиши в конце отчёта, их заведёт Начальник.",
       "artifacts": [],
-      "infra": 1
+      "infra": 2
     },
     {
       "id": "T-276",
@@ -2165,7 +2165,7 @@
         "public/**"
       ],
       "metricTarget": "design/concepts/telegraph/: как выглядит предупреждение для каждой угрозы из docs/mechanics/threats.md — зона удара, нарастание за 2 с, читаемость поверх цифр сапёра; раскадровка 4–6 кадров на угрозу + README.md",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 3,
       "dependsOn": [],
       "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Концепты. До клиента — только через judge. Вход для T-217 и T-224.",
@@ -2244,7 +2244,7 @@
         "scripts/**"
       ],
       "metricTarget": "src/ui/haptic-arcade.ts: паттерны navigator.vibrate для тех же событий, что T-281 (удар, телеграф, обвивание, открытие), с ограничением частоты и выключателем; тест на паттерны и троттлинг",
-      "status": "in_progress",
+      "status": "done",
       "priority": 3,
       "dependsOn": [],
       "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. haptic.ts только читаешь и переиспользуешь. Подключение — позже, в T-224. Доказательства: npm run typecheck, npm test (тестов не меньше базы, старые не трогать), плейтест ворот не хуже базы; для аркады — вывод npx vite-node scripts/arcade-playtest.ts ДО → ПОСЛЕ.",
@@ -2267,12 +2267,12 @@
         "public/**"
       ],
       "metricTarget": "docs/glossary.md: 30–50 терминов (длина, ягода, обвить, телеграф, зарастание, охотник, эпоха, мастерство…) — одно определение, разрешённое слово для UI (≤2 слов), запрещённые синонимы; собрано из DESIGN_DECISIONS.md и docs/mechanics/*.md",
-      "status": "in_progress",
+      "status": "done",
       "priority": 2,
       "dependsOn": [],
       "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Только документ. Им будут пользоваться ГДД, облачка обучения и UI.",
       "artifacts": [],
-      "infra": 1
+      "infra": 2
     },
     {
       "id": "T-284",
@@ -2291,7 +2291,7 @@
         "public/**"
       ],
       "metricTarget": "farm/runs/T-284.md: сверка docs/mechanics/*.md и docs/GDD.md с farm/DESIGN_DECISIONS.md — каждое противоречие (цифры, названия, поля ArenaRules, сущности сверх §2) с цитатами обеих сторон и что считать верным по закону",
-      "status": "todo",
+      "status": "done",
       "priority": 3,
       "dependsOn": [],
       "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Ничего не правишь, только отчёт.",
@@ -2314,7 +2314,7 @@
         "public/**"
       ],
       "metricTarget": "docs/copy/arcade-bubbles.md: облачко на каждый шаг «Первой минуты» (progression.md §2) и на каждое открытие уровней 1–10 — ≤4 слов, без повторов про мины, термины из глоссария; по 2 варианта на облачко",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 3,
       "dependsOn": [],
       "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Только тексты. Вход для T-210 и T-212.",
@@ -2359,6 +2359,29 @@
       "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
       "status": "todo",
       "artifacts": []
+    },
+    {
+      "id": "T-300",
+      "title": "Тест зарастания идёт 150 секунд и тормозит каждую приёмку",
+      "owner": "core-balance",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "tests/arcade-sim-regrow.test.ts",
+        "src/arcade/sim/**"
+      ],
+      "forbiddenPaths": [
+        "server/**",
+        "scripts/**"
+      ],
+      "metricTarget": "tests/arcade-sim-regrow.test.ts укладывается в 20 с. Проверяемое не ослаблять: те же 50 сидов и 1000 тиков, ускорять симуляцию или проверку окна. Если без ослабления не выходит — БЛОКЕР с замерами.",
+      "status": "todo",
+      "priority": 1,
+      "dependsOn": [
+        "T-205"
+      ],
+      "artifacts": [],
+      "byClient": true
     }
   ]
 }
