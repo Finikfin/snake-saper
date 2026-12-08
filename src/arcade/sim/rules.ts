@@ -24,6 +24,14 @@ export interface ArenaRules {
   mineDensity: number;
   /** Во сколько раз быстрее зарастает трава (1 — база). */
   regrowSpeed: number;
+  /** Базовый интервал между зарастаниями, с (при regrowSpeed 1); 0 — трава не зарастает. Рабочий: interval / regrowSpeed. */
+  regrowIntervalSec: number;
+  /** Шанс, что в зарастающей клетке зреет мина (0–1). */
+  regrowMineChance: number;
+  /** Пока открытых (раскопанных) клеток не больше этого — не зарастает. */
+  regrowMinOpen: number;
+  /** За сколько секунд клетка предупреждает, что зарастёт (правило 3 game-design). */
+  regrowWarnSec: number;
   /** Через сколько секунд нетронутая мина вылупляется в охотника; 0 — не вылупляется. */
   hatchSec: number;
   /** Волны угроз растут со временем (бесконечный). */
@@ -50,6 +58,10 @@ const BASE: ArenaRules = {
   tickMs: 420,
   mineDensity: 0.14,
   regrowSpeed: 1,
+  regrowIntervalSec: 2.5,
+  regrowMineChance: 0.2,
+  regrowMinOpen: 6,
+  regrowWarnSec: 2,
   hatchSec: 20,
   waves: false,
   threats: ['mine', 'hunter'],
