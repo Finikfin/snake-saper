@@ -465,7 +465,7 @@
         "tests/**"
       ],
       "metricTarget": "Уровень 106 (--from 106 --levels 1): 0 мёртвых отрезков >3 с (сейчас 183, timeMs 996000, longestDeadMs 5325), без bot-timeout, решаемость 100%",
-      "status": "todo",
+      "status": "in_progress",
       "artifacts": []
     },
     {

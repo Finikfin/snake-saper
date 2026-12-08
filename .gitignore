@@ -27,3 +27,4 @@ farm/*.tmp
 farm/.auto.lock
 farm/AUTO_STOP
 farm/CLAUDE_FROZEN
+.tmp-chrome-*/

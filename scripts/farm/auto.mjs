@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { args, FARM, git, readJson, ROOT, roster, worktreeDir } from './lib.mjs';
 
 const a = args();
-const LANES = 3;
+const LANES = 4;
 const DAY_TOKENS = Number(process.env.FARM_DAY_TOKENS ?? 5_000_000);
 const COOLDOWN = 30 * 60_000;
 const REFILL_EVERY = 3 * 60 * 60_000;
@@ -72,12 +72,15 @@ function pick() {
   const roles = roster().roles;
   const busy = new Set([...running.values()].map((t) => t.owner));
   const skip0 = floor0OverBudget();
-  return tasks()
+  const all = tasks();
+  const done = new Set(all.filter((t) => t.status === 'done').map((t) => t.id));
+  return all
     .filter((t) => t.status === 'todo' && !running.has(t.id) && !t.repo)
     .filter((t) => roles[t.owner] && !roles[t.owner].paused && !roles[t.owner].pendingApproval && !busy.has(t.owner))
-    .filter((t) => !(t.floor === 'floor-0' && skip0))
+    .filter((t) => !(t.floor === 'floor-0' && skip0 && !t.byClient))
+    .filter((t) => (t.dependsOn ?? []).every((id) => done.has(id)))
     .filter((t) => engineFor(t))
-    .sort((x, y) => (x.floor === y.floor ? 0 : x.floor === 'floor-1' ? -1 : 1))[0];
+    .sort((x, y) => (x.priority ?? 5) - (y.priority ?? 5) || (x.floor === y.floor ? 0 : x.floor === 'floor-1' ? -1 : 1))[0];
 }
 
 /** Состояние фермы в main коммитим отдельно, иначе git не даст влить ветку. */
