@@ -9,10 +9,10 @@
 | --- | --- | --- | --- | --- | --- |
 | core-balance | Claude (Claude Code, sonnet) | в работе, T-300 | 7 | 7 | — |
 | juice-audio | Claude (Claude Code, sonnet) | свободен | 1 | 2 | (только GIF; код готов).** |
-| designer | Gemini (agy, joann) | свободен | 3 | 3 | — |
+| designer | Gemini (agy, joann) | в работе, T-217 | 3 | 3 | — |
 | judge | Claude (Claude Code, sonnet) | свободен | 2 | 2 | — |
-| playtester | Gemini (agy, joann) | свободен | 2 | 6 | этой части.** |
-| mobile-qa | Gemini (agy, joann) | в работе, T-026 | 4 | 4 | — |
+| playtester | Gemini (agy, joann) | свободен | 4 | 8 | этой части.** |
+| mobile-qa | Gemini (agy, joann) | свободен | 5 | 5 | — |
 | archivist | Gemini (agy, joann) | свободен | 4 | 4 | — |
 | marketer | Gemini (agy, finik) | Phase 2 — в отпуске | 0 | 0 | — |
 | office-systems | Claude (Claude Code, sonnet) | свободен · floor-0 | 3 | 3 | - tests: |

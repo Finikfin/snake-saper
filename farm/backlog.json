@@ -1173,7 +1173,7 @@
         "tests/**"
       ],
       "metricTarget": "PNG с прозрачностью, клетка ≥256 px, читается на 30 px; охотник — на базе одобренного моба A (public/sprites/e0/mob-a-*.png); контактный лист в design/shots/arcade/",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 3,
       "dependsOn": [
         "T-208"
@@ -2049,7 +2049,7 @@
         "public/**"
       ],
       "metricTarget": "farm/runs/T-274.md: пройти обучение с нуля (чистое хранилище) — хронометраж каждого шага, сколько раз сказано про мины, список механик, которые так и не объяснены (цвет клеток, обезвред, шкала, эффекты, смерть), скрины; сверка со списком шагов «Первой минуты» в docs/mechanics/progression.md — что из него закрывает какую дыру",
-      "status": "in_progress",
+      "status": "done",
       "priority": 2,
       "dependsOn": [],
       "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Вход для T-209/T-210. Код игры только читаешь, ничего в src/ не меняешь. Тикеты не заводишь в backlog.json сам: предложения (до 3, owner + одна измеримая цель) пиши в конце отчёта, их заведёт Начальник.",
@@ -2343,7 +2343,7 @@
         "tests/**"
       ],
       "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
-      "status": "todo",
+      "status": "done",
       "artifacts": []
     },
     {
@@ -2363,7 +2363,7 @@
         "tests/**"
       ],
       "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
-      "status": "in_progress",
+      "status": "done",
       "artifacts": [],
       "infra": 1
     },
