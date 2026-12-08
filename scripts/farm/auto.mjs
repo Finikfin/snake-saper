@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { args, FARM, git, readJson, ROOT, roster, worktreeDir } from './lib.mjs';
 
 const a = args();
-const LANES = 4;
+const LANES = 5;
 const DAY_TOKENS = Number(process.env.FARM_DAY_TOKENS ?? 5_000_000);
 const COOLDOWN = 30 * 60_000;
 const REFILL_EVERY = 3 * 60 * 60_000;
