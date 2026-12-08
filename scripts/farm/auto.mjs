@@ -9,9 +9,9 @@ import { args, FARM, git, readJson, ROOT, roster, worktreeDir } from './lib.mjs'
 const a = args();
 const LANES = 6;
 const DAY_TOKENS = Number(process.env.FARM_DAY_TOKENS ?? 60_000_000);
-const COOLDOWN = 30 * 60_000;
+const COOLDOWN = 10 * 60_000;
 const REFILL_EVERY = 3 * 60 * 60_000;
-/** Подписка пользователя (Claude Code). Её же тратит он сам, поэтому не больше двух агентов сразу. */
+/** Подписка пользователя (Claude Code). Пользователь просил расходовать её активно. */
 const PRO = { key: 'pro', cli: 'claude', model: 'sonnet', account: 'joann' };
 const PRO_LANES = 5;
 const MANAGERS = ['orchestrator', 'office-hr', 'office-product']; // только они на opus
@@ -150,8 +150,8 @@ function finished(task, code) {
   if (code === 3) {
     const infra = (task.infra ?? 0) + 1;
     cooldown[task.engine] = Date.now() + COOLDOWN;
-    log(`${task.id}: сбой запуска или квота, ${task.engine} отдыхает 30 минут`);
-    update(task.id, { infra, status: infra < 6 ? 'todo' : 'blocked' });
+    log(`${task.id}: сбой запуска или квота, ${task.engine} отдыхает 10 минут`);
+    update(task.id, { infra, status: 'todo' }); // обрыв сети или квота — не вина задачи
     return;
   }
   const report = reportOf(task.id);
