@@ -9,6 +9,7 @@
  *  - цель — целевая длина (ArenaGoal 'length').
  * Всё, что происходит, пишется в `log` как ArenaEvent (metrics.ts).
  */
+import { cluesHold } from '../../alt/clues';
 import { ALT } from '../../camp/config';
 import { LevelWorld, startPocket, type LevelLayout } from '../../camp/level-world';
 import { loadConfig } from '../../evo/config';
@@ -54,8 +55,31 @@ export function arenaLayout(rules: ArenaRules, seed: number): LevelLayout {
   const rnd = rngOf(seed);
   const cells = [...free];
   const n = Math.min(cells.length, Math.round(rules.mineDensity * (w * h - pocket.size)));
-  for (let i = 0; i < n; i++) L.mines.push(cells.splice(Math.floor(rnd() * cells.length), 1)[0]);
+  const g = {
+    w,
+    h,
+    wrap: true,
+    wall: new Uint8Array(w * h),
+    mine: new Uint8Array(w * h),
+    open: new Uint8Array(w * h),
+  };
+  for (const p of pocket) g.open[p] = 1;
+  while (cells.length > 0 && L.mines.length < n) {
+    const c = cells.splice(Math.floor(rnd() * cells.length), 1)[0];
+    g.mine[c] = 1;
+    if (cluesHold(g, L.start)) L.mines.push(c);
+    else g.mine[c] = 0;
+  }
   return L;
+}
+
+/** Клетка, которая скоро зарастёт: флаг «скоро зарастёт» для рисования (ui-dev). */
+export interface RegrowWarning {
+  cell: { x: number; y: number };
+  /** Внутри зреет мина (кромка мигает коралловым). */
+  mine: boolean;
+  /** Тиков до зарастания. */
+  ticksLeft: number;
 }
 
 export class Arena implements ArenaHooks {
@@ -69,6 +93,10 @@ export class Arena implements ArenaHooks {
   damageTaken = 0;
   maxLength: number;
   private stepped = false;
+  /** Клетки с предупреждением: ключ клетки мира → тик, когда зарастёт, и будет ли мина. */
+  private readonly regrowing = new Map<number, { due: number; mine: boolean }>();
+  private nextRegrowAt = 0;
+  private readonly regrowRnd: () => number;
   private readonly closedCells: number;
 
   constructor(
@@ -100,6 +128,8 @@ export class Arena implements ArenaHooks {
       },
       snake: Array.from({ length: rules.startLength }, (_, i) => ({ x: sx - i, y: sy })),
     };
+    this.regrowRnd = rngOf(seed ^ 0x5bd1e995);
+    this.nextRegrowAt = this.regrowIntervalTicks;
     this.run = Run.forLevel(loadConfig(), 0, world, spec, '', seed);
     this.run.arena = this;
     this.maxLength = rules.startLength;
@@ -224,6 +254,7 @@ export class Arena implements ArenaHooks {
       }
     }
     if (this.isDead) return true;
+    this.regrowStep();
     const after = this.nearestBerry(run.head.x, run.head.y);
     this.record('move', { x: run.head.x, y: run.head.y }, { toward: progress || (before !== null && after !== null && after < before) });
     this.maxLength = Math.max(this.maxLength, run.snake.length);
@@ -260,6 +291,103 @@ export class Arena implements ArenaHooks {
         this.log.push({ tick: this.tickCount, type: 'death', cell: { x: this.run.head.x, y: this.run.head.y }, length: this.run.snake.length, cause: 'time' });
       }
     }
+  }
+
+  // ---------- зарастание (T-204) ----------
+
+  private get regrowIntervalTicks(): number {
+    const r = this.rules;
+    return Math.max(1, Math.round((r.regrowIntervalSec * 1000) / (r.tickMs * Math.max(0.01, r.regrowSpeed))));
+  }
+
+  /** Клетки, которые скоро зарастут (для рисования красной зоны/ростков). */
+  get regrowWarnings(): RegrowWarning[] {
+    return [...this.regrowing].map(([k, v]) => ({ cell: this.xy(k), mine: v.mine, ticksLeft: Math.max(0, v.due - this.tickCount) }));
+  }
+
+  /** Клетка (ключ мира) предупреждает, что зарастёт. */
+  isRegrowing(k: number): boolean {
+    return this.regrowing.has(k);
+  }
+
+  private regrowStep(): void {
+    const r = this.rules;
+    if (r.regrowIntervalSec <= 0) return;
+    // Созревшие предупреждения.
+    for (const [k, v] of [...this.regrowing]) {
+      if (v.due > this.tickCount) continue;
+      this.regrowing.delete(k);
+      if (!this.commitRegrow(k, v.mine)) {
+        // Змейка зашла на клетку или правило окна не позволяет: заросшей не будет, берём другую.
+        this.record('dodge', this.xy(k), { kind: 'regrow' });
+        this.nextRegrowAt = Math.min(this.nextRegrowAt, this.tickCount);
+      }
+    }
+    if (this.tickCount < this.nextRegrowAt) return;
+    const w = this.run.world as LevelWorld;
+    if (w.opened.size <= r.regrowMinOpen) return;
+    const k = this.pickRegrow();
+    if (k === null) return;
+    this.nextRegrowAt = this.tickCount + this.regrowIntervalTicks;
+    const mine = this.regrowRnd() < r.regrowMineChance;
+    this.regrowing.set(k, { due: this.tickCount + Math.max(1, Math.ceil((r.regrowWarnSec * 1000) / r.tickMs)), mine });
+    this.record('threat', this.xy(k), { kind: 'regrow' });
+  }
+
+  private cellIdx(k: number): number {
+    return ky(k) * this.layout.w + kx(k);
+  }
+
+  /** Расстояние (по Чебышёву, со сквозными краями) от клетки до головы. */
+  private distToHead(i: number): number {
+    const { w, h } = this.layout;
+    const hd = this.run.head;
+    const dx = Math.abs((i % w) - (((hd.x % w) + w) % w));
+    const dy = Math.abs(Math.floor(i / w) - (((hd.y % h) + h) % h));
+    return Math.max(Math.min(dx, w - dx), Math.min(dy, h - dy));
+  }
+
+  /** Самая старая раскопанная клетка, которую можно закрыть: не под змейкой, не рядом с головой, без ягоды, не уже предупреждающая. */
+  private pickRegrow(): number | null {
+    const w = this.run.world as LevelWorld;
+    const g0 = w.clueGrid();
+    for (const k of w.opened) {
+      if (this.regrowing.has(k) || this.regrowBlocked(w, k)) continue;
+      if (this.windowHolds(k, false, g0)) return k;
+    }
+    return null;
+  }
+
+  private regrowBlocked(w: LevelWorld, k: number): boolean {
+    if (w.defused.has(k) || this.run.level!.alt!.berries.has(k)) return true;
+    if (this.run.level!.alt!.golden === k) return true;
+    for (const p of this.run.snake) if (w.k(p.x, p.y) === k) return true;
+    return this.distToHead(this.cellIdx(k)) < 2;
+  }
+
+  /** Правило окна после зарастания клетки k (с миной или без) — на копии поля, мир не трогаем. */
+  private windowHolds(k: number, mine: boolean, g0 = (this.run.world as LevelWorld).clueGrid()): boolean {
+    const w = this.run.world as LevelWorld;
+    const i = this.cellIdx(k);
+    const g = { ...g0, open: g0.open.slice(), mine: mine ? g0.mine.slice() : g0.mine, wall: g0.wall };
+    g.open[i] = 0;
+    if (mine) g.mine[i] = 1;
+    const hd = this.run.head;
+    const c = w.canon(hd.x, hd.y);
+    return !!c && cluesHold(g, c[1] * this.layout.w + c[0]);
+  }
+
+  private commitRegrow(k: number, mine: boolean): boolean {
+    const w = this.run.world as LevelWorld;
+    if (!w.opened.has(k) || this.regrowBlocked(w, k)) return false;
+    const g0 = w.clueGrid();
+    const withMine = mine && this.windowHolds(k, true, g0);
+    if (!withMine && !this.windowHolds(k, false, g0)) return false;
+    w.opened.delete(k);
+    if (withMine) w.addMine(kx(k), ky(k));
+    w.ver++;
+    this.record('regrow', this.xy(k), withMine ? { kind: 'mine' } : {});
+    return true;
   }
 
   /** Метрики уровня из журнала (I.4). */
