@@ -1,0 +1,56 @@
+name: itch
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: itch-publish
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  ITCH_TARGET: mikluhamaklaha/snake-saper
+  VITE_API: https://snake.nezy.ru:1337/api
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+      - name: Build (as in scripts/itch.sh)
+        run: |
+          rm -rf build-itch
+          npx vite build --outDir build-itch
+
+      - name: Install butler (official)
+        run: |
+          curl -fsSL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -o butler.zip -d "$RUNNER_TEMP/butler"
+          chmod +x "$RUNNER_TEMP/butler/butler"
+          echo "$RUNNER_TEMP/butler" >> "$GITHUB_PATH"
+          rm butler.zip
+
+      - name: Push to itch.io
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: |
+          : "${BUTLER_API_KEY:?secret BUTLER_API_KEY is not set}"
+          version="$(git describe --tags --always --dirty)"
+          butler push build-itch "$ITCH_TARGET:html5" --userversion "$version"
