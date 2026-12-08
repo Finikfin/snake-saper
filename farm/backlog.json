@@ -924,14 +924,16 @@
         "tests/**"
       ],
       "metricTarget": "Отчёт farm/runs/T-208.json: метрики arcade-playtest по 10 уровням + 3 живые партии в браузере с GIF; вердикт «скучно/не скучно» по метрикам §5; не больше 3 тикетов (owner core-balance или ui-dev), без дублей",
-      "status": "todo",
+      "status": "done",
       "priority": 1,
       "dependsOn": [
         "T-205",
         "T-207"
       ],
-      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Сравнивай с базой T-206 и старым режимом. Главный вопрос: что-то происходит каждые 3–5 секунд?",
-      "artifacts": []
+      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
+      "artifacts": [],
+      "infra": 1,
+      "attempts": 1
     },
     {
       "id": "T-209",
@@ -1221,14 +1223,16 @@
         "src/arcade/ui/**"
       ],
       "metricTarget": "onArenaEvent наполнен: потеря длины — резкий удар + звук ≤100 мс, телеграф угрозы — звук-предупреждение, обвивание — крупный момент, открытие — фанфары; «Уменьшить анимации» соблюдается; GIF 30 fps",
-      "status": "in_progress",
+      "status": "blocked",
       "priority": 3,
       "dependsOn": [
         "T-205",
         "T-207"
       ],
-      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Только src/arcade/fx и audio.ts; в вид не лезь. Доказательства: npm run typecheck, npm test (тестов не меньше базы, старые не трогать), плейтест ворот не хуже базы; для аркады — вывод npx vite-node scripts/arcade-playtest.ts ДО → ПОСЛЕ (когда скрипт уже есть).",
-      "artifacts": []
+      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
+      "artifacts": [],
+      "infra": 2,
+      "attempts": 2
     },
     {
       "id": "T-219",
@@ -2049,7 +2053,8 @@
       "priority": 2,
       "dependsOn": [],
       "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Вход для T-209/T-210. Код игры только читаешь, ничего в src/ не меняешь. Тикеты не заводишь в backlog.json сам: предложения (до 3, owner + одна измеримая цель) пиши в конце отчёта, их заведёт Начальник.",
-      "artifacts": []
+      "artifacts": [],
+      "infra": 1
     },
     {
       "id": "T-275",
@@ -2069,7 +2074,7 @@
         "public/**"
       ],
       "metricTarget": "farm/runs/T-275.md: текущая сборка на 360×640 и 412×915 — читаемость цифр сапёра, зоны касания < 44 px, свайпы против прокрутки, где можно застрять в меню, FPS; скрин на каждую проблему в design/shots/T-275/; список того, что новый HUD (T-221) обязан учесть",
-      "status": "in_progress",
+      "status": "done",
       "priority": 3,
       "dependsOn": [],
       "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Код не правишь. Код игры только читаешь, ничего в src/ не меняешь. Тикеты не заводишь в backlog.json сам: предложения (до 3, owner + одна измеримая цель) пиши в конце отчёта, их заведёт Начальник.",
@@ -2192,7 +2197,8 @@
       "priority": 3,
       "dependsOn": [],
       "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Концепты. До клиента — только через judge. Вход для T-223.",
-      "artifacts": []
+      "artifacts": [],
+      "infra": 2
     },
     {
       "id": "T-281",
@@ -2357,8 +2363,9 @@
         "tests/**"
       ],
       "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
-      "status": "todo",
-      "artifacts": []
+      "status": "in_progress",
+      "artifacts": [],
+      "infra": 1
     },
     {
       "id": "T-300",
@@ -2381,12 +2388,13 @@
         "T-205"
       ],
       "artifacts": [],
-      "byClient": true
+      "byClient": true,
+      "infra": 2
     },
     {
       "floor": "floor-1",
       "branch": null,
-      "status": "todo",
+      "status": "in_progress",
       "priority": 0,
       "artifacts": [],
       "byClient": true,
@@ -2404,7 +2412,8 @@
         "server/**",
         "scripts/**"
       ],
-      "metricTarget": "Проверено на 390×844: 1) в HUD виден обратный отсчёт 90 с; 2) на экране конца длина совпадает с тем, что было в HUD (сейчас пишет «Длина: 5», когда в полосе 3); 3) там же причина проигрыша (мина / укусил себя / время); 4) поле занимает свободную высоту, а не квадрат посередине с пустотой сверху и снизу. В отчёте — скриншоты каждого пункта."
+      "metricTarget": "Проверено на 390×844: 1) в HUD виден обратный отсчёт 90 с; 2) на экране конца длина совпадает с тем, что было в HUD (сейчас пишет «Длина: 5», когда в полосе 3); 3) там же причина проигрыша (мина / укусил себя / время); 4) поле занимает свободную высоту, а не квадрат посередине с пустотой сверху и снизу. В отчёте — скриншоты каждого пункта.",
+      "infra": 2
     },
     {
       "floor": "floor-1",
@@ -2429,6 +2438,92 @@
         "scripts/**"
       ],
       "metricTarget": "Сам открой аркаду на 360×640 и 390×844, сыграй до победы и до смерти, проверь 4 пункта T-301 и что змейка не наезжает на закрытые клетки. Всё найденное исправь. В отчёте — что было не так у ui-dev и скриншоты после."
+    },
+    {
+      "id": "T-303",
+      "title": "Аркада: первая мина убивает новичка за 10–17 с",
+      "owner": "core-balance",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "src/arcade/sim/rules.ts",
+        "src/arcade/sim/arena.ts",
+        "tests/arcade-sim-core.test.ts"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**",
+        "src/camp/**",
+        "src/alt/**",
+        "src/ui/**",
+        "src/arcade/ui/**",
+        "public/**"
+      ],
+      "metricTarget": "arcade-playtest, навык 0: выживаемость >0, средняя длительность ≥ 40 с во всех режимах (сейчас 0 и 10–17 с, 100% смертей от мины); навык 2 не легче: classic ≥0.5",
+      "status": "todo",
+      "priority": 1,
+      "dependsOn": [
+        "T-208"
+      ],
+      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Данные: farm/runs/T-208.json.  startLength=minLength+2=5, мина режет вдвое → 2<3, значит первая же мина = смерть, правило «длина — жизнь» не работает на старте. Проверь старт/порог/штраф, не ломая §1. Доказательства: typecheck, npm test, arcade-playtest ДО → ПОСЛЕ.",
+      "artifacts": []
+    },
+    {
+      "id": "T-304",
+      "title": "Аркада: арена не пишет near_miss (метрика «на волосок» = 0)",
+      "owner": "core-balance",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "src/arcade/sim/arena.ts",
+        "src/arcade/sim/metrics.ts",
+        "tests/arcade-sim-metrics.test.ts"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**",
+        "src/camp/**",
+        "src/alt/**",
+        "src/ui/**",
+        "src/arcade/ui/**",
+        "public/**"
+      ],
+      "metricTarget": "arcade-playtest: nearMissPerMin > 0 у навыка 1–2 во всех режимах (сейчас 0 везде); тест на событие",
+      "status": "todo",
+      "priority": 1,
+      "dependsOn": [
+        "T-208"
+      ],
+      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Данные: farm/runs/T-208.json.  Угрозы и dodge уже пишутся (≈25 угроз/мин, dodge 0.22), near_miss и bonus_break нет — одна из метрик §5 слепа. Доказательства: typecheck, npm test, arcade-playtest ДО → ПОСЛЕ.",
+      "artifacts": []
+    },
+    {
+      "id": "T-305",
+      "title": "Аркада: цель 15 недостижима для навыка 1 за 90 с (classic/daily)",
+      "owner": "core-balance",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "src/arcade/sim/rules.ts",
+        "tests/arcade-sim-levels.test.ts"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**",
+        "src/camp/**",
+        "src/alt/**",
+        "src/ui/**",
+        "src/arcade/ui/**",
+        "public/**"
+      ],
+      "metricTarget": "classic навык 1: победа ≥0.4 (сейчас 0.1, 2 таймаута), навык 2 ≤0.9; hunter-смерти навыка 1 в endless/blitz ≤2 из 10 (сейчас 4/3); longestQuiet не растёт",
+      "status": "todo",
+      "priority": 1,
+      "dependsOn": [
+        "T-208"
+      ],
+      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Данные: farm/runs/T-208.json.  Только ручки ArenaRules (цель, время, вылупление). Навык 2 в classic/daily выигрывает 7/10, но навык 1 почти никогда. Доказательства: typecheck, npm test, arcade-playtest ДО → ПОСЛЕ.",
+      "artifacts": []
     }
   ]
 }
