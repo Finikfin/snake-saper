@@ -9,6 +9,8 @@ const SKIP_DIRS: [&str; 7] = ["node_modules", "target", "dist", ".git", "deploy"
 /// Журналы и снимки: большие, а нужное из них уже есть в задаче.
 const SKIP_FILES: [&str; 5] = ["events.jsonl", "state.json", "kpi.json", "backlog.json", "package-lock.json"];
 /// Крупные файлы идут в список с размером: агент откроет их, если понадобятся.
+/// Потолок выжимки решений по дизайну.
+const DECISIONS_CAP: usize = 1_500;
 const MAX_FILE: usize = 1_500;
 
 fn secret(name: &str) -> bool {
@@ -102,6 +104,96 @@ fn manifest_text(paths: &[String]) -> String {
     out
 }
 
+/// Номера пунктов брифа в тексте: `I.9`, `II.0`, диапазон `I.1–I.3` раскрывается.
+fn refs_in(text: &str) -> BTreeSet<String> {
+    let chars: Vec<char> = text.chars().collect();
+    let mut found = Vec::new();
+    let mut i = 0;
+    while i < chars.len() {
+        if chars[i] == 'I' && (i == 0 || !chars[i - 1].is_alphanumeric()) {
+            let mut j = i;
+            while j < chars.len() && chars[j] == 'I' {
+                j += 1;
+            }
+            if j + 1 < chars.len() && chars[j] == '.' && chars[j + 1].is_ascii_digit() {
+                let mut k = j + 1;
+                while k < chars.len() && chars[k].is_ascii_digit() {
+                    k += 1;
+                }
+                found.push(("I".repeat(j - i), chars[j + 1..k].iter().collect::<String>().parse::<u32>().unwrap_or(0), k));
+                i = k;
+                continue;
+            }
+        }
+        i += 1;
+    }
+    let mut out = BTreeSet::new();
+    for (n, (pre, num, end)) in found.iter().enumerate() {
+        out.insert(format!("{pre}.{num}"));
+        let rest: String = chars[*end..].iter().take(2).collect();
+        if rest.starts_with('–') || rest.starts_with('-') {
+            if let Some((p2, n2, _)) = found.get(n + 1) {
+                if p2 == pre {
+                    (*num..=*n2).for_each(|x| {
+                        out.insert(format!("{pre}.{x}"));
+                    });
+                }
+            }
+        }
+    }
+    out
+}
+
+/// Пункты брифа, к которым относится задача: из таблицы решений, иначе по роли.
+fn wanted_refs(decisions: &str, task_id: &str, role: &str) -> BTreeSet<String> {
+    let mut wanted = BTreeSet::new();
+    for row in decisions.lines().filter(|l| l.starts_with('|')) {
+        let cols: Vec<&str> = row.split('|').collect();
+        let hit = cols.get(2).is_some_and(|c| c.split(|ch: char| !(ch.is_alphanumeric() || ch == '-')).any(|w| w == task_id));
+        if hit {
+            wanted.extend(refs_in(cols[1]));
+        }
+    }
+    if wanted.is_empty() {
+        let by_role: &[&str] = match role {
+            "core-balance" => &["II.0", "I.4"],
+            "ui-dev" => &["I.11"],
+            "designer" => &["I.10"],
+            _ => &[],
+        };
+        wanted.extend(by_role.iter().map(|s| s.to_string()));
+    }
+    wanted
+}
+
+/// Выжимка закона по дизайну ≤ `cap` байт: «кор» и только разделы, касающиеся задачи или роли.
+fn decisions_digest(decisions: &str, task_id: &str, role: &str, cap: usize) -> String {
+    let wanted = wanted_refs(decisions, task_id, role);
+    let mut lines: Vec<String> = Vec::new();
+    let mut take = false;
+    for line in decisions.lines() {
+        if let Some(title) = line.strip_prefix("## ") {
+            take = title.contains("Таблица") .then_some(false).unwrap_or_else(|| !refs_in(title).is_disjoint(&wanted));
+            if take {
+                lines.push(format!("## {title}"));
+            }
+        } else if line.contains("**Кор в одной фразе:**") {
+            lines.insert(0, line.trim().to_string());
+        } else if take && !line.trim().is_empty() {
+            lines.push(line.trim_end().to_string());
+        }
+    }
+    let mut out = String::new();
+    for line in lines {
+        if out.len() + line.len() + 1 > cap {
+            break;
+        }
+        out.push_str(&line);
+        out.push('\n');
+    }
+    out
+}
+
 fn list(value: &Value) -> Vec<String> {
     value.as_array().into_iter().flatten().filter_map(|v| v.as_str().map(String::from)).collect()
 }
@@ -153,12 +245,26 @@ pub fn run(root: &Path, role: &str, task_id: &str, flags: &HashMap<String, Strin
     let board = read_text(&farm.join("OFFICE.md"))?.replace("\r\n", "\n");
     let role_text = read_text(&role_file)?.replace("\r\n", "\n");
 
+    // Закон по дизайну: выжимка, если файл не вложен целиком как файл задачи.
+    let allowed_early = list(&task["allowedPaths"]);
+    let decisions = match read_text(&farm.join("DESIGN_DECISIONS.md")) {
+        Ok(d) if !allowed_early.iter().any(|g| glob_match(g, "farm/DESIGN_DECISIONS.md")) => {
+            decisions_digest(&d.replace("\r\n", "\n"), task_id, role, DECISIONS_CAP)
+        }
+        _ => String::new(),
+    };
+    let mut task_json = compact_task(task)?;
+    if !decisions.is_empty() {
+        task_json = task_json.replace("Сначала прочитай farm/DESIGN_DECISIONS.md — это закон.", "Закон — выжимка DESIGN_DECISIONS ниже (целиком не читай).");
+    }
+    let decisions = if decisions.is_empty() { decisions } else { format!("\n---\n# Решения по дизайну (закон, выжимка)\n{decisions}") };
+
     let head = format!(
-        "{}\n---\n# Твоя строка на доске\n{}\n---\n{}\n\n---\n# Задача {task_id} ({floor_id})\n```json\n{}\n```\nНе читай: {}\n",
+        "{}\n---\n# Твоя строка на доске\n{}\n---\n{}{decisions}\n\n---\n# Задача {task_id} ({floor_id})\n```json\n{}\n```\nНе читай: {}\n",
         rules_digest(&rules),
         board_excerpt(&board, role),
         role_body(&role_text),
-        compact_task(task)?,
+        task_json,
         list(&floor["denyRead"]).join(", "),
     );
 
@@ -255,6 +361,25 @@ mod tests {
     fn task_drops_known_fields_keeps_rules() {
         let t = compact_task(&json!({"id":"T","owner":"a","status":"s","artifacts":[],"allowedPaths":["x"],"metricTarget":"m"})).unwrap();
         assert!(t.contains("allowedPaths") && t.contains("metricTarget") && !t.contains("owner") && !t.contains("artifacts"));
+    }
+
+    #[test]
+    fn decisions_pick_sections_by_task_and_cap() {
+        let d = "## 1. Жанр
+**Кор в одной фразе:** копай
+## 3. Ген (I.12)
+- а
+## 6. Б (I.8–I.10)
+- б
+## Таблица
+| I.9 з | T-203, T-214 |
+| I.12 г | T-202 |
+";
+        let r = decisions_digest(d, "T-203", "core-balance", 1500);
+        assert!(r.starts_with("**Кор") && r.contains("- б") && !r.contains("- а"));
+        assert!(decisions_digest(d, "T-202", "x", 1500).contains("- а"));
+        assert!(decisions_digest(d, "T-203", "x", 20).len() <= 20);
+        assert!(refs_in("I.1–I.3, II.0").len() == 4);
     }
 
     #[test]
