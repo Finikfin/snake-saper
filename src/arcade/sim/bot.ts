@@ -1,0 +1,124 @@
+/**
+ * Бот аркады (T-206): играет арену тремя уровнями навыка, детерминирован по сиду.
+ * Бот видит только то, что видит игрок: открытые клетки и цифры. Расположение мин он не читает.
+ *  - навык 0 («новичок»): идёт к ближайшей ягоде, цифры не учитывает, 20% ходов — случайный поворот;
+ *  - навык 1 («обычный»): оценивает опасность закрытой клетки по цифрам соседей и обходит рискованные;
+ *  - навык 2 («мастер»): ещё и решает цифры (solveLocal): знает точно безопасные клетки и мины, не кусает себя.
+ */
+import type { Dir } from '../../evo/run';
+import { kx, ky } from '../../evo/world';
+import type { Arena } from './arena';
+
+export type BotSkill = 0 | 1 | 2;
+export const BOT_SKILLS: readonly BotSkill[] = [0, 1, 2];
+
+const DIRS: readonly Dir[] = ['up', 'right', 'down', 'left'];
+const DX: Record<Dir, number> = { up: 0, right: 1, down: 0, left: -1 };
+const DY: Record<Dir, number> = { up: -1, right: 0, down: 1, left: 0 };
+const OPP: Record<Dir, Dir> = { up: 'down', down: 'up', left: 'right', right: 'left' };
+
+/** Детерминированный генератор бота (отдельный от арены, чтобы не менять раскладку). */
+export function botRng(seed: number): () => number {
+  let s = (seed ^ 0x9e3779b9) | 0;
+  return () => {
+    s = (s + 0x6d2b79f5) | 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export class ArenaBot {
+  private readonly rnd: () => number;
+  constructor(readonly skill: BotSkill, seed: number) {
+    this.rnd = botRng(seed * 3 + skill);
+  }
+
+  /** Выбрать направление на этот тик. */
+  choose(a: Arena): Dir {
+    const run = a.run;
+    const w = a.layout.w;
+    const h = a.layout.h;
+    const world = run.world as typeof run.world & {
+      canon(x: number, y: number): [number, number] | null;
+      nbrs8(x: number, y: number): [number, number][];
+      solveLocal(): { safe: Set<number>; mines: Set<number> };
+    };
+    const mod = (v: number, n: number) => ((v % n) + n) % n;
+    const head = run.head;
+    const body = new Map<number, number>(); // клетка → индекс в змейке
+    run.snake.forEach((p, i) => body.set(mod(p.y, h) * w + mod(p.x, w), i));
+    const tailIdx = run.snake.length - 1;
+    const solved = this.skill >= 2 ? world.solveLocal() : null;
+
+    /** Риск наступить на мину в клетке (0..1); для открытых — 0. */
+    const risk = (x: number, y: number): number => {
+      if (world.isOpen(x, y)) return 0;
+      if (this.skill === 0) return 0;
+      const k = world.k(x, y);
+      if (solved?.safe.has(k)) return 0;
+      if (solved?.mines.has(k)) return 1;
+      let worst = 0;
+      let seen = false;
+      for (const [nx, ny] of world.nbrs8(x, y)) {
+        if (!world.isOpen(nx, ny) || world.isWall(nx, ny)) continue;
+        let closed = 0;
+        let known = 0;
+        for (const [mx, my] of world.nbrs8(nx, ny)) {
+          if (world.isOpen(mx, my) || world.isWall(mx, my)) continue;
+          closed++;
+          if (solved?.mines.has(world.k(mx, my))) known++;
+        }
+        const p = closed - known > 0 ? Math.max(0, world.number(nx, ny) - known) / (closed - known) : 0;
+        worst = Math.max(worst, p);
+        seen = true;
+      }
+      return seen ? Math.min(1, worst) : 0.15; // далеко от цифр: средняя плотность мин
+    };
+
+    // Цель: ближайшая ягода (с учётом переноса через край); иначе — ближайшая закрытая клетка.
+    const dist = (x: number, y: number, tx: number, ty: number) => {
+      const dx = Math.abs(mod(x - tx, w));
+      const dy = Math.abs(mod(y - ty, h));
+      return Math.min(dx, w - dx) + Math.min(dy, h - dy);
+    };
+    const berries = [...run.level!.alt!.berries];
+    const target = (x: number, y: number): number => {
+      let best = Infinity;
+      if (berries.length) {
+        for (const k of berries) best = Math.min(best, dist(x, y, kx(k), ky(k)));
+        return best;
+      }
+      // Ягод нет: тянет к ближайшей закрытой клетке (копать).
+      for (let j = 0; j < w * h; j++) {
+        const cx = j % w;
+        const cy = (j - cx) / w;
+        if (!world.isOpen(cx, cy) && !world.isWall(cx, cy)) best = Math.min(best, dist(x, y, cx, cy));
+      }
+      return best === Infinity ? 0 : best;
+    };
+
+    const opts = DIRS.filter((d) => d !== OPP[run.dir]);
+    if (this.skill === 0 && this.rnd() < 0.2) return opts[Math.floor(this.rnd() * opts.length)];
+
+    let bestDir = opts[0];
+    let bestScore = Infinity;
+    for (const d of opts) {
+      const nx = mod(head.x + DX[d], w);
+      const ny = mod(head.y + DY[d], h);
+      let score = target(nx, ny);
+      const idx = body.get(ny * w + nx);
+      // Хвост на этом тике уйдёт, остальное тело — укус (режет хвост).
+      if (idx !== undefined && idx !== tailIdx) score += this.skill >= 2 ? 100 : this.skill === 1 ? 6 : 0;
+      const p = risk(nx, ny);
+      const loss = Math.max(1, Math.floor(run.snake.length / 2));
+      score += p * (this.skill >= 2 ? 40 : 14) * (loss / 2 + 1);
+      score += this.rnd() * 0.01; // детерминированная развязка ничьих
+      if (score < bestScore) {
+        bestScore = score;
+        bestDir = d;
+      }
+    }
+    return bestDir;
+  }
+}
