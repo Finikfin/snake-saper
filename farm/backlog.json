@@ -1531,7 +1531,7 @@
         "scripts/farm/**"
       ],
       "metricTarget": "scripts/ci/gdd-to-gdocs.mjs без новых npm-зависимостей (JWT сервисного аккаунта через node:crypto, Drive API v3 files.update с конвертацией markdown → Google Doc, всегда один и тот же документ); .github/workflows/gdd.yml на изменение docs/GDD.md; --dry-run печатает запрос без сети и проверен",
-      "status": "in_progress",
+      "status": "done",
       "priority": 2,
       "dependsOn": [
         "T-230"
