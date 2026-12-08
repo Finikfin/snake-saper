@@ -1221,7 +1221,7 @@
         "src/arcade/ui/**"
       ],
       "metricTarget": "onArenaEvent наполнен: потеря длины — резкий удар + звук ≤100 мс, телеграф угрозы — звук-предупреждение, обвивание — крупный момент, открытие — фанфары; «Уменьшить анимации» соблюдается; GIF 30 fps",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 3,
       "dependsOn": [
         "T-205",
@@ -2165,7 +2165,7 @@
         "public/**"
       ],
       "metricTarget": "design/concepts/telegraph/: как выглядит предупреждение для каждой угрозы из docs/mechanics/threats.md — зона удара, нарастание за 2 с, читаемость поверх цифр сапёра; раскадровка 4–6 кадров на угрозу + README.md",
-      "status": "in_progress",
+      "status": "done",
       "priority": 3,
       "dependsOn": [],
       "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Концепты. До клиента — только через judge. Вход для T-217 и T-224.",
@@ -2314,7 +2314,7 @@
         "public/**"
       ],
       "metricTarget": "docs/copy/arcade-bubbles.md: облачко на каждый шаг «Первой минуты» (progression.md §2) и на каждое открытие уровней 1–10 — ≤4 слов, без повторов про мины, термины из глоссария; по 2 варианта на облачко",
-      "status": "in_progress",
+      "status": "done",
       "priority": 3,
       "dependsOn": [],
       "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Только тексты. Вход для T-210 и T-212.",
@@ -2382,6 +2382,53 @@
       ],
       "artifacts": [],
       "byClient": true
+    },
+    {
+      "floor": "floor-1",
+      "branch": null,
+      "status": "todo",
+      "priority": 0,
+      "artifacts": [],
+      "byClient": true,
+      "id": "T-301",
+      "owner": "ui-dev",
+      "dependsOn": [],
+      "title": "Брак T-207: аркада без таймера, врёт длину и не говорит причину смерти",
+      "allowedPaths": [
+        "src/arcade/ui/**",
+        "src/arcade/arcade.css",
+        "tests/arcade-ui-end.test.ts"
+      ],
+      "forbiddenPaths": [
+        "src/arcade/sim/**",
+        "server/**",
+        "scripts/**"
+      ],
+      "metricTarget": "Проверено на 390×844: 1) в HUD виден обратный отсчёт 90 с; 2) на экране конца длина совпадает с тем, что было в HUD (сейчас пишет «Длина: 5», когда в полосе 3); 3) там же причина проигрыша (мина / укусил себя / время); 4) поле занимает свободную высоту, а не квадрат посередине с пустотой сверху и снизу. В отчёте — скриншоты каждого пункта."
+    },
+    {
+      "floor": "floor-1",
+      "branch": null,
+      "status": "todo",
+      "priority": 0,
+      "artifacts": [],
+      "byClient": true,
+      "id": "T-302",
+      "owner": "judge",
+      "dependsOn": [
+        "T-301"
+      ],
+      "title": "Приёмка экрана аркады по скриншотам",
+      "allowedPaths": [
+        "src/arcade/ui/**",
+        "src/arcade/arcade.css"
+      ],
+      "forbiddenPaths": [
+        "src/arcade/sim/**",
+        "server/**",
+        "scripts/**"
+      ],
+      "metricTarget": "Сам открой аркаду на 360×640 и 390×844, сыграй до победы и до смерти, проверь 4 пункта T-301 и что змейка не наезжает на закрытые клетки. Всё найденное исправь. В отчёте — что было не так у ui-dev и скриншоты после."
     }
   ]
 }

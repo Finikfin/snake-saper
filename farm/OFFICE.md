@@ -7,13 +7,13 @@
 <!-- board:start -->
 | Агент | Движок (Claude/Gemini) | Статус | Стрик (с 1-й попытки) | Всего APPROVED | Последний разбор от Начальника |
 | --- | --- | --- | --- | --- | --- |
-| core-balance | Claude (Claude Code, sonnet) | свободен | 7 | 7 | — |
-| juice-audio | Claude (Claude Code, sonnet) | свободен | 1 | 2 | - tests: |
-| designer | Gemini (agy, joann) | в работе, T-279 | 2 | 2 | — |
+| core-balance | Claude (Claude Code, sonnet) | в работе, T-300 | 7 | 7 | — |
+| juice-audio | Claude (Claude Code, sonnet) | в работе, T-224 | 1 | 2 | - tests: |
+| designer | Gemini (agy, joann) | свободен | 3 | 3 | — |
 | judge | Claude (Claude Code, sonnet) | свободен | 2 | 2 | — |
 | playtester | Gemini (agy, joann) | в работе, T-274 | 5 | 5 | — |
 | mobile-qa | Gemini (agy, joann) | в работе, T-275 | 3 | 3 | — |
-| archivist | Gemini (agy, joann) | в работе, T-285 | 3 | 3 | — |
+| archivist | Gemini (agy, joann) | свободен | 4 | 4 | — |
 | marketer | Gemini (agy, finik) | Phase 2 — в отпуске | 0 | 0 | — |
 | office-systems | Claude (Claude Code, sonnet) | свободен · floor-0 | 3 | 3 | - tests: |
 | office-rust-optimizer | Claude (Claude Code, sonnet) | свободен · floor-0 | 3 | 3 | — |
