@@ -1,0 +1,115 @@
+/**
+ * Правила арены (II.0): всё, что отличает уровень или режим, — поля одного объекта.
+ * Новые режимы — пресеты, а не новые сущности (farm/DESIGN_DECISIONS.md §2).
+ * Модуль чистый: без игры, без DOM, без Math.random.
+ */
+import { ALT } from '../../camp/config';
+
+export type ArenaModeId = 'classic' | 'endless' | 'blitz' | 'daily';
+
+/** Политика сида (§3): каждая попытка новая, либо один сид на дату. */
+export type SeedPolicy = 'perAttempt' | 'perDay';
+
+export type ArenaGoal =
+  | { kind: 'length'; target: number } // дорасти до длины
+  | { kind: 'none' } // цели нет, живём пока можем
+  | { kind: 'maxLength' }; // очки — максимальная длина за время
+
+export interface ArenaRules {
+  width: number;
+  height: number;
+  /** Тик змейки, мс. */
+  tickMs: number;
+  /** Доля закрытых клеток с минами (0–1). */
+  mineDensity: number;
+  /** Во сколько раз быстрее зарастает трава (1 — база). */
+  regrowSpeed: number;
+  /** Через сколько секунд нетронутая мина вылупляется в охотника; 0 — не вылупляется. */
+  hatchSec: number;
+  /** Волны угроз растут со временем (бесконечный). */
+  waves: boolean;
+  /** Наборы: id угроз, бонусов, элементов арены. */
+  threats: string[];
+  bonuses: string[];
+  elements: string[];
+  goal: ArenaGoal;
+  /** Длительность, с; 0 — без лимита. */
+  durationSec: number;
+  seedPolicy: SeedPolicy;
+  /** Модификатор дня (только у испытания дня); null — нет. */
+  modifier: string | null;
+  /** Длина старта и порог смерти (из ALT.minLength). */
+  startLength: number;
+  minLength: number;
+}
+
+/** Общая база: значения по умолчанию из ALT (минимальная длина) и CAMP_DEFAULTS (эпоха 0, середина). */
+const BASE: ArenaRules = {
+  width: 8,
+  height: 8,
+  tickMs: 420,
+  mineDensity: 0.14,
+  regrowSpeed: 1,
+  hatchSec: 20,
+  waves: false,
+  threats: ['mine', 'hunter'],
+  bonuses: ['bomb', 'magnet'],
+  elements: ['wall'],
+  goal: { kind: 'length', target: 15 },
+  durationSec: 90,
+  seedPolicy: 'perAttempt',
+  modifier: null,
+  startLength: ALT.minLength + 2,
+  minLength: ALT.minLength,
+};
+
+/** Четыре режима: различаются только значениями полей. */
+export const ARENA_PRESETS: Readonly<Record<ArenaModeId, ArenaRules>> = {
+  classic: { ...BASE },
+  endless: { ...BASE, goal: { kind: 'none' }, waves: true, durationSec: 0 },
+  blitz: {
+    ...BASE,
+    tickMs: 300,
+    regrowSpeed: BASE.regrowSpeed * 2,
+    goal: { kind: 'maxLength' },
+    durationSec: 90,
+  },
+  daily: { ...BASE, seedPolicy: 'perDay', modifier: 'daily' },
+};
+
+export const ARENA_MODES = Object.keys(ARENA_PRESETS) as ArenaModeId[];
+
+/** Копия пресета с точечными правками полей (уровни эпох). */
+export function arenaRules(mode: ArenaModeId, over: Partial<ArenaRules> = {}): ArenaRules {
+  const p = ARENA_PRESETS[mode];
+  return {
+    ...p,
+    threats: [...p.threats],
+    bonuses: [...p.bonuses],
+    elements: [...p.elements],
+    goal: { ...p.goal } as ArenaGoal,
+    ...over,
+  };
+}
+
+export interface SeedContext {
+  /** Дата YYYY-MM-DD для испытания дня. */
+  date: string;
+  /** Случайное число попытки, 32 бита (даёт вызывающий: Date.now, crypto). */
+  entropy: number;
+}
+
+/** FNV-1a: строка → 32-битный сид. */
+export function hashSeed(s: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return h >>> 0;
+}
+
+/** §3: perDay — один сид на дату (и модификатор), perAttempt — свежий сид на каждую попытку. */
+export function seedFor(rules: ArenaRules, ctx: SeedContext): number {
+  return rules.seedPolicy === 'perDay' ? hashSeed(`arena:${ctx.date}`) : ctx.entropy >>> 0;
+}
