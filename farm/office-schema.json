@@ -17,5 +17,20 @@
     "contextBytes": { "type": "integer" },
     "contextTokens": { "type": "integer" },
     "tokens": { "type": "integer", "description": "настоящий расход запуска по данным CLI" }
+  },
+  "$defs": {
+    "handoff": {
+      "title": "Сдача агента (farm/runs/<id>.handoff.json), IRON_RULES §6",
+      "type": "object",
+      "required": ["task", "status", "files", "proof", "open"],
+      "additionalProperties": false,
+      "properties": {
+        "task": { "type": "string" },
+        "status": { "enum": ["done", "blocked"] },
+        "files": { "type": "array", "items": { "type": "string" } },
+        "proof": { "type": "array", "items": { "type": "string" } },
+        "open": { "type": "array", "items": { "type": "string" } }
+      }
+    }
   }
 }

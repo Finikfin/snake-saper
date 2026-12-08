@@ -92,11 +92,22 @@ if (exe) {
   if (r.status === 0) packed = JSON.parse(r.stdout);
   else console.error(`office-core pack-context не отработал, собираю по-старому: ${r.stderr?.trim()}`);
 }
+// Сдача — компактный JSON (farm/office-schema.json, $defs.handoff). При повторе даём его вместо полного отчёта.
+const handoffFile = join(FARM, 'runs', `${task.id}.handoff.json`);
+const HANDOFF_ASK = 'Финальным сообщением после отчёта выведи один блок ```json {"task":"<id>","status":"done|blocked","files":[],"proof":[],"open":[]} ``` (коротко). При блокере status=blocked и слово БЛОКЕР в отчёте.';
+let prevHandoff = null;
+try {
+  prevHandoff = JSON.stringify(JSON.parse(readFileSync(handoffFile, 'utf8')));
+} catch {
+  // сдачи ещё не было — это первый заход
+}
 const brief = [
   ...(packed
     ? [read(briefFile)]
     : [read(join(FARM, 'IRON_RULES.md')), read(join(FARM, 'OFFICE.md')), read(roleFile), `# Задача ${task.id}\n\`\`\`json\n${JSON.stringify(task, null, 2)}\n\`\`\``]),
+  ...(prevHandoff ? [`## Прошлая сдача (JSON)\n${prevHandoff}`] : []),
   ...(a.note ? [`## Разбор Начальника\n${a.note}`] : []),
+  HANDOFF_ASK,
   `Рабочая папка: ${cwd}\nПапка фермы (бэклог, журнал, события): ${FARM}\nОтвет начни с отчёта по формату из IRON_RULES.`,
 ].join('\n\n---\n\n');
 writeFileSync(briefFile, brief);
@@ -121,6 +132,23 @@ if (quota) die(quota, INFRA);
 const report = join(FARM, 'runs', `${task.id}.md`);
 const before = cwd === ROOT ? '' : git(['status', '--porcelain', '--', 'src', 'server', 'tests', 'scripts'], ROOT);
 emit({ agent: name, engine, type: 'work', taskId: task.id, bubble: task.title, contextBytes, contextTokens });
+
+/** Последний валидный handoff {task,status,files,proof,open} из ответа: блок ```json или голый JSON в конце. */
+function parseHandoff(text) {
+  const cands = [...text.matchAll(/```(?:json)?\s*(\{[\s\S]*?\})\s*```/g)].map((m) => m[1]);
+  const bare = text.match(/\{[^{}]*"status"[^{}]*\}\s*$/);
+  if (bare) cands.push(bare[0]);
+  const strs = (v) => Array.isArray(v) && v.every((x) => typeof x === 'string');
+  for (const c of cands.reverse()) {
+    try {
+      const h = JSON.parse(c);
+      if (typeof h.task === 'string' && ['done', 'blocked'].includes(h.status) && strs(h.files) && strs(h.proof) && strs(h.open) && Object.keys(h).length === 5) return h;
+    } catch {
+      // не тот блок — пробуем предыдущий
+    }
+  }
+  return null;
+}
 
 const claudeEnv = Object.fromEntries(Object.entries(process.env).filter(([k]) => k !== 'CLAUDECODE' && !k.startsWith('CLAUDE_CODE_')));
 const child =
@@ -154,6 +182,12 @@ child.on('close', (code) => {
   } catch {
     console.error('Расход токенов не получен: ответ не JSON');
   }
+  const handoff = parseHandoff(out);
+  if (handoff) {
+    writeFileSync(handoffFile, JSON.stringify(handoff, null, 2));
+    // auto.mjs ищет «БЛОКЕР» в отчёте: агент пометил blocked, но слово не написал — дописываем.
+    if (handoff.status === 'blocked' && !/БЛОКЕР/.test(out)) out += `\nБЛОКЕР: ${handoff.open[0] ?? 'см. handoff'}`;
+  } else console.error('Агент не выдал валидный handoff JSON');
   console.log(out);
   appendFileSync(report, `\n## ${new Date().toISOString()} · ${name} · ${model} · ${account} · exit ${code}\n\n${out.trim()}\n${code ? `\n### stderr\n${err.slice(-3000)}\n` : ''}`);
   if (cwd !== ROOT && git(['status', '--porcelain', '--', 'src', 'server', 'tests', 'scripts'], ROOT) !== before) {
