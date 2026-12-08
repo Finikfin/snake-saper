@@ -202,7 +202,24 @@ export const START_SNAKE: Pt[] = [
   { x: -1, y: 1 },
 ];
 
+/**
+ * Аркада (src/arcade/sim/arena.ts): хуки за флагом `Run.arena`. Без флага (null) Run ведёт себя как раньше.
+ * Длина — это жизнь: мина, укус и угрозы режут длину, а не убивают.
+ */
+export interface ArenaHooks {
+  /** Начало хода змейки. */
+  onStep(): void;
+  /** Голова наступила на мину (она уже обезврежена). false — змейка погибла, ход не делается. */
+  mine(cell: number): boolean;
+  /** Голова укусила своё тело в сегменте idx. false — змейка погибла, ход не делается. */
+  selfBite(idx: number, cell: number): boolean;
+  /** Любая другая угроза (угорь, иглы, щупальце). Всегда перехватывает удар. */
+  damage(cause: string, cell: number): void;
+}
+
 export class Run {
+  /** Правила аркады; null — старые режимы без изменений. */
+  arena: ArenaHooks | null = null;
   world: World;
   snake: Pt[] = [];
   dir: Dir = 'right';
@@ -477,6 +494,7 @@ export class Run {
 
   private step(): void {
     const w = this.world;
+    this.arena?.onStep();
     if (this.queue.length) this.dir = this.queue.shift()!;
     const h = this.head;
     const nx = h.x + DX[this.dir];
@@ -491,7 +509,11 @@ export class Run {
     }
     const willGrow = this.grow > 0;
     const body = this.snake.slice(0, willGrow ? this.snake.length : this.snake.length - 1);
-    if (body.some((p) => w.k(p.x, p.y) === nk)) return this.hit('себя', nk);
+    const biteAt = body.findIndex((p) => w.k(p.x, p.y) === nk);
+    if (biteAt >= 0) {
+      if (!this.arena) return this.hit('себя', nk);
+      if (!this.arena.selfBite(biteAt, nk)) return;
+    }
     if (this.spikes.has(nk)) {
       if (!this.popBubble()) return this.hit('иглы');
     }
@@ -515,6 +537,10 @@ export class Run {
           this.fx.push({ t: 'drill', at: nk, left: this.level.alt.drill });
         } else if (this.popBubble()) {
           w.defused.add(nk);
+        } else if (this.arena) {
+          // Аркада: мина взрывается и отнимает длину.
+          w.defused.add(nk);
+          if (!this.arena.mine(nk)) return;
         } else {
           // Учебный уровень кампании: смерти нет, мина остаётся на месте и становится видна — мины не пропадают сами.
           if (this.level && this.mercy) {
@@ -591,7 +617,38 @@ export class Run {
     return true;
   }
 
+  /** Сколько клеток хвост ещё должен вырасти (ягоды, раскопанные стены). */
+  get pendingGrow(): number {
+    return this.grow;
+  }
+
+  /** Аркада: срезать хвост, оставив keep первых клеток. */
+  arenaCut(keep: number): void {
+    if (keep >= this.snake.length) return;
+    const lost = this.snake.splice(keep);
+    // Старые позиции длиннее змейки: откат к ним вернул бы потерянную длину.
+    this.history = [];
+    this.fx.push({ t: 'shrink', cells: lost.reverse().map((p) => this.world.k(p.x, p.y)) });
+  }
+
+  /** Аркада: длина стала меньше порога. */
+  arenaDie(cause: string, at = -1): void {
+    this.deathCell = at >= 0 ? at : this.world.k(this.head.x, this.head.y);
+    this.state = 'dead';
+    this.deathCause = cause;
+    this.fx.push({ t: 'death', cause });
+  }
+
+  /** Аркада: цель по длине достигнута. */
+  arenaWin(): void {
+    if (this.state !== 'playing') return;
+    if (this.level) this.level.won = true;
+    this.state = 'won';
+    this.fx.push({ t: 'win' });
+  }
+
   private hit(cause: string, at = -1): void {
+    if (this.arena) return this.arena.damage(cause, at >= 0 ? at : this.world.k(this.head.x, this.head.y));
     this.deathCell = at >= 0 ? at : this.world.k(this.head.x, this.head.y);
     if (this.level && !this.mercy) {
       // Кампания: смерть — мгновенный рестарт уровня (его делает приложение).
