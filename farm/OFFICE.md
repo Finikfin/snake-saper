@@ -9,7 +9,7 @@
 | --- | --- | --- | --- | --- | --- |
 | core-balance | Claude (Claude Code, sonnet) | свободен | 5 | 5 | — |
 | juice-audio | Claude (Claude Code, sonnet) | свободен | 0 | 0 | — |
-| designer | Gemini (agy, joann) | свободен | 1 | 1 | — |
+| designer | Gemini (agy, joann) | свободен | 2 | 2 | — |
 | judge | Claude (Claude Code, sonnet) | свободен | 0 | 0 | — |
 | playtester | Gemini (agy, joann) | свободен | 3 | 3 | — |
 | mobile-qa | Gemini (agy, joann) | свободен | 3 | 3 | — |
@@ -20,8 +20,8 @@
 | office-hr | Claude (Claude Code, sonnet) | свободен · floor-0 | 2 | 2 | — |
 | office-product | Gemini (agy, joann) | свободен · floor-0 | 2 | 2 | — |
 | office-designer | Gemini (agy, joann) | свободен · floor-0 | 1 | 1 | — |
-| ui-dev | Claude (Claude Code, sonnet) | в работе, T-207 | 1 | 2 | - tests: |
-| mechanic-writer | Gemini (agy, joann) | свободен | 3 | 3 | — |
+| ui-dev | Claude (Claude Code, sonnet) | свободен | 1 | 2 | - tests: |
+| mechanic-writer | Gemini (agy, joann) | свободен | 5 | 5 | — |
 <!-- board:end -->
 
 ## Сотрудник смены
