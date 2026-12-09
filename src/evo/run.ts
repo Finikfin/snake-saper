@@ -390,6 +390,11 @@ export class Run {
     }
     if (this.state !== 'playing') return;
     const last = this.queue[this.queue.length - 1] ?? this.dir;
+    // Аркада (I.9): в тупике свайп назад разворачивает змейку, иначе она застревает (только за флагом arena).
+    if (this.arena && d === OPP[last] && this.queue.length === 0 && this.snake.length > 1 && this.stuck()) {
+      this.reverse();
+      return;
+    }
     if (d === last || d === OPP[last]) return;
     if (this.queue.length < 2) this.queue.push(d);
     // Очередь полна: важнее последнее намерение игрока — заменяем второй поворот.

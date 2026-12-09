@@ -425,7 +425,8 @@ export class Arena implements ArenaHooks {
     }
     // Охотники: укус, обвивание, шаг.
     if (this.checkHunters(w)) return;
-    if (this.tickCount >= this.biteGraceUntil && this.tickCount % Math.max(1, r.hunterStepTicks) === 0) {
+    // I.9: пока змейка на пороге длины, охотники замирают: укус на пороге смертелен, а обойти охотника вплотную нельзя.
+    if (this.tickCount >= this.biteGraceUntil && this.run.snake.length > r.minLength && this.tickCount % Math.max(1, r.hunterStepTicks) === 0) {
       for (const h of this.hunterList) h.k = this.stepHunter(w, h.k);
       if (this.checkHunters(w)) return;
     }

@@ -139,14 +139,8 @@ function fuzz(mode: (typeof ARENA_MODES)[number], seed: number, kind: Route): Re
 
 const KNOWN_STUCK: string[] = [
   "classic#1296/random",
-  "classic#1740/random",
-  "classic#2406/random",
   "daily#1296/random",
-  "daily#1740/random",
-  "daily#2406/random",
   "endless#1296/random",
-  "endless#1740/random",
-  "endless#2406/random",
 ];
 
 describe('fuzz: правило окна и застревания (I.9)', () => {
