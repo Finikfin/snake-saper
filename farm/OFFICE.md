@@ -7,12 +7,12 @@
 <!-- board:start -->
 | Агент | Движок (Claude/Gemini) | Статус | Стрик (с 1-й попытки) | Всего APPROVED | Последний разбор от Начальника |
 | --- | --- | --- | --- | --- | --- |
-| core-balance | Claude (Claude Code, sonnet) | свободен | 3 | 25 | ** (T-268): красные тесты лежат вне моей зоны, мой файл зелёный. |
+| core-balance | Claude (Claude Code, sonnet) | в работе, T-313 | 3 | 25 | ** (T-268): красные тесты лежат вне моей зоны, мой файл зелёный. |
 | juice-audio | Claude (Claude Code, sonnet) | свободен | 1 | 3 | .** Код T-224 готов и проверен тестами. GIF 30 fps не снят, поэтому по правилу 3 |
 | designer | Gemini (agy, joann) | свободен | 7 | 7 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
 | judge | Claude (Claude Code, sonnet) | свободен | 5 | 5 | — |
-| playtester | Gemini (agy, joann) | в работе, T-227 | 5 | 9 | этой части.** |
-| mobile-qa | Gemini (agy, joann) | в работе, T-226 | 5 | 5 | — |
+| playtester | Gemini (agy, joann) | свободен | 6 | 10 | этой части.** |
+| mobile-qa | Gemini (agy, joann) | свободен | 6 | 6 | — |
 | archivist | Gemini (agy, joann) | свободен | 5 | 5 | — |
 | marketer | Gemini (agy, finik) | Phase 2 — в отпуске | 0 | 0 | — |
 | office-systems | Claude (Claude Code, sonnet) | свободен · floor-0 | 3 | 3 | - tests: |
@@ -20,7 +20,7 @@
 | office-hr | Claude (Claude Code, sonnet) | свободен · floor-0 | 2 | 2 | — |
 | office-product | Gemini (agy, joann) | свободен · floor-0 | 2 | 2 | — |
 | office-designer | Gemini (agy, joann) | свободен · floor-0 | 1 | 1 | — |
-| ui-dev | Claude (Claude Code, sonnet) | свободен | 4 | 10 | - вне allowedPaths: design/shots/ui/t221-level-360x640.png |
+| ui-dev | Claude (Claude Code, sonnet) | в работе, T-314 | 4 | 10 | - вне allowedPaths: design/shots/ui/t221-level-360x640.png |
 | mechanic-writer | Gemini (agy, joann) | свободен | 9 | 9 | — |
 <!-- board:end -->
 

@@ -1420,7 +1420,7 @@
         "tests/**"
       ],
       "metricTarget": "Скриншоты 360×640 и 390×844: обучение, уровень, карточка открытия, окно «Режимы»; до 3 тикетов ui-dev, без дублей",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "dependsOn": [
         "T-223",
@@ -1446,7 +1446,7 @@
         "tests/**"
       ],
       "metricTarget": "arcade-playtest по 30 уровням ДО (T-208) → ПОСЛЕ; живые партии первых 3 минут с GIF; таблица метрик §5 по уровням; до 3 тикетов; вывод: нужен ли престиж (§4)",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "dependsOn": [
         "T-216",
@@ -2751,7 +2751,7 @@
         "src/evo/run.ts"
       ],
       "metricTarget": "360×640 и 390×844: в обучении полоса длины показывает цель (не просто «3»), пустой круг-слот справа под паузой заполнен или убран; цифры сапёра 1–2 контрастнее фона (≥4.5:1) и ≥24 px; скриншоты ДО/ПОСЛЕ",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "dependsOn": [],
       "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Найдено в T-226. Скрины design/shots/arcade-qa/360-01-tutorial-start.png, 360-03-tutorial-step2.png (обучение: «3» без цели, пустой круг 44 px под паузой, облачко закрывает змейку у нижнего края), 360-06-level-playing.png (цифры серо-голубые на лиловом, «1» теряется).",
@@ -2804,6 +2804,78 @@
       "dependsOn": [],
       "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Найдено в T-226. Скрины design/shots/arcade-qa/360-08-modes-classic.png, 360-09-modes-daily.png: пустая полоса и «⚡ 0/100» без подписи — следующая награда не видна; «Испытание дня» переносится на 2 строки; ник-кнопка 216×40 (audit.json).",
       "artifacts": []
+    },
+    {
+      "floor": "floor-1",
+      "branch": null,
+      "forbiddenPaths": [
+        "server/**",
+        "tests/**"
+      ],
+      "status": "todo",
+      "priority": 4,
+      "artifacts": [],
+      "owner": "core-balance",
+      "allowedPaths": [
+        "src/arcade/sim/**",
+        "scripts/arcade-playtest.ts",
+        "farm/runs/**"
+      ],
+      "dependsOn": [
+        "T-227"
+      ],
+      "id": "T-317",
+      "title": "Кривая 30 уровней: ур.1–4 за 12–16 с у навыка 2, ур.13–30 у навыка 1 выживаемость 0",
+      "metricTarget": "arcade-30: avgSeconds навыка 2 на ур.1–4 ≥ 40 с; выживаемость навыка 1 на ур.13–30 ≥ 0.2; навыка 2 не падает ниже 0.4 до ур.20",
+      "note": "Сначала farm/DESIGN_DECISIONS.md. Данные farm/runs/T-227.arcade30.json (8 раскладок×3 навыка). Навык 2 выигрывает ур.1–3 за 11.7–13 с (должно 60–90 с, §1.7); навык 1: ур.5 0.88 → ур.10 0.25 → ур.13–30 ≈0 (почти все исходы «time»: цель не достигается за 90 с); навык 2: 1.0 на ур.1–4, 0.13–0.5 на ур.16–30. Крутой обрыв вместо кривой. Подбери цель/тик/плотность по ArenaRules, §1 не ломать. Проверка: arcade-playtest ДО→ПОСЛЕ, typecheck, npm test."
+    },
+    {
+      "floor": "floor-1",
+      "branch": null,
+      "forbiddenPaths": [
+        "server/**",
+        "tests/**"
+      ],
+      "status": "todo",
+      "priority": 4,
+      "artifacts": [],
+      "owner": "core-balance",
+      "allowedPaths": [
+        "src/arcade/sim/**",
+        "scripts/arcade-playtest.ts",
+        "farm/runs/**"
+      ],
+      "dependsOn": [
+        "T-227"
+      ],
+      "id": "T-318",
+      "title": "Однообразие: у ур.7–9, 16–20, 22–24, 26–29 метрики почти одинаковы",
+      "metricTarget": "в группах-близнецах разброс eventsPerMin/threatsPerMin/uniqueSituations ≥ 10% между соседними уровнями; открытие-скин (ур.7,10,17,20,27,30) дополнено сдвигом ручки",
+      "note": "Сначала farm/DESIGN_DECISIONS.md. farm/runs/T-227.arcade30.json, навык 1: ур.8 и 9 идентичны (surv 0.5, 54.5–54.9 с, evt 138.2/139.4, thr 37.9/38.2, uniq 30.38/30.38); ур.16–20: evt 153–155, thr 48.0–49.2, dodge 0.27–0.32, uniq 40–44; ур.22–24 evt 171–181, thr 57.5–59.7; ур.26–29 evt 186–192. newContent=1 на каждом уровне, но у скинов (ур.7,10,17,20,27,30) в ArenaRules ничего не меняется, у ур.8/9/16/17/19/20 меняется лишь бонус/скин, на метрики не влияет. Нужно, чтобы каждое открытие что-то сдвигало в ощущении (ручка ArenaRules), а не только список."
+    },
+    {
+      "floor": "floor-1",
+      "branch": null,
+      "forbiddenPaths": [
+        "server/**",
+        "tests/**"
+      ],
+      "status": "todo",
+      "priority": 4,
+      "artifacts": [],
+      "owner": "core-balance",
+      "allowedPaths": [
+        "src/arcade/sim/**",
+        "scripts/arcade-playtest.ts",
+        "farm/runs/**"
+      ],
+      "dependsOn": [
+        "T-227"
+      ],
+      "id": "T-319",
+      "title": "Слепые и выбросные метрики: bonusDestroyedShare=0, тишина >3 с на ур.12 и 25–29, смерть «self»",
+      "metricTarget": "bonusDestroyedShare > 0 там, где открыты meteor/drill/zap/wave и ≤0.15; longestQuietSec ≤3 с на всех 30 уровнях; «self» как причина смерти объяснена или убрана",
+      "note": "Сначала farm/DESIGN_DECISIONS.md. farm/runs/T-227.arcade30.json: bonusDestroyedShare=0 на всех 30 уровнях при открытых разрушающих бонусах (бот их не применяет или метрика не пишется; без этого §6 «≤15%» не проверить); longestQuietSec 10.15 на ур.12, 4.86/4.48/4.42 на ур.25–27, 3.4 на ур.28–29 (порог 3 с, §5; навык 1); deathCauses «self» (1–3 партии на ур.25–30) противоречит §1 п.2 «укус себя обрезает хвост, а не убивает» — выяснить, это длина<3 после обрезки или баг; timeToFirstBonusSec растёт с 2.7 с (ур.1) до 9–16.7 с (ур.5–30)."
     }
   ]
 }
