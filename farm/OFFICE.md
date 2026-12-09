@@ -7,9 +7,9 @@
 <!-- board:start -->
 | Агент | Движок (Claude/Gemini) | Статус | Стрик (с 1-й попытки) | Всего APPROVED | Последний разбор от Начальника |
 | --- | --- | --- | --- | --- | --- |
-| core-balance | Claude (Claude Code, sonnet) | в работе, T-304 | 12 | 12 | - tests: |
+| core-balance | Claude (Claude Code, sonnet) | в работе, T-209/T-267 | 1 | 13 | - tests: |
 | juice-audio | Claude (Claude Code, sonnet) | в работе, T-224 | 1 | 2 | .** Код T-224 готов и проверен тестами. GIF 30 fps не снят, поэтому по правилу 3 |
-| designer | Gemini (agy, joann) | в работе, T-219 | 5 | 5 | - tests: |
+| designer | Gemini (agy, joann) | свободен | 5 | 5 | **: ворота требуют зелёного `npm test`, но 3 падения в [arcade-audit-core.test.t |
 | judge | Claude (Claude Code, sonnet) | свободен | 4 | 4 | — |
 | playtester | Gemini (agy, joann) | свободен | 4 | 8 | этой части.** |
 | mobile-qa | Gemini (agy, joann) | свободен | 5 | 5 | — |
