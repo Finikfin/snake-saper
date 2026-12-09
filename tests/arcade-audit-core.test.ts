@@ -34,22 +34,22 @@ const MIN = 3;
 
 describe('аудит: удар мины по граничным длинам', () => {
   beforeEach(() => mem.clear());
-  // длина → [потеря, остаток, жива ли]
+  // длина → [формульная потеря hitLoss, остаток, жива ли]. Милость: выше порога удар не режет глубже minLength.
   const table: [number, number, number, boolean][] = [
     [3, 1, 2, false],
-    [4, 2, 2, false],
+    [4, 2, 3, true],
     [5, 2, 3, true],
     [6, 3, 3, true],
     [7, 3, 4, true],
     [9, 4, 5, true],
   ];
   for (const [len, loss, left, alive] of table) {
-    it(`длина ${len}: минус ${loss}, остаток ${left}, ${alive ? 'жива' : 'смерть'}`, () => {
+    it(`длина ${len}: минус ${len - left}, остаток ${left}, ${alive ? 'жива' : 'смерть'}`, () => {
       const a = make(len, [cell(9, 6)]);
       a.input('right');
       go(a, 1);
       expect(hitLoss(len)).toBe(loss);
-      expect(a.damageTaken).toBe(loss);
+      expect(a.damageTaken).toBe(len - left);
       expect(a.outcome).toBe(alive ? 'playing' : 'dead');
       if (alive) expect(a.length).toBe(left);
       const hit = a.log.find((e) => e.type === 'hit')!;
@@ -65,7 +65,7 @@ describe('аудит: укус моба (hurt) по граничным длин�
   beforeEach(() => mem.clear());
   const table: [number, number, boolean][] = [
     [3, 2, false],
-    [4, 2, false],
+    [4, 3, true],
     [5, 3, true],
     [6, 3, true],
   ];
@@ -87,10 +87,12 @@ describe('аудит: укус моба (hurt) по граничным длин�
     expect(a.damageTaken).toBe(dmg);
     expect(a.log.length).toBe(n);
   });
-  it('два удара подряд: 8 → 4 → смерть', () => {
+  it('удары подряд: 8 → 4 → 3 → смерть (милость не добивает выше порога)', () => {
     const a = make(8);
     expect(a.hurt('hunter')).toBe(true);
     expect(a.length).toBe(4);
+    expect(a.hurt('hunter')).toBe(true);
+    expect(a.length).toBe(3);
     expect(a.hurt('hunter')).toBe(false);
   });
 });
