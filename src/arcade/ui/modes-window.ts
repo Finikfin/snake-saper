@@ -1,0 +1,151 @@
+// Окно «Режимы» (II.0): 4 вкладки (Классика, Бесконечный, Блиц 90 с, Испытание дня) и инфографика меты из meta.ts.
+// Модуль чистый: модель вкладки + HTML; запуск режима делает вызывающий (app.ts → ArcadeApp.play).
+import { ARENA_PRESETS, type ArenaModeId } from '../sim/rules';
+import {
+  MASTERY_MAX, RANK_POINTS, currentStreak, dailyDone, rankOf, rewardFor, type MetaState, type Reward,
+} from '../sim/meta';
+
+export interface ModeTab {
+  id: ArenaModeId;
+  title: string;
+}
+
+/** Порядок и названия вкладок. */
+export const MODE_TABS: readonly ModeTab[] = [
+  { id: 'classic', title: 'Классика' },
+  { id: 'endless', title: 'Бесконечный' },
+  { id: 'blitz', title: 'Блиц 90 с' },
+  { id: 'daily', title: 'Испытание дня' },
+];
+
+export interface RankInfo {
+  /** Ранг 1…MASTERY_MAX. */
+  rank: number;
+  points: number;
+  /** Очки на текущем ранге и до следующего; на максимуме need = 0. */
+  into: number;
+  need: number;
+  /** 0…1 — заполнение шкалы до следующего ранга. */
+  fill: number;
+  /** Награда за следующий ранг; null на максимуме. */
+  next: Reward | null;
+}
+
+export function rankInfo(mode: ArenaModeId, points: number): RankInfo {
+  const rank = rankOf(points);
+  if (rank >= MASTERY_MAX) return { rank, points, into: 0, need: 0, fill: 1, next: null };
+  const lo = RANK_POINTS[rank - 1];
+  const hi = RANK_POINTS[rank];
+  return { rank, points, into: points - lo, need: hi - lo, fill: Math.min(1, Math.max(0, (points - lo) / (hi - lo))), next: rewardFor(mode, rank + 1) };
+}
+
+export interface DayCell {
+  date: string;
+  done: boolean;
+  today: boolean;
+}
+
+export interface TabModel {
+  id: ArenaModeId;
+  title: string;
+  rank: RankInfo;
+  bestLength: number;
+  bestTimeSec: number;
+  runs: number;
+  /** Только у «Испытания дня». */
+  daily?: { streak: number; bestStreak: number; doneToday: boolean; days: DayCell[]; today: string };
+}
+
+/** Прошлые `n` дат, заканчивая `today`, от старых к новым. */
+export function lastDays(today: string, n: number): string[] {
+  const out: string[] = [];
+  const t = new Date(`${today}T00:00:00Z`);
+  for (let i = 0; i < n; i++) {
+    out.unshift(t.toISOString().slice(0, 10));
+    t.setUTCDate(t.getUTCDate() - 1);
+  }
+  return out;
+}
+
+export function tabModel(meta: MetaState, mode: ArenaModeId, today: string): TabModel {
+  const rec = meta.modes[mode];
+  const title = MODE_TABS.find((t) => t.id === mode)!.title;
+  const m: TabModel = {
+    id: mode, title, rank: rankInfo(mode, rec.points), bestLength: rec.bestLength, bestTimeSec: rec.bestTimeSec, runs: rec.runs,
+  };
+  if (mode === 'daily') {
+    m.daily = {
+      streak: currentStreak(meta, today),
+      bestStreak: meta.daily.bestStreak,
+      doneToday: dailyDone(meta, today),
+      today,
+      days: lastDays(today, 7).map((date) => ({ date, done: date in meta.daily.results, today: date === today })),
+    };
+  }
+  return m;
+}
+
+export function fmtTime(sec: number): string {
+  const s = Math.max(0, Math.round(sec));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+/** Одна строка про режим; числа берутся из пресета ArenaRules. */
+export function modeBlurb(mode: ArenaModeId): string {
+  const r = ARENA_PRESETS[mode];
+  if (mode === 'endless') return 'Волны растут, пока жив';
+  if (mode === 'blitz') return `${r.durationSec} с · зарастает ×2`;
+  if (mode === 'daily') return 'Одно поле на всех · одна попытка';
+  return 'Дорасти до цели';
+}
+
+function rewardIcon(r: Reward): string {
+  return r.kind === 'skin' ? '🎨' : '⚡';
+}
+
+function statsHtml(m: TabModel): string {
+  const cell = (v: string, l: string) => `<div class="mw-stat"><b>${v}</b><span>${l}</span></div>`;
+  const cells = [cell(String(m.bestLength), 'длина')];
+  if (m.id !== 'classic') cells.push(cell(fmtTime(m.bestTimeSec), 'время'));
+  cells.push(cell(String(m.runs), 'забегов'));
+  return `<div class="mw-stats">${cells.join('')}</div>`;
+}
+
+function rankHtml(m: TabModel): string {
+  const r = m.rank;
+  const pips = Array.from({ length: MASTERY_MAX }, (_, i) => `<i class="${i < r.rank ? 'on' : ''}"></i>`).join('');
+  const bar = r.next
+    ? `<div class="mw-bar" role="img" aria-label="До ранга ${r.rank + 1}: ${r.into} из ${r.need}"><div style="width:${Math.round(r.fill * 100)}%"></div></div><div class="mw-next"><span class="mw-ic">${rewardIcon(r.next)}</span><span>${r.into}/${r.need}</span></div>`
+    : '<div class="mw-bar full"><div style="width:100%"></div></div><div class="mw-next"><span>Макс.</span></div>';
+  return `<div class="mw-rank"><div class="mw-rn"><small>Ранг</small><b>${r.rank}</b></div><div class="mw-rr"><div class="mw-pips">${pips}</div>${bar}</div></div>`;
+}
+
+function dailyHtml(d: NonNullable<TabModel['daily']>): string {
+  const cells = d.days
+    .map((c) => `<i class="${c.done ? 'on' : ''}${c.today ? ' today' : ''}" title="${c.date}"></i>`)
+    .join('');
+  return `<div class="mw-daily"><div class="mw-streak"><b>🔥 ${d.streak}</b><span>серия · рекорд ${d.bestStreak}</span></div><div class="mw-days" aria-label="Последние 7 дней">${cells}</div></div>`;
+}
+
+/** Подпись кнопки: попытка Испытания дня в зачёт одна, дальше — тренировка. */
+export function playLabel(m: TabModel): string {
+  return m.daily?.doneToday ? 'Тренировка' : 'Играть';
+}
+
+/** HTML окна: вкладки + панель активного режима. */
+export function modesHtml(meta: MetaState, active: ArenaModeId, today: string): string {
+  const tabs = MODE_TABS.map(
+    (t) => `<button role="tab" class="mw-tab${t.id === active ? ' on' : ''}" data-mw-tab="${t.id}" aria-selected="${t.id === active}">${esc(t.title)}</button>`,
+  ).join('');
+  const m = tabModel(meta, active, today);
+  const body = `<div class="mw-panel" role="tabpanel"><p class="mw-blurb">${esc(modeBlurb(active))}</p>${rankHtml(m)}${statsHtml(m)}${m.daily ? dailyHtml(m.daily) : ''}<button class="btn btn-primary mw-play" data-mw-play="${active}">${playLabel(m)}</button></div>`;
+  return `<div class="mw"><div class="mw-tabs" role="tablist">${tabs}</div>${body}</div>`;
+}
+
+/** Дата-строка YYYY-MM-DD по местному времени. */
+export function todayKey(ms: number): string {
+  const d = new Date(ms);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}

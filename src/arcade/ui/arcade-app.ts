@@ -13,7 +13,9 @@ import { storage } from '../../storage/storage';
 import { onArenaEvent } from '../fx';
 import type { LevelLayout } from '../../camp/level-world';
 import { Arena } from '../sim/arena';
-import { arenaRules, seedFor, type ArenaRules } from '../sim/rules';
+import { arenaRules, seedFor, type ArenaModeId, type ArenaRules } from '../sim/rules';
+import { loadMeta, recordRun, saveMeta } from '../sim/meta';
+import { todayKey } from './modes-window';
 import type { ArenaEvent } from '../sim/metrics';
 import { drainArenaEvents, endInfo, formatClock, lengthBar, timeLeftSec } from './hud';
 import { CARD_MS, discoveryFor, epochStrip } from './discovery';
@@ -44,6 +46,8 @@ export class ArcadeApp {
   private tutNow = 0;
   /** Номер уровня классики (1…30) для полосы эпохи и карточки открытия. */
   private level = 1;
+  /** Режим текущего забега (для меты). */
+  private mode: ArenaModeId = 'classic';
   private cardTimer = 0;
 
   constructor(
@@ -88,13 +92,15 @@ export class ArcadeApp {
   }
 
   /** Запустить уровень (по умолчанию — пресет `classic`, высота поля подгоняется под экран). */
-  play(rules?: ArenaRules, seed?: number, level = 1): void {
+  play(rules?: ArenaRules, seed?: number, level = 1, mode: ArenaModeId = 'classic'): void {
     this.hooks.showGame();
     $(this.root, '#arc-home').hidden = true;
     this.level = level;
-    const r = rules ?? this.fitHeight(arenaRules('classic'));
+    this.mode = mode;
+    // Испытание дня: поле одинаково у всех, высоту под экран не подгоняем.
+    const r = rules && mode === 'daily' ? rules : this.fitHeight(rules ?? arenaRules('classic'));
     this.rules = r;
-    const s = seed ?? seedFor(r, { date: new Date().toISOString().slice(0, 10), entropy: (Date.now() ^ Math.floor(Math.random() * 4294967296)) >>> 0 });
+    const s = seed ?? seedFor(r, { date: todayKey(Date.now()), entropy: (Date.now() ^ Math.floor(Math.random() * 4294967296)) >>> 0 });
     this.tutorial = null;
     this.begin(s);
   }
@@ -293,7 +299,7 @@ export class ArcadeApp {
         if (act === 'resume') this.resume();
         else if (act === 'again') {
           if (this.tutorial) this.playTutorial();
-          else this.play(this.rules, undefined, this.level);
+          else this.play(this.rules, undefined, this.level, this.mode);
         } else if (act === 'play') this.play();
         else this.exit();
       }),
@@ -373,9 +379,18 @@ export class ArcadeApp {
       return;
     }
     const e = endInfo(a);
+    this.recordMeta(a);
     this.showModal(
       `<h2>${e.title}</h2>${e.reason ? `<div class="arc-reason" id="arc-reason">${e.reason}</div>` : ''}<div id="arc-len">Длина: ${e.length}</div>${e.best ? `<div class="arc-best">Максимум за забег: ${e.best}</div>` : ''}<div class="row"><button data-a="again">Заново</button><button class="ghost" data-a="exit">Меню</button></div>`,
     );
+  }
+
+  /** Результат забега — в мету режимов (рекорды, ранг, серия). Хранилище недоступно — молча без меты. */
+  private recordMeta(a: Arena): void {
+    const store = typeof localStorage !== 'undefined' ? localStorage : null;
+    const meta = loadMeta(store);
+    recordRun(meta, this.mode, { length: a.maxLength, timeSec: Math.round((a.tickCount * this.rules.tickMs) / 1000), won: a.outcome === 'won' }, todayKey(Date.now()));
+    saveMeta(store, meta);
   }
 
   private exit(): void {
