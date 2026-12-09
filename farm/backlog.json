@@ -2418,7 +2418,7 @@
     {
       "floor": "floor-1",
       "branch": null,
-      "status": "in_progress",
+      "status": "done",
       "priority": 0,
       "artifacts": [],
       "byClient": true,
