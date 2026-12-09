@@ -1338,7 +1338,7 @@
         "public/**"
       ],
       "metricTarget": "src/arcade/sim/meta.ts: на режим — рекорды и ранг мастерства 1–10, награды в общий пул скинов/бонусов; Испытание дня — один сид на дату (через src/core/daily.ts, читать), одна попытка в зачёт, серия дней; сохранение в localStorage; тесты",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "dependsOn": [
         "T-216"
@@ -2585,6 +2585,78 @@
       "artifacts": [],
       "byClient": true,
       "note": "Следуй разделу Text check из .claude/agents/judge.md. Клиент нашёл «Лаунж» и «Лаб» после приёмки судьи — не должно повториться."
+    },
+    {
+      "floor": "floor-1",
+      "branch": null,
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "status": "todo",
+      "priority": 4,
+      "artifacts": [],
+      "id": "T-308",
+      "title": "R&D: идеи улучшения ядра аркады — предложения клиенту",
+      "owner": "mechanic-writer",
+      "allowedPaths": [
+        "farm/proposals/**",
+        "farm/experiments.md"
+      ],
+      "dependsOn": [],
+      "metricTarget": "farm/proposals/core-ideas.md: 5–8 идей улучшения ядра (механики, темп, риск/награда, разнообразие уровней), у каждой: суть, зачем, что изменится в метриках, цена, риск. Опирайся на farm/DESIGN_DECISIONS.md и последние плейтесты. Кода не писать. Итог — список клиенту на выбор.",
+      "note": "Идеи предлагай, не внедряй: решение за клиентом. Не повторяй то, что уже отвергнуто в DESIGN_DECISIONS.md."
+    },
+    {
+      "floor": "floor-1",
+      "branch": null,
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "status": "todo",
+      "priority": 4,
+      "artifacts": [],
+      "id": "T-309",
+      "title": "Дизайн: улучшение по итогам проверки судьи и плейтеста",
+      "owner": "designer",
+      "allowedPaths": [
+        "public/sprites/**",
+        "design/gen/**",
+        "design/shots/**"
+      ],
+      "dependsOn": [
+        "T-220"
+      ],
+      "metricTarget": "Разобрать замечания судьи (T-220) и плейтестера; улучшить слабые спрайты/UI и анимации в духе design/STYLE.md; до/после в design/shots/",
+      "note": "Сначала design/STYLE.md. Всё, что нарисовал, проходит судью до показа клиенту."
+    },
+    {
+      "floor": "floor-1",
+      "branch": null,
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "status": "todo",
+      "priority": 4,
+      "artifacts": [],
+      "id": "T-310",
+      "title": "Плейтест 3: живая игра, поиск скучных и сломанных мест",
+      "owner": "playtester",
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/experiments.md",
+        "farm/backlog.json"
+      ],
+      "dependsOn": [
+        "T-222"
+      ],
+      "metricTarget": "Реально сыграть аркаду (arcade-playtest + живые партии с GIF) после T-222; до 3 тикетов на найденное; отдельно: где скучно, где нечестно, где непонятно",
+      "note": "Сначала farm/DESIGN_DECISIONS.md."
     }
   ]
 }
