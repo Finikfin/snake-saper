@@ -82,6 +82,8 @@ export interface ArenaRules {
   hunterStepTicks: number;
   /** Сколько ягод сыплется, когда охотника обвили. */
   hunterBerryDrop: number;
+  /** Сколько секунд охотник гонится за хвостом, прежде чем выдохнуться (уйти от погони = уворот); 0 — гонится вечно. */
+  hunterLifeSec: number;
   /** За сколько секунд трескающаяся мина предупреждает о вылуплении. */
   hatchWarnSec: number;
   /** Пауза между двумя вылуплениями (чтобы охотники не лезли пачкой), с. */
@@ -132,6 +134,7 @@ const BASE: ArenaRules = {
   maxHunters: 1,
   hunterStepTicks: 3,
   hunterBerryDrop: 2,
+  hunterLifeSec: 10, // T-313: не было (вечная погоня); охотник, не догнавший хвост за 10 с, выдыхается — это уворот, а не висящая угроза
   hatchWarnSec: 2,
   hatchGapSec: 6, // T-312: было 12
   biteGraceSec: 2, // T-312: было 3
