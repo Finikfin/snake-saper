@@ -1872,7 +1872,7 @@
         "scripts/**"
       ],
       "metricTarget": "tests/arcade-audit-fuzz.test.ts: 200+ сидов по всем пресетам rules.ts, случайные и «злые» маршруты; на каждом тике проверяется — есть безопасное место для копания и ход, который не убивает за 3 тика (§3, §6); тест проходит < 10 с; в отчёте — сколько сидов нарушили правило на текущем коде",
-      "status": "blocked",
+      "status": "todo",
       "priority": 2,
       "dependsOn": [],
       "note": "В основном репозитории есть незакоммиченные изменения (1 файлов). Сначала коммит — решает владелец репозитория.",
@@ -1899,7 +1899,7 @@
         "scripts/**"
       ],
       "metricTarget": "tests/arcade-audit-metrics.test.ts: на синтетических журналах событий проверить каждую метрику §5 из metrics.ts — пауза без событий, событий/мин, урон по длине, причины смерти, доля разрушенного бонусами; ≥1 кейс на метрику плюс пустой журнал и смерть на 1-м тике",
-      "status": "blocked",
+      "status": "todo",
       "priority": 3,
       "dependsOn": [],
       "note": "В основном репозитории есть незакоммиченные изменения (1 файлов). Сначала коммит — решает владелец репозитория.",
@@ -1930,7 +1930,7 @@
       "status": "todo",
       "priority": 3,
       "dependsOn": [],
-      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. server/** и src/core/replay.ts только читаешь. Доказательства: npm run typecheck, npm test (тестов не меньше базы, старые не трогать), плейтест ворот не хуже базы; для аркады — вывод npx vite-node scripts/arcade-playtest.ts ДО → ПОСЛЕ.",
+      "note": "В основном репозитории есть незакоммиченные изменения (1 файлов). Сначала коммит — решает владелец репозитория.",
       "artifacts": []
     },
     {
@@ -1950,7 +1950,7 @@
         "public/**"
       ],
       "metricTarget": "farm/runs/T-270.md: ревью src/arcade/sim/bot.ts и scripts/arcade-playtest.ts — различаются ли три уровня навыка по-настоящему, не кружит ли бот, не завышаются ли «события» и «на волосок»; каждое замечание — файл:строка, серьёзность, предложенная правка; итог ≤3 тикета",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 3,
       "dependsOn": [],
       "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Только ревью, ничего не правишь.",
@@ -2193,7 +2193,7 @@
         "public/**"
       ],
       "metricTarget": "design/concepts/modes/: макет окна «Режимы» 360×640 — 4 вкладки (Классика, Бесконечный, Блиц, Испытание дня), иконка режима, инфографика меты (эпохи / ранги мастерства / серия дней), минимум текста; PNG на вкладку + README.md",
-      "status": "in_progress",
+      "status": "done",
       "priority": 3,
       "dependsOn": [],
       "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Концепты. До клиента — только через judge. Вход для T-223.",
@@ -2524,6 +2524,58 @@
       ],
       "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Данные: farm/runs/T-208.json.  Только ручки ArenaRules (цель, время, вылупление). Навык 2 в classic/daily выигрывает 7/10, но навык 1 почти никогда. Доказательства: typecheck, npm test, arcade-playtest ДО → ПОСЛЕ.",
       "artifacts": []
+    },
+    {
+      "id": "T-306",
+      "title": "3D-офис: интерфейс целиком по-русски",
+      "owner": "office-systems",
+      "engine": "claude",
+      "floor": "floor-0",
+      "repo": "office-3d",
+      "branch": null,
+      "allowedPaths": [
+        "../sdvgsaper-office-3d/src/shared/i18n/**",
+        "../sdvgsaper-office-3d/src/client/**",
+        "scripts/farm/office-bridge.mjs"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**",
+        "../sdvgsaper-office-3d/src/server/**"
+      ],
+      "metricTarget": "Ни одного английского слова на экране офиса (верхняя панель working/queued/done, Pause, Approvals, Tasks, Hire, TEAM, No team, подсказка WASD, KPI Streaks и т.д.); добавить русский словарь ru, мост отдаёт language ru; typecheck и build зелёные; скриншот 1600×900 до/после",
+      "status": "todo",
+      "priority": 2,
+      "artifacts": [],
+      "byClient": true,
+      "note": "Клиент: в офисе орфографические ошибки и английский интерфейс. Уже исправлены надписи комнат (Лаундж, Лаборатория и т.д.) — не откатывай."
+    },
+    {
+      "id": "T-307",
+      "title": "Судья: сверка всех надписей офиса и игры",
+      "owner": "judge",
+      "floor": "floor-0",
+      "repo": "office-3d",
+      "branch": null,
+      "allowedPaths": [
+        "../sdvgsaper-office-3d/src/**",
+        "scripts/farm/office-bridge.mjs"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Скриншоты офиса (оба этажа, все чипы и панели, KPI, окно задач) 1600×900; список ВСЕХ прочитанных надписей и найденных ошибок (орфография, обрезанные слова, английский, разные названия одного и того же); все ошибки исправлены в исходниках; build зелёный",
+      "status": "todo",
+      "priority": 2,
+      "dependsOn": [
+        "T-306"
+      ],
+      "artifacts": [],
+      "byClient": true,
+      "note": "Следуй разделу Text check из .claude/agents/judge.md. Клиент нашёл «Лаунж» и «Лаб» после приёмки судьи — не должно повториться."
     }
   ]
 }
