@@ -1039,7 +1039,7 @@
         "src/evo/run.ts"
       ],
       "metricTarget": "После уровня — карточка открытия (иконка + ≤4 слова, ≤2 с, тап пропускает); на экране уровня — полоса эпохи 1–10 с силуэтом следующей формы змейки; GIF",
-      "status": "in_progress",
+      "status": "done",
       "priority": 2,
       "dependsOn": [
         "T-211",
@@ -1083,7 +1083,8 @@
       "allowedPaths": [
         "src/evo/run.ts",
         "src/arcade/sim/**",
-        "tests/arcade-sim-stuck.test.ts"
+        "tests/arcade-sim-stuck.test.ts",
+        "tests/arcade-audit-fuzz.test.ts"
       ],
       "forbiddenPaths": [
         "src/core/**",
@@ -1097,8 +1098,9 @@
       "dependsOn": [
         "T-213"
       ],
-      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Сначала напиши тест и приложи найденные случаи ДО исправления. Доказательства: npm run typecheck, npm test (тестов не меньше базы, старые не трогать), плейтест ворот не хуже базы; для аркады — вывод npx vite-node scripts/arcade-playtest.ts ДО → ПОСЛЕ (когда скрипт уже есть).",
-      "artifacts": []
+      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
+      "artifacts": [],
+      "attempts": 0
     },
     {
       "id": "T-215",
@@ -1253,14 +1255,14 @@
         "tests/**"
       ],
       "metricTarget": "Единый кит спрайтов: кнопка (обычная/нажатая), панель, вкладка, 4 иконки режимов, силуэты форм змейки эпох 0–2 для полосы пути, значок открытия; макет главного экрана и экрана уровня 360×640 в design/shots/ui/",
-      "status": "blocked",
+      "status": "in_progress",
       "priority": 4,
       "dependsOn": [
         "T-218"
       ],
-      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
+      "note": "Ворота отклонили, исправь:\n- tests:\n     75|       expect(a.hurt('hunter')).toBe(alive);\n       |                                ^\n     76|       expect(a.outcome).toBe(alive ? 'playing' : 'dead');\n     77|       if (alive) expect(a.length).toBe(left);\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯\n\n FAIL  tests/arcade-audit-core.test.ts > аудит: укус моба (hurt) по граничным длинам > два удара подряд: 8 → 4 → смерть\nAssertionError: expected true to be false // Object.is equality\n\n- Expected\n+ Received\n\n- false\n+ true\n\n ❯ tests/arcade-audit-core.test.ts:94:30\n     92|     expect(a.hurt('hunter')).toBe(true);\n     93|     expect(a.length).toBe(4);\n     94|     expect(a.hurt('hunter')).toBe(false);\n       |                              ^\n     95|   });\n     96| });\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯",
       "artifacts": [],
-      "attempts": 2
+      "attempts": 1
     },
     {
       "id": "T-220",
