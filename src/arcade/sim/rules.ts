@@ -60,6 +60,8 @@ export interface ArenaRules {
   seedPolicy: SeedPolicy;
   /** Модификатор дня (только у испытания дня); null — нет. */
   modifier: string | null;
+  /** Ягод до бонуса (полоска XP); на 1-м уровне мало — бонус на первой минуте. */
+  xpNeed: number;
   /** Длина старта и порог смерти (из ALT.minLength). */
   startLength: number;
   minLength: number;
@@ -92,6 +94,7 @@ const BASE: ArenaRules = {
   durationSec: 90,
   seedPolicy: 'perAttempt',
   modifier: null,
+  xpNeed: ALT.xpNeed,
   startLength: ALT.minLength + 2,
   minLength: ALT.minLength,
 };

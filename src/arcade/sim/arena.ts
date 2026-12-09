@@ -141,7 +141,7 @@ export class Arena implements ArenaHooks {
         digGrowEvery: 0,
         bonuses: bonuses.length ? bonuses : undefined,
         // Без бонусов полоска не нужна.
-        xpNeed: bonuses.length ? ALT.xpNeed : Infinity,
+        xpNeed: bonuses.length ? rules.xpNeed : Infinity,
       },
       snake: Array.from({ length: rules.startLength }, (_, i) => ({ x: sx - i, y: sy })),
     };
