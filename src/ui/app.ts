@@ -347,7 +347,7 @@ export class App {
     b.textContent = 'Аркада (прототип)';
     b.addEventListener('click', () => {
       sound.unlock();
-      this.arcadeApp().play();
+      this.arcadeApp().home();
     });
     $('camp-hub').after(b);
   }

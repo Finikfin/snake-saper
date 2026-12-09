@@ -23,3 +23,29 @@
 .arc-time.low { background: #e2574c; color: #fff; animation: arc-pulse .5s infinite alternate; }
 .arc-reason { font-size: 18px; font-weight: 700; color: #ffb36a; }
 .arc-best { opacity: .7; font-size: 14px; }
+
+/* Главный экран: путь эпохи (T-221, кит T-219). Текста — «Эпоха N», «n / 10», подпись открытия. */
+.epoch-path { margin: 8px 12px; padding: 10px 12px 12px; border-radius: 16px; background: #1b1d33 center / 100% 100% no-repeat; color: #eaf6f2; font: 600 13px/1.2 system-ui, sans-serif; }
+.epoch-path .ep-head { display: flex; justify-content: space-between; align-items: baseline; opacity: .85; }
+.epoch-path .ep-head b { color: #ffe36a; font-size: 14px; }
+.epoch-path .ep-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 8px 0 6px; }
+.epoch-path .ep-node { flex: none; width: 56px; height: 56px; display: grid; place-items: center; border-radius: 50%; background: rgba(255,255,255,.07); }
+.epoch-path .ep-node img { max-width: 44px; max-height: 44px; object-fit: contain; }
+.epoch-path .ep-node.cur { background: rgba(95,211,141,.22); box-shadow: 0 0 0 2px #5fd38d; }
+.epoch-path .ep-node.next img { filter: brightness(.35) saturate(.4); }
+.epoch-path .ep-node.next.goal { box-shadow: 0 0 0 2px #ffe36a; }
+.epoch-path .ep-node.next.goal img { filter: brightness(.6) saturate(.6); }
+.epoch-path .ep-link { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.18); }
+.epoch-path .ep-bar { height: 8px; border-radius: 4px; background: rgba(255,255,255,.14); overflow: hidden; }
+.epoch-path .ep-bar i { display: block; height: 100%; background: linear-gradient(90deg, #5fd38d, #b6f06a); }
+.epoch-path .ep-badge { display: flex; align-items: center; gap: 8px; margin-top: 8px; min-height: 28px; }
+.epoch-path .ep-badge img { width: 28px; height: 28px; object-fit: contain; }
+.epoch-path .ep-badge b { font-size: 13px; font-weight: 700; color: #ffd27a; }
+.arc-home { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px 0; background: #0d1b24; overflow-y: auto; }
+.arc-home[hidden] { display: none; }
+.arc-home .epoch-path { width: calc(100% - 32px); max-width: 360px; margin: 0; box-sizing: border-box; }
+.arc-home .ep-title { font: 800 26px/1 system-ui, sans-serif; }
+.arc-home .ep-hero { width: min(34vh, 180px); height: auto; }
+.arc-home .row { display: flex; gap: 10px; }
+.arc-home button { min-width: 120px; min-height: 52px; border: 0; border-radius: 26px; font: 800 18px system-ui, sans-serif; color: #08261a; cursor: pointer; background: #5fd38d center / 100% 100% no-repeat; }
+.arc-home button.ghost { background: rgba(255,255,255,.16); color: #fff; font-size: 16px; }
