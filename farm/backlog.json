@@ -2812,7 +2812,7 @@
         "server/**",
         "tests/**"
       ],
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "artifacts": [],
       "owner": "core-balance",
