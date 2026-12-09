@@ -1338,7 +1338,7 @@
         "public/**"
       ],
       "metricTarget": "src/arcade/sim/meta.ts: на режим — рекорды и ранг мастерства 1–10, награды в общий пул скинов/бонусов; Испытание дня — один сид на дату (через src/core/daily.ts, читать), одна попытка в зачёт, серия дней; сохранение в localStorage; тесты",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "dependsOn": [
         "T-216"
