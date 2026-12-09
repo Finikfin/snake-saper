@@ -37,6 +37,26 @@ export interface NestRules {
   berryReward: number;
 }
 
+/** Зараза (T-216): ползёт от края арены, клетки заражения — стены; двигаться приходится, стоять нельзя. */
+export interface BlightRules {
+  /** Пауза между новыми заражёнными клетками, с. */
+  spreadSec: number;
+  /** За сколько секунд клетка предупреждает о заражении (правило 3 game-design). */
+  telegraphSec: number;
+  /** Потолок заражённых клеток: сверх него старейшая клетка очищается (фронт ползёт червём). */
+  maxCells: number;
+}
+
+/** Ягодный куст (T-216): открытая клетка в опасной зоне (≥2 мин вокруг), растит ягоды: риск/награда. */
+export interface BushRules {
+  /** Сколько кустов на поле. */
+  count: 1 | 2;
+  /** Через сколько секунд куст снова даёт ягоды, с. */
+  growSec: number;
+  /** Сколько ягод даёт куст за раз (на клетке куста и открытых клетках вокруг). */
+  yield: number;
+}
+
 export interface ArenaRules {
   width: number;
   height: number;
@@ -80,6 +100,10 @@ export interface ArenaRules {
   valves: ValveRules | null;
   /** Элемент «гнездо»; null — нет. */
   nest: NestRules | null;
+  /** Элемент «зараза»; null — нет. */
+  blight: BlightRules | null;
+  /** Элемент «ягодный куст»; null — нет. */
+  bush: BushRules | null;
   goal: ArenaGoal;
   /** Длительность, с; 0 — без лимита. */
   durationSec: number;
@@ -118,6 +142,8 @@ const BASE: ArenaRules = {
   elements: ['wall'],
   valves: null,
   nest: null,
+  blight: null,
+  bush: null,
   goal: { kind: 'length', target: 15 },
   durationSec: 90,
   seedPolicy: 'perAttempt',
@@ -153,6 +179,8 @@ export function arenaRules(mode: ArenaModeId, over: Partial<ArenaRules> = {}): A
     elements: [...p.elements],
     valves: p.valves ? { ...p.valves } : null,
     nest: p.nest ? { ...p.nest } : null,
+    blight: p.blight ? { ...p.blight } : null,
+    bush: p.bush ? { ...p.bush } : null,
     goal: { ...p.goal } as ArenaGoal,
     ...over,
   };

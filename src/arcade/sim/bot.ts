@@ -104,6 +104,7 @@ export class ArenaBot {
     };
 
     const valves = a.valves;
+    const blight = a.blight;
     const opts = DIRS.filter((d) => d !== OPP[run.dir]);
     if (this.skill === 0 && this.rnd() < 0.2) return opts[Math.floor(this.rnd() * opts.length)];
 
@@ -122,6 +123,12 @@ export class ArenaBot {
           const trap = v.warning || (this.skill >= 2 && v.ticksLeft <= run.snake.length + 1);
           if (!v.closed && trap && v.cells.some((c) => c.x === nx && c.y === ny)) score += this.skill >= 2 ? 60 : 12;
         }
+      }
+      // Зараза: клетка с красной зоной скоро станет стеной; опытные боты не лезут и обходят её (мастер — дальше).
+      if (this.skill >= 1 && blight.next) {
+        const bd = dist(nx, ny, blight.next.x, blight.next.y);
+        if (bd === 0) score += this.skill >= 2 ? 50 : 10;
+        else if (bd === 1 && this.skill >= 2) score += 4;
       }
       const idx = body.get(ny * w + nx);
       // Хвост на этом тике уйдёт, остальное тело — укус (режет хвост).

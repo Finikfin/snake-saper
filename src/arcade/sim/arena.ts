@@ -44,6 +44,8 @@ function rngOf(seed: number): () => number {
 export interface ArenaLayout extends LevelLayout {
   valves?: number[][];
   nests?: number[][];
+  /** Ягодные кусты: открытые клетки в опасной зоне (≥2 мин вокруг). */
+  bushes?: number[];
 }
 
 export function arenaLayout(rules: ArenaRules, seed: number): ArenaLayout {
@@ -135,6 +137,57 @@ export function arenaLayout(rules: ArenaRules, seed: number): ArenaLayout {
     if (cluesHold(g, L.start)) L.mines.push(c);
     else g.mine[c] = 0;
   }
+  // Кусты: открытая клетка в опасной зоне (больше всего мин вокруг, не меньше двух); ставим после мин.
+  const bushes: number[] = [];
+  const danger = (c: number): number => {
+    let m = 0;
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        // Соседи по цифрам — только внутри поля (как nbrs8 мира), без переноса через край.
+        const nx = (c % w) + dx;
+        const ny = Math.floor(c / w) + dy;
+        if ((dx || dy) && nx >= 0 && ny >= 0 && nx < w && ny < h && g.mine[ny * w + nx]) m++;
+      }
+    }
+    return m;
+  };
+  for (let bi = 0; rules.bush && bi < rules.bush.count; bi++) {
+    const cand: { c: number; d: number; r: number }[] = [];
+    const usable = (c: number) => !banned.has(c) && !g.open[c] && !g.mine[c] && !nestMines.has(c) && !valves.some((v) => v.includes(c)) && !bushes.includes(c);
+    for (let c = 0; c < w * h; c++) if (usable(c)) cand.push({ c, d: danger(c), r: er() });
+    cand.sort((a, b) => b.d - a.d || a.r - b.r || a.c - b.c);
+    const pick = cand.find(({ c }) => {
+      // В разреженном поле опасную зону достраиваем: недостающие мины вокруг куста (если цифры по-прежнему решаются).
+      const added: number[] = [];
+      const x0 = c % w;
+      const y0 = Math.floor(c / w);
+      for (let dy = -1; dy <= 1 && danger(c) < 2; dy++) {
+        for (let dx = -1; dx <= 1 && danger(c) < 2; dx++) {
+          const nx = x0 + dx;
+          const ny = y0 + dy;
+          if ((!dx && !dy) || nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+          const j = ny * w + nx;
+          if (!usable(j) || g.mine[j]) continue;
+          g.mine[j] = 1;
+          if (cluesHold(g, L.start)) added.push(j);
+          else g.mine[j] = 0;
+        }
+      }
+      g.open[c] = 1;
+      if (danger(c) >= 2 && cluesHold(g, L.start)) {
+        for (const j of added) L.mines.push(j);
+        return true;
+      }
+      g.open[c] = 0;
+      for (const j of added) g.mine[j] = 0;
+      return false;
+    });
+    if (pick) bushes.push(pick.c);
+  }
+  if (bushes.length) {
+    L.bushes = bushes;
+    L.grass = [...(L.grass ?? []), ...bushes];
+  }
   return L;
 }
 
@@ -170,6 +223,18 @@ interface ValveState {
   waited: number;
   warned: boolean;
   passed: boolean;
+}
+
+interface BushState {
+  k: number;
+  /** Тик следующего урожая. */
+  due: number;
+}
+
+/** Заражённая клетка: ключ мира и тик заражения. */
+interface BlightCell {
+  k: number;
+  since: number;
 }
 
 interface NestState {
@@ -215,6 +280,13 @@ export class Arena implements ArenaHooks {
   private readonly nestList: NestState[] = [];
   /** Ключи клеток всех гнёзд: эти мины не вылупляются сами. */
   private readonly nestKeys = new Set<number>();
+  private readonly bushList: BushState[] = [];
+  /** Заражённые клетки (стены) по порядку заражения. */
+  private readonly blightCells: BlightCell[] = [];
+  /** Клетка, которая заражается (телеграф): тик заражения. */
+  private blightPending: { k: number; due: number; near: boolean } | null = null;
+  private nextBlightAt = 0;
+  private blightEdge = 0;
 
   constructor(
     readonly rules: ArenaRules,
@@ -262,6 +334,13 @@ export class Arena implements ArenaHooks {
         if (v.closed) for (const i of idx) world.setValveWall(i, true);
         this.valveList.push(v);
       });
+    }
+    if (rules.blight) {
+      this.nextBlightAt = this.secTicks(rules.blight.spreadSec);
+      this.blightEdge = Math.floor(rngOf(seed ^ 0x2f6b1c07)() * L.w);
+    }
+    if (rules.bush) {
+      for (const i of (AL.bushes ?? []).slice(0, rules.bush.count)) this.bushList.push({ k: keyOf(i), due: this.secTicks(rules.bush.growSec) });
     }
     const nr = rules.nest;
     if (nr) {
@@ -406,6 +485,8 @@ export class Arena implements ArenaHooks {
     this.hunterStep();
     if (this.isDead) return true;
     this.nestStep();
+    this.blightStep();
+    this.bushStep();
     this.regrowStep();
     this.skirtCheck(prevIdx);
     this.nearMissStep();
@@ -832,6 +913,144 @@ export class Arena implements ArenaHooks {
     return best;
   }
 
+  // ---------- зараза (T-216) ----------
+
+  /** Клетка заражена (стена). */
+  isInfected(k: number): boolean {
+    return this.blightCells.some((c) => c.k === k);
+  }
+
+  /** Зараза для рисования: заражённые клетки и клетка, что заразится следующей (красная зона 2 с). */
+  get blight(): { cells: { x: number; y: number }[]; next: { x: number; y: number } | null; ticksLeft: number } {
+    const p = this.blightPending;
+    return {
+      cells: this.blightCells.map((c) => this.xy(c.k)),
+      next: p ? this.xy(p.k) : null,
+      ticksLeft: p ? Math.max(0, p.due - this.tickCount) : 0,
+    };
+  }
+
+  /** Можно ли заразить клетку k: не угроза/награда/створка/тело, не у головы, правило окна держится. */
+  private blightable(w: LevelWorld, k: number): boolean {
+    const x = kx(k);
+    const y = ky(k);
+    if (w.isWall(x, y) || w.isMine(x, y) || this.nestKeys.has(k)) return false;
+    if (this.hatching.has(k) || this.hunterList.some((h) => h.k === k)) return false;
+    if (this.bushList.some((b) => b.k === k)) return false;
+    const A = this.run.level!.alt!;
+    if (A.berries.has(k) || A.golden === k) return false;
+    const i = this.cellIdx(k);
+    if (this.valveList.some((v) => v.idx.includes(i))) return false;
+    if (this.run.occupancy().has(k) || this.distToHead(i) < 2) return false;
+    const g0 = w.clueGrid();
+    const prev = g0.wall[i];
+    g0.wall[i] = 1;
+    try {
+      const hd = this.run.head;
+      const c = w.canon(hd.x, hd.y);
+      return !!c && cluesHold(g0, c[1] * this.layout.w + c[0]);
+    } finally {
+      g0.wall[i] = prev;
+    }
+  }
+
+  private blightStep(): void {
+    const br = this.rules.blight;
+    if (!br) return;
+    const w = this.run.world as LevelWorld;
+    const p = this.blightPending;
+    if (p) {
+      const pi = this.cellIdx(p.k);
+      // «На волосок»: голова рядом с клеткой, пока она готова заразиться.
+      if (!p.near && this.distToHead(pi) <= 1 && this.headIdx() !== pi) {
+        p.near = true;
+        this.record('near_miss', this.xy(p.k), { kind: 'blight' });
+      }
+      if (this.tickCount < p.due) return;
+      this.blightPending = null;
+      this.nextBlightAt = this.tickCount + this.secTicks(br.spreadSec);
+      if (!this.blightable(w, p.k)) {
+        // Змейка зашла на клетку (или окно не позволило): заражение сорвалось.
+        this.record('dodge', this.xy(p.k), { kind: 'blight' });
+        this.nextBlightAt = this.tickCount + this.secTicks(1);
+        return;
+      }
+      this.fw.setValveWall(pi, true);
+      this.blightCells.push({ k: p.k, since: this.tickCount });
+      this.record('regrow', this.xy(p.k), { kind: 'blight' });
+      // Потолок: старейшая клетка очищается — фронт ползёт, а не запирает поле.
+      if (this.blightCells.length > br.maxCells) {
+        const old = this.blightCells.shift() as BlightCell;
+        this.fw.setValveWall(this.cellIdx(old.k), false);
+      }
+      return;
+    }
+    if (this.tickCount < this.nextBlightAt) return;
+    const k = this.pickBlight(w);
+    if (k === null) return;
+    this.blightPending = { k, due: this.tickCount + this.secTicks(br.telegraphSec), near: false };
+    this.record('threat', this.xy(k), { kind: 'blight' });
+  }
+
+  /** Следующая клетка заразы: у края арены, затем соседи заражённых; из них ближайшая к голове (давит, но не ловит). */
+  private pickBlight(w: LevelWorld): number | null {
+    const cand = new Set<number>();
+    if (!this.blightCells.length) {
+      for (let y = 0; y < this.layout.h; y++) cand.add(w.k(this.blightEdge, y));
+    } else {
+      for (const c of this.blightCells) for (const [nx, ny] of w.nbrs4(kx(c.k), ky(c.k))) cand.add(w.k(nx, ny));
+    }
+    let best: number | null = null;
+    let bestD = Infinity;
+    for (const k of cand) {
+      if (!this.blightable(w, k)) continue;
+      const d = this.distToHead(this.cellIdx(k));
+      if (d < bestD || (d === bestD && best !== null && k < best)) {
+        best = k;
+        bestD = d;
+      }
+    }
+    return best;
+  }
+
+  // ---------- ягодный куст (T-216) ----------
+
+  /** Кусты для рисования: клетка, есть ли сейчас ягоды и тиков до урожая. */
+  get bushes(): { cell: { x: number; y: number }; ripe: boolean; ticksLeft: number }[] {
+    const A = this.run.level!.alt!;
+    return this.bushList.map((b) => ({ cell: this.xy(b.k), ripe: A.berries.has(b.k), ticksLeft: Math.max(0, b.due - this.tickCount) }));
+  }
+
+  private bushStep(): void {
+    const br = this.rules.bush;
+    if (!br || !this.bushList.length) return;
+    const w = this.run.world as LevelWorld;
+    const A = this.run.level!.alt!;
+    for (const b of this.bushList) {
+      if (this.tickCount < b.due) continue;
+      if (A.berries.has(b.k)) {
+        b.due = this.tickCount + this.secTicks(br.growSec); // ягоды не съели: куст ждёт
+        continue;
+      }
+      const body = this.run.occupancy();
+      // Ягоды — на клетке куста и открытых клетках рядом (в той же опасной зоне).
+      const spots = [b.k];
+      for (const [nx, ny] of [...w.nbrs8(kx(b.k), ky(b.k))].sort((p, q) => w.k(p[0], p[1]) - w.k(q[0], q[1]))) {
+        const c = w.k(nx, ny);
+        if (w.isOpen(nx, ny) && !w.isWall(nx, ny) && !w.isMine(nx, ny) && !A.berries.has(c)) spots.push(c);
+      }
+      const born = spots.filter((c) => !body.has(c) && !this.hunterList.some((h) => h.k === c)).slice(0, br.yield);
+      if (!born.length) {
+        b.due = this.tickCount + this.secTicks(2);
+        continue;
+      }
+      for (const c of born) A.berries.add(c);
+      this.run.fx.push({ t: 'berrySpawn', keys: born });
+      this.record('grow', this.xy(b.k), { kind: 'bush' });
+      b.due = this.tickCount + this.secTicks(br.growSec);
+    }
+  }
+
   // ---------- зарастание (T-204) ----------
 
   private get regrowIntervalTicks(): number {
@@ -899,6 +1118,7 @@ export class Arena implements ArenaHooks {
 
   private regrowBlocked(w: LevelWorld, k: number): boolean {
     if (this.hunterList.some((h) => h.k === k) || this.hatching.has(k)) return true;
+    if (this.isInfected(k) || this.blightPending?.k === k || this.bushList.some((b) => b.k === k)) return true;
     if (w.defused.has(k) || this.run.level!.alt!.berries.has(k)) return true;
     if (this.run.level!.alt!.golden === k) return true;
     for (const p of this.run.snake) if (w.k(p.x, p.y) === k) return true;
