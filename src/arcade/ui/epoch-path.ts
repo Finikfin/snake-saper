@@ -1,0 +1,91 @@
+/** Главный экран аркады (I.10): путь эпохи — силуэты форм из кита (T-219) и следующая форма. Модель чистая, DOM — в `renderEpochPath`. */
+import { MAX_LEVEL } from '../sim/unlocks';
+import { discoveryFor, epochStrip } from './discovery';
+
+/** Сколько форм нарисовано в ките (sprites/ui/evo-N.png). */
+export const FORM_COUNT = 3;
+export const LEVEL_KEY = 'arcade.level.v1';
+
+export interface PathNode {
+  form: number;
+  state: 'done' | 'cur' | 'next';
+  src: string;
+}
+
+export interface EpochPath {
+  level: number;
+  epoch: number;
+  step: number;
+  total: number;
+  /** Силуэты форм: пройденная, текущая, будущая. */
+  nodes: PathNode[];
+  /** Номер следующей формы; на последней эпохе — она же текущая (финал). */
+  nextForm: number;
+  /** Доля пути внутри эпохи 0…1 (для соединительной линии). */
+  fill: number;
+  /** Что откроет следующий уровень (≤4 слов) или null. */
+  unlock: string | null;
+}
+
+export function formSrc(form: number): string {
+  return `sprites/ui/evo-${Math.max(0, Math.min(FORM_COUNT - 1, form))}.png`;
+}
+
+export function epochPath(level: number): EpochPath {
+  const n = Math.max(1, Math.min(MAX_LEVEL, Math.round(level) || 1));
+  const s = epochStrip(n);
+  const cur = Math.min(s.epoch, FORM_COUNT - 1);
+  const nodes = Array.from({ length: FORM_COUNT }, (_, i): PathNode => ({ form: i, state: i < cur ? 'done' : i === cur ? 'cur' : 'next', src: formSrc(i) }));
+  const card = discoveryFor(Math.min(MAX_LEVEL, n));
+  return {
+    level: n,
+    epoch: s.epoch,
+    step: s.step,
+    total: s.total,
+    nodes,
+    nextForm: Math.min(s.epoch + 1, FORM_COUNT - 1),
+    fill: (s.step - 1) / s.total,
+    unlock: card ? card.label : null,
+  };
+}
+
+/** Уровень, до которого дошёл игрок (1…MAX_LEVEL). Битые данные дают 1. */
+export function loadLevel(store: Pick<Storage, 'getItem'> | null = typeof localStorage === 'undefined' ? null : localStorage): number {
+  try {
+    const v = Number(store?.getItem(LEVEL_KEY));
+    return Number.isFinite(v) && v >= 1 ? Math.min(MAX_LEVEL, Math.floor(v)) : 1;
+  } catch {
+    return 1;
+  }
+}
+
+/** Запомнить уровень, если он выше сохранённого. */
+export function saveLevel(level: number, store: Pick<Storage, 'getItem' | 'setItem'> | null = typeof localStorage === 'undefined' ? null : localStorage): void {
+  if (!store) return;
+  const n = Math.min(MAX_LEVEL, Math.floor(level));
+  if (n > loadLevel(store)) store.setItem(LEVEL_KEY, String(n));
+}
+
+/** Разметка панели «Путь эпохи». Тексты: заголовок эпохи, «n / 10» и значок открытия — не больше трёх. */
+export function pathHtml(p: EpochPath): string {
+  const nodes = p.nodes
+    .map((n) => `<span class="ep-node ${n.state}${n.form === p.nextForm && n.state === 'next' ? ' goal' : ''}"><img src="${n.src}" alt="" draggable="false"></span>`)
+    .join('<i class="ep-link"></i>');
+  const badge = p.unlock ? `<span class="ep-badge"><img src="sprites/ui/unlock-badge.png" alt="" draggable="false"><b>${p.unlock}</b></span>` : '';
+  return `<div class="ep-head"><span>Эпоха ${p.epoch}</span><b>${p.step} / ${p.total}</b></div><div class="ep-row">${nodes}</div><div class="ep-bar"><i style="width:${Math.round(p.fill * 100)}%"></i></div>${badge}`;
+}
+
+export function renderEpochPath(el: HTMLElement, level: number = loadLevel()): EpochPath {
+  const p = epochPath(level);
+  el.className = 'epoch-path';
+  el.style.backgroundImage = 'url(sprites/ui/panel.png)';
+  el.setAttribute('aria-label', 'Путь эволюции');
+  el.innerHTML = pathHtml(p);
+  return p;
+}
+
+/** Главный экран: путь эпохи, карточка «Классика» и кнопки. Текстов: заголовок, «Эпоха N», «n / 10», подпись открытия, две кнопки. */
+export function homeHtml(level: number): string {
+  const p = epochPath(level);
+  return `<div class="ep-title">Классика</div><div class="epoch-path" style="background-image:url(sprites/ui/panel.png)" aria-label="Путь эволюции">${pathHtml(p)}</div><img class="ep-hero" src="sprites/ui/mode-classic.png" alt="" draggable="false"><div class="row"><button data-a="play" class="ep-play" style="background-image:url(sprites/ui/btn-normal.png)">Играть</button><button data-a="exit" class="ghost">Меню</button></div>`;
+}
