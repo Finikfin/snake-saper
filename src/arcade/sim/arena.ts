@@ -9,9 +9,10 @@
  *  - цель — целевая длина (ArenaGoal 'length').
  * Всё, что происходит, пишется в `log` как ArenaEvent (metrics.ts).
  */
-import { cluesHold } from '../../alt/clues';
+import { cluesHoldFast as cluesHold } from './clues-fast';
 import { ALT } from '../../camp/config';
-import { LevelWorld, startPocket, type LevelLayout } from '../../camp/level-world';
+import { startPocket, type LevelLayout, type LevelWorld } from '../../camp/level-world';
+import { FastLevelWorld } from './fast-world';
 import { loadConfig } from '../../evo/config';
 import { BONUS_TIER, Run, type ArenaHooks, type BonusKind, type Dir, type LevelRunSpec } from '../../evo/run';
 import { kx, ky, MAX_AREA } from '../../evo/world';
@@ -117,7 +118,7 @@ export class Arena implements ArenaHooks {
   ) {
     this.layout = layout;
     const L = this.layout;
-    const world = new LevelWorld(loadConfig(), 0, seed, L, 'ocean' as never);
+    const world = new FastLevelWorld(loadConfig(), 0, seed, L, 'ocean' as never);
     const sx = L.start % L.w;
     const sy = Math.floor(L.start / L.w);
     const bonuses = rules.bonuses.filter((b): b is BonusKind => b in BONUS_TIER);
@@ -539,16 +540,23 @@ export class Arena implements ArenaHooks {
     return this.distToHead(this.cellIdx(k)) < 2;
   }
 
-  /** Правило окна после зарастания клетки k (с миной или без) — на копии поля, мир не трогаем. */
+  /** Правило окна после зарастания клетки k (с миной или без) — мир не трогаем. */
   private windowHolds(k: number, mine: boolean, g0 = (this.run.world as LevelWorld).clueGrid()): boolean {
     const w = this.run.world as LevelWorld;
     const i = this.cellIdx(k);
-    const g = { ...g0, open: g0.open.slice(), mine: mine ? g0.mine.slice() : g0.mine, wall: g0.wall };
-    g.open[i] = 0;
-    if (mine) g.mine[i] = 1;
-    const hd = this.run.head;
-    const c = w.canon(hd.x, hd.y);
-    return !!c && cluesHold(g, c[1] * this.layout.w + c[0]);
+    // Правим кеш поля на месте и возвращаем как было: проверка синхронная, копии не нужны.
+    const wasOpen = g0.open[i];
+    const wasMine = g0.mine[i];
+    g0.open[i] = 0;
+    if (mine) g0.mine[i] = 1;
+    try {
+      const hd = this.run.head;
+      const c = w.canon(hd.x, hd.y);
+      return !!c && cluesHold(g0, c[1] * this.layout.w + c[0]);
+    } finally {
+      g0.open[i] = wasOpen;
+      g0.mine[i] = wasMine;
+    }
   }
 
   private commitRegrow(k: number, mine: boolean): boolean {
