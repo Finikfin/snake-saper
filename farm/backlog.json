@@ -961,9 +961,9 @@
         "T-203",
         "T-252"
       ],
-      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
+      "note": "Ворота отклонили, исправь:\n- tests:\n     75|       expect(a.hurt('hunter')).toBe(alive);\n       |                                ^\n     76|       expect(a.outcome).toBe(alive ? 'playing' : 'dead');\n     77|       if (alive) expect(a.length).toBe(left);\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯\n\n FAIL  tests/arcade-audit-core.test.ts > аудит: укус моба (hurt) по граничным длинам > два удара подряд: 8 → 4 → смерть\nAssertionError: expected true to be false // Object.is equality\n\n- Expected\n+ Received\n\n- false\n+ true\n\n ❯ tests/arcade-audit-core.test.ts:94:30\n     92|     expect(a.hurt('hunter')).toBe(true);\n     93|     expect(a.length).toBe(4);\n     94|     expect(a.hurt('hunter')).toBe(false);\n       |                              ^\n     95|   });\n     96| });\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯",
       "artifacts": [],
-      "attempts": 0
+      "attempts": 1
     },
     {
       "id": "T-210",
@@ -1225,7 +1225,7 @@
         "src/arcade/ui/**"
       ],
       "metricTarget": "onArenaEvent наполнен: потеря длины — резкий удар + звук ≤100 мс, телеграф угрозы — звук-предупреждение, обвивание — крупный момент, открытие — фанфары; «Уменьшить анимации» соблюдается; GIF 30 fps",
-      "status": "in_progress",
+      "status": "done",
       "priority": 3,
       "dependsOn": [
         "T-205",
@@ -1878,9 +1878,9 @@
       "status": "in_progress",
       "priority": 2,
       "dependsOn": [],
-      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
+      "note": "Ворота отклонили, исправь:\n- tests:\n     75|       expect(a.hurt('hunter')).toBe(alive);\n       |                                ^\n     76|       expect(a.outcome).toBe(alive ? 'playing' : 'dead');\n     77|       if (alive) expect(a.length).toBe(left);\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯\n\n FAIL  tests/arcade-audit-core.test.ts > аудит: укус моба (hurt) по граничным длинам > два удара подряд: 8 → 4 → смерть\nAssertionError: expected true to be false // Object.is equality\n\n- Expected\n+ Received\n\n- false\n+ true\n\n ❯ tests/arcade-audit-core.test.ts:94:30\n     92|     expect(a.hurt('hunter')).toBe(true);\n     93|     expect(a.length).toBe(4);\n     94|     expect(a.hurt('hunter')).toBe(false);\n       |                              ^\n     95|   });\n     96| });\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯",
       "artifacts": [],
-      "attempts": 0
+      "attempts": 1
     },
     {
       "id": "T-268",
