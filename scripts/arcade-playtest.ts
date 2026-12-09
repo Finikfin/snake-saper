@@ -32,6 +32,10 @@ function arg(name: string, def: string): string {
 }
 const LEVELS = Math.max(1, Number(arg('levels', '10')));
 const OUT = arg('out', '');
+// T-317: --perLevel — классика по levelRules(from..to) вместо пресетов режимов.
+const PER_LEVEL = process.argv.includes('--perLevel');
+const LVL_FROM = Number(arg('from', '1'));
+const LVL_TO = Number(arg('to', '30'));
 /** Потолок длины прогона для режимов без лимита времени (бесконечный), с. */
 const CAP_SEC = 90;
 
@@ -101,7 +105,7 @@ function aggregate(skill: number, runs: Attempt[]) {
 }
 
 const result: Record<string, ReturnType<typeof aggregate>[]> = {};
-for (const mode of ARENA_MODES) {
+for (const mode of PER_LEVEL ? [] : ARENA_MODES) {
   result[mode] = BOT_SKILLS.map((skill) => {
     const runs: Attempt[] = [];
     for (let n = 0; n < LEVELS; n++) runs.push(play(mode, skill, n));
@@ -110,8 +114,8 @@ for (const mode of ARENA_MODES) {
 }
 
 // T-311: классика по реальным уровням 1–3 (есть бонусы и открытия).
-for (const level of [1, 2, 3]) {
-  result[`level${level}`] = BOT_SKILLS.map((skill) => {
+for (const level of PER_LEVEL ? Array.from({ length: LVL_TO - LVL_FROM + 1 }, (_, i) => LVL_FROM + i) : [1, 2, 3]) {
+  result[PER_LEVEL ? `L${level}` : `level${level}`] = BOT_SKILLS.map((skill) => {
     const runs: Attempt[] = [];
     for (let n = 0; n < LEVELS; n++) runs.push(play('classic', skill, n, level));
     return aggregate(skill, runs);
@@ -127,7 +131,7 @@ const summary = MODE_KEYS.map((mode) => ({
   eventsPerMinBySkill: Object.fromEntries(result[mode].map((r) => [r.skill, r.eventsPerMin])),
 }));
 
-const report = { levels: LEVELS, capSec: CAP_SEC, result, summary };
+const report = { levels: LEVELS, capSec: CAP_SEC, ...(PER_LEVEL ? { perLevel: true } : {}), result, summary };
 const json = JSON.stringify(report, null, 2);
 if (OUT) {
   mkdirSync(dirname(OUT), { recursive: true });
