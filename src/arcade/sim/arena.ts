@@ -15,6 +15,7 @@ import { startPocket, type LevelLayout, type LevelWorld } from '../../camp/level
 import { FastLevelWorld } from './fast-world';
 import { loadConfig } from '../../evo/config';
 import { BONUS_TIER, Run, type ArenaHooks, type BonusKind, type Dir, type LevelRunSpec } from '../../evo/run';
+import { around } from '../../alt/clues';
 import { kx, ky, MAX_AREA } from '../../evo/world';
 import type { ArenaRules } from './rules';
 import { computeLevelMetrics, type ArenaEvent, type ArenaEventType, type LevelMetrics } from './metrics';
@@ -102,6 +103,8 @@ export class Arena implements ArenaHooks {
   /** Мины: ключ → тик, когда её впервые заметили (возраст нетронутой мины). */
   private mineGraceUntil = 0;
   private mineHitTick = -1;
+  /** Клетки, с которых уже засчитан обход по цифре (skirt). */
+  private readonly skirted = new Set<number>();
   private readonly mineSince = new Map<number, number>();
   /** Мины, которые трескаются (телеграф): ключ → тик вылупления. */
   private readonly hatching = new Map<number, number>();
@@ -244,6 +247,7 @@ export class Arena implements ArenaHooks {
     if (this.outcome !== 'playing' || run.state !== 'playing') return false;
     const fx0 = run.fx.length;
     const before = this.nearestBerry(run.head.x, run.head.y);
+    const prevIdx = this.headIdx();
     this.stepped = false;
     for (let guard = 0; guard < 400 && !this.stepped && run.state === 'playing'; guard++) run.update(Math.min(50, run.tickMs));
     if (!this.stepped) return false;
@@ -255,7 +259,7 @@ export class Arena implements ArenaHooks {
       switch (e.t) {
         case 'open':
           if (e.head) {
-            this.record('dig', head);
+            this.record('dig', head, this.isZeroHere() ? { kind: 'zero' } : {});
             progress = true;
           }
           break;
@@ -276,12 +280,44 @@ export class Arena implements ArenaHooks {
     this.hunterStep();
     if (this.isDead) return true;
     this.regrowStep();
+    this.skirtCheck(prevIdx);
     this.nearMissStep();
     const after = this.nearestBerry(run.head.x, run.head.y);
     this.record('move', { x: run.head.x, y: run.head.y }, { toward: progress || (before !== null && after !== null && after < before) });
     this.maxLength = Math.max(this.maxLength, run.snake.length);
     this.checkEnd();
     return true;
+  }
+
+  private headIdx(): number {
+    const { w, h } = this.layout;
+    const hd = this.run.head;
+    return (((hd.y % h) + h) % h) * w + (((hd.x % w) + w) % w);
+  }
+
+  /** Голова стоит на открытом нуле: рядом нет мин. */
+  private isZeroHere(): boolean {
+    const g = (this.run.world as LevelWorld).clueGrid();
+    const i = this.headIdx();
+    return !g.mine[i] && !around(g, i).some((j) => g.mine[j]);
+  }
+
+  /**
+   * Обход по цифре: клетка p открыта, её цифра n > 0 и закрытых соседей ровно n (все — мины по цифре);
+   * змейка ушла с p на открытую клетку, не наступив на закрытую. Один раз на клетку p.
+   */
+  private skirtCheck(p: number): void {
+    if (this.skirted.has(p) || this.headIdx() === p) return;
+    const g = (this.run.world as LevelWorld).clueGrid();
+    const here = this.headIdx();
+    if (!g.open[p] || g.wall[p] || !g.open[here]) return;
+    let n = 0;
+    for (const j of around(g, p)) if (g.mine[j]) n++;
+    if (n === 0) return;
+    const closed = around(g, p).filter((j) => !g.open[j] && !g.wall[j]);
+    if (closed.length !== n) return;
+    this.skirted.add(p);
+    this.record('skirt', { x: closed[0] % this.layout.w, y: Math.floor(closed[0] / this.layout.w) }, { kind: 'number' });
   }
 
   /** «На волосок»: голова прошла рядом с угрозой и не пострадала. Одна запись на угрозу. */
