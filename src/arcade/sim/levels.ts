@@ -25,6 +25,31 @@ export function goalTarget(n: number): number {
   return 13;
 }
 
+/**
+ * Сдвиг ручки на открытии (T-318). Раньше скины (ур.7,10,17,20,27,30) и часть бонусов ничего не меняли в ArenaRules, и
+ * соседние уровни (8/9, 16–20, 22–24, 26–29) по метрикам были близнецами. Теперь каждое открытие в этих группах
+ * сдвигает одну-две ручки — игрок чувствует новый темп, а не только пополнение списка. Значения — готовые поля ArenaRules.
+ * Угроза/мин: hatchSec, hatchGapSec, hunterLifeSec, mineDensity, regrowMineChance; темп: tickMs, regrowIntervalSec; мягкость: mineGraceSec, hunterBerryDrop.
+ */
+const FEEL_SHIFT: Readonly<Record<number, (r: ArenaRules) => Partial<ArenaRules>>> = {
+  7: () => ({ regrowIntervalSec: 2.0, mineGraceSec: 6 }), // мятный: трава дышит быстрее, пощада короче
+  8: (r) => ({ hatchSec: r.hatchSec - 8, hunterBerryDrop: 3 }), // метеор: охотники раньше, но щедрее
+  9: (r) => ({ hatchSec: r.hatchSec - 14, hatchGapSec: 3, hunterLifeSec: 14 }), // волна: охотники идут чаще и гонятся дольше
+  10: (r) => ({ tickMs: r.tickMs - 20, mineGraceSec: 9 }), // янтарный: быстрее ход, но мягче первый удар
+  16: (r) => ({ mineDensity: r.mineDensity + 0.015 }), // бур: мин больше — есть что бурить
+  17: (r) => ({ tickMs: r.tickMs + 14, regrowIntervalSec: 2.0 }), // коралловый: ход спокойнее, трава быстрее
+  18: () => ({ regrowMineChance: 0.3 }), // молния: зарастающие клетки чаще с миной
+  19: (r) => ({ hatchSec: r.hatchSec - 18, hatchGapSec: 3, hunterLifeSec: 7, mineDensity: r.mineDensity - 0.025 }), // прилив: охотники часто, но недолго
+  20: (r) => ({ tickMs: r.tickMs - 30, regrowIntervalSec: 3.2, hunterBerryDrop: 3 }), // фиолетовый: ход быстрее, охотник щедрее
+  23: () => ({ regrowMineChance: 0.14, mineGraceSec: 10 }), // золотой бонус: безопаснее зарастание
+  24: (r) => ({ hatchSec: r.hatchSec - 6, hatchGapSec: 4 }), // королева: охотники раньше и гуще
+  26: (r) => ({ mineDensity: r.mineDensity - 0.02 }), // озарение: меньше мин — видно больше
+  27: (r) => ({ tickMs: r.tickMs + 16, regrowIntervalSec: 1.8 }), // золотой скин: ход спокойнее, но трава бодрее
+  28: (r) => ({ hunterLifeSec: 14, hatchGapSec: 3, hatchSec: r.hatchSec - 8, mineDensity: r.mineDensity + 0.02 }), // шторм: охотники гонятся долго
+  29: () => ({ regrowMineChance: 0.3, mineGraceSec: 6 }), // лава: зарастание злее
+  30: (r) => ({ tickMs: r.tickMs - 22, hunterBerryDrop: 3 }), // корона: финальный темп
+};
+
 export function levelRules(level: number): ArenaRules {
   const n = clamp(Math.round(level), 1, MAX_LEVEL);
   const epoch = epochOf(n);
@@ -42,7 +67,7 @@ export function levelRules(level: number): ArenaRules {
     n >= 22 ? { spreadSec: n >= 28 ? 3.5 : 5, telegraphSec: 2, maxCells: Math.round(cells * 0.12) } : null;
   // Куст с 25-го: награда в опасной зоне; со 2-го куста на 28+ — второй.
   const bush: BushRules | null = n >= 25 ? { count: n >= 28 ? 2 : 1, growSec: 14, yield: 3 } : null;
-  return arenaRules('classic', {
+  const base = arenaRules('classic', {
     width: 8 + epoch,
     height: 8 + epoch,
     // Цель растёт плавно: 12 → 21; уровень 60–90 с.
@@ -61,6 +86,8 @@ export function levelRules(level: number): ArenaRules {
     bush,
     xpNeed: xpNeedFor(n),
   });
+  const shift = FEEL_SHIFT[n];
+  return shift ? { ...base, ...shift(base) } : base;
 }
 
 export interface ArcadeLevel {
