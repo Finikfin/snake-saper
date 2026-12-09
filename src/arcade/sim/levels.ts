@@ -2,7 +2,7 @@
  * Уровни классики 1–30: эпоха = 10 уровней, у каждого уровня свои ArenaRules и ≥1 открытие.
  * Правила — пресет «classic» с точечными правками (farm/DESIGN_DECISIONS.md §2).
  */
-import { arenaRules, type ArenaRules } from './rules';
+import { arenaRules, type ArenaRules, type NestRules, type ValveRules } from './rules';
 import { epochOf, LEVELS_PER_EPOCH, MAX_LEVEL, unlockedIds, unlocksAt, type Unlock } from './unlocks';
 
 export { epochOf, LEVELS_PER_EPOCH, MAX_LEVEL };
@@ -20,6 +20,11 @@ export function levelRules(level: number): ArenaRules {
   const step = n - 1;
   const hunters = unlockedIds(n, 'threat').includes('hunter');
   const threats = ['mine', ...unlockedIds(n, 'threat')];
+  const valves: ValveRules | null =
+    n >= 5 ? { count: 2, cycleSec: n >= 20 ? 9 : 10, telegraphSec: 2 } : null;
+  // Гнездо: охотник уже есть на поле (≥1), иначе гнезду нечем выпускать.
+  const nest: NestRules | null =
+    n >= 15 ? { count: n >= 25 ? 2 : 1, spawnSec: n >= 25 ? 26 : 22, telegraphSec: 2, berryReward: n >= 25 ? 4 : 3 } : null;
   return arenaRules('classic', {
     width: 8 + epoch,
     height: 8 + epoch,
@@ -33,6 +38,8 @@ export function levelRules(level: number): ArenaRules {
     threats,
     bonuses: unlockedIds(n, 'bonus'),
     elements: ['wall', ...unlockedIds(n, 'element').filter((e) => e !== 'wall')],
+    valves,
+    nest,
     xpNeed: xpNeedFor(n),
   });
 }

@@ -40,11 +40,17 @@ function rngOf(seed: number): () => number {
  * Раскладка арены: сквозное поле, мины по плотности. Вокруг стартового кармана и тела змейки мин нет —
  * правило окна: у входа всегда есть открытый ноль с закрытым соседом.
  */
-export function arenaLayout(rules: ArenaRules, seed: number): LevelLayout {
+/** Раскладка арены с элементами: створки (пары клеток) и гнёзда (кластеры мин) — индексы клеток поля. */
+export interface ArenaLayout extends LevelLayout {
+  valves?: number[][];
+  nests?: number[][];
+}
+
+export function arenaLayout(rules: ArenaRules, seed: number): ArenaLayout {
   const { width: w, height: h } = rules;
   const sx = Math.max(rules.startLength - 1, w >> 1) % w;
   const sy = h >> 1;
-  const L: LevelLayout = { w, h, wrap: true, walls: [], start: sy * w + sx, exit: -1, chests: [], mines: [] };
+  const L: ArenaLayout = { w, h, wrap: true, walls: [], start: sy * w + sx, exit: -1, chests: [], mines: [] };
   const pocket = new Set(startPocket(L));
   // Зона без мин: карман, тело змейки и кольцо вокруг (по x от хвоста до +1 за головой, по y ±2).
   const banned = new Set(pocket);
@@ -52,11 +58,6 @@ export function arenaLayout(rules: ArenaRules, seed: number): LevelLayout {
   for (let dx = -rules.startLength; dx <= 1; dx++) {
     for (let dy = -2; dy <= 2; dy++) banned.add(mod(sy + dy, h) * w + mod(sx + dx, w));
   }
-  const free = new Set<number>();
-  for (let i = 0; i < w * h; i++) if (!banned.has(i)) free.add(i);
-  const rnd = rngOf(seed);
-  const cells = [...free];
-  const n = Math.min(cells.length, Math.round(rules.mineDensity * (w * h - pocket.size)));
   const g = {
     w,
     h,
@@ -66,6 +67,68 @@ export function arenaLayout(rules: ArenaRules, seed: number): LevelLayout {
     open: new Uint8Array(w * h),
   };
   for (const p of pocket) g.open[p] = 1;
+  // Элементы арены (отдельный генератор: без них раскладка мин та же, что раньше).
+  const er = rngOf(seed ^ 0x7a3c9d15);
+  const blocked = new Set(banned);
+  const line = (a: number, vertical: boolean, len: number): number[] | null => {
+    const x = a % w;
+    const y = (a - x) / w;
+    if (vertical ? y + len > h : x + len > w) return null;
+    return Array.from({ length: len }, (_, i) => (vertical ? (y + i) * w + x : y * w + x + i));
+  };
+  const clear = (cs: number[]) => cs.every((c) => !blocked.has(c));
+  const seal = (cs: number[]) => {
+    for (const c of cs) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) blocked.add(mod(Math.floor(c / w) + dy, h) * w + mod((c % w) + dx, w));
+  };
+  /** Все прямые отрезки длины len по полю, начиная со случайного места (по кругу): перебор до первого подходящего. */
+  const candidates = (len: number): number[][] => {
+    const all: number[][] = [];
+    for (let a = 0; a < w * h; a++) for (const vertical of [false, true]) {
+      const cs = line(a, vertical, len);
+      if (cs) all.push(cs);
+    }
+    const off = Math.floor(er() * all.length);
+    return [...all.slice(off), ...all.slice(0, off)];
+  };
+  const valves: number[][] = [];
+  for (let gi = 0; rules.valves && gi < rules.valves.count; gi++) {
+    for (const cs of candidates(2)) {
+      if (!clear(cs)) continue;
+      valves.push(cs);
+      seal(cs);
+      for (const c of cs) g.open[c] = 1;
+      break;
+    }
+  }
+  const nests: number[][] = [];
+  const nestMines = new Set<number>();
+  for (let ni = 0; rules.nest && ni < rules.nest.count; ni++) {
+    for (const cs of candidates(3)) {
+      if (!clear(cs)) continue;
+      for (const c of cs) g.mine[c] = 1;
+      if (!cluesHold(g, L.start)) {
+        for (const c of cs) g.mine[c] = 0;
+        continue;
+      }
+      nests.push(cs);
+      seal(cs);
+      for (const c of cs) {
+        nestMines.add(c);
+        L.mines.push(c);
+      }
+      break;
+    }
+  }
+  if (valves.length) {
+    L.valves = valves;
+    L.grass = valves.flat();
+  }
+  if (nests.length) L.nests = nests;
+  const free = new Set<number>();
+  for (let i = 0; i < w * h; i++) if (!banned.has(i) && !g.open[i] && !nestMines.has(i)) free.add(i);
+  const rnd = rngOf(seed);
+  const cells = [...free];
+  const n = Math.min(cells.length + L.mines.length, Math.round(rules.mineDensity * (w * h - pocket.size)));
   while (cells.length > 0 && L.mines.length < n) {
     const c = cells.splice(Math.floor(rnd() * cells.length), 1)[0];
     g.mine[c] = 1;
@@ -82,6 +145,38 @@ export interface RegrowWarning {
   mine: boolean;
   /** Тиков до зарастания. */
   ticksLeft: number;
+}
+
+/** Створка клапана для рисования и бота. */
+export interface ValveView {
+  cells: { x: number; y: number }[];
+  /** Сейчас стена. */
+  closed: boolean;
+  /** Тиков до смены состояния. */
+  ticksLeft: number;
+  /** Идёт телеграф смены (последние telegraphSec). */
+  warning: boolean;
+}
+
+interface ValveState {
+  idx: number[];
+  keys: number[];
+  closed: boolean;
+  /** Тик следующей смены. */
+  due: number;
+  /** Пора закрыться, но створка ждёт (змейка в проёме и т. п.). */
+  pending: boolean;
+  /** Сколько тиков створка уже ждёт, пока тело выйдет из проёма. */
+  waited: number;
+  warned: boolean;
+  passed: boolean;
+}
+
+interface NestState {
+  keys: number[];
+  alive: boolean;
+  due: number;
+  warned: boolean;
 }
 
 export class Arena implements ArenaHooks {
@@ -115,6 +210,11 @@ export class Arena implements ArenaHooks {
   private lastHatchAt = -1e9;
   private readonly hunterList: { k: number; k0: number; born: number }[] = [];
   private readonly nearFlagged = new Set<string>();
+  private readonly fw: FastLevelWorld;
+  private readonly valveList: ValveState[] = [];
+  private readonly nestList: NestState[] = [];
+  /** Ключи клеток всех гнёзд: эти мины не вылупляются сами. */
+  private readonly nestKeys = new Set<number>();
 
   constructor(
     readonly rules: ArenaRules,
@@ -125,6 +225,7 @@ export class Arena implements ArenaHooks {
     this.layout = layout;
     const L = this.layout;
     const world = new FastLevelWorld(loadConfig(), 0, seed, L, 'ocean' as never);
+    this.fw = world;
     const sx = L.start % L.w;
     const sy = Math.floor(L.start / L.w);
     const bonuses = rules.bonuses.filter((b): b is BonusKind => b in BONUS_TIER);
@@ -150,7 +251,30 @@ export class Arena implements ArenaHooks {
     this.run = Run.forLevel(loadConfig(), 0, world, spec, '', seed);
     this.run.arena = this;
     this.maxLength = rules.startLength;
-    this.closedCells = L.w * L.h - startPocket(L).length;
+    this.closedCells = L.w * L.h - startPocket(L).length - (L.grass?.length ?? 0);
+    const AL = L as ArenaLayout;
+    const keyOf = (i: number) => world.k(i % L.w, Math.floor(i / L.w));
+    const vr = rules.valves;
+    if (vr) {
+      const cycle = this.secTicks(vr.cycleSec);
+      (AL.valves ?? []).slice(0, vr.count).forEach((idx, gi) => {
+        const v: ValveState = { idx, keys: idx.map(keyOf), closed: gi % 2 === 1, due: cycle, pending: false, waited: 0, warned: false, passed: false };
+        if (v.closed) for (const i of idx) world.setValveWall(i, true);
+        this.valveList.push(v);
+      });
+    }
+    const nr = rules.nest;
+    if (nr) {
+      for (const idx of (AL.nests ?? []).slice(0, nr.count)) {
+        const keys = idx.map(keyOf);
+        for (const k of keys) this.nestKeys.add(k);
+        this.nestList.push({ keys, alive: true, due: this.secTicks(nr.spawnSec), warned: false });
+      }
+    }
+  }
+
+  private secTicks(sec: number): number {
+    return Math.max(1, Math.round((sec * 1000) / this.rules.tickMs));
   }
 
   get length(): number {
@@ -277,8 +401,11 @@ export class Arena implements ArenaHooks {
       }
     }
     if (this.isDead) return true;
+    this.valveStep();
+    if (this.isDead) return true;
     this.hunterStep();
     if (this.isDead) return true;
+    this.nestStep();
     this.regrowStep();
     this.skirtCheck(prevIdx);
     this.nearMissStep();
@@ -393,7 +520,7 @@ export class Arena implements ArenaHooks {
 
   private hunterStep(): void {
     const r = this.rules;
-    if (r.hatchSec <= 0 || r.maxHunters <= 0) return;
+    if (r.maxHunters <= 0 || (r.hatchSec <= 0 && this.nestList.length === 0)) return;
     const w = this.run.world as LevelWorld;
     // Возраст мин и отмена вылупления, если мину обвили (или убрали).
     const mines = new Set<number>();
@@ -431,12 +558,13 @@ export class Arena implements ArenaHooks {
       if (this.checkHunters(w)) return;
     }
     // Новая трещина: самая старая нетронутая мина у открытой травы.
+    if (r.hatchSec <= 0) return;
     if (this.hunterList.length + this.hatching.size >= r.maxHunters) return;
     if (this.tickCount - this.lastHatchAt < Math.ceil((r.hatchGapSec * 1000) / r.tickMs)) return;
     const ripe = this.hatchTicks - this.hatchWarnTicks;
     let best: number | null = null;
     for (const [k, since] of this.mineSince) {
-      if (this.tickCount - since < ripe || this.hatching.has(k)) continue;
+      if (this.tickCount - since < ripe || this.hatching.has(k) || this.nestKeys.has(k)) continue;
       if (best === null || since < (this.mineSince.get(best) as number)) best = k;
     }
     if (best === null) return;
@@ -508,7 +636,7 @@ export class Arena implements ArenaHooks {
   }
 
   /** Лопнувший охотник сыплет ягоды: сначала в обвитой области, потом на ближайшей свободной траве. */
-  private dropBerries(w: LevelWorld, k: number, area: number[], body: Set<number>): void {
+  private dropBerries(w: LevelWorld, k: number, area: number[], body: Set<number>, count = this.rules.hunterBerryDrop): void {
     const A = this.run.level!.alt!;
     const hx = kx(k);
     const hy = ky(k);
@@ -523,9 +651,185 @@ export class Arena implements ArenaHooks {
     }
     const rank = (c: number) => (inArea.has(c) ? 0 : 100) + Math.abs(kx(c) - hx) + Math.abs(ky(c) - hy);
     free.sort((a, b) => rank(a) - rank(b) || a - b);
-    const born = free.slice(0, this.rules.hunterBerryDrop);
+    const born = free.slice(0, count);
     for (const c of born) A.berries.add(c);
     if (born.length) this.run.fx.push({ t: 'berrySpawn', keys: born });
+  }
+
+  // ---------- клапаны (T-215) ----------
+
+  /** Створки для рисования и бота. */
+  get valves(): ValveView[] {
+    const tele = this.valveTele;
+    return this.valveList.map((v) => ({
+      cells: v.idx.map((i) => ({ x: i % this.layout.w, y: Math.floor(i / this.layout.w) })),
+      closed: v.closed,
+      ticksLeft: Math.max(0, v.due - this.tickCount),
+      warning: v.due - this.tickCount <= tele,
+    }));
+  }
+
+  /** Сколько тиков створка ждёт тело в проёме, прежде чем отрезать хвост. */
+  private get valveGraceTicks(): number {
+    return this.secTicks(2);
+  }
+
+  private get valveTele(): number {
+    return this.rules.valves ? this.secTicks(this.rules.valves.telegraphSec) : 0;
+  }
+
+  private valveStep(): void {
+    const vr = this.rules.valves;
+    if (!vr || !this.valveList.length) return;
+    const cycle = this.secTicks(vr.cycleSec);
+    const tele = this.valveTele;
+    const hi = this.headIdx();
+    for (const v of this.valveList) {
+      if (this.tickCount >= v.due) {
+        v.due += cycle;
+        v.warned = false;
+        v.passed = false;
+        if (v.pending) v.pending = false; // не успела закрыться — цикл пропущен, остаётся открытой
+        else if (v.closed) this.setValve(v, false);
+        else {
+          v.pending = true;
+          v.waited = 0;
+        }
+      }
+      if (!v.closed && !v.pending && !v.warned && v.due - this.tickCount <= tele) {
+        v.warned = true;
+        this.record('threat', this.xy(v.keys[0]), { kind: 'valve' });
+      }
+      // Проскок: голова в проёме, пока створка уже готовится закрыться.
+      if (!v.closed && v.warned && !v.passed && v.idx.includes(hi)) {
+        v.passed = true;
+        this.record('near_miss', { x: this.run.head.x, y: this.run.head.y }, { kind: 'valve_pass' });
+      }
+      if (v.pending && this.tryClose(v)) v.pending = false;
+    }
+  }
+
+  private setValve(v: ValveState, closed: boolean): void {
+    v.closed = closed;
+    for (const i of v.idx) this.fw.setValveWall(i, closed);
+  }
+
+  /** Закрыть створку, если это никого не убьёт и не запрёт: иначе подождать. Закрытие на теле режет хвост по створке. */
+  private tryClose(v: ValveState): boolean {
+    const w = this.run.world as LevelWorld;
+    const hi = this.headIdx();
+    if (v.idx.includes(hi)) return false;
+    const A = this.run.level!.alt!;
+    for (const k of v.keys) {
+      if (A.berries.has(k) || A.golden === k || this.hunterList.some((h) => h.k === k)) return false;
+    }
+    // Хвост в створке: режем с самой ближней к голове клетки.
+    const snake = this.run.snake;
+    let keep = snake.length;
+    snake.forEach((p, i) => {
+      if (v.keys.includes(w.k(p.x, p.y))) keep = Math.min(keep, i);
+    });
+    if (keep < snake.length && keep < this.rules.minLength) return false;
+    // Милость: тело ещё в проёме — створка ждёт пару секунд, пока оно выйдет; потом режет.
+    if (keep < snake.length && v.waited++ < this.valveGraceTicks) return false;
+    // Правило окна и ход у головы: створка не должна запереть игрока.
+    const g0 = w.clueGrid();
+    const prev = v.idx.map((i) => g0.wall[i]);
+    for (const i of v.idx) g0.wall[i] = 1;
+    let ok = false;
+    try {
+      const hd = this.run.head;
+      const c = w.canon(hd.x, hd.y);
+      ok = !!c && cluesHold(g0, c[1] * this.layout.w + c[0]);
+      if (ok) {
+        const neck = snake[1];
+        const exits = w.nbrs4(hd.x, hd.y).filter(([nx, ny]) => {
+          if (neck && nx === neck.x && ny === neck.y) return false;
+          const cc = w.canon(nx, ny);
+          return !w.isWall(nx, ny) && !(cc && v.idx.includes(cc[1] * this.layout.w + cc[0]));
+        });
+        ok = exits.length > 0;
+      }
+    } finally {
+      v.idx.forEach((i, n) => (g0.wall[i] = prev[n]));
+    }
+    if (!ok) return false;
+    if (keep < snake.length) {
+      const lost = snake.length - keep;
+      const cutAt = snake[keep];
+      this.run.arenaCut(keep);
+      this.damageTaken += lost;
+      this.logHit('valve_tail_cut', w.k(cutAt.x, cutAt.y), keep + this.run.pendingGrow);
+    } else {
+      this.record('dodge', this.xy(v.keys[0]), { kind: 'valve' });
+    }
+    this.setValve(v, true);
+    return true;
+  }
+
+  // ---------- гнездо (T-215) ----------
+
+  /** Гнёзда для рисования: клетки мин, жив ли кокон, тиков до выхода охотника и телеграф. */
+  get nests(): { cells: { x: number; y: number }[]; alive: boolean; ticksLeft: number; warning: boolean }[] {
+    return this.nestList.map((n) => ({
+      cells: n.keys.map((k) => this.xy(k)),
+      alive: n.alive,
+      ticksLeft: Math.max(0, n.due - this.tickCount),
+      warning: n.warned,
+    }));
+  }
+
+  private nestStep(): void {
+    const nr = this.rules.nest;
+    if (!nr || !this.nestList.length) return;
+    const w = this.run.world as LevelWorld;
+    const tele = this.secTicks(nr.telegraphSec);
+    for (const n of this.nestList) {
+      if (!n.alive) continue;
+      const center = n.keys[Math.floor(n.keys.length / 2)];
+      if (!n.keys.some((k) => w.isMine(kx(k), ky(k)) && !w.isOpen(kx(k), ky(k)))) {
+        // Обвили (мины обезврежены): гнездо лопается и сыплет ягоды.
+        n.alive = false;
+        for (const k of n.keys) this.nestKeys.delete(k);
+        this.record('wrap', this.xy(center), { kind: 'nest_wrap' });
+        if (n.warned) this.record('dodge', this.xy(center), { kind: 'nest' });
+        this.dropBerries(w, center, [], this.run.occupancy(), nr.berryReward);
+        continue;
+      }
+      const room = this.hunterList.length + this.hatching.size < this.rules.maxHunters;
+      if (!n.warned) {
+        if (room && this.tickCount >= n.due - tele) {
+          n.warned = true;
+          this.record('threat', this.xy(center), { kind: 'nest' });
+        }
+        continue;
+      }
+      if (this.tickCount < n.due || !room) continue;
+      const cell = this.nestExit(w, n);
+      if (cell === null) continue;
+      this.hunterList.push({ k: cell, k0: cell, born: this.tickCount });
+      n.warned = false;
+      n.due = this.tickCount + this.secTicks(nr.spawnSec);
+    }
+  }
+
+  /** Клетка выхода охотника: сосед гнезда, ближайший к голове; без стен, мин, тела и других охотников. */
+  private nestExit(w: LevelWorld, n: NestState): number | null {
+    const body = this.run.occupancy();
+    let best: number | null = null;
+    let bestD = Infinity;
+    for (const nk of n.keys) {
+      for (const [nx, ny] of w.nbrs4(kx(nk), ky(nk))) {
+        const k = w.k(nx, ny);
+        if (w.isWall(nx, ny) || w.isMine(nx, ny) || body.has(k) || this.hunterList.some((h) => h.k === k)) continue;
+        const d = this.distToHead(this.cellIdx(k));
+        if (d < bestD || (d === bestD && best !== null && k < best)) {
+          best = k;
+          bestD = d;
+        }
+      }
+    }
+    return best;
   }
 
   // ---------- зарастание (T-204) ----------
