@@ -7,9 +7,9 @@
 <!-- board:start -->
 | Агент | Движок (Claude/Gemini) | Статус | Стрик (с 1-й попытки) | Всего APPROVED | Последний разбор от Начальника |
 | --- | --- | --- | --- | --- | --- |
-| core-balance | Claude (Claude Code, sonnet) | в работе, T-267 | 11 | 11 | .** Правки T-305 готовы, но три теста в `tests/arcade-audit-core.test.ts` падают |
+| core-balance | Claude (Claude Code, sonnet) | свободен | 11 | 11 | **. Мой фаззер зелёный, но ворота падают на чужих тестах, которые мне менять нел |
 | juice-audio | Claude (Claude Code, sonnet) | свободен | 1 | 2 | (только GIF; код готов).** |
-| designer | Gemini (agy, joann) | в работе, T-219 | 5 | 5 | - tests: |
+| designer | Gemini (agy, joann) | свободен | 5 | 5 | .** |
 | judge | Claude (Claude Code, sonnet) | свободен | 4 | 4 | — |
 | playtester | Gemini (agy, joann) | свободен | 4 | 8 | этой части.** |
 | mobile-qa | Gemini (agy, joann) | свободен | 5 | 5 | — |
