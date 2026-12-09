@@ -15,6 +15,28 @@ export type ArenaGoal =
   | { kind: 'none' } // цели нет, живём пока можем
   | { kind: 'maxLength' }; // очки — максимальная длина за время
 
+/** Клапаны (T-215): стенки-створки по 2 клетки, меняются в противофазе; закрываясь на теле, режут хвост. */
+export interface ValveRules {
+  /** Сколько створок на поле. */
+  count: 2 | 3;
+  /** Через сколько секунд створки меняют состояние (открытая закрывается, закрытая открывается). */
+  cycleSec: number;
+  /** За сколько секунд створка предупреждает о смене (правило 3 game-design). */
+  telegraphSec: number;
+}
+
+/** Гнездо (T-215): кластер мин, который выпускает охотника каждые spawnSec, пока его не обвили. */
+export interface NestRules {
+  /** Сколько гнёзд на поле. */
+  count: 1 | 2;
+  /** Пауза между выходами охотника, с. */
+  spawnSec: number;
+  /** За сколько секунд кокон трескается перед выходом охотника. */
+  telegraphSec: number;
+  /** Сколько ягод сыплется, когда гнездо обвили. */
+  berryReward: number;
+}
+
 export interface ArenaRules {
   width: number;
   height: number;
@@ -54,6 +76,10 @@ export interface ArenaRules {
   threats: string[];
   bonuses: string[];
   elements: string[];
+  /** Элемент «клапаны»; null — нет. */
+  valves: ValveRules | null;
+  /** Элемент «гнездо»; null — нет. */
+  nest: NestRules | null;
   goal: ArenaGoal;
   /** Длительность, с; 0 — без лимита. */
   durationSec: number;
@@ -90,6 +116,8 @@ const BASE: ArenaRules = {
   threats: ['mine', 'hunter'],
   bonuses: ['bomb', 'magnet'],
   elements: ['wall'],
+  valves: null,
+  nest: null,
   goal: { kind: 'length', target: 15 },
   durationSec: 90,
   seedPolicy: 'perAttempt',
@@ -123,6 +151,8 @@ export function arenaRules(mode: ArenaModeId, over: Partial<ArenaRules> = {}): A
     threats: [...p.threats],
     bonuses: [...p.bonuses],
     elements: [...p.elements],
+    valves: p.valves ? { ...p.valves } : null,
+    nest: p.nest ? { ...p.nest } : null,
     goal: { ...p.goal } as ArenaGoal,
     ...over,
   };

@@ -103,6 +103,7 @@ export class ArenaBot {
       return best === Infinity ? 0 : best;
     };
 
+    const valves = a.valves;
     const opts = DIRS.filter((d) => d !== OPP[run.dir]);
     if (this.skill === 0 && this.rnd() < 0.2) return opts[Math.floor(this.rnd() * opts.length)];
 
@@ -112,6 +113,16 @@ export class ArenaBot {
       const nx = mod(head.x + DX[d], w);
       const ny = mod(head.y + DY[d], h);
       let score = target(nx, ny);
+      // Закрытая створка — стена: упираться в неё бессмысленно.
+      if (world.isWall(nx, ny)) score += 1000;
+      // Створка готовится закрыться: опытные боты не лезут в проём (хвост останется в створке).
+      if (this.skill >= 1) {
+        for (const v of valves) {
+          // Мастер считает: тело не успеет выйти из проёма до закрытия (ticksLeft < длина) — створка отрежет хвост.
+          const trap = v.warning || (this.skill >= 2 && v.ticksLeft <= run.snake.length + 1);
+          if (!v.closed && trap && v.cells.some((c) => c.x === nx && c.y === ny)) score += this.skill >= 2 ? 60 : 12;
+        }
+      }
       const idx = body.get(ny * w + nx);
       // Хвост на этом тике уйдёт, остальное тело — укус (режет хвост).
       if (idx !== undefined && idx !== tailIdx) score += this.skill >= 2 ? 100 : this.skill === 1 ? 6 : 0;
