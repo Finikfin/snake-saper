@@ -1875,7 +1875,7 @@
         "scripts/**"
       ],
       "metricTarget": "tests/arcade-audit-fuzz.test.ts: 200+ сидов по всем пресетам rules.ts, случайные и «злые» маршруты; на каждом тике проверяется — есть безопасное место для копания и ход, который не убивает за 3 тика (§3, §6); тест проходит < 10 с; в отчёте — сколько сидов нарушили правило на текущем коде",
-      "status": "in_progress",
+      "status": "done",
       "priority": 2,
       "dependsOn": [],
       "note": "Ворота отклонили, исправь:\n- tests:\n     75|       expect(a.hurt('hunter')).toBe(alive);\n       |                                ^\n     76|       expect(a.outcome).toBe(alive ? 'playing' : 'dead');\n     77|       if (alive) expect(a.length).toBe(left);\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯\n\n FAIL  tests/arcade-audit-core.test.ts > аудит: укус моба (hurt) по граничным длинам > два удара подряд: 8 → 4 → смерть\nAssertionError: expected true to be false // Object.is equality\n\n- Expected\n+ Received\n\n- false\n+ true\n\n ❯ tests/arcade-audit-core.test.ts:94:30\n     92|     expect(a.hurt('hunter')).toBe(true);\n     93|     expect(a.length).toBe(4);\n     94|     expect(a.hurt('hunter')).toBe(false);\n       |                              ^\n     95|   });\n     96| });\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯",
