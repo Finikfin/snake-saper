@@ -2,6 +2,7 @@
 // HUD — одна полоса «длина → цель». Каждое событие арены уходит в src/arcade/fx (onArenaEvent).
 import '../../evo/evo.css';
 import '../arcade.css';
+import './tutorial.css';
 import { AltView } from '../../alt/alt-view';
 import { preloadSprites } from '../../alt/sprites';
 import type { Dir } from '../../evo/run';
@@ -10,10 +11,12 @@ import { feel } from '../../evo/evo-app';
 import { loadTune } from '../../camp/tune';
 import { storage } from '../../storage/storage';
 import { onArenaEvent } from '../fx';
+import type { LevelLayout } from '../../camp/level-world';
 import { Arena } from '../sim/arena';
 import { arenaRules, seedFor, type ArenaRules } from '../sim/rules';
 import type { ArenaEvent } from '../sim/metrics';
 import { drainArenaEvents, endInfo, formatClock, lengthBar, timeLeftSec } from './hud';
+import { Tutorial, tutorialLevel, type TutorialFrame } from './tutorial';
 
 const $ = (root: HTMLElement, sel: string) => root.querySelector(sel) as HTMLElement;
 
@@ -33,6 +36,10 @@ export class ArcadeApp {
   private rules: ArenaRules = arenaRules('classic');
   private paused = false;
   private ended = false;
+  /** Обучение «Первая минута»; null — обычный уровень. */
+  private tutorial: Tutorial | null = null;
+  private tutFrame: TutorialFrame | null = null;
+  private tutNow = 0;
 
   constructor(
     private root: HTMLElement,
@@ -48,6 +55,7 @@ export class ArcadeApp {
         <button class="arc-btn" id="arc-exit" aria-label="В меню"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M10 19l-7-7 7-7v4.5h10v5H10V19Z"/></svg></button>
       </header>
       <div class="arc-play"><div class="arc-box" id="arc-box"><canvas id="arc-canvas"></canvas></div></div>
+      <div class="arc-hint" id="arc-hint" hidden></div><div class="arc-ring" id="arc-ring" hidden></div>
       <div class="arc-modal" id="arc-modal"></div>`;
     this.view = new EvoView($(root, '#arc-canvas') as HTMLCanvasElement);
     $(root, '#arc-pause').addEventListener('click', () => this.pause());
@@ -64,7 +72,19 @@ export class ArcadeApp {
     const r = rules ?? this.fitHeight(arenaRules('classic'));
     this.rules = r;
     const s = seed ?? seedFor(r, { date: new Date().toISOString().slice(0, 10), entropy: (Date.now() ^ Math.floor(Math.random() * 4294967296)) >>> 0 });
+    this.tutorial = null;
     this.begin(s);
+  }
+
+  /** Обучающий уровень «Первая минута»: ручная раскладка, шаги по трекеру понимания. */
+  playTutorial(): void {
+    this.hooks.showGame();
+    const { rules, layout } = tutorialLevel();
+    this.rules = rules;
+    this.tutorial = new Tutorial(rules.tickMs);
+    this.tutFrame = null;
+    this.tutNow = 0;
+    this.begin(1, layout);
   }
 
   /** Поле на всю свободную высоту: та же ширина, клеток по высоте столько, сколько влезает (вид рисует клетку по ширине), не больше 14. */
@@ -75,12 +95,12 @@ export class ArcadeApp {
     return { ...base, height: Math.max(base.height, Math.min(14, rows)) };
   }
 
-  private begin(seed: number): void {
+  private begin(seed: number, layout?: LevelLayout): void {
     this.active = true;
     this.ended = false;
     this.paused = false;
     this.logAt = 0;
-    const arena = new Arena(this.rules, seed);
+    const arena = new Arena(this.rules, seed, layout);
     // В аркаде «зёрна в теле» не нужны (HUD — только длина), а при xpNeed=Infinity (бонусов нет в BONUS_TIER) drawPearls зацикливается.
     // Меняем только кэш настройки в памяти, в хранилище не пишем.
     loadTune().bonusShow = 'bar';
@@ -151,16 +171,50 @@ export class ArcadeApp {
     this.lastT = t;
     const a = this.arena;
     if (a) {
-      if (!this.paused) this.advance(a, dt);
+      if (!this.paused) {
+        this.stepTutorial(a, dt);
+        this.advance(a, dt * (this.tutFrame?.timeScale ?? 1));
+      }
       this.flush(a, t);
       this.view.draw(a.run, t, dt);
       this.hud();
-      if (!this.ended && a.outcome !== 'playing') {
+      this.hint();
+      if (!this.ended && (a.outcome !== 'playing' || this.tutFrame?.done)) {
         this.ended = true;
         window.setTimeout(() => this.arena === a && this.result(a), 900);
       }
     }
     this.raf = requestAnimationFrame((tt) => this.frame(tt));
+  }
+
+  /** Обучение: часы идут по реальному времени, кадр подсказки обновляется каждый кадр. */
+  private stepTutorial(a: Arena, dt: number): void {
+    if (!this.tutorial) return;
+    this.tutNow += dt;
+    this.tutFrame = this.tutorial.update(a, this.tutNow);
+  }
+
+  /** Облачко (≤4 слов) и кольцо подсветки клетки. */
+  private hint(): void {
+    const el = $(this.root, '#arc-hint');
+    const ring = $(this.root, '#arc-ring');
+    const f = this.tutFrame;
+    const text = this.tutorial && f && !this.ended ? f.text : null;
+    el.hidden = !text;
+    if (text && el.textContent !== text) el.textContent = text;
+    el.classList.toggle('slow', !!f && f.timeScale < 1);
+    if (!f || !f.ring || !text) {
+      ring.hidden = true;
+      return;
+    }
+    const canvas = $(this.root, '#arc-canvas').getBoundingClientRect();
+    const host = this.root.getBoundingClientRect();
+    const p = this.view.toScreen(f.ring.x, f.ring.y);
+    const size = (canvas.width / (this.rules.width + 0.7)) * 1.0;
+    ring.hidden = false;
+    ring.style.width = ring.style.height = `${Math.round(size)}px`;
+    ring.style.left = `${Math.round(canvas.left - host.left + p.x - size / 2)}px`;
+    ring.style.top = `${Math.round(canvas.top - host.top + p.y - size / 2)}px`;
   }
 
   /** Время идёт плавно (для интерполяции вида); ход, который заканчивается в этом кадре, делает arena.tick(). */
@@ -209,7 +263,10 @@ export class ArcadeApp {
       b.addEventListener('click', () => {
         const act = b.dataset.a;
         if (act === 'resume') this.resume();
-        else if (act === 'again') this.play(this.rules);
+        else if (act === 'again') {
+          if (this.tutorial) this.playTutorial();
+          else this.play(this.rules);
+        } else if (act === 'play') this.play();
         else this.exit();
       }),
     );
@@ -232,6 +289,10 @@ export class ArcadeApp {
   }
 
   private result(a: Arena): void {
+    if (this.tutorial && a.outcome !== 'dead') {
+      this.showModal(`<h2>Готово!</h2><div id="arc-len">Длина: ${a.length}</div><div class="row"><button data-a="play">Играть</button><button class="ghost" data-a="exit">Меню</button></div>`);
+      return;
+    }
     const e = endInfo(a);
     this.showModal(
       `<h2>${e.title}</h2>${e.reason ? `<div class="arc-reason" id="arc-reason">${e.reason}</div>` : ''}<div id="arc-len">Длина: ${e.length}</div>${e.best ? `<div class="arc-best">Максимум за забег: ${e.best}</div>` : ''}<div class="row"><button data-a="again">Заново</button><button class="ghost" data-a="exit">Меню</button></div>`,
