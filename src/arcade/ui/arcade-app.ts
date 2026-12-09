@@ -17,7 +17,8 @@ import { arenaRules, seedFor, type ArenaModeId, type ArenaRules } from '../sim/r
 import { loadMeta, recordRun, saveMeta } from '../sim/meta';
 import { todayKey } from './modes-window';
 import type { ArenaEvent } from '../sim/metrics';
-import { drainArenaEvents, endInfo, formatClock, lengthBar, timeLeftSec } from './hud';
+import { drainArenaEvents, endInfo, formatClock, lengthBar, timeLeftSec, TUTORIAL_TARGET } from './hud';
+import { drawFieldNumbers, fieldNumbers } from './numbers';
 import { CARD_MS, discoveryFor, epochStrip } from './discovery';
 import { formSrc, homeHtml, loadLevel, saveLevel } from './epoch-path';
 import { Tutorial, tutorialLevel, type TutorialFrame } from './tutorial';
@@ -65,7 +66,7 @@ export class ArcadeApp {
         <button class="arc-btn" id="arc-exit" aria-label="В меню"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M10 19l-7-7 7-7v4.5h10v5H10V19Z"/></svg></button>
       </header>
       <div class="arc-epoch" id="arc-epoch" aria-label="Путь эпохи"><div class="arc-epoch-cells" id="arc-cells"></div><div class="arc-form" id="arc-form"></div></div>
-      <div class="arc-play"><div class="arc-box" id="arc-box"><canvas id="arc-canvas"></canvas></div></div>
+      <div class="arc-play"><div class="arc-box" id="arc-box"><canvas id="arc-canvas"></canvas><canvas class="arc-nums" id="arc-nums"></canvas></div></div>
       <div class="arc-hint" id="arc-hint" hidden></div><div class="arc-ring" id="arc-ring" hidden></div>
       <div class="arc-card" id="arc-card" hidden></div>
       <div class="arc-modal" id="arc-modal"></div>
@@ -142,6 +143,8 @@ export class ArcadeApp {
     const reduce = storage.loadSettings().reduceMotion;
     this.alt = new AltView(arena.run, reduce);
     this.view.alt = this.alt;
+    // Родные цифры вида мелкие и серые: рисуем свои поверх (numbers.ts), родные гасим.
+    Object.assign(this.alt, { numAlpha: 0 });
     this.view.reduce = reduce;
     this.view.deathAt = -1;
     this.view.golden = -1;
@@ -212,6 +215,7 @@ export class ArcadeApp {
       }
       this.flush(a, t);
       this.view.draw(a.run, t, dt);
+      this.numbers(a);
       this.hud();
       this.hint();
       if (!this.ended && (a.outcome !== 'playing' || this.tutFrame?.done)) {
@@ -229,6 +233,13 @@ export class ArcadeApp {
     this.tutFrame = this.tutorial.update(a, this.tutNow);
   }
 
+  /** Цифры сапёра: свой слой поверх поля, размер ≥24 px и контраст ≥4.5:1. */
+  private numbers(a: Arena): void {
+    const cv = $(this.root, '#arc-canvas');
+    const cell = cv.getBoundingClientRect().width / (this.rules.width + 0.7);
+    drawFieldNumbers($(this.root, '#arc-nums') as HTMLCanvasElement, fieldNumbers(a.run, this.rules.width, this.rules.height), (x, y) => this.view.toScreen(x, y), cell);
+  }
+
   /** Облачко (≤4 слов) и кольцо подсветки клетки. */
   private hint(): void {
     const el = $(this.root, '#arc-hint');
@@ -238,6 +249,14 @@ export class ArcadeApp {
     el.hidden = !text;
     if (text && el.textContent !== text) el.textContent = text;
     el.classList.toggle('slow', !!f && f.timeScale < 1);
+    if (text && this.arena) {
+      // Облачко уходит в ту половину поля, где нет головы змейки.
+      const cvr = $(this.root, '#arc-canvas').getBoundingClientRect();
+      const hd = this.view.toScreen(this.arena.run.head.x, this.arena.run.head.y);
+      const top = hd.y > cvr.height / 2;
+      el.classList.toggle('top', top);
+      el.style.top = top ? `${Math.round(cvr.top - this.root.getBoundingClientRect().top + 12)}px` : '';
+    }
     if (!f || !f.ring || !text) {
       ring.hidden = true;
       return;
@@ -276,7 +295,7 @@ export class ArcadeApp {
   private hud(): void {
     const a = this.arena;
     if (!a) return;
-    const b = lengthBar(a);
+    const b = lengthBar(a, this.tutorial ? TUTORIAL_TARGET : 0);
     $(this.root, '#arc-fill').style.width = `${Math.round(b.fill * 100)}%`;
     $(this.root, '#arc-bar').classList.toggle('danger', b.danger);
     $(this.root, '#arc-num').textContent = b.target ? `${b.length} → ${b.target}` : String(b.length);

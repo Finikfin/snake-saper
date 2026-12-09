@@ -12,10 +12,13 @@ export interface LengthBar {
   danger: boolean;
 }
 
-export function lengthBar(arena: Arena): LengthBar {
+/** Цель обучающего уровня по длине: старт 5 + ягода + ягоды из лопнувшей мины. */
+export const TUTORIAL_TARGET = 8;
+
+export function lengthBar(arena: Arena, targetOverride = 0): LengthBar {
   const g = arena.rules.goal;
   const length = arena.length;
-  const target = g.kind === 'length' ? g.target : 0;
+  const target = g.kind === 'length' ? g.target : targetOverride;
   const fill = target > 0 ? Math.max(0, Math.min(1, length / target)) : Math.min(1, length / 30);
   const danger = length - Math.max(1, Math.floor(length / 2)) < arena.rules.minLength;
   return { length, target, fill, danger };
