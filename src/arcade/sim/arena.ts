@@ -113,7 +113,8 @@ export class Arena implements ArenaHooks {
   private biteGraceUntil = 0;
   /** Тик последнего объявленного вылупления. */
   private lastHatchAt = -1e9;
-  private readonly hunterList: { k: number; born: number }[] = [];
+  private readonly hunterList: { k: number; k0: number; born: number }[] = [];
+  private readonly nearFlagged = new Set<string>();
 
   constructor(
     readonly rules: ArenaRules,
@@ -280,6 +281,7 @@ export class Arena implements ArenaHooks {
     if (this.isDead) return true;
     this.regrowStep();
     this.skirtCheck(prevIdx);
+    this.nearMissStep();
     const after = this.nearestBerry(run.head.x, run.head.y);
     this.record('move', { x: run.head.x, y: run.head.y }, { toward: progress || (before !== null && after !== null && after < before) });
     this.maxLength = Math.max(this.maxLength, run.snake.length);
@@ -316,6 +318,21 @@ export class Arena implements ArenaHooks {
     if (closed.length !== n) return;
     this.skirted.add(p);
     this.record('skirt', { x: closed[0] % this.layout.w, y: Math.floor(closed[0] / this.layout.w) }, { kind: 'number' });
+  }
+
+  /** «На волосок»: голова прошла рядом с угрозой и не пострадала. Одна запись на угрозу. */
+  private nearMissStep(): void {
+    const hx = this.run.head.x;
+    const hy = this.run.head.y;
+    const flag = (id: string, k: number, kind: string, reach: number): void => {
+      if (this.nearFlagged.has(id)) return;
+      if (Math.max(Math.abs(kx(k) - hx), Math.abs(ky(k) - hy)) > reach) return;
+      this.nearFlagged.add(id);
+      this.record('near_miss', this.xy(k), { kind });
+    };
+    for (const h of this.hunterList) flag(`h${h.born}:${h.k0}`, h.k, 'hunter', 2);
+    for (const [k, due] of this.hatching) flag(`m${k}:${due}`, k, 'hunter', 1);
+    for (const [k, v] of this.regrowing) flag(`r${k}:${v.due}`, k, 'regrow', 1);
   }
 
   private get isDead(): boolean {
@@ -404,7 +421,7 @@ export class Arena implements ArenaHooks {
       w.removeMine(kx(k), ky(k));
       w.opened.add(k);
       w.ver++;
-      this.hunterList.push({ k, born: this.tickCount });
+      this.hunterList.push({ k, k0: k, born: this.tickCount });
     }
     // Охотники: укус, обвивание, шаг.
     if (this.checkHunters(w)) return;
