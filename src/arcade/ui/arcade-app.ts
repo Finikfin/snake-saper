@@ -21,6 +21,7 @@ import { drainArenaEvents, endInfo, formatClock, lengthBar, timeLeftSec } from '
 import { CARD_MS, discoveryFor, epochStrip } from './discovery';
 import { formSrc, homeHtml, loadLevel, saveLevel } from './epoch-path';
 import { Tutorial, tutorialLevel, type TutorialFrame } from './tutorial';
+import { markTutorialDone } from './launch';
 
 const $ = (root: HTMLElement, sel: string) => root.querySelector(sel) as HTMLElement;
 
@@ -375,6 +376,7 @@ export class ArcadeApp {
 
   private result2(a: Arena): void {
     if (this.tutorial && a.outcome !== 'dead') {
+      markTutorialDone();
       this.showModal(`<h2>Готово!</h2><div id="arc-len">Длина: ${a.length}</div><div class="row"><button data-a="play">Играть</button><button class="ghost" data-a="exit">Меню</button></div>`);
       return;
     }
