@@ -2594,7 +2594,7 @@
         "server/**",
         "tests/**"
       ],
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "artifacts": [],
       "id": "T-308",
@@ -2665,7 +2665,7 @@
         "server/**",
         "tests/**"
       ],
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "artifacts": [],
       "id": "T-311",
