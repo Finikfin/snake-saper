@@ -7,9 +7,9 @@
 <!-- board:start -->
 | Агент | Движок (Claude/Gemini) | Статус | Стрик (с 1-й попытки) | Всего APPROVED | Последний разбор от Начальника |
 | --- | --- | --- | --- | --- | --- |
-| core-balance | Claude (Claude Code, sonnet) | свободен | 11 | 11 | **. Мой фаззер зелёный, но ворота падают на чужих тестах, которые мне менять нел |
-| juice-audio | Claude (Claude Code, sonnet) | свободен | 1 | 2 | (только GIF; код готов).** |
-| designer | Gemini (agy, joann) | свободен | 5 | 5 | .** |
+| core-balance | Claude (Claude Code, sonnet) | в работе, T-269 | 1 | 15 | - tests: |
+| juice-audio | Claude (Claude Code, sonnet) | свободен | 1 | 3 | .** Код T-224 готов и проверен тестами. GIF 30 fps не снят, поэтому по правилу 3 |
+| designer | Gemini (agy, joann) | свободен | 5 | 5 | **: ворота требуют зелёного `npm test`, но 3 падения в [arcade-audit-core.test.t |
 | judge | Claude (Claude Code, sonnet) | свободен | 4 | 4 | — |
 | playtester | Gemini (agy, joann) | свободен | 4 | 8 | этой части.** |
 | mobile-qa | Gemini (agy, joann) | свободен | 5 | 5 | — |

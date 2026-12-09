@@ -1,4 +1,6 @@
 /** Короткие синтезированные звуки на Web Audio, без внешних файлов. */
+import { buildArcadeSfxRecipe, type ArcadeSfxEvent } from './arcade-sfx';
+
 export class Sound {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
@@ -70,6 +72,19 @@ export class Sound {
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     src.connect(f).connect(g).connect(this.master!);
     src.start(t0);
+  }
+
+  /**
+   * Звук события аркады (палитра arcade-sfx) через общий контекст. Выключенный звук — тишина.
+   * Рецепт строится при rate=1, а tone()/noise() сами применяют this.rate. Старт сразу (без задержки).
+   */
+  arcade(event: ArcadeSfxEvent, combo = 0): void {
+    if (!this.ready()) return;
+    const recipe = buildArcadeSfxRecipe(event, { combo });
+    for (const l of recipe.layers) {
+      if (l.kind === 'tone') this.tone(l.freq, l.dur, { type: l.type, gain: l.gain, to: l.to, delay: l.delay });
+      else this.noise(l.dur, { gain: l.gain, freq: l.freq, q: l.q, type: l.filterType, delay: l.delay });
+    }
   }
 
   open(): void {

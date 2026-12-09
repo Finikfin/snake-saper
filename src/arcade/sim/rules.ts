@@ -72,7 +72,7 @@ const BASE: ArenaRules = {
   width: 8,
   height: 8,
   tickMs: 420,
-  mineDensity: 0.14,
+  mineDensity: 0.09, // T-305: было 0.14; меньше мин — classic навык 1 доживает до цели 15 (победа 0.1 → 0.4), longestQuiet не растёт
   regrowSpeed: 1,
   regrowIntervalSec: 2.5,
   regrowMineChance: 0.2,
@@ -85,7 +85,7 @@ const BASE: ArenaRules = {
   hatchWarnSec: 2,
   hatchGapSec: 12,
   biteGraceSec: 3,
-  mineGraceSec: 5,
+  mineGraceSec: 8, // T-305: было 5; новичок успевает выровнять длину после удара
   waves: false,
   threats: ['mine', 'hunter'],
   bonuses: ['bomb', 'magnet'],
