@@ -4,3 +4,19 @@
 .arc-hint[hidden], .arc-ring[hidden] { display: none; }
 .arc-hint.slow { transform: translateX(-50%) scale(1.08); }
 .arc-ring { position: absolute; z-index: 2; border: 3px solid #ffe36a; border-radius: 12px; box-shadow: 0 0 14px #ffe36a; pointer-events: none; animation: arc-pulse .5s infinite alternate; }
+
+/* Карточка «Новое!» и полоса пути эпохи (T-212) */
+.arc-epoch { display: flex; align-items: center; gap: 8px; padding: 0 12px 6px; position: relative; z-index: 1; }
+.arc-epoch-cells { flex: 1; display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
+.arc-epoch-cells i { height: 8px; border-radius: 4px; background: rgba(255,255,255,.18); }
+.arc-epoch-cells i.done { background: #5fd38d; }
+.arc-epoch-cells i.cur { background: #ffe36a; box-shadow: 0 0 8px #ffe36a; }
+.arc-form { width: 36px; height: 36px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(255,255,255,.1); }
+.arc-form img { width: 28px; height: 28px; object-fit: contain; filter: brightness(0) invert(.55); }
+.arc-form span { font: 800 18px system-ui, sans-serif; color: rgba(255,255,255,.5); }
+.arc-card { position: absolute; z-index: 4; left: 50%; top: 22%; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 12px 22px; border-radius: 26px; background: #fff7d6; color: #3a2a00; font: 800 20px/1.1 system-ui, sans-serif; box-shadow: 0 6px 22px #000a; max-width: calc(100% - 32px); min-height: 56px; animation: arc-card-in .25s ease-out; cursor: pointer; }
+.arc-card[hidden] { display: none; }
+.arc-card small { display: block; font-size: 12px; opacity: .65; text-transform: uppercase; }
+.arc-card-ic { width: 44px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: #ffe36a; font-size: 26px; }
+.arc-card-ic img { width: 40px; height: 40px; object-fit: contain; }
+@keyframes arc-card-in { from { opacity: 0; transform: translateX(-50%) translateY(-12px) scale(.9); } }
