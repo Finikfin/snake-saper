@@ -2616,7 +2616,7 @@
         "server/**",
         "tests/**"
       ],
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "artifacts": [],
       "id": "T-309",
@@ -2641,7 +2641,7 @@
         "server/**",
         "tests/**"
       ],
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "artifacts": [],
       "id": "T-310",
@@ -2657,6 +2657,80 @@
       ],
       "metricTarget": "Реально сыграть аркаду (arcade-playtest + живые партии с GIF) после T-222; до 3 тикетов на найденное; отдельно: где скучно, где нечестно, где непонятно",
       "note": "Сначала farm/DESIGN_DECISIONS.md."
+    },
+    {
+      "floor": "floor-1",
+      "branch": null,
+      "forbiddenPaths": [
+        "server/**",
+        "tests/**"
+      ],
+      "status": "todo",
+      "priority": 4,
+      "artifacts": [],
+      "id": "T-311",
+      "title": "Метрики аркады слепы: нет событий bonus/unlock",
+      "owner": "core-balance",
+      "allowedPaths": [
+        "src/arcade/sim/**",
+        "scripts/arcade-playtest.ts",
+        "farm/runs/**"
+      ],
+      "dependsOn": [
+        "T-310"
+      ],
+      "metricTarget": "timeToFirstBonusSec не null (цель <=30 с на ур.1), newContent>=1 за уровень; arcade-playtest ДО→ПОСЛЕ",
+      "note": "Сначала farm/DESIGN_DECISIONS.md. T-310: во всех 12 строках arcade-playtest timeToFirstBonusSec=null и newContent=0. В коде нет эмиттера событий bonus и unlock (только тип в metrics.ts:15,83,120). Либо бонусы/открытия не происходят в симуляции (нарушен §4 «бонус на первой минуте»), либо не пишутся в метрики. Выяснить, исправить, бот должен подбирать бонус."
+    },
+    {
+      "floor": "floor-1",
+      "branch": null,
+      "forbiddenPaths": [
+        "server/**",
+        "tests/**"
+      ],
+      "status": "todo",
+      "priority": 4,
+      "artifacts": [],
+      "id": "T-312",
+      "title": "Скучно: уровни короче 60 с и больше половины шагов не к цели",
+      "owner": "core-balance",
+      "allowedPaths": [
+        "src/arcade/sim/rules.ts",
+        "src/arcade/levels/**",
+        "src/arcade/sim/**",
+        "farm/runs/**"
+      ],
+      "dependsOn": [
+        "T-310"
+      ],
+      "metricTarget": "classic/daily навык 2: avgSeconds 60–90 (было 31 и 17.6), lengthDamage>0 (было 3.6 и 0.1); idleShare <=0.4 в endless/blitz (было 0.54–0.67)",
+      "note": "Сначала farm/DESIGN_DECISIONS.md. T-310: навык 2 выигрывает classic за 31 с, daily за 17.6 с с уроном 0.1 — нарушено правило 7 (60–90 с), уровень без угроз. Endless/blitz: idleShare 0.45–0.67, т.е. большую часть времени нет движения к цели. Подбирать ручки ArenaRules (цель, плотность, зарастание), не ослабляя тесты."
+    },
+    {
+      "floor": "floor-1",
+      "branch": null,
+      "forbiddenPaths": [
+        "server/**",
+        "tests/**"
+      ],
+      "status": "todo",
+      "priority": 4,
+      "artifacts": [],
+      "id": "T-313",
+      "title": "Нечестно/непонятно: блиц душит, угрозы почти не обходятся",
+      "owner": "core-balance",
+      "allowedPaths": [
+        "src/arcade/sim/rules.ts",
+        "src/arcade/sim/**",
+        "src/arcade/ui/**",
+        "farm/runs/**"
+      ],
+      "dependsOn": [
+        "T-310"
+      ],
+      "metricTarget": "dodgeRatio >=0.4 (было 0.17–0.27); blitz nearMiss/min <=12 (было 17–22), threats/min <=40 (было 51–54); навык 0 в classic выживает >0 (было 0, 6/10 смертей от мины)",
+      "note": "Сначала farm/DESIGN_DECISIONS.md. T-310: бот навыка 0 в classic: survival 0, 6 из 10 смертей от мины; blitz угроз 51–54/мин при 8 в классике. Только 20–27% угроз уворачиваются — предупреждение за 2 с (правило 6) или не читается, или короче. Проверить телеграфирование и длительность красной зоны; живую игру с GIF смотреть отдельно."
     }
   ]
 }

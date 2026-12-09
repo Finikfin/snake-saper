@@ -9,9 +9,9 @@
 | --- | --- | --- | --- | --- | --- |
 | core-balance | Claude (Claude Code, sonnet) | свободен | 1 | 23 | ** (T-268): красные тесты лежат вне моей зоны, мой файл зелёный. |
 | juice-audio | Claude (Claude Code, sonnet) | свободен | 1 | 3 | .** Код T-224 готов и проверен тестами. GIF 30 fps не снят, поэтому по правилу 3 |
-| designer | Gemini (agy, joann) | свободен | 6 | 6 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
+| designer | Gemini (agy, joann) | в работе, T-309 | 6 | 6 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
 | judge | Claude (Claude Code, sonnet) | свободен | 5 | 5 | — |
-| playtester | Gemini (agy, joann) | свободен | 4 | 8 | этой части.** |
+| playtester | Gemini (agy, joann) | свободен | 5 | 9 | этой части.** |
 | mobile-qa | Gemini (agy, joann) | свободен | 5 | 5 | — |
 | archivist | Gemini (agy, joann) | свободен | 4 | 4 | — |
 | marketer | Gemini (agy, finik) | Phase 2 — в отпуске | 0 | 0 | — |
@@ -20,8 +20,8 @@
 | office-hr | Claude (Claude Code, sonnet) | свободен · floor-0 | 2 | 2 | — |
 | office-product | Gemini (agy, joann) | свободен · floor-0 | 2 | 2 | — |
 | office-designer | Gemini (agy, joann) | свободен · floor-0 | 1 | 1 | — |
-| ui-dev | Claude (Claude Code, sonnet) | свободен | 6 | 7 | - tests: |
-| mechanic-writer | Gemini (agy, joann) | свободен | 8 | 8 | — |
+| ui-dev | Claude (Claude Code, sonnet) | в работе, T-221 | 6 | 7 | - tests: |
+| mechanic-writer | Gemini (agy, joann) | в работе, T-308 | 8 | 8 | — |
 <!-- board:end -->
 
 ## Сотрудник смены
