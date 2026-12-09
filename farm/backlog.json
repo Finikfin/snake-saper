@@ -1315,8 +1315,9 @@
         "T-220",
         "T-212"
       ],
-      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Только спрайты кита, без самодельной графики. Доказательства: npm run typecheck, npm test (тестов не меньше базы, старые не трогать), плейтест ворот не хуже базы; для аркады — вывод npx vite-node scripts/arcade-playtest.ts ДО → ПОСЛЕ (когда скрипт уже есть).",
-      "artifacts": []
+      "note": "Ворота отклонили, исправь:\n- вне allowedPaths: design/shots/ui/t221-level-360x640.png\n- вне allowedPaths: design/shots/ui/t221-level-390x844.png\n- вне allowedPaths: design/shots/ui/t221-main-360x640.png\n- вне allowedPaths: design/shots/ui/t221-main-390x844.png",
+      "artifacts": [],
+      "attempts": 1
     },
     {
       "id": "T-222",
@@ -2689,7 +2690,7 @@
         "server/**",
         "tests/**"
       ],
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "artifacts": [],
       "id": "T-312",
