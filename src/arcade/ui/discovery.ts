@@ -6,7 +6,7 @@ export const CARD_MS = 2000;
 
 /** Подписи ≤4 слов. */
 const LABEL: Record<string, string> = {
-  bubble: 'Пузырь-щит', slow: 'Замедление', diet: 'Диета', fry: 'Жарка', meteor: 'Метеорит',
+  bubble: 'Пузырь‑щит', slow: 'Замедление', diet: 'Диета', fry: 'Жарка', meteor: 'Метеорит',
   split: 'Раздвоение', scan: 'Сканер', pilot: 'Автопилот', drill: 'Бур', zap: 'Разряд', wave: 'Волна',
   golden: 'Золотая ягода', insight: 'Озарение',
   hunter: 'Охотник!', swarm: 'Рой!', tide: 'Прилив!', queen: 'Королева!', storm: 'Буря!',
@@ -15,7 +15,12 @@ const LABEL: Record<string, string> = {
 };
 const GLYPH: Record<string, string> = { bonus: '★', threat: '!', element: '▦', skin: '◆' };
 /** Существующие спрайты (public/sprites); у остальных — значок вида. Новые нарисует designer (T-219). */
-const SPRITE: Record<string, string> = { 'threat:hunter': 'sprites/arcade/hunter-0.png', 'element:wall': 'sprites/e0/wall-a.png' };
+const SPRITE: Record<string, string> = {
+  'threat:hunter': 'sprites/arcade/hunter-0.png', 'element:wall': 'sprites/e0/wall-a.png',
+  'bonus:bubble': 'sprites/e0/item-shell.png', 'bonus:slow': 'sprites/e0/item-slime.png', 'bonus:scan': 'sprites/e0/item-spore.png',
+  'element:valves': 'sprites/arcade/valve-0.png', 'element:nest': 'sprites/arcade/nest-0.png', 'element:bush': 'sprites/arcade/bush-0.png',
+  'element:blight': 'sprites/arcade/contagion-0.png',
+};
 
 export interface DiscoveryCard {
   title: 'Новое!';
