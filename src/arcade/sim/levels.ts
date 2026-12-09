@@ -1,0 +1,50 @@
+/**
+ * Уровни классики 1–30: эпоха = 10 уровней, у каждого уровня свои ArenaRules и ≥1 открытие.
+ * Правила — пресет «classic» с точечными правками (farm/DESIGN_DECISIONS.md §2).
+ */
+import { arenaRules, type ArenaRules } from './rules';
+import { epochOf, LEVELS_PER_EPOCH, MAX_LEVEL, unlockedIds, unlocksAt, type Unlock } from './unlocks';
+
+export { epochOf, LEVELS_PER_EPOCH, MAX_LEVEL };
+
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
+/** Ягод до бонуса: на 1-м уровне 2 (бонус в первую минуту), к 4-му уровню — 5, как в базе. */
+export function xpNeedFor(level: number): number {
+  return clamp(1 + level, 2, 5);
+}
+
+export function levelRules(level: number): ArenaRules {
+  const n = clamp(Math.round(level), 1, MAX_LEVEL);
+  const epoch = epochOf(n);
+  const step = n - 1;
+  const hunters = unlockedIds(n, 'threat').includes('hunter');
+  const threats = ['mine', ...unlockedIds(n, 'threat')];
+  return arenaRules('classic', {
+    width: 8 + epoch,
+    height: 8 + epoch,
+    // Цель растёт плавно: 12 → 21; уровень 60–90 с.
+    goal: { kind: 'length', target: 12 + Math.floor(step / 3) },
+    mineDensity: Math.round((0.1 + 0.004 * step) * 1000) / 1000,
+    regrowSpeed: 1 + 0.03 * step,
+    tickMs: Math.max(300, 420 - 4 * step),
+    hatchSec: hunters ? 30 : 0,
+    maxHunters: hunters ? 1 + epoch : 0,
+    threats,
+    bonuses: unlockedIds(n, 'bonus'),
+    elements: ['wall', ...unlockedIds(n, 'element').filter((e) => e !== 'wall')],
+    xpNeed: xpNeedFor(n),
+  });
+}
+
+export interface ArcadeLevel {
+  level: number;
+  epoch: number;
+  rules: ArenaRules;
+  unlocks: Unlock[];
+}
+
+export function arcadeLevel(level: number): ArcadeLevel {
+  const n = clamp(Math.round(level), 1, MAX_LEVEL);
+  return { level: n, epoch: epochOf(n), rules: levelRules(n), unlocks: unlocksAt(n) };
+}
