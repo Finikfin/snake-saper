@@ -20,6 +20,8 @@ const mem = new Map<string, string>();
 const { Arena } = await import('../src/arcade/sim/arena');
 const { ARENA_MODES, arenaRules, hashSeed } = await import('../src/arcade/sim/rules');
 const { ArenaBot, BOT_SKILLS } = await import('../src/arcade/sim/bot');
+const { levelRules } = await import('../src/arcade/sim/levels');
+const { unlocksAt } = await import('../src/arcade/sim/unlocks');
 const { computeLevelMetrics } = await import('../src/arcade/sim/metrics');
 type LevelMetrics = import('../src/arcade/sim/metrics').LevelMetrics;
 type ArenaModeId = import('../src/arcade/sim/rules').ArenaModeId;
@@ -41,11 +43,13 @@ interface Attempt {
   metrics: LevelMetrics;
 }
 
-function play(mode: ArenaModeId, skill: 0 | 1 | 2, n: number): Attempt {
-  const rules = arenaRules(mode);
+function play(mode: ArenaModeId, skill: 0 | 1 | 2, n: number, level = 0): Attempt {
+  const rules = level ? levelRules(level) : arenaRules(mode);
   const seed = hashSeed(`${mode}:${n}`);
   const arena = new Arena(rules, seed);
   const bot = new ArenaBot(skill, seed);
+  // T-311: открытия уровня (новый бонус/угроза/элемент/скин) пишутся событием unlock на старте.
+  if (level) for (const u of unlocksAt(level)) arena.record('unlock', { x: arena.run.head.x, y: arena.run.head.y }, { kind: `${u.kind}:${u.id}` });
   const maxTicks = Math.ceil(((rules.durationSec || CAP_SEC) * 1000) / rules.tickMs) + 5;
   let stalled = 0;
   for (let t = 0; t < maxTicks * 2 && arena.outcome === 'playing' && arena.tickCount < maxTicks; t++) {
@@ -105,7 +109,17 @@ for (const mode of ARENA_MODES) {
   });
 }
 
-const summary = ARENA_MODES.map((mode) => ({
+// T-311: классика по реальным уровням 1–3 (есть бонусы и открытия).
+for (const level of [1, 2, 3]) {
+  result[`level${level}`] = BOT_SKILLS.map((skill) => {
+    const runs: Attempt[] = [];
+    for (let n = 0; n < LEVELS; n++) runs.push(play('classic', skill, n, level));
+    return aggregate(skill, runs);
+  });
+}
+const MODE_KEYS = Object.keys(result);
+
+const summary = MODE_KEYS.map((mode) => ({
   mode,
   survivalBySkill: Object.fromEntries(result[mode].map((r) => [r.skill, r.survival])),
   avgMaxLengthBySkill: Object.fromEntries(result[mode].map((r) => [r.skill, r.avgMaxLength])),

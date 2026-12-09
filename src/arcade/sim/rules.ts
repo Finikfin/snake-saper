@@ -138,7 +138,7 @@ const BASE: ArenaRules = {
   mineGraceSec: 8, // T-305: было 5; новичок успевает выровнять длину после удара
   waves: false,
   threats: ['mine', 'hunter'],
-  bonuses: ['bomb', 'magnet'],
+  bonuses: ['bubble', 'slow'], // T-311: были 'bomb'/'magnet' — нет в BONUS_TIER, бонусы не выпадали
   elements: ['wall'],
   valves: null,
   nest: null,
