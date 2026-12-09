@@ -547,12 +547,30 @@ export class Arena implements ArenaHooks {
     return this.run.state === 'dead';
   }
 
+  /** Расстояние до цели хода (ягода, иначе закрытая клетка); поле тороидальное (змейка переходит через край), как и у бота. */
   private nearestBerry(x: number, y: number): number | null {
     const A = this.run.level!.alt!;
+    const w = this.layout.w;
+    const h = this.layout.h;
+    const torus = (cx: number, cy: number) => {
+      const dx = Math.abs(cx - x);
+      const dy = Math.abs(cy - y);
+      return Math.min(dx, w - dx) + Math.min(dy, h - dy);
+    };
     let best: number | null = null;
     for (const k of A.berries) {
-      const d = Math.abs(kx(k) - x) + Math.abs(ky(k) - y);
+      const d = torus(kx(k), ky(k));
       if (best === null || d < best) best = d;
+    }
+    if (best !== null) return best;
+    // Ягод нет: цель — копать, то есть ближайшая закрытая клетка (так же целится бот и игрок).
+    const world = this.run.world;
+    for (let cy = 0; cy < h; cy++) {
+      for (let cx = 0; cx < w; cx++) {
+        if (world.isOpen(cx, cy) || world.isWall(cx, cy)) continue;
+        const d = torus(cx, cy);
+        if (best === null || d < best) best = d;
+      }
     }
     return best;
   }

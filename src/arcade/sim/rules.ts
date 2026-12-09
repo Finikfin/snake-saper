@@ -128,13 +128,13 @@ const BASE: ArenaRules = {
   regrowMineChance: 0.2,
   regrowMinOpen: 6,
   regrowWarnSec: 2,
-  hatchSec: 30,
+  hatchSec: 10, // T-312: было 30; мастер брал classic за 32 с, daily за 17.6 с — охотники давят раньше (правило 7: 60–90 с)
   maxHunters: 1,
   hunterStepTicks: 3,
   hunterBerryDrop: 2,
   hatchWarnSec: 2,
-  hatchGapSec: 12,
-  biteGraceSec: 3,
+  hatchGapSec: 6, // T-312: было 12
+  biteGraceSec: 2, // T-312: было 3
   mineGraceSec: 8, // T-305: было 5; новичок успевает выровнять длину после удара
   waves: false,
   threats: ['mine', 'hunter'],
