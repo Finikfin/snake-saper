@@ -1393,7 +1393,7 @@
         "src/evo/run.ts"
       ],
       "metricTarget": "Новый игрок: запуск → «Первая минута» → уровень 1 аркады без промежуточных экранов; от запуска до первого бонуса ≤ 90 с (замер и GIF); старый режим доступен из настроек",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "dependsOn": [
         "T-208",
@@ -1420,7 +1420,7 @@
         "tests/**"
       ],
       "metricTarget": "Скриншоты 360×640 и 390×844: обучение, уровень, карточка открытия, окно «Режимы»; до 3 тикетов ui-dev, без дублей",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "dependsOn": [
         "T-223",
@@ -1446,7 +1446,7 @@
         "tests/**"
       ],
       "metricTarget": "arcade-playtest по 30 уровням ДО (T-208) → ПОСЛЕ; живые партии первых 3 минут с GIF; таблица метрик §5 по уровням; до 3 тикетов; вывод: нужен ли престиж (§4)",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "dependsOn": [
         "T-216",
@@ -2732,6 +2732,78 @@
       ],
       "metricTarget": "dodgeRatio >=0.4 (было 0.17–0.27); blitz nearMiss/min <=12 (было 17–22), threats/min <=40 (было 51–54); навык 0 в classic выживает >0 (было 0, 6/10 смертей от мины)",
       "note": "Сначала farm/DESIGN_DECISIONS.md. T-310: бот навыка 0 в classic: survival 0, 6 из 10 смертей от мины; blitz угроз 51–54/мин при 8 в классике. Только 20–27% угроз уворачиваются — предупреждение за 2 с (правило 6) или не читается, или короче. Проверить телеграфирование и длительность красной зоны; живую игру с GIF смотреть отдельно."
+    },
+    {
+      "id": "T-314",
+      "title": "Аркада: цель и прогресс уровня читаются за полсекунды (HUD, цифры, обучение)",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "src/arcade/ui/**",
+        "src/arcade/arcade.css",
+        "tests/arcade-ui-*.test.ts"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**",
+        "src/arcade/sim/**",
+        "src/evo/run.ts"
+      ],
+      "metricTarget": "360×640 и 390×844: в обучении полоса длины показывает цель (не просто «3»), пустой круг-слот справа под паузой заполнен или убран; цифры сапёра 1–2 контрастнее фона (≥4.5:1) и ≥24 px; скриншоты ДО/ПОСЛЕ",
+      "status": "todo",
+      "priority": 4,
+      "dependsOn": [],
+      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Найдено в T-226. Скрины design/shots/arcade-qa/360-01-tutorial-start.png, 360-03-tutorial-step2.png (обучение: «3» без цели, пустой круг 44 px под паузой, облачко закрывает змейку у нижнего края), 360-06-level-playing.png (цифры серо-голубые на лиловом, «1» теряется).",
+      "artifacts": []
+    },
+    {
+      "id": "T-315",
+      "title": "Карточка «Новое!»: настоящая иконка, имя в одну строку, не закрывает поле",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "src/arcade/ui/**",
+        "src/arcade/arcade.css",
+        "tests/arcade-ui-*.test.ts"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**",
+        "src/arcade/sim/**",
+        "src/evo/run.ts"
+      ],
+      "metricTarget": "Карточка открытия на 360×640: иконка спрайт бонуса (не ★), название без переноса «Пузырь-/щит», карточка вне центра поля; скриншот",
+      "status": "todo",
+      "priority": 4,
+      "dependsOn": [],
+      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Найдено в T-226. Скрины design/shots/arcade-qa/360-07-card.png, 390-07-card.png: общий глиф ★ вместо спрайта (на главном экране тот же бонус показан спрайтом), перенос слова по дефису, карточка поверх клеток вверху поля.",
+      "artifacts": []
+    },
+    {
+      "id": "T-316",
+      "title": "Окно «Режимы»: понятная награда ранга и ровные вкладки",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "src/arcade/ui/**",
+        "src/arcade/arcade.css",
+        "tests/arcade-ui-*.test.ts"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**",
+        "src/arcade/sim/**",
+        "src/evo/run.ts"
+      ],
+      "metricTarget": "Окно «Режимы» 360×640: у полосы ⚡0/100 есть подпись, что даёт и до какой награды; вкладка «Испытание дня» в одну строку или ровно по высоте; кнопка ника ≥44 px; скриншот",
+      "status": "todo",
+      "priority": 4,
+      "dependsOn": [],
+      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Найдено в T-226. Скрины design/shots/arcade-qa/360-08-modes-classic.png, 360-09-modes-daily.png: пустая полоса и «⚡ 0/100» без подписи — следующая награда не видна; «Испытание дня» переносится на 2 строки; ник-кнопка 216×40 (audit.json).",
+      "artifacts": []
     }
   ]
 }
