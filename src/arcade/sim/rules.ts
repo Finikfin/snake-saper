@@ -70,7 +70,7 @@ const BASE: ArenaRules = {
   width: 8,
   height: 8,
   tickMs: 420,
-  mineDensity: 0.08, // T-305: было 0.14; меньше мин — навык 1 доживает до цели 15 (победа 0.1 → 0.7)
+  mineDensity: 0.09, // T-305: было 0.14; меньше мин — classic навык 1 доживает до цели 15 (победа 0.1 → 0.4), longestQuiet не растёт
   regrowSpeed: 1,
   regrowIntervalSec: 2.5,
   regrowMineChance: 0.2,
