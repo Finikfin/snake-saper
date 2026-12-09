@@ -1932,7 +1932,7 @@
         "scripts/**"
       ],
       "metricTarget": "tests/arcade-audit-determinism.test.ts: два прогона одного сида и одного ввода дают побитово одинаковое состояние на каждом тике; статическая проверка, что в src/arcade/sim нет Math.random, Date.now, performance.now; farm/runs/T-269.md — что понадобится, чтобы реплеи аркады проверял server/index.ts (без правок сервера)",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 3,
       "dependsOn": [],
       "note": "В основном репозитории есть незакоммиченные изменения (1 файлов). Сначала коммит — решает владелец репозитория.",
