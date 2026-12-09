@@ -7,10 +7,10 @@
 <!-- board:start -->
 | Агент | Движок (Claude/Gemini) | Статус | Стрик (с 1-й попытки) | Всего APPROVED | Последний разбор от Начальника |
 | --- | --- | --- | --- | --- | --- |
-| core-balance | Claude (Claude Code, sonnet) | свободен | 11 | 11 | — |
+| core-balance | Claude (Claude Code, sonnet) | в работе, T-304/T-305 | 11 | 11 | — |
 | juice-audio | Claude (Claude Code, sonnet) | свободен | 1 | 2 | (только GIF; код готов).** |
 | designer | Gemini (agy, joann) | свободен | 5 | 5 | — |
-| judge | Claude (Claude Code, sonnet) | в работе, T-218 | 3 | 3 | — |
+| judge | Claude (Claude Code, sonnet) | свободен | 4 | 4 | — |
 | playtester | Gemini (agy, joann) | свободен | 4 | 8 | этой части.** |
 | mobile-qa | Gemini (agy, joann) | свободен | 5 | 5 | — |
 | archivist | Gemini (agy, joann) | свободен | 4 | 4 | — |
