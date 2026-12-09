@@ -2489,7 +2489,7 @@
         "public/**"
       ],
       "metricTarget": "arcade-playtest: nearMissPerMin > 0 у навыка 1–2 во всех режимах (сейчас 0 везде); тест на событие",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 1,
       "dependsOn": [
         "T-208"
