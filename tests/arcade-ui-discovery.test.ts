@@ -27,4 +27,10 @@ describe('аркада: карточка «Новое!» и полоса эпо�
     expect(epochStrip(10).step).toBe(10);
     expect(epochStrip(11).step).toBe(1);
   });
+  it('T-315: пузырь-щит — спрайт, а не ★; название не рвётся по дефису', () => {
+    const c = discoveryFor(1)!;
+    expect(c.sprite).toMatch(/\.png$/);
+    expect(c.label).not.toContain('-');
+    expect(c.label.replace('‑', '')).toBe('Пузырьщит');
+  });
 });
