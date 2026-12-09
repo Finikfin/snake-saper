@@ -100,6 +100,8 @@ export class Arena implements ArenaHooks {
   private readonly regrowRnd: () => number;
   private readonly closedCells: number;
   /** Мины: ключ → тик, когда её впервые заметили (возраст нетронутой мины). */
+  private mineGraceUntil = 0;
+  private mineHitTick = -1;
   private readonly mineSince = new Map<number, number>();
   /** Мины, которые трескаются (телеграф): ключ → тик вылупления. */
   private readonly hatching = new Map<number, number>();
@@ -200,13 +202,18 @@ export class Arena implements ArenaHooks {
 
   private hurtAt(kind: string, cell: number): boolean {
     if (this.outcome !== 'playing') return false;
+    // Окно милости: со следующего тика после удара (в том же тике — тот же шаг, второй раз не щадим).
+    if (kind === 'mine' && this.tickCount > this.mineHitTick && this.tickCount < this.mineGraceUntil) return true;
     const len = this.run.snake.length;
-    const lost = hitLoss(len);
+    // Милость: пока длина выше порога, удар не добивает — режем не глубже minLength (смерть только от удара на самом пороге).
+    const lost = len > this.rules.minLength ? Math.min(hitLoss(len), len - this.rules.minLength) : hitLoss(len);
     const keep = len - lost;
     // Режем до keep: если это мина под головой, шаг добавит голову и уберёт хвост, итог тот же keep.
     if (keep < this.rules.minLength) return this.kill(kind, cell, lost, keep);
     this.run.arenaCut(keep);
     this.damageTaken += lost;
+    if (kind === 'mine') this.mineHitTick = this.tickCount;
+    this.mineGraceUntil = this.tickCount + Math.ceil((this.rules.mineGraceSec * 1000) / this.rules.tickMs);
     this.logHit(kind, cell, keep + this.run.pendingGrow);
     return true;
   }
