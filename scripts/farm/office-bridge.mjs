@@ -72,7 +72,7 @@ const byId = Object.fromEntries(team.map((a) => [a.id, a]));
 
 const plan = planOffice(team, (key) => ({
   'zone.ceo': 'Заказчик', 'zone.workspace': 'Босс и архив', 'zone.coffee': 'Кофе', 'zone.meetingRoom': 'Переговорка',
-  'zone.meetingCorner': 'Переговорка', 'zone.lounge': 'Лаунж', 'zone.dining': 'Столовая', 'zone.games': 'Игры', 'zone.sleep': 'Сон',
+  'zone.meetingCorner': 'Переговорка', 'zone.lounge': 'Лаундж', 'zone.dining': 'Столовая', 'zone.games': 'Игры', 'zone.sleep': 'Сон',
 })[key] ?? key);
 for (const a of team) a.deskId = plan.desks[a.id];
 const office = { name: 'ИИ-офис «Змейка-сапёр»', width: plan.width, depth: plan.depth, tier: plan.tier, items: plan.items, floorColor: '#e9e4da', wallColor: '#cfd6e0' };
@@ -96,6 +96,35 @@ function tasks() {
   } catch {
     return []; // backlog.json в этот момент переписывают
   }
+}
+
+// Кто сейчас занят и сколько у кого в очереди — по доске, а не по последнему событию: агент
+// может работать долго и ничего не писать в журнал, но задача у него уже в работе.
+const WORKING = new Set(['in_progress']); // review — ждёт приёмки, агент над ней уже не сидит
+function boardState() {
+  let all;
+  try {
+    all = backlog();
+  } catch {
+    return []; // backlog.json в этот момент переписывают
+  }
+  const changed = [];
+  for (const a of team) {
+    const mine = all.filter((t) => t.owner === a.id);
+    const active = mine.find((t) => WORKING.has(t.status));
+    const queued = mine.filter((t) => t.status === 'todo').length;
+    const next = {
+      queued,
+      status: active ? 'working' : a.status === 'working' && Date.now() - a.seenAt <= IDLE_AFTER_MS ? 'working' : 'idle',
+      currentTaskId: active ? active.id : a.currentTaskId,
+      activity: active && (!a.activity || a.currentTaskId !== active.id) ? `${active.id} · ${active.title}` : a.activity,
+    };
+    if (Object.keys(next).some((k) => a[k] !== next[k])) {
+      Object.assign(a, next);
+      changed.push(a);
+    }
+  }
+  return changed;
 }
 
 const history = []; // все события фермы по порядку
@@ -187,7 +216,9 @@ setInterval(() => {
   for (const res of clients) res.write(': ping\n\n');
 }, 30_000);
 let board = JSON.stringify(tasks());
+boardState();
 setInterval(() => {
+  boardState().forEach(update);
   const next = tasks();
   if (!next.length || JSON.stringify(next) === board) return;
   board = JSON.stringify(next);
@@ -217,6 +248,7 @@ const server = createServer((req, res) => {
     return;
   }
   if (path === '/api/state') {
+    boardState();
     json({ office, settings, providers, agents: team.map(publicAgent), tasks: tasks(), presets: [], schedules: [], approvals: [], visitors: [], notes: [], providerHolds: {} });
     if (retro) setTimeout(() => send({ type: 'standup', lines: [] }), 2000);
     return;

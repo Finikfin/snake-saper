@@ -30,6 +30,9 @@ Pick at least 3 static wall pixels (edges and corners, not near the snake) and c
 - Check readability at game scale (cell 36–44 px) and on a phone (360 px wide).
 - Check performance: the per-frame draw cost is tiny (no getImageData, no per-frame canvas creation); 60 fps.
 
+## Text check (mandatory, every screen you judge)
+The client reads Russian and notices every typo. For each screenshot, read EVERY visible word at 2x zoom: zone and room names, plaques, buttons, chips, tooltips, HUD, end screens. Check spelling against a dictionary spelling (e.g. «лаундж», not «лаунж»), no jargon or invented words, no English leftovers in a Russian interface, no truncated words (e.g. «ЛАБ» for «лаборатория»), and the same name for the same thing everywhere. Write the full list of texts you read and fix every error in the source. A screen with an unchecked text is not approved.
+
 ## Fix, don't just report
 Fix every problem you find yourself, in the lab files or the assets. Re-capture and re-check, and repeat until nothing is left. Only when the task explicitly allows it may you port into `src/`. If you do, run `npx tsc --noEmit` and `npx vitest run`; both must pass.
 
