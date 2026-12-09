@@ -2517,7 +2517,7 @@
         "public/**"
       ],
       "metricTarget": "classic навык 1: победа ≥0.4 (сейчас 0.1, 2 таймаута), навык 2 ≤0.9; hunter-смерти навыка 1 в endless/blitz ≤2 из 10 (сейчас 4/3); longestQuiet не растёт",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 1,
       "dependsOn": [
         "T-208"
