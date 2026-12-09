@@ -1198,7 +1198,7 @@
         "tests/**"
       ],
       "metricTarget": "Каждый спрайт из T-217 проверен покадрово на 30 px и 4×, все косяки исправлены; вердикт APPROVED или список исправленного; без этого клиенту не показываем",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 3,
       "dependsOn": [
         "T-217"
@@ -1950,7 +1950,7 @@
         "public/**"
       ],
       "metricTarget": "farm/runs/T-270.md: ревью src/arcade/sim/bot.ts и scripts/arcade-playtest.ts — различаются ли три уровня навыка по-настоящему, не кружит ли бот, не завышаются ли «события» и «на волосок»; каждое замечание — файл:строка, серьёзность, предложенная правка; итог ≤3 тикета",
-      "status": "in_progress",
+      "status": "done",
       "priority": 3,
       "dependsOn": [],
       "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Только ревью, ничего не правишь.",
