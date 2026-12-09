@@ -58,12 +58,21 @@ export class ArcadeApp {
     document.addEventListener('visibilitychange', () => document.hidden && this.active && this.pause());
   }
 
-  /** Запустить уровень (по умолчанию — пресет `classic`). */
-  play(rules: ArenaRules = arenaRules('classic'), seed?: number): void {
-    this.rules = rules;
-    const s = seed ?? seedFor(rules, { date: new Date().toISOString().slice(0, 10), entropy: (Date.now() ^ Math.floor(Math.random() * 4294967296)) >>> 0 });
+  /** Запустить уровень (по умолчанию — пресет `classic`, высота поля подгоняется под экран). */
+  play(rules?: ArenaRules, seed?: number): void {
     this.hooks.showGame();
+    const r = rules ?? this.fitHeight(arenaRules('classic'));
+    this.rules = r;
+    const s = seed ?? seedFor(r, { date: new Date().toISOString().slice(0, 10), entropy: (Date.now() ^ Math.floor(Math.random() * 4294967296)) >>> 0 });
     this.begin(s);
+  }
+
+  /** Поле на всю свободную высоту: та же ширина, клеток по высоте столько, сколько влезает (вид рисует клетку по ширине), не больше 14. */
+  private fitHeight(base: ArenaRules): ArenaRules {
+    const box = $(this.root, '#arc-box').getBoundingClientRect();
+    if (box.width < 50 || box.height < 50) return base;
+    const rows = Math.floor(box.height / (box.width / (base.width + 0.7)) - 0.7);
+    return { ...base, height: Math.max(base.height, Math.min(14, rows)) };
   }
 
   private begin(seed: number): void {
@@ -76,6 +85,8 @@ export class ArcadeApp {
     // Меняем только кэш настройки в памяти, в хранилище не пишем.
     loadTune().bonusShow = 'bar';
     this.arena = arena;
+    // Стартовый карман 3×3 короче змейки: хвост лежал бы на закрытых клетках. Раскрываем клетки под телом (мин там нет: сим держит зону чистой), без каскада.
+    for (const p of arena.run.snake) arena.run.world.open(p.x, p.y, 1, 0);
     const reduce = storage.loadSettings().reduceMotion;
     this.alt = new AltView(arena.run, reduce);
     this.view.alt = this.alt;
