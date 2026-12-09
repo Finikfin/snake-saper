@@ -35,6 +35,7 @@ import { totalStars as campStars } from '../camp/progress';
 import type { ProtoVariant } from '../core/level';
 import { ArcadeApp } from '../arcade/ui/arcade-app';
 import { loadLevel } from '../arcade/ui/epoch-path';
+import { isLegacy, launchPlan, setLegacy } from '../arcade/ui/launch';
 import { modesHtml, todayKey } from '../arcade/ui/modes-window';
 import { loadMeta } from '../arcade/sim/meta';
 import { arenaRules, seedFor, type ArenaModeId } from '../arcade/sim/rules';
@@ -277,6 +278,10 @@ export class App {
 
     // Первый запуск: выбор — пройти обучение или сразу играть.
     this.show('home');
+    // T-225: новый игрок сразу в «Первую минуту», вернувшийся — на экран «Играть»; старый режим — из настроек.
+    const plan = launchPlan();
+    if (plan === 'tutorial') this.arcadeApp().playTutorial();
+    else if (plan === 'home') this.arcadeApp().home();
     $('welcome-tutorial').addEventListener('click', () => {
       sound.unlock();
       $('welcome-modal').classList.remove('show');
@@ -348,7 +353,7 @@ export class App {
     const b = document.createElement('button');
     b.id = 'arcade-menu-btn';
     b.className = 'btn btn-primary arc-menu-btn';
-    b.textContent = 'Аркада (прототип)';
+    b.textContent = 'Играть';
     b.addEventListener('click', () => {
       sound.unlock();
       this.arcadeApp().home();
@@ -1130,6 +1135,7 @@ export class App {
     const motEl = $<HTMLInputElement>('set-motion');
     const unlockEl = $<HTMLInputElement>('set-unlock');
     const hintsEl = $<HTMLInputElement>('set-hints');
+    this.mountLegacyToggle(unlockEl);
     hintsEl.checked = s.hints;
     unlockEl.checked = s.unlockAll;
     sndEl.checked = s.sound;
@@ -1152,6 +1158,18 @@ export class App {
     };
     [sndEl, volEl, ctlEl, touchEl, gridEl, motEl, unlockEl, hintsEl].forEach((el) => el.addEventListener('input', save));
     volEl.addEventListener('change', () => sound.open());
+  }
+
+  /** «Старый режим» в настройках: при запуске вместо аркады открывается прежнее меню и кампания. */
+  private mountLegacyToggle(after: HTMLInputElement): void {
+    if (document.getElementById('set-legacy')) return;
+    const row = document.createElement('label');
+    row.className = 'set-row';
+    row.innerHTML = '<span>Старый режим<small>при запуске — прежнее меню и кампания</small></span><input type="checkbox" id="set-legacy" />';
+    const box = row.querySelector('input') as HTMLInputElement;
+    box.checked = isLegacy();
+    box.addEventListener('input', () => setLegacy(box.checked));
+    after.closest('label')?.after(row);
   }
 
   private updateModeButton(): void {
