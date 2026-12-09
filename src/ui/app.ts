@@ -2,7 +2,6 @@ import { config } from '../config';
 import { haptic } from './haptic';
 import { sound } from '../audio/audio';
 import { chebyshev, closedSafeCount, isSolid, neighbors8 } from '../core/board';
-import { dailyKey, dailyLevel } from '../core/daily';
 import { Game, type GameOptions } from '../core/game';
 import { SPECIAL_TEXT, type LevelDef } from '../core/level';
 import { extendTrail } from '../core/trail';
@@ -35,6 +34,11 @@ import { features } from '../camp/config';
 import { totalStars as campStars } from '../camp/progress';
 import type { ProtoVariant } from '../core/level';
 import { ArcadeApp } from '../arcade/ui/arcade-app';
+import { loadLevel } from '../arcade/ui/epoch-path';
+import { modesHtml, todayKey } from '../arcade/ui/modes-window';
+import { loadMeta } from '../arcade/sim/meta';
+import { arenaRules, seedFor, type ArenaModeId } from '../arcade/sim/rules';
+import '../arcade/ui/modes.css';
 import { PROTO_LEVELS, VARIANTS, protoDef } from '../proto/levels';
 import { ProtoScreen } from '../proto/proto-ui';
 import { addAttempt, levelOpen as protoLevelOpen, markPassed, protoSettings, rateSession, type ProtoResult } from '../proto/stats';
@@ -42,7 +46,7 @@ import { newTutView } from '../render/oceanfx';
 import { DINO_PALETTE, EPOCH_SKINS, LANG, OCEAN_PALETTE } from '../render/theme';
 import { OCEAN_EVENTS } from '../core/types';
 import { storage, type RecordTable, type Settings } from '../storage/storage';
-import { continueLevel, levelOpen, modeLock, passed, skinOpen, starsNeeded, totalStars, worldOpen, worldPassed, worldStars } from './progress';
+import { continueLevel, levelOpen, passed, skinOpen, starsNeeded, totalStars, worldOpen, worldPassed, worldStars } from './progress';
 
 type Screen = 'home' | 'howto' | 'settings' | 'game' | 'evo' | 'proto' | 'camp' | 'arcade';
 type Tab = 'campaign' | 'modes' | 'rating' | 'profile' | 'evo';
@@ -1034,66 +1038,27 @@ export class App {
 
   // ---------------- режимы ----------------
 
+  private modesActive: ArenaModeId = 'classic';
+
+  /** Окно «Режимы» (II.0): 4 вкладки с инфографикой меты; запуск — через аркаду. */
   private renderModes(): void {
-    const key = dailyKey(Date.now());
-    const daily = dailyLevel(key);
-    const dailyDone = storage.dailyPlayed(key);
-    const cards: { id: string; title: string; desc: string; best?: string; lock: string | null; extra?: string; start: () => void }[] = [
-      {
-        id: 'daily', title: 'Поле дня', lock: null,
-        desc: `${key} · ${daily.template}. Одно поле на всех, свой набор граней.`,
-        best: dailyDone ? 'Рейтинговая попытка сыграна — дальше тренировка' : 'Первая попытка идёт в рейтинг',
-        start: () => this.startGame({ mode: 'daily', def: daily, dailyKey: key }),
-      },
-      {
-        id: 'marathon', title: 'Марафон', lock: null, desc: 'Поле за полем, скорость растёт каждые 30 секунд.',
-        best: this.bestText('marathon'), start: () => this.startGame({ mode: 'marathon' }),
-      },
-      {
-        id: 'chaos', title: 'Хаос', lock: modeLock('chaos'), desc: 'Кубик вдвое чаще, туман и крот, редкие события ×2. Очки ×1,5.',
-        best: this.bestText('chaos'), start: () => this.startGame({ mode: 'chaos', startLevel: 1 }),
-      },
-      {
-        id: 'hunt', title: 'Охота', lock: modeLock('hunt'), desc: 'Жуки грызут хвост, минёр таскает мины. Продержитесь подольше.',
-        best: this.bestText('hunt'), start: () => this.startGame({ mode: 'hunt' }),
-      },
-      {
-        id: 'zen', title: 'Дзен', lock: null, desc: 'Без кубика, медленная змейка — учимся читать цифры на ходу.',
-        extra: `<div class="seg opts" id="zen-size">${[10, 14, 18].map((s) => `<button data-size="${s}" class="${s === this.zenSize ? 'on' : ''}">${s}×${s}</button>`).join('')}</div>`,
-        start: () => this.startGame({ mode: 'zen' }),
-      },
-      {
-        id: 'proto', title: 'Прототипы', lock: null, desc: 'Три варианта базовой механики на одних и тех же 5 микроуровнях: «Упор», «Горячо-холодно» и текущее ядро.',
-        start: () => this.openProto(),
-      },
-      {
-        id: 'endless', title: 'Бесконечная кампания', lock: modeLock('endless'), desc: 'Процедурные карты со всем рельефом, сложность растёт без конца.',
-        best: this.bestText('endless'), start: () => this.startGame({ mode: 'campaign', endless: true, startLevel: 11 }),
-      },
-    ];
     const box = $('mode-list');
-    box.innerHTML = cards
-      .map((c) => `<div class="mcard${c.lock ? ' locked' : ''}" data-mode="${c.id}"><h3>${c.title}</h3><p>${c.desc}</p>${c.extra ?? ''}${c.lock ? `<div class="lock">🔒 ${c.lock}</div>` : c.best ? `<div class="best">${c.best}</div>` : ''}<button class="btn ${c.lock ? 'ghost' : 'btn-primary'}" ${c.lock ? 'disabled' : ''}>Играть</button></div>`)
-      .join('');
-    cards.forEach((c) => {
-      const el = box.querySelector<HTMLElement>(`[data-mode="${c.id}"]`)!;
-      el.querySelector('.btn')!.addEventListener('click', () => {
-        if (c.lock) return;
-        sound.unlock();
-        c.start();
-      });
-    });
-    box.querySelectorAll<HTMLButtonElement>('#zen-size button').forEach((b) =>
+    const today = todayKey(Date.now());
+    box.innerHTML = modesHtml(loadMeta(localStorage), this.modesActive, today);
+    box.querySelectorAll<HTMLButtonElement>('[data-mw-tab]').forEach((b) =>
       b.addEventListener('click', () => {
-        this.zenSize = Number(b.dataset.size);
-        box.querySelectorAll('#zen-size button').forEach((x) => x.classList.toggle('on', x === b));
+        this.modesActive = b.dataset.mwTab as ArenaModeId;
+        this.renderModes();
       }),
     );
-  }
-
-  private bestText(table: RecordTable): string {
-    const b = storage.best(table);
-    return b ? `Лучший результат: ${fmtNum(b)}` : '';
+    box.querySelector<HTMLButtonElement>('[data-mw-play]')!.addEventListener('click', () => {
+      sound.unlock();
+      const mode = this.modesActive;
+      const rules = arenaRules(mode);
+      const level = mode === 'classic' ? loadLevel() : 1;
+      const seed = seedFor(rules, { date: today, entropy: (Date.now() ^ Math.floor(Math.random() * 4294967296)) >>> 0 });
+      this.arcadeApp().play(rules, seed, level, mode);
+    });
   }
 
   // ---------------- рейтинг ----------------
