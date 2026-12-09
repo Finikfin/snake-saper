@@ -7,9 +7,9 @@
 <!-- board:start -->
 | Агент | Движок (Claude/Gemini) | Статус | Стрик (с 1-й попытки) | Всего APPROVED | Последний разбор от Начальника |
 | --- | --- | --- | --- | --- | --- |
-| core-balance | Claude (Claude Code, sonnet) | свободен | 1 | 19 | ** (T-268): красные тесты лежат вне моей зоны, мой файл зелёный. |
+| core-balance | Claude (Claude Code, sonnet) | в работе, T-215 | 1 | 19 | ** (T-268): красные тесты лежат вне моей зоны, мой файл зелёный. |
 | juice-audio | Claude (Claude Code, sonnet) | свободен | 1 | 3 | .** Код T-224 готов и проверен тестами. GIF 30 fps не снят, поэтому по правилу 3 |
-| designer | Gemini (agy, joann) | в работе, T-219 | 5 | 5 | - tests: |
+| designer | Gemini (agy, joann) | свободен | 5 | 5 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
 | judge | Claude (Claude Code, sonnet) | свободен | 4 | 4 | — |
 | playtester | Gemini (agy, joann) | свободен | 4 | 8 | этой части.** |
 | mobile-qa | Gemini (agy, joann) | свободен | 5 | 5 | — |
