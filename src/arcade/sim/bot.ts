@@ -83,18 +83,23 @@ export class ArenaBot {
       return Math.min(dx, w - dx) + Math.min(dy, h - dy);
     };
     const berries = [...run.level!.alt!.berries];
+    let closed: [number, number][] | null = null;
     const target = (x: number, y: number): number => {
       let best = Infinity;
       if (berries.length) {
         for (const k of berries) best = Math.min(best, dist(x, y, kx(k), ky(k)));
         return best;
       }
-      // Ягод нет: тянет к ближайшей закрытой клетке (копать).
-      for (let j = 0; j < w * h; j++) {
-        const cx = j % w;
-        const cy = (j - cx) / w;
-        if (!world.isOpen(cx, cy) && !world.isWall(cx, cy)) best = Math.min(best, dist(x, y, cx, cy));
+      // Ягод нет: тянет к ближайшей закрытой клетке (копать); список закрытых клеток один на ход.
+      if (!closed) {
+        closed = [];
+        for (let j = 0; j < w * h; j++) {
+          const cx = j % w;
+          const cy = (j - cx) / w;
+          if (!world.isOpen(cx, cy) && !world.isWall(cx, cy)) closed.push([cx, cy]);
+        }
       }
+      for (const [cx, cy] of closed) best = Math.min(best, dist(x, y, cx, cy));
       return best === Infinity ? 0 : best;
     };
 
