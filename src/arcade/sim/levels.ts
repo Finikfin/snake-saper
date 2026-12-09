@@ -14,6 +14,17 @@ export function xpNeedFor(level: number): number {
   return clamp(1 + level, 2, 5);
 }
 
+/**
+ * Цель уровня (T-317). Раньше 12 → 21 и росла: бот навыка 2 брал ур.1–3 за 12 с, а с 13-го уровня навык 1 не дотягивал
+ * (его потолок длины ≈ 12–13 за 90 с, исход «time»). Теперь кривая плавная: 1–4 высокая цель (угроз ещё нет, змейка растёт быстро,
+ * уровень 40–60 с), дальше угрозы и зарастание замедляют рост, и цель падает до 13 и держится на 13.
+ */
+const GOAL_TABLE = [18, 18, 17, 16, 15, 15, 14, 14, 14, 13];
+export function goalTarget(n: number): number {
+  if (n <= GOAL_TABLE.length) return GOAL_TABLE[n - 1];
+  return 13;
+}
+
 export function levelRules(level: number): ArenaRules {
   const n = clamp(Math.round(level), 1, MAX_LEVEL);
   const epoch = epochOf(n);
@@ -35,7 +46,7 @@ export function levelRules(level: number): ArenaRules {
     width: 8 + epoch,
     height: 8 + epoch,
     // Цель растёт плавно: 12 → 21; уровень 60–90 с.
-    goal: { kind: 'length', target: 12 + Math.floor(step / 3) },
+    goal: { kind: 'length', target: goalTarget(n) },
     mineDensity: Math.round((0.1 + 0.004 * step) * 1000) / 1000,
     regrowSpeed: 1 + 0.03 * step,
     tickMs: Math.max(300, 420 - 4 * step),
