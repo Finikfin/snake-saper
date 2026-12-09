@@ -150,6 +150,9 @@ export interface AltState {
 /** Сколько метеорит летит до удара, мс. */
 export const METEOR_MS = 650;
 
+/** I.8: один бонус разрушает не больше этой доли закрытых клеток уровня за срабатывание. */
+export const BONUS_CAP = 0.15;
+
 export interface LevelState {
   spec: LevelRunSpec;
   dug: number;
@@ -992,6 +995,7 @@ export class Run {
     A.given = (A.given ?? 0) + 1;
     this.fx.push({ t: 'bonus', kind, tier: BONUS_TIER[kind] });
     const h = this.head;
+    this.bonusBudget = this.capBudget();
     const openAt = (x: number, y: number): number[] => this.bonusOpen(A, x, y);
     switch (kind) {
       case 'split':
@@ -1158,11 +1162,21 @@ export class Run {
     return out.sort((a, b) => a.d - b.d);
   }
 
-  /** Открыть клетку бонусом (мины не трогает); открытое идёт в счёт травы для ягод. */
+  /** Сколько клеток может разрушить одно срабатывание бонуса: BONUS_CAP от закрытых (минимум 1). */
+  private bonusBudget = Infinity;
+  private capBudget(): number {
+    return Math.max(1, Math.floor(this.shutAround(40).length * BONUS_CAP));
+  }
+
+  /** Открыть клетку бонусом (мины не трогает); открытое идёт в счёт травы для ягод. Не больше бюджета потолка. */
   private bonusOpen(A: AltState, x: number, y: number): number[] {
     const w = this.world;
     if (w.isOpen(x, y) || w.isWall(x, y) || w.isMine(x, y)) return [];
-    const op = w.open(x, y, 60);
+    if (this.bonusBudget <= 0) return [];
+    const op = w.open(x, y, Math.min(60, this.bonusBudget));
+    // Каскад мог перескочить лимит: лишние клетки возвращаем закрытыми.
+    while (op.length > this.bonusBudget) w.opened.delete(op.pop()!);
+    this.bonusBudget -= op.length;
     if (op.length) {
       this.fx.push({ t: 'open', keys: op, head: false });
       if (this.level) this.level.cells += op.length;
@@ -1184,6 +1198,7 @@ export class Run {
     if (!due?.length) return;
     A.strikes = A.strikes!.filter((s) => s.at > this.clock);
     const w = this.world;
+    this.bonusBudget = this.capBudget();
     for (const s of due) {
       const c = w.near(s.k, this.head.x, this.head.y);
       for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
