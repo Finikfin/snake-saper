@@ -55,7 +55,7 @@ describe('арена: мина', () => {
     expect(a.log.filter((e) => e.type === 'hit').length).toBe(1);
   });
   it('смерть, когда после удара длина меньше 3', () => {
-    const a = make({ startLength: 4 }, [cell(5, 4)]);
+    const a = make({ startLength: 3 }, [cell(5, 4)]);
     a.input('right');
     go(a, 1);
     expect(a.outcome).toBe('dead');
@@ -64,8 +64,22 @@ describe('арена: мина', () => {
     expect(death.cause).toBe('mine');
     expect(death.length).toBe(2);
   });
+  it('T-303: удар не режет глубже порога, пока длина выше него (4 → 3, а не смерть)', () => {
+    const a = make({ startLength: 4 }, [cell(5, 4)]);
+    a.input('right');
+    go(a, 1);
+    expect(a.outcome).toBe('playing');
+    expect(a.length).toBe(3);
+  });
+  it('T-303: после удара мины не жалят mineGraceSec, потом снова', () => {
+    const a = make({ mineGraceSec: 1 }, [cell(5, 4), cell(7, 4), cell(4, 3)]);
+    a.input('right');
+    go(a, 3); // мина (5,4) ударила, (7,4) в окне милости: прошли без урона
+    expect(a.log.filter((e) => e.type === 'hit').length).toBe(1);
+    expect(a.outcome).toBe('playing');
+  });
   it('длина ровно 3 — ещё жив, следующая мина добивает', () => {
-    const a = make({}, [cell(5, 4), cell(7, 4)]);
+    const a = make({ mineGraceSec: 0 }, [cell(5, 4), cell(7, 4)]);
     a.input('right');
     go(a, 1);
     expect(a.length).toBe(3);
@@ -186,7 +200,7 @@ describe('арена: журнал и метрики', () => {
     expect(a.damageTaken).toBe(2);
   });
   it('смерть попадает в причины смертей', () => {
-    const a = make({ startLength: 4 }, [cell(5, 4)]);
+    const a = make({ startLength: 3 }, [cell(5, 4)]);
     a.input('right');
     go(a, 1);
     expect(a.metrics().deathCauses).toEqual({ mine: 1 });
@@ -202,7 +216,9 @@ describe('арена: журнал и метрики', () => {
     const a = make({ startLength: 8 });
     expect(a.hurt('hunter')).toBe(true);
     expect(a.length).toBe(4);
-    expect(a.hurt('hunter')).toBe(false); // 4 → 2 < 3
+    expect(a.hurt('hunter')).toBe(true); // 4 → 3 (не глубже порога)
+    expect(a.length).toBe(3);
+    expect(a.hurt('hunter')).toBe(false); // 3 → 2 < 3
     expect(a.outcome).toBe('dead');
     const m = computeLevelMetrics(a.log, { tickMs: 420, startLength: 8, closedCells: 40 });
     expect(m.lengthDamage).toBe(6);

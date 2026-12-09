@@ -46,6 +46,8 @@ export interface ArenaRules {
   hatchGapSec: number;
   /** После укуса охотники замирают на столько секунд: два укуса подряд не добивают змейку. */
   biteGraceSec: number;
+  /** После любого удара мины столько секунд не жалят (новичок успевает съесть ягоду и выровнять длину). */
+  mineGraceSec: number;
   /** Волны угроз растут со временем (бесконечный). */
   waves: boolean;
   /** Наборы: id угроз, бонусов, элементов арены. */
@@ -81,6 +83,7 @@ const BASE: ArenaRules = {
   hatchWarnSec: 2,
   hatchGapSec: 12,
   biteGraceSec: 3,
+  mineGraceSec: 5,
   waves: false,
   threats: ['mine', 'hunter'],
   bonuses: ['bomb', 'magnet'],
