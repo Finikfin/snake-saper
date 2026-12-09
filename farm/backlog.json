@@ -1012,7 +1012,7 @@
         "public/**"
       ],
       "metricTarget": "src/arcade/sim/levels.ts + unlocks.ts: эпоха = 10 уровней, у каждого свои ArenaRules и минимум одно открытие (бонус, угроза, элемент, скин); бонус на первой минуте уровня 1; тест: каждый уровень 1–30 открывает ≥1 новое; по arcade-playtest «время до первого бонуса» ≤ 40 с",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 2,
       "dependsOn": [
         "T-205",
