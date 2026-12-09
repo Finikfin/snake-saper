@@ -1173,7 +1173,7 @@
         "tests/**"
       ],
       "metricTarget": "PNG с прозрачностью, клетка ≥256 px, читается на 30 px; охотник — на базе одобренного моба A (public/sprites/e0/mob-a-*.png); контактный лист в design/shots/arcade/",
-      "status": "in_progress",
+      "status": "todo",
       "priority": 3,
       "dependsOn": [
         "T-208"
@@ -2418,7 +2418,7 @@
     {
       "floor": "floor-1",
       "branch": null,
-      "status": "todo",
+      "status": "in_progress",
       "priority": 0,
       "artifacts": [],
       "byClient": true,
