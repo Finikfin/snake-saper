@@ -1173,7 +1173,7 @@
         "tests/**"
       ],
       "metricTarget": "PNG с прозрачностью, клетка ≥256 px, читается на 30 px; охотник — на базе одобренного моба A (public/sprites/e0/mob-a-*.png); контактный лист в design/shots/arcade/",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 3,
       "dependsOn": [
         "T-208"
@@ -1845,7 +1845,7 @@
         "scripts/**"
       ],
       "metricTarget": "tests/arcade-audit-core.test.ts: ≥12 новых проверок того, что уже сделано в T-203 по §1 — ягода +1, мина/укус −половина, смерть только при длине <3, укус себя режет хвост, детерминизм по сиду; табличные кейсы на граничные длины 3–4–5",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 2,
       "dependsOn": [],
       "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. src/arcade/sim/** только читаешь (его сейчас меняет T-204). Нашёл баг — не чини и не пиши падающий или пропущенный тест: опиши воспроизведение в отчёте, Начальник заведёт тикет. Доказательства: npm run typecheck, npm test (тестов не меньше базы, старые не трогать), плейтест ворот не хуже базы; для аркады — вывод npx vite-node scripts/arcade-playtest.ts ДО → ПОСЛЕ.",
