@@ -1,0 +1,26 @@
+{
+  "id": "first-minute",
+  "rules": {
+    "width": 8,
+    "height": 8,
+    "tickMs": 500,
+    "regrowIntervalSec": 0,
+    "hatchSec": 0,
+    "maxHunters": 0,
+    "mineGraceSec": 4,
+    "threats": ["mine"],
+    "bonuses": [],
+    "durationSec": 60,
+    "goal": { "kind": "none" }
+  },
+  "layout": {
+    "w": 8,
+    "h": 8,
+    "wrap": true,
+    "start": 36,
+    "exit": -1,
+    "walls": [],
+    "chests": [],
+    "mines": [14, 46, 2, 59, 9, 5]
+  }
+}

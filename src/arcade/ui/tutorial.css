@@ -1,0 +1,6 @@
+
+/* Обучение «Первая минута» (T-210): облачко ≤4 слов и кольцо подсветки */
+.arc-hint { position: absolute; z-index: 3; left: 50%; bottom: 22px; transform: translateX(-50%); max-width: calc(100% - 32px); padding: 12px 20px; border-radius: 22px; background: #f6fff0; color: #10321f; font: 800 18px/1.1 system-ui, sans-serif; box-shadow: 0 4px 14px #0008; pointer-events: none; text-align: center; transition: transform .2s; }
+.arc-hint[hidden], .arc-ring[hidden] { display: none; }
+.arc-hint.slow { transform: translateX(-50%) scale(1.08); }
+.arc-ring { position: absolute; z-index: 2; border: 3px solid #ffe36a; border-radius: 12px; box-shadow: 0 0 14px #ffe36a; pointer-events: none; animation: arc-pulse .5s infinite alternate; }
