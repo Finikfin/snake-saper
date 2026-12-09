@@ -105,6 +105,11 @@ function rewardIcon(r: Reward): string {
   return r.kind === 'skin' ? '🎨' : '⚡';
 }
 
+/** Что даёт следующий ранг: подпись у полосы. */
+export function rewardName(r: Reward): string {
+  return r.kind === 'skin' ? 'Скин' : 'Бонус';
+}
+
 function statsHtml(m: TabModel): string {
   const cell = (v: string, l: string) => `<div class="mw-stat"><b>${v}</b><span>${l}</span></div>`;
   const cells = [cell(String(m.bestLength), 'длина')];
@@ -117,7 +122,7 @@ function rankHtml(m: TabModel): string {
   const r = m.rank;
   const pips = Array.from({ length: MASTERY_MAX }, (_, i) => `<i class="${i < r.rank ? 'on' : ''}"></i>`).join('');
   const bar = r.next
-    ? `<div class="mw-bar" role="img" aria-label="До ранга ${r.rank + 1}: ${r.into} из ${r.need}"><div style="width:${Math.round(r.fill * 100)}%"></div></div><div class="mw-next"><span class="mw-ic">${rewardIcon(r.next)}</span><span>${r.into}/${r.need}</span></div>`
+    ? `<div class="mw-bar" role="img" aria-label="До ранга ${r.rank + 1}: ${r.into} из ${r.need}"><div style="width:${Math.round(r.fill * 100)}%"></div></div><div class="mw-next"><span class="mw-nl"><span class="mw-ic">${rewardIcon(r.next)}</span>${rewardName(r.next)} за ранг ${r.rank + 1}</span><span class="mw-pts">${r.into}/${r.need}</span></div>`
     : '<div class="mw-bar full"><div style="width:100%"></div></div><div class="mw-next"><span>Макс.</span></div>';
   return `<div class="mw-rank"><div class="mw-rn"><small>Ранг</small><b>${r.rank}</b></div><div class="mw-rr"><div class="mw-pips">${pips}</div>${bar}</div></div>`;
 }

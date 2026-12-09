@@ -1,7 +1,7 @@
 /* Окно «Режимы» (II.0): 4 вкладки + инфографика меты. 360×640: без горизонтального скролла, касания ≥44px. */
 .mw { display: grid; gap: 12px; }
-.mw-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 4px; }
-.mw-tab { min-height: 44px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; padding: 4px 2px; cursor: pointer; line-height: 1.15; }
+.mw-tabs { display: grid; grid-template-columns: 1fr 1.15fr 0.95fr 1.4fr; gap: 2px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 4px; }
+.mw-tab { min-height: 44px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font-size: 12px; font-weight: 600; padding: 4px 1px; white-space: nowrap; cursor: pointer; line-height: 1.15; }
 .mw-tab.on { background: var(--body); color: #0d1a13; }
 .mw-panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: grid; gap: 14px; }
 .mw-blurb { margin: 0; color: var(--muted); font-size: 14px; }
@@ -17,7 +17,11 @@
 .mw-bar > div { height: 100%; background: var(--body); border-radius: 6px; }
 .mw-bar.full > div { background: var(--gold); }
 .mw-next { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); }
-.mw-ic { font-size: 18px; }
+.mw-ic { font-size: 18px; margin-right: 6px; }
+.mw-nl { display: inline-flex; align-items: center; min-width: 0; }
+.mw-pts { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mw-bar > div:not([style*="width:0%"]) { min-width: 6px; }
+#nick-btn { min-height: 44px; }
 .mw-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 8px; }
 .mw-stat { background: var(--panel-2); border-radius: 12px; padding: 8px; display: grid; justify-items: center; }
 .mw-stat b { font-size: 22px; }
