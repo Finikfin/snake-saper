@@ -2460,7 +2460,7 @@
         "public/**"
       ],
       "metricTarget": "arcade-playtest, навык 0: выживаемость >0, средняя длительность ≥ 40 с во всех режимах (сейчас 0 и 10–17 с, 100% смертей от мины); навык 2 не легче: classic ≥0.5",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 1,
       "dependsOn": [
         "T-208"
