@@ -44,10 +44,10 @@ export const UNLOCKS: readonly Unlock[] = [
   U(20, 'skin', 'violet'),
   // Эпоха 3: сильные бонусы
   U(21, 'bonus', 'wave'),
-  U(22, 'element', 'portal'),
+  U(22, 'element', 'blight'),
   U(23, 'bonus', 'golden'),
   U(24, 'threat', 'queen'),
-  U(25, 'element', 'ice'),
+  U(25, 'element', 'bush'),
   U(26, 'bonus', 'insight'),
   U(27, 'skin', 'gold'),
   U(28, 'threat', 'storm'),

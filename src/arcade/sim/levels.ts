@@ -2,7 +2,7 @@
  * Уровни классики 1–30: эпоха = 10 уровней, у каждого уровня свои ArenaRules и ≥1 открытие.
  * Правила — пресет «classic» с точечными правками (farm/DESIGN_DECISIONS.md §2).
  */
-import { arenaRules, type ArenaRules, type NestRules, type ValveRules } from './rules';
+import { arenaRules, type ArenaRules, type BlightRules, type BushRules, type NestRules, type ValveRules } from './rules';
 import { epochOf, LEVELS_PER_EPOCH, MAX_LEVEL, unlockedIds, unlocksAt, type Unlock } from './unlocks';
 
 export { epochOf, LEVELS_PER_EPOCH, MAX_LEVEL };
@@ -25,6 +25,12 @@ export function levelRules(level: number): ArenaRules {
   // Гнездо: охотник уже есть на поле (≥1), иначе гнезду нечем выпускать.
   const nest: NestRules | null =
     n >= 15 ? { count: n >= 25 ? 2 : 1, spawnSec: n >= 25 ? 26 : 22, telegraphSec: 2, berryReward: n >= 25 ? 4 : 3 } : null;
+  // Зараза с 22-го: ползёт быстрее с ростом уровня; потолок — около 12% поля, чтобы не давила насмерть.
+  const cells = (8 + epoch) * (8 + epoch);
+  const blight: BlightRules | null =
+    n >= 22 ? { spreadSec: n >= 28 ? 3.5 : 5, telegraphSec: 2, maxCells: Math.round(cells * 0.12) } : null;
+  // Куст с 25-го: награда в опасной зоне; со 2-го куста на 28+ — второй.
+  const bush: BushRules | null = n >= 25 ? { count: n >= 28 ? 2 : 1, growSec: 14, yield: 3 } : null;
   return arenaRules('classic', {
     width: 8 + epoch,
     height: 8 + epoch,
@@ -40,6 +46,8 @@ export function levelRules(level: number): ArenaRules {
     elements: ['wall', ...unlockedIds(n, 'element').filter((e) => e !== 'wall')],
     valves,
     nest,
+    blight,
+    bush,
     xpNeed: xpNeedFor(n),
   });
 }
