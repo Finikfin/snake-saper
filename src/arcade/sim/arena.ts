@@ -419,7 +419,10 @@ export class Arena implements ArenaHooks {
     if (keep < this.rules.minLength) return this.kill(kind, cell, lost, keep);
     this.run.arenaCut(keep);
     this.damageTaken += lost;
-    if (kind === 'mine') this.mineHitTick = this.tickCount;
+    if (kind === 'mine') {
+      this.mineHitTick = this.tickCount;
+      this.grownMines.delete(cell);
+    }
     this.mineGraceUntil = this.tickCount + Math.ceil((this.rules.mineGraceSec * 1000) / this.rules.tickMs);
     this.logHit(kind, cell, keep + this.run.pendingGrow);
     return true;
@@ -471,7 +474,11 @@ export class Arena implements ArenaHooks {
           progress = true;
           break;
         case 'defuse':
-          for (const m of e.mines) this.record('wrap', this.xy(m), { kind: 'mine' });
+          for (const m of e.mines) {
+            this.record('wrap', this.xy(m), { kind: 'mine' });
+            // T-313: выросшую мину обвили, не наступив, — угроза обойдена.
+            if (this.grownMines.delete(m)) this.record('dodge', this.xy(m), { kind: 'regrow' });
+          }
           progress = progress || e.mines.length > 0;
           break;
         case 'bonus':
@@ -540,7 +547,7 @@ export class Arena implements ArenaHooks {
     };
     for (const h of this.hunterList) flag(`h${h.born}:${h.k0}`, h.k, 'hunter', 2);
     for (const [k, due] of this.hatching) flag(`m${k}:${due}`, k, 'hunter', 1);
-    for (const [k, v] of this.regrowing) flag(`r${k}:${v.due}`, k, 'regrow', 1);
+    for (const [k, v] of this.regrowing) if (v.mine) flag(`r${k}:${v.due}`, k, 'regrow', 1);
   }
 
   private get isDead(): boolean {
@@ -651,6 +658,15 @@ export class Arena implements ArenaHooks {
     }
     // Охотники: укус, обвивание, шаг.
     if (this.checkHunters(w)) return;
+    // T-313: охотник, не догнавший хвост за hunterLifeSec, выдыхается: змейка ушла от погони.
+    if (r.hunterLifeSec > 0) {
+      const life = Math.ceil((r.hunterLifeSec * 1000) / r.tickMs);
+      for (const h of [...this.hunterList]) {
+        if (this.tickCount - h.born < life) continue;
+        this.hunterList.splice(this.hunterList.indexOf(h), 1);
+        this.record('dodge', this.xy(h.k), { kind: 'hunter' });
+      }
+    }
     // I.9: пока змейка на пороге длины, охотники замирают: укус на пороге смертелен, а обойти охотника вплотную нельзя.
     if (this.tickCount >= this.biteGraceUntil && this.run.snake.length > r.minLength && this.tickCount % Math.max(1, r.hunterStepTicks) === 0) {
       for (const h of this.hunterList) h.k = this.stepHunter(w, h.k);
@@ -1071,6 +1087,9 @@ export class Arena implements ArenaHooks {
 
   // ---------- зарастание (T-204) ----------
 
+  /** Мины, выросшие на месте травы и ещё не обвитые/не взорвавшиеся (T-313: для учёта уворота). */
+  private grownMines = new Set<number>();
+
   private get regrowIntervalTicks(): number {
     const r = this.rules;
     return Math.max(1, Math.round((r.regrowIntervalSec * 1000) / (r.tickMs * Math.max(0.01, r.regrowSpeed))));
@@ -1095,7 +1114,7 @@ export class Arena implements ArenaHooks {
       this.regrowing.delete(k);
       if (!this.commitRegrow(k, v.mine)) {
         // Змейка зашла на клетку или правило окна не позволяет: заросшей не будет, берём другую.
-        this.record('dodge', this.xy(k), { kind: 'regrow' });
+        if (v.mine) this.record('dodge', this.xy(k), { kind: 'regrow' });
         this.nextRegrowAt = Math.min(this.nextRegrowAt, this.tickCount);
       }
     }
@@ -1107,7 +1126,8 @@ export class Arena implements ArenaHooks {
     this.nextRegrowAt = this.tickCount + this.regrowIntervalTicks;
     const mine = this.regrowRnd() < r.regrowMineChance;
     this.regrowing.set(k, { due: this.tickCount + Math.max(1, Math.ceil((r.regrowWarnSec * 1000) / r.tickMs)), mine });
-    this.record('threat', this.xy(k), { kind: 'regrow' });
+    // T-313: красная зона и событие есть всегда, но в счёт угроз идёт только зарастание с миной: пустая трава никому не вредит.
+    this.record('threat', this.xy(k), mine ? { kind: 'regrow' } : { kind: 'regrow', harmless: true });
   }
 
   private cellIdx(k: number): number {
@@ -1169,7 +1189,10 @@ export class Arena implements ArenaHooks {
     const withMine = mine && this.windowHolds(k, true, g0);
     if (!withMine && !this.windowHolds(k, false, g0)) return false;
     w.opened.delete(k);
-    if (withMine) w.addMine(kx(k), ky(k));
+    if (withMine) {
+      w.addMine(kx(k), ky(k));
+      this.grownMines.add(k);
+    }
     w.ver++;
     this.record('regrow', this.xy(k), withMine ? { kind: 'mine' } : {});
     return true;

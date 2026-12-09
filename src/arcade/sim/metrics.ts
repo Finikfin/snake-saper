@@ -28,6 +28,8 @@ export interface ArenaEvent {
   cause?: string;
   /** для bonus_break: число разрушенных клеток */
   count?: number;
+  /** для threat: предупреждение не опасно (пустая трава зарастает без мины) — видно игроку, но не в счёт угроз (T-313) */
+  harmless?: boolean;
   /** для move: шаг приблизил к цели */
   toward?: boolean;
 }
@@ -92,7 +94,7 @@ export function computeLevelMetrics(
   quiet = Math.max(quiet, durTicks - prev);
 
   // 4. угрозы
-  const threats = real.filter((e) => e.type === 'threat').length;
+  const threats = real.filter((e) => e.type === 'threat' && !e.harmless).length;
   const dodged = real.filter((e) => e.type === 'dodge').length;
 
   // 6. урон по длине: только события hit, падение длины относительно предыдущего события
