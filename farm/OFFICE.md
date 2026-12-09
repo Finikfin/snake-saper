@@ -7,9 +7,9 @@
 <!-- board:start -->
 | Агент | Движок (Claude/Gemini) | Статус | Стрик (с 1-й попытки) | Всего APPROVED | Последний разбор от Начальника |
 | --- | --- | --- | --- | --- | --- |
-| core-balance | Claude (Claude Code, sonnet) | свободен | 11 | 11 | **. Мой фаззер зелёный, но ворота падают на чужих тестах, которые мне менять нел |
-| juice-audio | Claude (Claude Code, sonnet) | свободен | 1 | 2 | (только GIF; код готов).** |
-| designer | Gemini (agy, joann) | свободен | 5 | 5 | .** |
+| core-balance | Claude (Claude Code, sonnet) | свободен | 1 | 20 | ** (T-268): красные тесты лежат вне моей зоны, мой файл зелёный. |
+| juice-audio | Claude (Claude Code, sonnet) | свободен | 1 | 3 | .** Код T-224 готов и проверен тестами. GIF 30 fps не снят, поэтому по правилу 3 |
+| designer | Gemini (agy, joann) | свободен | 5 | 5 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
 | judge | Claude (Claude Code, sonnet) | свободен | 4 | 4 | — |
 | playtester | Gemini (agy, joann) | свободен | 4 | 8 | этой части.** |
 | mobile-qa | Gemini (agy, joann) | свободен | 5 | 5 | — |
@@ -20,7 +20,7 @@
 | office-hr | Claude (Claude Code, sonnet) | свободен · floor-0 | 2 | 2 | — |
 | office-product | Gemini (agy, joann) | свободен · floor-0 | 2 | 2 | — |
 | office-designer | Gemini (agy, joann) | свободен · floor-0 | 1 | 1 | — |
-| ui-dev | Claude (Claude Code, sonnet) | свободен | 4 | 5 | - tests: |
+| ui-dev | Claude (Claude Code, sonnet) | свободен | 6 | 7 | - tests: |
 | mechanic-writer | Gemini (agy, joann) | свободен | 8 | 8 | — |
 <!-- board:end -->
 

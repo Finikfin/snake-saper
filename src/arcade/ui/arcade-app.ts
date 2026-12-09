@@ -2,6 +2,7 @@
 // HUD — одна полоса «длина → цель». Каждое событие арены уходит в src/arcade/fx (onArenaEvent).
 import '../../evo/evo.css';
 import '../arcade.css';
+import './tutorial.css';
 import { AltView } from '../../alt/alt-view';
 import { preloadSprites } from '../../alt/sprites';
 import type { Dir } from '../../evo/run';
@@ -10,10 +11,13 @@ import { feel } from '../../evo/evo-app';
 import { loadTune } from '../../camp/tune';
 import { storage } from '../../storage/storage';
 import { onArenaEvent } from '../fx';
+import type { LevelLayout } from '../../camp/level-world';
 import { Arena } from '../sim/arena';
 import { arenaRules, seedFor, type ArenaRules } from '../sim/rules';
 import type { ArenaEvent } from '../sim/metrics';
 import { drainArenaEvents, endInfo, formatClock, lengthBar, timeLeftSec } from './hud';
+import { CARD_MS, discoveryFor, epochStrip } from './discovery';
+import { Tutorial, tutorialLevel, type TutorialFrame } from './tutorial';
 
 const $ = (root: HTMLElement, sel: string) => root.querySelector(sel) as HTMLElement;
 
@@ -33,6 +37,13 @@ export class ArcadeApp {
   private rules: ArenaRules = arenaRules('classic');
   private paused = false;
   private ended = false;
+  /** Обучение «Первая минута»; null — обычный уровень. */
+  private tutorial: Tutorial | null = null;
+  private tutFrame: TutorialFrame | null = null;
+  private tutNow = 0;
+  /** Номер уровня классики (1…30) для полосы эпохи и карточки открытия. */
+  private level = 1;
+  private cardTimer = 0;
 
   constructor(
     private root: HTMLElement,
@@ -47,8 +58,12 @@ export class ArcadeApp {
         <button class="arc-btn" id="arc-pause" aria-label="Пауза"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
         <button class="arc-btn" id="arc-exit" aria-label="В меню"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M10 19l-7-7 7-7v4.5h10v5H10V19Z"/></svg></button>
       </header>
+      <div class="arc-epoch" id="arc-epoch" aria-label="Путь эпохи"><div class="arc-epoch-cells" id="arc-cells"></div><div class="arc-form" id="arc-form"></div></div>
       <div class="arc-play"><div class="arc-box" id="arc-box"><canvas id="arc-canvas"></canvas></div></div>
+      <div class="arc-hint" id="arc-hint" hidden></div><div class="arc-ring" id="arc-ring" hidden></div>
+      <div class="arc-card" id="arc-card" hidden></div>
       <div class="arc-modal" id="arc-modal"></div>`;
+    $(root, '#arc-card').addEventListener('click', () => this.hideCard());
     this.view = new EvoView($(root, '#arc-canvas') as HTMLCanvasElement);
     $(root, '#arc-pause').addEventListener('click', () => this.pause());
     $(root, '#arc-exit').addEventListener('click', () => this.exit());
@@ -59,12 +74,26 @@ export class ArcadeApp {
   }
 
   /** Запустить уровень (по умолчанию — пресет `classic`, высота поля подгоняется под экран). */
-  play(rules?: ArenaRules, seed?: number): void {
+  play(rules?: ArenaRules, seed?: number, level = 1): void {
     this.hooks.showGame();
+    this.level = level;
     const r = rules ?? this.fitHeight(arenaRules('classic'));
     this.rules = r;
     const s = seed ?? seedFor(r, { date: new Date().toISOString().slice(0, 10), entropy: (Date.now() ^ Math.floor(Math.random() * 4294967296)) >>> 0 });
+    this.tutorial = null;
     this.begin(s);
+  }
+
+  /** Обучающий уровень «Первая минута»: ручная раскладка, шаги по трекеру понимания. */
+  playTutorial(): void {
+    this.hooks.showGame();
+    const { rules, layout } = tutorialLevel();
+    this.rules = rules;
+    this.tutorial = new Tutorial(rules.tickMs);
+    this.level = 1;
+    this.tutFrame = null;
+    this.tutNow = 0;
+    this.begin(1, layout);
   }
 
   /** Поле на всю свободную высоту: та же ширина, клеток по высоте столько, сколько влезает (вид рисует клетку по ширине), не больше 14. */
@@ -75,12 +104,12 @@ export class ArcadeApp {
     return { ...base, height: Math.max(base.height, Math.min(14, rows)) };
   }
 
-  private begin(seed: number): void {
+  private begin(seed: number, layout?: LevelLayout): void {
     this.active = true;
     this.ended = false;
     this.paused = false;
     this.logAt = 0;
-    const arena = new Arena(this.rules, seed);
+    const arena = new Arena(this.rules, seed, layout);
     // В аркаде «зёрна в теле» не нужны (HUD — только длина), а при xpNeed=Infinity (бонусов нет в BONUS_TIER) drawPearls зацикливается.
     // Меняем только кэш настройки в памяти, в хранилище не пишем.
     loadTune().bonusShow = 'bar';
@@ -97,6 +126,9 @@ export class ArcadeApp {
     this.view.fixedField = { w: this.rules.width, h: this.rules.height };
     preloadSprites();
     this.closeModal();
+    this.afterCard = null;
+    this.hideCard();
+    this.strip();
     this.view.resize();
     this.view.snapCamera(arena.run);
     this.hud();
@@ -151,16 +183,50 @@ export class ArcadeApp {
     this.lastT = t;
     const a = this.arena;
     if (a) {
-      if (!this.paused) this.advance(a, dt);
+      if (!this.paused) {
+        this.stepTutorial(a, dt);
+        this.advance(a, dt * (this.tutFrame?.timeScale ?? 1));
+      }
       this.flush(a, t);
       this.view.draw(a.run, t, dt);
       this.hud();
-      if (!this.ended && a.outcome !== 'playing') {
+      this.hint();
+      if (!this.ended && (a.outcome !== 'playing' || this.tutFrame?.done)) {
         this.ended = true;
         window.setTimeout(() => this.arena === a && this.result(a), 900);
       }
     }
     this.raf = requestAnimationFrame((tt) => this.frame(tt));
+  }
+
+  /** Обучение: часы идут по реальному времени, кадр подсказки обновляется каждый кадр. */
+  private stepTutorial(a: Arena, dt: number): void {
+    if (!this.tutorial) return;
+    this.tutNow += dt;
+    this.tutFrame = this.tutorial.update(a, this.tutNow);
+  }
+
+  /** Облачко (≤4 слов) и кольцо подсветки клетки. */
+  private hint(): void {
+    const el = $(this.root, '#arc-hint');
+    const ring = $(this.root, '#arc-ring');
+    const f = this.tutFrame;
+    const text = this.tutorial && f && !this.ended ? f.text : null;
+    el.hidden = !text;
+    if (text && el.textContent !== text) el.textContent = text;
+    el.classList.toggle('slow', !!f && f.timeScale < 1);
+    if (!f || !f.ring || !text) {
+      ring.hidden = true;
+      return;
+    }
+    const canvas = $(this.root, '#arc-canvas').getBoundingClientRect();
+    const host = this.root.getBoundingClientRect();
+    const p = this.view.toScreen(f.ring.x, f.ring.y);
+    const size = (canvas.width / (this.rules.width + 0.7)) * 1.0;
+    ring.hidden = false;
+    ring.style.width = ring.style.height = `${Math.round(size)}px`;
+    ring.style.left = `${Math.round(canvas.left - host.left + p.x - size / 2)}px`;
+    ring.style.top = `${Math.round(canvas.top - host.top + p.y - size / 2)}px`;
   }
 
   /** Время идёт плавно (для интерполяции вида); ход, который заканчивается в этом кадре, делает arena.tick(). */
@@ -209,7 +275,10 @@ export class ArcadeApp {
       b.addEventListener('click', () => {
         const act = b.dataset.a;
         if (act === 'resume') this.resume();
-        else if (act === 'again') this.play(this.rules);
+        else if (act === 'again') {
+          if (this.tutorial) this.playTutorial();
+          else this.play(this.rules, undefined, this.level);
+        } else if (act === 'play') this.play();
         else this.exit();
       }),
     );
@@ -231,7 +300,61 @@ export class ArcadeApp {
     this.lastT = performance.now();
   }
 
+  /** Полоса пути эпохи: 10 клеток и силуэт следующей формы (спрайт форм нарисует designer, T-219). */
+  private strip(): void {
+    const el = $(this.root, '#arc-epoch');
+    el.hidden = !!this.tutorial;
+    if (this.tutorial) return;
+    const s = epochStrip(this.level);
+    $(this.root, '#arc-cells').innerHTML = s.cells.map((c) => `<i class="${c}"></i>`).join('');
+    const f = $(this.root, '#arc-form');
+    f.dataset.form = String(s.nextForm);
+    f.innerHTML = '<span>?</span>';
+    f.title = `Форма ${s.nextForm + 1}`;
+    const im = new Image();
+    im.onload = () => {
+      f.innerHTML = '';
+      f.appendChild(im);
+    };
+    im.alt = '';
+    im.src = `sprites/forms/form-${s.nextForm}.png`;
+  }
+
+  private hideCard(): void {
+    window.clearTimeout(this.cardTimer);
+    $(this.root, '#arc-card').hidden = true;
+    const cb = this.afterCard;
+    this.afterCard = null;
+    cb?.();
+  }
+  private afterCard: (() => void) | null = null;
+
+  /** Карточка «Новое!» (иконка + ≤4 слова) на ≤2 с, тап пропускает; затем cb. */
+  private showCard(level: number, cb: () => void): void {
+    const c = discoveryFor(level);
+    if (!c) return cb();
+    const el = $(this.root, '#arc-card');
+    const ic = c.sprite ? `<img src="${c.sprite}" alt="">` : c.glyph;
+    el.innerHTML = `<div class="arc-card-ic">${ic}</div><div><small>${c.title}</small>${c.label}</div>`;
+    el.hidden = false;
+    this.afterCard = cb;
+    window.clearTimeout(this.cardTimer);
+    this.cardTimer = window.setTimeout(() => this.hideCard(), CARD_MS);
+  }
+
   private result(a: Arena): void {
+    if (!this.tutorial && a.outcome === 'won' && discoveryFor(this.level)) {
+      this.showCard(this.level, () => this.arena === a && this.result2(a));
+      return;
+    }
+    this.result2(a);
+  }
+
+  private result2(a: Arena): void {
+    if (this.tutorial && a.outcome !== 'dead') {
+      this.showModal(`<h2>Готово!</h2><div id="arc-len">Длина: ${a.length}</div><div class="row"><button data-a="play">Играть</button><button class="ghost" data-a="exit">Меню</button></div>`);
+      return;
+    }
     const e = endInfo(a);
     this.showModal(
       `<h2>${e.title}</h2>${e.reason ? `<div class="arc-reason" id="arc-reason">${e.reason}</div>` : ''}<div id="arc-len">Длина: ${e.length}</div>${e.best ? `<div class="arc-best">Максимум за забег: ${e.best}</div>` : ''}<div class="row"><button data-a="again">Заново</button><button class="ghost" data-a="exit">Меню</button></div>`,
@@ -242,6 +365,8 @@ export class ArcadeApp {
     this.active = false;
     cancelAnimationFrame(this.raf);
     this.closeModal();
+    this.afterCard = null;
+    this.hideCard();
     this.arena = null;
     this.hooks.toHome();
   }

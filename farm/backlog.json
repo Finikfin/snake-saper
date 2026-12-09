@@ -955,15 +955,15 @@
         "public/**"
       ],
       "metricTarget": "src/arcade/sim/learn.ts: навыки (копать ноль, обойти клетку по цифре, есть ягоду, потерять длину на мине, обвить мину, увернуться от телеграфа) засчитываются только по факту действия из журнала ArenaEvent, с гарантией (≥2 подтверждения или однозначное действие); тест на каждый навык и на ложные срабатывания",
-      "status": "blocked",
+      "status": "done",
       "priority": 2,
       "dependsOn": [
         "T-203",
         "T-252"
       ],
-      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
+      "note": "Ворота отклонили, исправь:\n- tests:\n     75|       expect(a.hurt('hunter')).toBe(alive);\n       |                                ^\n     76|       expect(a.outcome).toBe(alive ? 'playing' : 'dead');\n     77|       if (alive) expect(a.length).toBe(left);\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯\n\n FAIL  tests/arcade-audit-core.test.ts > аудит: укус моба (hurt) по граничным длинам > два удара подряд: 8 → 4 → смерть\nAssertionError: expected true to be false // Object.is equality\n\n- Expected\n+ Received\n\n- false\n+ true\n\n ❯ tests/arcade-audit-core.test.ts:94:30\n     92|     expect(a.hurt('hunter')).toBe(true);\n     93|     expect(a.length).toBe(4);\n     94|     expect(a.hurt('hunter')).toBe(false);\n       |                              ^\n     95|   });\n     96| });\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯",
       "artifacts": [],
-      "attempts": 2
+      "attempts": 1
     },
     {
       "id": "T-210",
@@ -983,7 +983,7 @@
         "src/evo/run.ts"
       ],
       "metricTarget": "Один ручной уровень ≤ 60 с: шаги открываются по learn.ts; облачка ≤ 4 слов; ни одного повтора «избегай мин»; объяснены цвет клеток, цифры, длина-жизнь, обвивание; новичок проходит за ≤ 60 с (замер ботом и GIF)",
-      "status": "todo",
+      "status": "done",
       "priority": 2,
       "dependsOn": [
         "T-209",
@@ -1012,14 +1012,15 @@
         "public/**"
       ],
       "metricTarget": "src/arcade/sim/levels.ts + unlocks.ts: эпоха = 10 уровней, у каждого свои ArenaRules и минимум одно открытие (бонус, угроза, элемент, скин); бонус на первой минуте уровня 1; тест: каждый уровень 1–30 открывает ≥1 новое; по arcade-playtest «время до первого бонуса» ≤ 40 с",
-      "status": "in_progress",
+      "status": "done",
       "priority": 2,
       "dependsOn": [
         "T-205",
         "T-252"
       ],
-      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Используй существующие бонусы (BonusKind в src/evo/run.ts, читать) и правило одного нового на уровень (SKILL.md, принцип 5). Доказательства: npm run typecheck, npm test (тестов не меньше базы, старые не трогать), плейтест ворот не хуже базы; для аркады — вывод npx vite-node scripts/arcade-playtest.ts ДО → ПОСЛЕ (когда скрипт уже есть). Механику бери из docs/mechanics/progression.md.",
-      "artifacts": []
+      "note": "Ворота отклонили, исправь:\n- tests:\n     75|       expect(a.hurt('hunter')).toBe(alive);\n       |                                ^\n     76|       expect(a.outcome).toBe(alive ? 'playing' : 'dead');\n     77|       if (alive) expect(a.length).toBe(left);\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯\n\n FAIL  tests/arcade-audit-core.test.ts > аудит: укус моба (hurt) по граничным длинам > два удара подряд: 8 → 4 → смерть\nAssertionError: expected true to be false // Object.is equality\n\n- Expected\n+ Received\n\n- false\n+ true\n\n ❯ tests/arcade-audit-core.test.ts:94:30\n     92|     expect(a.hurt('hunter')).toBe(true);\n     93|     expect(a.length).toBe(4);\n     94|     expect(a.hurt('hunter')).toBe(false);\n       |                              ^\n     95|   });\n     96| });\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯",
+      "artifacts": [],
+      "attempts": 1
     },
     {
       "id": "T-212",
@@ -1038,7 +1039,7 @@
         "src/evo/run.ts"
       ],
       "metricTarget": "После уровня — карточка открытия (иконка + ≤4 слова, ≤2 с, тап пропускает); на экране уровня — полоса эпохи 1–10 с силуэтом следующей формы змейки; GIF",
-      "status": "todo",
+      "status": "done",
       "priority": 2,
       "dependsOn": [
         "T-211",
@@ -1065,7 +1066,7 @@
         "src/arcade/ui/**"
       ],
       "metricTarget": "Метеор, разряд, волна, бур и прочие площадные бонусы разрушают ≤ 15% закрытых клеток уровня за срабатывание; тест на всех BonusKind по 50 сидам; Flow Score старого режима не падает на 2+",
-      "status": "todo",
+      "status": "done",
       "priority": 3,
       "dependsOn": [
         "T-211"
@@ -1082,7 +1083,8 @@
       "allowedPaths": [
         "src/evo/run.ts",
         "src/arcade/sim/**",
-        "tests/arcade-sim-stuck.test.ts"
+        "tests/arcade-sim-stuck.test.ts",
+        "tests/arcade-audit-fuzz.test.ts"
       ],
       "forbiddenPaths": [
         "src/core/**",
@@ -1091,13 +1093,14 @@
         "src/arcade/ui/**"
       ],
       "metricTarget": "Fuzz-тест: 200 сидов × 2000 тиков случайного бота, в каждом состоянии есть ход, который не убивает 3 тика (стены, порталы, потоки, улитки, края); все найденные застревания исправлены",
-      "status": "todo",
+      "status": "done",
       "priority": 3,
       "dependsOn": [
         "T-213"
       ],
-      "note": "Сначала прочитай farm/DESIGN_DECISIONS.md — это закон. Сначала напиши тест и приложи найденные случаи ДО исправления. Доказательства: npm run typecheck, npm test (тестов не меньше базы, старые не трогать), плейтест ворот не хуже базы; для аркады — вывод npx vite-node scripts/arcade-playtest.ts ДО → ПОСЛЕ (когда скрипт уже есть).",
-      "artifacts": []
+      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
+      "artifacts": [],
+      "attempts": 0
     },
     {
       "id": "T-215",
@@ -1119,7 +1122,7 @@
         "public/**"
       ],
       "metricTarget": "Клапан — стена, открывающаяся по ритму с телеграфом; гнездо — кластер мин, вылупляющий охотника каждые N с, пока его не обвили. Тест на каждый: бот с элементом ведёт себя иначе (маршрут/цель меняются, измерь метрикой «уникальных ситуаций»), а не просто видит иконку",
-      "status": "todo",
+      "status": "done",
       "priority": 3,
       "dependsOn": [
         "T-214",
@@ -1224,7 +1227,7 @@
         "src/arcade/ui/**"
       ],
       "metricTarget": "onArenaEvent наполнен: потеря длины — резкий удар + звук ≤100 мс, телеграф угрозы — звук-предупреждение, обвивание — крупный момент, открытие — фанфары; «Уменьшить анимации» соблюдается; GIF 30 fps",
-      "status": "blocked",
+      "status": "done",
       "priority": 3,
       "dependsOn": [
         "T-205",
@@ -1233,7 +1236,7 @@
       "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
       "artifacts": [],
       "infra": 2,
-      "attempts": 2
+      "attempts": 1
     },
     {
       "id": "T-219",
@@ -1874,12 +1877,12 @@
         "scripts/**"
       ],
       "metricTarget": "tests/arcade-audit-fuzz.test.ts: 200+ сидов по всем пресетам rules.ts, случайные и «злые» маршруты; на каждом тике проверяется — есть безопасное место для копания и ход, который не убивает за 3 тика (§3, §6); тест проходит < 10 с; в отчёте — сколько сидов нарушили правило на текущем коде",
-      "status": "blocked",
+      "status": "done",
       "priority": 2,
       "dependsOn": [],
-      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
+      "note": "Ворота отклонили, исправь:\n- tests:\n     75|       expect(a.hurt('hunter')).toBe(alive);\n       |                                ^\n     76|       expect(a.outcome).toBe(alive ? 'playing' : 'dead');\n     77|       if (alive) expect(a.length).toBe(left);\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯\n\n FAIL  tests/arcade-audit-core.test.ts > аудит: укус моба (hurt) по граничным длинам > два удара подряд: 8 → 4 → смерть\nAssertionError: expected true to be false // Object.is equality\n\n- Expected\n+ Received\n\n- false\n+ true\n\n ❯ tests/arcade-audit-core.test.ts:94:30\n     92|     expect(a.hurt('hunter')).toBe(true);\n     93|     expect(a.length).toBe(4);\n     94|     expect(a.hurt('hunter')).toBe(false);\n       |                              ^\n     95|   });\n     96| });\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯",
       "artifacts": [],
-      "attempts": 2
+      "attempts": 1
     },
     {
       "id": "T-268",
@@ -1902,11 +1905,12 @@
         "scripts/**"
       ],
       "metricTarget": "tests/arcade-audit-metrics.test.ts: на синтетических журналах событий проверить каждую метрику §5 из metrics.ts — пауза без событий, событий/мин, урон по длине, причины смерти, доля разрушенного бонусами; ≥1 кейс на метрику плюс пустой журнал и смерть на 1-м тике",
-      "status": "todo",
+      "status": "blocked",
       "priority": 3,
       "dependsOn": [],
-      "note": "В основном репозитории есть незакоммиченные изменения (1 файлов). Сначала коммит — решает владелец репозитория.",
-      "artifacts": []
+      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
+      "artifacts": [],
+      "attempts": 2
     },
     {
       "id": "T-269",
@@ -1930,7 +1934,7 @@
         "scripts/**"
       ],
       "metricTarget": "tests/arcade-audit-determinism.test.ts: два прогона одного сида и одного ввода дают побитово одинаковое состояние на каждом тике; статическая проверка, что в src/arcade/sim нет Math.random, Date.now, performance.now; farm/runs/T-269.md — что понадобится, чтобы реплеи аркады проверял server/index.ts (без правок сервера)",
-      "status": "todo",
+      "status": "done",
       "priority": 3,
       "dependsOn": [],
       "note": "В основном репозитории есть незакоммиченные изменения (1 файлов). Сначала коммит — решает владелец репозитория.",
@@ -2492,14 +2496,14 @@
         "public/**"
       ],
       "metricTarget": "arcade-playtest: nearMissPerMin > 0 у навыка 1–2 во всех режимах (сейчас 0 везде); тест на событие",
-      "status": "blocked",
+      "status": "done",
       "priority": 1,
       "dependsOn": [
         "T-208"
       ],
-      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
+      "note": "Ворота отклонили, исправь:\n- tests:\n     75|       expect(a.hurt('hunter')).toBe(alive);\n       |                                ^\n     76|       expect(a.outcome).toBe(alive ? 'playing' : 'dead');\n     77|       if (alive) expect(a.length).toBe(left);\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯\n\n FAIL  tests/arcade-audit-core.test.ts > аудит: укус моба (hurt) по граничным длинам > два удара подряд: 8 → 4 → смерть\nAssertionError: expected true to be false // Object.is equality\n\n- Expected\n+ Received\n\n- false\n+ true\n\n ❯ tests/arcade-audit-core.test.ts:94:30\n     92|     expect(a.hurt('hunter')).toBe(true);\n     93|     expect(a.length).toBe(4);\n     94|     expect(a.hurt('hunter')).toBe(false);\n       |                              ^\n     95|   });\n     96| });\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯",
       "artifacts": [],
-      "attempts": 2
+      "attempts": 1
     },
     {
       "id": "T-305",
@@ -2521,14 +2525,14 @@
         "public/**"
       ],
       "metricTarget": "classic навык 1: победа ≥0.4 (сейчас 0.1, 2 таймаута), навык 2 ≤0.9; hunter-смерти навыка 1 в endless/blitz ≤2 из 10 (сейчас 4/3); longestQuiet не растёт",
-      "status": "blocked",
+      "status": "done",
       "priority": 1,
       "dependsOn": [
         "T-208"
       ],
       "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
       "artifacts": [],
-      "attempts": 2
+      "attempts": 0
     },
     {
       "id": "T-306",

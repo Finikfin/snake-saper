@@ -69,3 +69,30 @@ describe('arcade metrics', () => {
     expect(JSON.stringify(log)).toBe(copy);
   });
 });
+
+describe('арена пишет near_miss', () => {
+  it('бот у охотников и зарастания даёт near_miss > 0, не больше одного на угрозу', async () => {
+    const mem = new Map<string, string>();
+    (globalThis as unknown as { localStorage: Storage }).localStorage = {
+      getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v),
+      removeItem: (k: string) => void mem.delete(k), clear: () => mem.clear(), key: (i: number) => [...mem.keys()][i] ?? null,
+      get length() { return mem.size; },
+    };
+    const { Arena } = await import('../src/arcade/sim/arena');
+    const { ARENA_MODES, arenaRules } = await import('../src/arcade/sim/rules');
+    const { ArenaBot, BOT_SKILLS } = await import('../src/arcade/sim/bot');
+    let total = 0;
+    for (const mode of ARENA_MODES) {
+      for (let seed = 1; seed <= 3; seed++) {
+        const a = new Arena(arenaRules(mode), seed);
+        const bot = new ArenaBot(BOT_SKILLS[1], seed);
+        for (let t = 0; t < 900 && a.outcome === 'playing'; t++) { a.input(bot.choose(a)); a.tick(); }
+        const nm = a.log.filter((e) => e.type === 'near_miss');
+        total += nm.length;
+        expect(nm.length).toBeLessThanOrEqual(a.log.filter((e) => e.type === 'threat').length);
+      }
+    }
+    expect(total).toBeGreaterThan(0);
+  });
+});
+

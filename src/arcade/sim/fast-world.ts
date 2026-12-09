@@ -110,6 +110,16 @@ export class FastLevelWorld extends LevelWorld {
     g.open[i] = m.opened.has(k) || m.defused.has(k) || (m.pocket.has(i) && !mine) ? 1 : 0;
   }
 
+  /** Клапан арены: закрыть (стена) или открыть клетку i. Только для клеток внутри поля. */
+  setValveWall(i: number, on: boolean): void {
+    const m = this as unknown as Internals;
+    if (on) m.wallSet.add(i);
+    else m.wallSet.delete(i);
+    this.live.wall[i] = on ? 1 : 0;
+    this.gen++;
+    this.ver++;
+  }
+
   private refreshWalls(): void {
     const m = this as unknown as Internals;
     const g = this.live;
