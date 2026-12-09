@@ -1281,7 +1281,7 @@
         "tests/**"
       ],
       "metricTarget": "Кит T-219 проверен на 360×640 и 390×844, косяки исправлены, вердикт APPROVED",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "dependsOn": [
         "T-219"
