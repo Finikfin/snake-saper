@@ -73,7 +73,7 @@ export function pathHtml(p: EpochPath): string {
     .map((n) => `<span class="ep-node ${n.state}${n.form === p.nextForm && n.state === 'next' ? ' goal' : ''}"><img src="${n.src}" data-creature="${n.form}" alt="" draggable="false"></span>`)
     .join('<i class="ep-link"></i>');
   const badge = p.unlock ? `<span class="ep-badge"><img src="sprites/ui/unlock-badge.png" alt="" draggable="false"><b>Откроется: ${p.unlock}</b></span>` : '';
-  return `<div class="ep-head"><span>Эпоха ${p.epoch}</span><b>${p.step} / ${p.total}</b></div><div class="ep-bar" role="img" aria-label="Шаг ${p.step} из ${p.total}">${Array.from({ length: p.total }, (_, i) => `<i${i < p.step ? ' class="on"' : ''}></i>`).join('')}</div><div class="ep-row">${nodes}</div>${badge}`;
+  return `<div class="ep-head"><span>Эпоха ${p.epoch + 1}</span><b>${p.step} / ${p.total}</b></div><div class="ep-bar" role="img" aria-label="Шаг ${p.step} из ${p.total}">${Array.from({ length: p.total }, (_, i) => `<i${i < p.step ? ' class="on"' : ''}></i>`).join('')}</div><div class="ep-row">${nodes}</div>${badge}`;
 }
 
 export function renderEpochPath(el: HTMLElement, level: number = loadLevel()): EpochPath {
