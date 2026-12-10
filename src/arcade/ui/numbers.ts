@@ -5,6 +5,8 @@ export interface FieldNumber {
   x: number;
   y: number;
   n: number;
+  /** На клетке ягода: цифру прижимаем к углу, чтобы не лежала на ягоде. */
+  berry?: boolean;
 }
 
 /** Фон под цифрой — тёмная обводка; заливка каждой цифры даёт с ней контраст ≥ 4.5:1. */
@@ -22,12 +24,13 @@ export function fieldNumbers(run: Run, w: number, h: number): FieldNumber[] {
   const world = run.world;
   const occ = new Set(run.snake.map((p) => world.k(p.x, p.y)));
   for (const k of run.occupancy()) occ.add(k);
+  const berries = run.level?.alt?.berries;
   const out: FieldNumber[] = [];
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       if (!world.isOpen(x, y) || world.isMine(x, y) || occ.has(world.k(x, y))) continue;
       const n = world.number(x, y);
-      if (n > 0) out.push({ x, y, n });
+      if (n > 0) out.push({ x, y, n, berry: !!berries?.has(world.k(x, y)) });
     }
   }
   return out;
@@ -62,8 +65,22 @@ export function drawFieldNumbers(
     const p = toScreen(it.x, it.y);
     if (p.x < -cell || p.x > r.width + cell || p.y < -cell || p.y > r.height + cell) continue;
     const t = String(it.n);
-    ctx.strokeText(t, p.x, p.y + 1);
+    let px = p.x;
+    let py = p.y + 1;
+    if (it.berry) {
+      // Ягода занимает центр клетки: цифра мельче и в верхнем левом углу.
+      const sm = Math.max(16, Math.round(cell * 0.42));
+      ctx.font = `800 ${sm}px "Unbounded", system-ui, sans-serif`;
+      ctx.lineWidth = Math.max(2.5, sm * 0.16);
+      px -= cell * 0.3;
+      py -= cell * 0.3;
+    }
+    ctx.strokeText(t, px, py);
     ctx.fillStyle = NUM_FILL[Math.min(8, it.n)];
-    ctx.fillText(t, p.x, p.y + 1);
+    ctx.fillText(t, px, py);
+    if (it.berry) {
+      ctx.font = `800 ${fs}px "Unbounded", system-ui, sans-serif`;
+      ctx.lineWidth = Math.max(3, fs * 0.16);
+    }
   }
 }
