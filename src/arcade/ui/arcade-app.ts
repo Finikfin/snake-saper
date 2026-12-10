@@ -38,6 +38,8 @@ export class ArcadeApp {
   private alt: AltView | null = null;
   private active = false;
   private raf = 0;
+  private frameAvg = 16;
+  private liteCheck = 0;
   private lastT = 0;
   private logAt = 0;
   private rules: ArenaRules = arenaRules('classic');
@@ -209,6 +211,13 @@ export class ArcadeApp {
     if (!this.active) return;
     const dt = Math.min(100, t - this.lastT);
     this.lastT = t;
+    // Слабый телефон (как в кампании): если кадры долго идут дольше 24 мс, рисуем стены без бурления и в меньшем разрешении.
+    this.frameAvg += (dt - this.frameAvg) * 0.05;
+    if (!this.view.lite && this.frameAvg > 24 && t - this.liteCheck > 2000) {
+      this.view.lite = true;
+      this.view.resize();
+    }
+    if (this.frameAvg <= 24) this.liteCheck = t;
     const a = this.arena;
     if (a) {
       if (!this.paused) {
