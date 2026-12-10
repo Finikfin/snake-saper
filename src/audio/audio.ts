@@ -56,12 +56,9 @@ export class Sound {
     const ctx = this.ready();
     if (!ctx) return;
     const t0 = ctx.currentTime + (opts.delay ?? 0);
-    const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
-    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-    const data = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
     const src = ctx.createBufferSource();
-    src.buffer = buf;
+    src.buffer = this.noiseBuf(ctx);
+    // общий буфер: без аллокации и заполнения на каждый звук; длину задаёт stop()
     const f = ctx.createBiquadFilter();
     f.type = opts.type ?? 'lowpass';
     f.frequency.value = opts.freq ?? 1000;
@@ -71,7 +68,22 @@ export class Sound {
     g.gain.setValueAtTime(peak, t0);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     src.connect(f).connect(g).connect(this.master!);
+    src.loop = dur > 1;
     src.start(t0);
+    src.stop(t0 + dur + 0.02);
+  }
+
+  private noiseBufCache: AudioBuffer | null = null;
+  /** Один секундный буфер шума на весь контекст (шум дольше секунды зацикливаем). */
+  private noiseBuf(ctx: AudioContext): AudioBuffer {
+    if (!this.noiseBufCache || this.noiseBufCache.sampleRate !== ctx.sampleRate) {
+      const len = Math.floor(ctx.sampleRate);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      this.noiseBufCache = buf;
+    }
+    return this.noiseBufCache;
   }
 
   /**
@@ -153,6 +165,17 @@ export class Sound {
 
   combo(mult: number): void {
     this.tone(500 + mult * 220, 0.06, { type: 'triangle', gain: 0.12 });
+  }
+
+  /**
+   * Подбор рассыпанной длины: светлый «возврат» — две быстрые ноты вверх, каждая следующая подряд выше
+   * (по мажорной гамме, потолок 7 ступеней — без какофонии). Отличается от ягоды и еды.
+   */
+  pickup(n = 0): void {
+    const steps = [0, 2, 4, 5, 7, 9, 11, 12];
+    const r = Math.pow(2, steps[Math.max(0, Math.min(7, Math.floor(n)))] / 12);
+    this.tone(659 * r, 0.07, { type: 'sine', gain: 0.17 });
+    this.tone(988 * r, 0.11, { type: 'triangle', gain: 0.15, delay: 0.05 });
   }
 
   hungry(): void {
