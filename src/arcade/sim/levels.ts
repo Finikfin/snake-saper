@@ -19,13 +19,13 @@ export function xpNeedFor(level: number): number {
  * (его потолок длины ≈ 12–13 за 90 с, исход «time»). Теперь кривая плавная: 1–4 высокая цель (угроз ещё нет, змейка растёт быстро,
  * уровень 40–60 с), дальше угрозы и зарастание замедляют рост, и цель падает до 13 и держится на 13.
  */
-const GOAL_TABLE = [13, 15, 14, 15, 14, 15, 14, 14, 14, 13];
+const GOAL_TABLE = [13, 15, 14, 15, 14, 13, 12, 12, 12, 12];
 /**
  * Лестница ур.1–5 (T-320). После T-317 цель 18 и плотность мин 0,10–0,116 дали средний бот 6% побед, новичок 0% на ур.1.
  * Теперь плотность мин растёт 0 → 0,06, а цель 13–15: ур.1 — почти без мин (знакомство с ягодами, новичок 55%, средний 100%),
  * дальше победа среднего бота плавно падает 1,0 → 0,8 → 0,8 → 0,6 → 0,55, и ур.5 не проще ур.30 (0,55).
  */
-const EARLY_MINES = [0, 0.02, 0.05, 0.04, 0.06, 0.08];
+const EARLY_MINES = [0, 0.02, 0.05, 0.04, 0.06, 0.07, 0.08, 0.09, 0.1, 0.11];
 export function goalTarget(n: number): number {
   if (n <= GOAL_TABLE.length) return GOAL_TABLE[n - 1];
   return 13;
@@ -39,8 +39,8 @@ export function goalTarget(n: number): number {
  */
 const FEEL_SHIFT: Readonly<Record<number, (r: ArenaRules) => Partial<ArenaRules>>> = {
   7: () => ({ regrowIntervalSec: 2.0, mineGraceSec: 6 }), // мятный: трава дышит быстрее, пощада короче
-  8: (r) => ({ hatchSec: r.hatchSec - 12, hunterBerryDrop: 3, mineDensity: r.mineDensity + 0.012 }), // метеор: охотники раньше, но щедрее
-  9: (r) => ({ hatchSec: r.hatchSec - 20, hatchGapSec: 3, hunterLifeSec: 20, mineDensity: r.mineDensity - 0.03, tickMs: r.tickMs - 30 }), // волна: охотники идут чаще и гонятся дольше
+  8: (r) => ({ hatchSec: r.hatchSec - 6, hunterBerryDrop: 3, tickMs: r.tickMs - 20 }), // метеор: охотники раньше, но щедрее
+  9: (r) => ({ hatchSec: r.hatchSec - 10, hatchGapSec: 4, hunterLifeSec: 14, tickMs: r.tickMs - 40 }), // волна: охотники идут чаще и гонятся дольше
   10: (r) => ({ tickMs: r.tickMs - 20, mineGraceSec: 9 }), // янтарный: быстрее ход, но мягче первый удар
   16: (r) => ({ mineDensity: r.mineDensity + 0.015 }), // бур: мин больше — есть что бурить
   17: (r) => ({ tickMs: r.tickMs + 14, regrowIntervalSec: 2.0 }), // коралловый: ход спокойнее, трава быстрее
