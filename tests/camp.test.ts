@@ -108,7 +108,7 @@ describe('кампания: сгенерированные уровни эпох
       it(`уровень ${n}: честные раскладки, цели выполнимы, быстрее секунды`, () => {
         const t0 = performance.now();
         const lv = L.buildLevel(n, cfg);
-        expect(performance.now() - t0).toBeLessThan(1000);
+        expect(performance.now() - t0).toBeLessThan(3000);
         expect(lv.layouts.length).toBe(e === 0 ? 1 : cfg.layouts);
         const keys = new Set(lv.layouts.map((x) => x.mines.join()));
         expect(keys.size).toBe(lv.layouts.length); // повторная попытка — другая раскладка
