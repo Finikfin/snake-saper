@@ -1,0 +1,118 @@
+{
+ "frames": 331,
+ "secs": 20.1,
+ "fps": 16.5,
+ "moves": 14,
+ "worstMs": 817,
+ "p50": 50,
+ "p95": 100.1,
+ "framesOver50": 92,
+ "framesOver200": 8,
+ "long": [
+  {
+   "at": 1726,
+   "ms": 583,
+   "tick": 1,
+   "paints": 20,
+   "paintMs": 77,
+   "brothMs": 429,
+   "drawMs": 505
+  },
+  {
+   "at": 8676,
+   "ms": 217,
+   "tick": 7,
+   "paints": 0,
+   "paintMs": 0,
+   "brothMs": 6,
+   "drawMs": 13
+  },
+  {
+   "at": 11059,
+   "ms": 267,
+   "tick": 9,
+   "paints": 0,
+   "paintMs": 0,
+   "brothMs": 2,
+   "drawMs": 163
+  },
+  {
+   "at": 13959,
+   "ms": 783,
+   "tick": 11,
+   "paints": 0,
+   "paintMs": 0,
+   "brothMs": 1,
+   "drawMs": 12
+  },
+  {
+   "at": 14292,
+   "ms": 333,
+   "tick": 11,
+   "paints": 12,
+   "paintMs": 30,
+   "brothMs": 283,
+   "drawMs": 296
+  },
+  {
+   "at": 14859,
+   "ms": 283,
+   "tick": 11,
+   "paints": 0,
+   "paintMs": 0,
+   "brothMs": 1,
+   "drawMs": 177
+  },
+  {
+   "at": 16709,
+   "ms": 817,
+   "tick": 11,
+   "paints": 0,
+   "paintMs": 0,
+   "brothMs": 6,
+   "drawMs": 61
+  },
+  {
+   "at": 19442,
+   "ms": 617,
+   "tick": 12,
+   "paints": 0,
+   "paintMs": 0,
+   "brothMs": 4,
+   "drawMs": 575
+  }
+ ],
+ "F": {
+  "paints": 72,
+  "paintMs": 207.50000008940697,
+  "brothMs": 1810.1999994814396,
+  "drawMs": 5062.700000047684
+ },
+ "B": {
+  "clearRect": 0.7999999523162842,
+  "clearRect#": 73,
+  "setTransform": 4.700000077486038,
+  "setTransform#": 422,
+  "getContext": 5.299999982118607,
+  "getContext#": 72,
+  "fill": 22.800000071525574,
+  "fill#": 5324,
+  "drawImage": 992.5999999046326,
+  "drawImage#": 566
+ },
+ "T": {
+  "tickMax": 12.200000017881393,
+  "tickSum": 0,
+  "botMax": 5.699999988079071,
+  "flushMax": 2.4000000059604645,
+  "numMax": 27.299999982118607,
+  "hudMax": 0.6000000238418579
+ },
+ "R": {
+  "n": 93,
+  "tot": 30,
+  "mx": 1
+ },
+ "outcome": "playing",
+ "lite": true
+}

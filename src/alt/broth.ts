@@ -44,6 +44,9 @@ export interface BrothArgs {
   dpr: number;
 }
 
+/** Сколько миллисекунд за кадр тратим на перерисовку плиток стен (дальше — в следующих кадрах). */
+const TILE_BUDGET_MS = 24;
+
 export class BrothWalls {
   private lo = document.createElement('canvas');
   private l = this.lo.getContext('2d')!;
@@ -74,6 +77,8 @@ export class BrothWalls {
   // ---- Без анимации (облегчённый режим / «уменьшить анимации»): плитки 4×4 клетки, перерисовывается только изменившаяся плитка ----
   private wasStill = false;
   private tiles = new Map<string, { key: string; cv: HTMLCanvasElement }>();
+  /** Холсты выброшенных плиток: переиспользуем, а не создаём заново. */
+  private pool: HTMLCanvasElement[] = [];
   private asmKey = '';
   private asmOx = 0;
   private asmOy = 0;
@@ -105,15 +110,24 @@ export class BrothWalls {
       this.asmOy = oy0;
       this.asmW = aw;
       this.asmH = ah;
-      if (this.tiles.size > 120) this.tiles.clear();
+      if (this.tiles.size > 80) this.evict(tx0, ty0, tx1, ty1);
     }
     this.cc.setTransform(1, 0, 0, 1, 0, 0);
+    // Состояние клеток считаем один раз на всю область (а не по 36 раз на каждую плитку с запасом в клетку).
+    const gx0 = tx0 * S - 1;
+    const gy0 = ty0 * S - 1;
+    const gw = (tx1 - tx0 + 1) * S + 2;
+    const gh = (ty1 - ty0 + 1) * S + 2;
+    const grid = new Int32Array(gw * gh);
+    for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) grid[y * gw + x] = a.closed(gx0 + x, gy0 + y) ? 1 + Math.round(a.risk(gx0 + x, gy0 + y) * 100) : 0;
+    const t0 = performance.now();
+    let painted = 0;
     for (let ty = ty0; ty <= ty1; ty++) {
       for (let tx = tx0; tx <= tx1; tx++) {
         const cx0 = tx * S;
         const cy0 = ty * S;
         let h = 0;
-        for (let y = cy0 - 1; y <= cy0 + S; y++) for (let x = cx0 - 1; x <= cx0 + S; x++) h = (Math.imul(h, 31) + (a.closed(x, y) ? 1 + Math.round(a.risk(x, y) * 100) : 0)) | 0;
+        for (let y = cy0 - 1 - gy0; y <= cy0 + S - gy0; y++) for (let x = cx0 - 1 - gx0; x <= cx0 + S - gx0; x++) h = (Math.imul(h, 31) + grid[y * gw + x]) | 0;
         const key = `${base},${h}`;
         const id = `${tx},${ty}`;
         let t = this.tiles.get(id);
@@ -123,20 +137,41 @@ export class BrothWalls {
         const ph = wd(cy0 + S) - py;
         if (t && t.key === key && !whole) continue;
         if (!t || t.key !== key) {
-          if (!t) t = { key: '', cv: document.createElement('canvas') };
-          t.key = key;
-          this.tiles.set(id, t);
-          t.cv.width = pw;
-          t.cv.height = ph;
-          const tc = t.cv.getContext('2d')!;
-          tc.setTransform(d, 0, 0, d, -px, -py);
-          this.paint({ ...a, ctx: tc, x0: cx0 - 1, y0: cy0 - 1, x1: cx0 + S, y1: cy0 + S, sx: (x) => x * c, sy: (y) => y * c, still: true });
+          // Слабый телефон: за кадр перерисовываем не больше бюджета, остальное — в следующих кадрах (старая плитка пока остаётся на месте).
+          if (painted > 0 && performance.now() - t0 > TILE_BUDGET_MS) {
+            if (!t) continue;
+          } else {
+            painted++;
+            if (!t) t = { key: '', cv: this.pool.pop() ?? document.createElement('canvas') };
+            t.key = key;
+            this.tiles.set(id, t);
+            const tc = t.cv.getContext('2d')!;
+            if (t.cv.width !== pw || t.cv.height !== ph) {
+              t.cv.width = pw;
+              t.cv.height = ph;
+            } else {
+              tc.setTransform(1, 0, 0, 1, 0, 0);
+              tc.clearRect(0, 0, pw, ph);
+            }
+            tc.setTransform(d, 0, 0, d, -px, -py);
+            this.paint({ ...a, ctx: tc, x0: cx0 - 1, y0: cy0 - 1, x1: cx0 + S, y1: cy0 + S, sx: (x) => x * c, sy: (y) => y * c, still: true }, true);
+          }
         }
         this.cc.clearRect(px - ox0, py - oy0, pw, ph);
         this.cc.drawImage(t.cv, px - ox0, py - oy0);
       }
     }
     this.blit(a, a.sx(0) + this.asmOx / d, a.sy(0) + this.asmOy / d, this.asmW, this.asmH);
+  }
+
+  /** Выбрасываем плитки вдали от экрана (в пределах двух плиток от области оставляем), холсты — в запас. */
+  private evict(tx0: number, ty0: number, tx1: number, ty1: number): void {
+    for (const [id, t] of this.tiles) {
+      const [tx, ty] = id.split(',').map(Number);
+      if (tx >= tx0 - 2 && tx <= tx1 + 2 && ty >= ty0 - 2 && ty <= ty1 + 2) continue;
+      this.tiles.delete(id);
+      if (this.pool.length < 40) this.pool.push(t.cv);
+    }
   }
 
   /** Копируем на экран только ту часть готовой картинки, что попадает в холст (запас по краям не копируем). */
@@ -177,7 +212,8 @@ export class BrothWalls {
     this.blit(a, a.sx(r.x0), a.sy(r.y0), Math.ceil(w * a.dpr), Math.ceil(hh * a.dpr));
   }
 
-  private paint(a: BrothArgs): void {
+  /** `tile`: рисуем плитку без анимации — рамка в 1 клетку вокруг нужна только форме, блики клеток рамки лежат за краем плитки. */
+  private paint(a: BrothArgs, tile = false): void {
     const { ctx, x0, y0, x1, y1, sx, sy, c, closed, risk, base } = a;
     const t = a.still ? 0 : a.now;
     const SAFE = mix(base, '#CFF6F2', 0.42);
@@ -285,7 +321,11 @@ export class BrothWalls {
     }
     ctx.stroke();
     // Блики и вкрапления; опасные — колышутся.
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    const gx0 = tile ? x0 + 1 : x0;
+    const gy0 = tile ? y0 + 1 : y0;
+    const gx1 = tile ? x1 - 1 : x1;
+    const gy1 = tile ? y1 - 1 : y1;
+    for (let y = gy0; y <= gy1; y++) for (let x = gx0; x <= gx1; x++) {
       const r0 = rk(x, y);
       if (r0 < 0) continue;
       const r = Math.max(0, r0);
