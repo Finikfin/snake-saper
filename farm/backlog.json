@@ -3489,7 +3489,7 @@
       "id": "T-344",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1796928934122,
       "forbiddenPaths": [
@@ -3503,6 +3503,50 @@
         "design/shots/auto/**"
       ],
       "metricTarget": "скрины до и после"
+    },
+    {
+      "id": "T-345",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 1,
+      "owner": "ui-designer",
+      "forbiddenPaths": [
+        "server/**",
+        "src/core/**"
+      ],
+      "title": "UI v3: убрать нейрослоп — фон и значки. Фон = живой мир из уровня (бульон, плитки, пузыри), а не плоская тёмно-синяя заливка; значки = предметы и существа из игры тем же рендером, а не кружки, звёздочки и полоски из шаблона",
+      "allowedPaths": [
+        "src/arcade/ui/**",
+        "src/arcade/arcade.css",
+        "src/ui/**",
+        "design/shots/ui6/**",
+        "design/ui-plan.md"
+      ],
+      "metricTarget": "главный, режимы, итог, настройки: ни одного шаблонного элемента; фон и значки неотличимы по стилю от уровня; fps в меню не ниже прежнего (фон пререндерен, без blur)",
+      "note": "Заказчик 2026-12-10: «дизайн лучше, но всё ещё нейрослоп, не нравится фон, значки и тд». Прочитай скиллы ui-no-slop, frontend-design, game-ui-frontend и farm/CLIENT_DISLIKES.md. Сначала выпиши в ui-plan.md каждый значок и чем его заменить. Скрины только с живой игры, headless."
+    },
+    {
+      "id": "T-346",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 1,
+      "owner": "judge",
+      "dependsOn": [
+        "T-345"
+      ],
+      "forbiddenPaths": [
+        "server/**",
+        "src/core/**"
+      ],
+      "title": "Судья: проверить UI v3 (фон и значки) перед показом заказчику, исправить всё",
+      "allowedPaths": [
+        "src/arcade/ui/**",
+        "src/arcade/arcade.css",
+        "src/ui/**",
+        "design/shots/ui6/**"
+      ],
+      "metricTarget": "нет нейрошаблонных элементов; скрины с живой игры",
+      "note": "Читай farm/CLIENT_DISLIKES.md. Только headless, чужие chrome.exe не закрывать."
     }
   ]
 }
