@@ -3471,7 +3471,7 @@
     {
       "id": "T-343",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "forbiddenPaths": [
         "server/**"
       ],
