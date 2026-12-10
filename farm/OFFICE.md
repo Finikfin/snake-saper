@@ -11,9 +11,9 @@
 | juice-audio | Claude (Claude Code, sonnet) | в работе, T-349 | 3 | 5 | .** Код T-224 готов и проверен тестами. GIF 30 fps не снят, поэтому по правилу 3 |
 | designer | Gemini (agy, joann) | свободен | 8 | 8 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
 | judge | Claude (Claude Code, sonnet) | в работе, T-344 | 9 | 9 | - playtest не отработал: |
-| playtester | Gemini (agy, joann) | свободен | 9 | 13 | этой части.** |
-| mobile-qa | Gemini (agy, joann) | свободен | 9 | 9 | — |
-| archivist | Gemini (agy, joann) | свободен | 6 | 6 | — |
+| playtester | Gemini (agy, joann) | свободен | 10 | 14 | этой части.** |
+| mobile-qa | Gemini (agy, joann) | свободен | 10 | 10 | — |
+| archivist | Gemini (agy, joann) | свободен | 7 | 7 | — |
 | marketer | Gemini (agy, finik) | Phase 2 — в отпуске | 0 | 0 | — |
 | office-systems | Claude (Claude Code, sonnet) | свободен · floor-0 | 4 | 4 | .** Код готов, но я не смог выполнить пункты 1–2 доказательств из §3 (полный `np |
 | office-rust-optimizer | Claude (Claude Code, sonnet) | свободен · floor-0 | 3 | 3 | — |
@@ -21,7 +21,7 @@
 | office-product | Gemini (agy, joann) | свободен · floor-0 | 2 | 2 | — |
 | office-designer | Gemini (agy, joann) | свободен · floor-0 | 1 | 1 | — |
 | ui-dev | Claude (Claude Code, sonnet) | в работе, T-341 | 3 | 19 | по метрике.** Проверки проходят, но цель «нет кадров дольше 200 мс» не достигнут |
-| mechanic-writer | Gemini (agy, joann) | свободен | 10 | 10 | — |
+| mechanic-writer | Gemini (agy, joann) | свободен | 11 | 11 | — |
 <!-- board:end -->
 
 ## Сотрудник смены
