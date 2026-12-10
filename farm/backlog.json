@@ -3361,7 +3361,8 @@
       "dependsOn": [],
       "title": "Диспетчер: ворота (gate.mjs) запускать асинхронно с лимитом времени — сейчас spawnSync останавливает всю ферму на 25+ минут; плюс сторож ловит зависший диспетчер (бывшая T-333)",
       "allowedPaths": [
-        "scripts/farm/**",
+        "scripts/farm/auto.mjs",
+        "scripts/farm/watchdog.ps1",
         "tests/**"
       ],
       "forbiddenPaths": [
@@ -3508,7 +3509,7 @@
     {
       "id": "T-345",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 1,
       "owner": "ui-designer",
       "forbiddenPaths": [
