@@ -42,3 +42,28 @@ describe('отклик итога забега (T-343)', () => {
     expect(death).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('runEnd и reduceMotion (T-347)', () => {
+  it('при reduceMotion вибрация итога молчит', () => {
+    const vibrate = vi.fn();
+    vi.stubGlobal('window', {});
+    vi.stubGlobal('navigator', { vibrate });
+    haptic.setReducedMotion(true);
+    haptic.runEnd(true);
+    expect(vibrate).not.toHaveBeenCalled();
+    haptic.setReducedMotion(false);
+    haptic.runEnd(false);
+    expect(vibrate).toHaveBeenCalledTimes(1);
+    vi.unstubAllGlobals();
+  });
+});
+
+describe('экран итога вызывает звук и вибрацию (T-347)', () => {
+  it('result2 в arcade-app вызывает sound.runEnd и haptic.runEnd', () => {
+    const files = import.meta.glob('../src/arcade/ui/arcade-app.ts', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+    const src = Object.values(files)[0] ?? '';
+    expect(src).toMatch(/sound\.runEnd\(won\)/);
+    expect(src).toMatch(/haptic\.runEnd\(won\)/);
+    expect(src).toMatch(/this\.runEndFeedback\(a\.outcome === 'won'\)/);
+  });
+});

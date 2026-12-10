@@ -12,6 +12,8 @@ import { feel } from '../../evo/evo-app';
 import { loadTune } from '../../camp/tune';
 import { storage } from '../../storage/storage';
 import { onArenaEvent } from '../fx';
+import { sound } from '../../audio/audio';
+import { haptic } from '../../ui/haptic';
 import type { LevelLayout } from '../../camp/level-world';
 import { Arena } from '../sim/arena';
 import { arenaRules, seedFor, type ArenaModeId, type ArenaRules } from '../sim/rules';
@@ -432,7 +434,16 @@ export class ArcadeApp {
     this.result2(a);
   }
 
+  /** Звук и вибрация итога; reduceMotion гасит вибрацию (звук остаётся). */
+  private runEndFeedback(won: boolean): void {
+    const calm = storage.loadSettings().reduceMotion;
+    haptic.setReducedMotion(calm);
+    sound.runEnd(won);
+    haptic.runEnd(won);
+  }
+
   private result2(a: Arena): void {
+    this.runEndFeedback(a.outcome === 'won');
     if (this.tutorial && a.outcome !== 'dead') {
       markTutorialDone();
       this.showModal(`<h2>Готово!</h2><div id="arc-len">Длина: ${a.length}</div><div class="row"><button data-a="play">Играть</button><button class="ghost" data-a="exit">Меню</button></div>`);

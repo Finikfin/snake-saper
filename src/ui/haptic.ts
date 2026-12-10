@@ -41,6 +41,12 @@ let last = 0;
 
 export const haptic = {
   enabled: true,
+  /** reduceMotion: итоговая вибрация молчит (звук остаётся). */
+  reducedMotion: false,
+
+  setReducedMotion(reduced: boolean): void {
+    this.reducedMotion = reduced;
+  },
 
   /** Удар: light — шаг/открытие, medium — обезвреживание/упор, heavy — взрыв/смерть. */
   impact(s: 'light' | 'medium' | 'heavy'): void {
@@ -95,7 +101,7 @@ export const haptic = {
 
   /** Экран итога: разные отклики на победу и поражение, без тяжёлых эффектов. */
   runEnd(won: boolean): void {
-    if (!this.enabled) return;
+    if (!this.enabled || this.reducedMotion) return;
     try {
       const h = tg();
       if (h) {
