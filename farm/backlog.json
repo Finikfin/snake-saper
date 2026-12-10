@@ -3355,7 +3355,7 @@
       "id": "T-339",
       "floor": "floor-0",
       "byClient": true,
-      "status": "todo",
+      "status": "in_progress",
       "priority": 1,
       "owner": "office-systems",
       "dependsOn": [],
@@ -3453,7 +3453,7 @@
     {
       "id": "T-342",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "forbiddenPaths": [
         "server/**"
       ],
@@ -3497,14 +3497,15 @@
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови.",
+      "note": "Ворота отклонили, исправь:\n- playtest не отработал:\n'vite-node' is not recognized as an internal or external command,\r\noperable program or batch file.",
       "title": "Дежурный обход судьи: живая игра на 360×640 и 390×844, исправить всё некрасивое, пустое и сломанное",
       "allowedPaths": [
         "src/ui/**",
         "src/arcade/arcade.css",
         "design/shots/auto/**"
       ],
-      "metricTarget": "скрины до и после"
+      "metricTarget": "скрины до и после",
+      "attempts": 1
     },
     {
       "id": "T-345",
@@ -3571,6 +3572,45 @@
       ],
       "metricTarget": "на экране итога при победе и поражении есть звук и вибрация; reduceMotion учитывается",
       "note": "T-343 сделал функции, но arcade-app.ts был ему запрещён: вызвать в result2."
+    },
+    {
+      "id": "T-348",
+      "owner": "core-balance",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1796934911154,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови.",
+      "title": "Дежурный обход играбельности: найти самое скучное или непроходимое место ботами и исправить одно",
+      "allowedPaths": [
+        "src/arcade/sim/**",
+        "farm/experiments.md",
+        "farm/runs/**"
+      ],
+      "metricTarget": "цифры ботов до и после по исправленному месту"
+    },
+    {
+      "id": "T-349",
+      "owner": "juice-audio",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1796934911155,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови.",
+      "title": "Дежурный обход отклика: найти игровое событие без внятного звука или вибрации и сделать его",
+      "allowedPaths": [
+        "src/audio/**",
+        "src/alt/juice.ts",
+        "src/ui/haptic.ts",
+        "tests/**"
+      ],
+      "metricTarget": "названо событие и новый отклик; fps не упал"
     }
   ]
 }
