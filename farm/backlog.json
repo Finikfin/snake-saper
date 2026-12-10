@@ -3744,10 +3744,11 @@
         "tests/**"
       ],
       "metricTarget": "У счётчика есть иконка/подпись (что считаем: длина или цель), цифры читаемы целиком при любом проценте заливки; скриншот ДО farm/runs/T-351/360-06-level-playing.png и ПОСЛЕ",
-      "status": "in_progress",
+      "status": "blocked",
       "artifacts": [
         "farm/runs/T-351/360-06-level-playing.png"
-      ]
+      ],
+      "note": "Конфликт слияния с main: "
     },
     {
       "id": "T-357",
@@ -4149,6 +4150,26 @@
       "artifacts": [
         "farm/runs/T-372/360-3-home.png"
       ]
+    },
+    {
+      "id": "T-376",
+      "owner": "juice-audio",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1796945711022,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови.",
+      "title": "Дежурный обход отклика: найти игровое событие без внятного звука или вибрации и сделать его",
+      "allowedPaths": [
+        "src/audio/**",
+        "src/alt/juice.ts",
+        "src/ui/haptic.ts",
+        "tests/**"
+      ],
+      "metricTarget": "названо событие и новый отклик; fps не упал"
     }
   ]
 }
