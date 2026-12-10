@@ -10,9 +10,9 @@
 | core-balance | Claude (Claude Code, sonnet) | свободен | 1 | 31 | (частичный).** Правило сделано, но один тест вне моей зоны ещё красный. |
 | juice-audio | Claude (Claude Code, sonnet) | свободен | 1 | 3 | .** Код T-224 готов и проверен тестами. GIF 30 fps не снят, поэтому по правилу 3 |
 | designer | Gemini (agy, joann) | свободен | 7 | 7 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
-| judge | Claude (Claude Code, sonnet) | свободен | 5 | 5 | - вне allowedPaths: websocket_client-1.9.2-py3-none-any.whl |
+| judge | Claude (Claude Code, sonnet) | свободен | 6 | 6 | - вне allowedPaths: websocket_client-1.9.2-py3-none-any.whl |
 | playtester | Gemini (agy, joann) | свободен | 7 | 11 | этой части.** |
-| mobile-qa | Gemini (agy, joann) | в работе, T-028 | 6 | 6 | — |
+| mobile-qa | Gemini (agy, joann) | свободен | 7 | 7 | — |
 | archivist | Gemini (agy, joann) | свободен | 5 | 5 | — |
 | marketer | Gemini (agy, finik) | Phase 2 — в отпуске | 0 | 0 | — |
 | office-systems | Claude (Claude Code, sonnet) | свободен · floor-0 | 3 | 3 | - tests: |

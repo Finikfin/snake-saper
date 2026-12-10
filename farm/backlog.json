@@ -3006,7 +3006,7 @@
         "server/**",
         "tests/**"
       ],
-      "status": "in_progress",
+      "status": "done",
       "artifacts": [],
       "priority": 2,
       "id": "T-325",
@@ -3140,6 +3140,28 @@
         "design/shots/ui3/**"
       ],
       "metricTarget": "Эти экраны в стиле главного экрана и «Режимов»; скриншоты ДО/ПОСЛЕ 360×640 и 390×844. Доказательство: design/shots/mqa28-360-s-Настрой.png, mqa28-360-n-Рейтинг.png"
+    },
+    {
+      "id": "T-329",
+      "title": "UI v2 (после позора): убрать скетч-змею с главного экрана и иконку змеи в режимах; стиль = графика амёб из игры; без нейрошаблонов; без лагов (никаких тяжёлых blur/теней/анимаций)",
+      "owner": "ui-designer",
+      "floor": "floor-1",
+      "allowedPaths": [
+        "src/arcade/ui/**",
+        "src/arcade/arcade.css",
+        "src/ui/**",
+        "design/shots/ui2/**",
+        "design/ui-plan.md"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Заказчик принимает вид; 60 fps на мобильном (headless замер); скиллы ui-no-slop, frontend-design, game-ui-frontend прочитаны",
+      "status": "todo",
+      "priority": 1,
+      "note": "Прочитай design/STYLE.md (раздел отклонённого), 3 скилла в .claude/skills. Браузер только headless. Перед сдачей — judge."
     }
   ]
 }
