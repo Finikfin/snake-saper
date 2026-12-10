@@ -10,7 +10,7 @@
     "mineGraceSec": 4,
     "threats": ["mine"],
     "bonuses": [],
-    "durationSec": 60,
+    "durationSec": 0,
     "goal": { "kind": "none" }
   },
   "layout": {
