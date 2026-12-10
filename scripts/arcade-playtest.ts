@@ -36,6 +36,8 @@ const OUT = arg('out', '');
 const PER_LEVEL = process.argv.includes('--perLevel');
 const LVL_FROM = Number(arg('from', '1'));
 const LVL_TO = Number(arg('to', '30'));
+// T-322: --scatter N — «рассыпанная длина»: ягоды от удара тают через N с (0 — выкл.).
+const SCATTER = Number(arg('scatter', '0'));
 /** Потолок длины прогона для режимов без лимита времени (бесконечный), с. */
 const CAP_SEC = 90;
 
@@ -45,10 +47,12 @@ interface Attempt {
   seconds: number;
   maxLength: number;
   metrics: LevelMetrics;
+  hits: number;
+  scatter: { dropped: number; eaten: number; melted: number };
 }
 
 function play(mode: ArenaModeId, skill: 0 | 1 | 2, n: number, level = 0): Attempt {
-  const rules = level ? levelRules(level) : arenaRules(mode);
+  const rules = { ...(level ? levelRules(level) : arenaRules(mode)), scatterLoss: SCATTER };
   const seed = hashSeed(`${mode}:${n}`);
   const arena = new Arena(rules, seed);
   const bot = new ArenaBot(skill, seed);
@@ -68,6 +72,8 @@ function play(mode: ArenaModeId, skill: 0 | 1 | 2, n: number, level = 0): Attemp
     seconds: (arena.tickCount * rules.tickMs) / 1000,
     maxLength: arena.maxLength,
     metrics: arena.metrics(),
+    hits: arena.log.filter((e) => e.type === 'hit').length,
+    scatter: { ...arena.scatterStats },
   };
 }
 
@@ -96,6 +102,9 @@ function aggregate(skill: number, runs: Attempt[]) {
     dodgeRatio: round(mean(ms.map((m) => m.dodgeRatio))),
     nearMissPerMin: round(mean(ms.map((m) => m.nearMissPerMin))),
     lengthDamage: round(mean(ms.map((m) => m.lengthDamage))),
+    hits: round(mean(runs.map((r) => r.hits))),
+    scatterDropped: round(mean(runs.map((r) => r.scatter.dropped))),
+    scatterEaten: round(mean(runs.map((r) => r.scatter.eaten))),
     deathCauses: causes,
     uniqueSituations: round(mean(ms.map((m) => m.uniqueSituations))),
     newContent: round(mean(ms.map((m) => m.newContent))),
@@ -131,7 +140,7 @@ const summary = MODE_KEYS.map((mode) => ({
   eventsPerMinBySkill: Object.fromEntries(result[mode].map((r) => [r.skill, r.eventsPerMin])),
 }));
 
-const report = { levels: LEVELS, capSec: CAP_SEC, ...(PER_LEVEL ? { perLevel: true } : {}), result, summary };
+const report = { levels: LEVELS, scatterSec: SCATTER, capSec: CAP_SEC, ...(PER_LEVEL ? { perLevel: true } : {}), result, summary };
 const json = JSON.stringify(report, null, 2);
 if (OUT) {
   mkdirSync(dirname(OUT), { recursive: true });
