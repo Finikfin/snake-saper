@@ -3533,7 +3533,7 @@
     {
       "id": "T-346",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 1,
       "owner": "judge",
       "dependsOn": [
@@ -4149,7 +4149,8 @@
       "note": "Источник T-372: farm/runs/T-372/360-3-home.png. Вид как у T-356: полоска без цифр не читается.",
       "artifacts": [
         "farm/runs/T-372/360-3-home.png"
-      ]
+      ],
+      "owner": "ui-dev"
     },
     {
       "id": "T-376",
@@ -4161,7 +4162,7 @@
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови.",
+      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
       "title": "Дежурный обход отклика: найти игровое событие без внятного звука или вибрации и сделать его",
       "allowedPaths": [
         "src/audio/**",
@@ -4169,7 +4170,53 @@
         "src/ui/haptic.ts",
         "tests/**"
       ],
-      "metricTarget": "названо событие и новый отклик; fps не упал"
+      "metricTarget": "названо событие и новый отклик; fps не упал",
+      "attempts": 1
+    },
+    {
+      "id": "T-377",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 1,
+      "owner": "ui-designer",
+      "forbiddenPaths": [
+        "server/**",
+        "src/core/**"
+      ],
+      "title": "UI v3.1: фон меню — не обои из одинаковых квадратов, а живой участок уровня (бульон, разные плитки, ходы, пузыри, глубина), спокойный под текстом; убрать «★ 0», пустые полоски, квадрат-букву аватара",
+      "allowedPaths": [
+        "src/arcade/ui/**",
+        "src/arcade/arcade.css",
+        "src/ui/**",
+        "src/camp/camp-app.ts",
+        "design/shots/ui7/**"
+      ],
+      "metricTarget": "скрины главный/режимы/профиль/итог до и после: фон не читается как повторяющийся паттерн, текст не лежит на швах плиток; fps не ниже",
+      "note": "Начальник посмотрел design/shots/ui6: сетка одинаковых плиток выглядит шаблоном и спорит с текстом, всё одного фиолетового. Читай farm/CLIENT_DISLIKES.md."
+    },
+    {
+      "id": "T-378",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 1,
+      "owner": "judge",
+      "dependsOn": [
+        "T-377"
+      ],
+      "forbiddenPaths": [
+        "server/**",
+        "src/core/**"
+      ],
+      "title": "Судья: проверить UI v3.1 перед показом заказчику, исправить всё",
+      "allowedPaths": [
+        "src/arcade/ui/**",
+        "src/arcade/arcade.css",
+        "src/ui/**",
+        "src/camp/camp-app.ts",
+        "design/shots/ui7/**"
+      ],
+      "metricTarget": "скрины живой игры 360×640 и 390×844",
+      "note": "Читай farm/CLIENT_DISLIKES.md. Только headless."
     }
   ]
 }
