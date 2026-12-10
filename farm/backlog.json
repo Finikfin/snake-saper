@@ -3724,7 +3724,7 @@
         "tests/**"
       ],
       "metricTarget": "У каждой из 4 вкладок режимов видна текстовая подпись (≥11 px) под иконкой, зона ≥44 px; скриншоты ДО farm/runs/T-351/360-08-modes-classic.png и ПОСЛЕ",
-      "status": "in_progress",
+      "status": "done",
       "artifacts": [
         "farm/runs/T-351/360-08-modes-classic.png",
         "farm/runs/T-351/390-08-modes-classic.png"
