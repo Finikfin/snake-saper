@@ -3252,10 +3252,10 @@
         "src/**"
       ],
       "metricTarget": "сторож перезапускает зависший диспетчер; T-306 берётся в работу или в отчёте объяснено, почему небезопасно; AUTO_STOP уважается",
-      "status": "in_progress",
+      "status": "blocked",
       "priority": 2,
-      "note": "Ворота отклонили, исправь:\n- защищённый файл: scripts/farm/auto.mjs\n- защищённый файл: scripts/farm/watchdog.ps1",
-      "attempts": 1
+      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
+      "attempts": 2
     },
     {
       "id": "T-334",
@@ -3316,7 +3316,7 @@
     {
       "id": "T-337",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "forbiddenPaths": [
         "server/**"
       ],
