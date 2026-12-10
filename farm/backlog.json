@@ -3165,7 +3165,7 @@
         "tests/**"
       ],
       "metricTarget": "Заказчик принимает вид; 60 fps на мобильном (headless замер); скиллы ui-no-slop, frontend-design, game-ui-frontend прочитаны",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 1,
       "note": "Прочитай design/STYLE.md, farm/CLIENT_DISLIKES.md, скиллы ui-no-slop/frontend-design/game-ui-frontend. Браузер только headless. Перед сдачей — judge.",
       "attempts": 0
