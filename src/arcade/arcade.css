@@ -39,3 +39,8 @@
 .arc-modal button.ghost { min-height: 48px; background: transparent; color: var(--haze); font-weight: 500; font-size: 15px; }
 .arc-modal button:active { transform: scale(.97); }
 .arc-menu-btn { position: absolute; z-index: 3; left: 50%; bottom: 10px; transform: translateX(-50%); width: min(320px, calc(100% - 32px)); min-height: 48px; }
+
+/* T-326: на главном экране одна главная кнопка запуска («Играть»); «Уровень N» скрыта, зазор до нижней панели ≥16px */
+#camp-hub .camp-big { display: none; }
+#camp-hub .camp-hub { padding-bottom: 88px; }
+.arc-menu-btn { bottom: 24px; }
