@@ -13,7 +13,7 @@ const COOLDOWN = 10 * 60_000;
 const REFILL_EVERY = 30 * 60_000;
 /** Подписка пользователя (Claude Code). Пользователь просил расходовать её активно. */
 const PRO = { key: 'pro', cli: 'claude', model: 'sonnet', account: 'joann' };
-const PRO_LANES = 5;
+const PRO_LANES = 8;
 const MANAGERS = ['orchestrator', 'office-hr', 'office-product']; // только они на opus
 const ART = ['designer', 'office-designer']; // рисуют в Antigravity
 
@@ -118,11 +118,48 @@ function commitMain(message) {
   if (git(['diff', '--cached', '--name-only'], ROOT)) git(['commit', '-q', '-m', message], ROOT);
 }
 
+const GATE_TIMEOUT = Number(process.env.FARM_GATE_TIMEOUT_MS ?? 60 * 60_000);
+const gating = new Set(); // задачи, чьи ворота идут или ждут очереди
+let gateQueue = Promise.resolve(); // ворота идут по одному, слияния тоже
+
+/** Ворота как отдельный процесс без блокировки диспетчера; по таймауту убиваем всё дерево процессов. */
+function runGate(id) {
+  return new Promise((resolve) => {
+    const child = spawn(process.execPath, [join(ROOT, 'scripts', 'farm', 'gate.mjs'), '--task', id], { cwd: ROOT, windowsHide: true });
+    let stdout = '';
+    let stderr = '';
+    let timedOut = false;
+    const cap = (s, chunk) => (s + chunk).slice(-4 * 1024 * 1024);
+    child.stdout.on('data', (d) => (stdout = cap(stdout, d)));
+    child.stderr.on('data', (d) => (stderr = cap(stderr, d)));
+    const timer = setTimeout(() => {
+      timedOut = true;
+      if (process.platform === 'win32') spawn('taskkill', ['/PID', String(child.pid), '/T', '/F'], { stdio: 'ignore', windowsHide: true });
+      else child.kill('SIGKILL');
+    }, GATE_TIMEOUT);
+    child.on('error', (e) => {
+      clearTimeout(timer);
+      resolve({ status: 1, stdout, stderr: `${stderr}\n${e.message}` });
+    });
+    child.on('close', (code) => {
+      clearTimeout(timer);
+      if (timedOut) stderr += `\nGATE TIMEOUT: ворота сняты через ${Math.round(GATE_TIMEOUT / 60_000)} мин`;
+      resolve({ status: timedOut ? 1 : (code ?? 1), stdout, stderr });
+    });
+  });
+}
+
 function accept(task) {
-  const gate = spawnSync(process.execPath, [join(ROOT, 'scripts', 'farm', 'gate.mjs'), '--task', task.id], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  if (gating.has(task.id)) return;
+  gating.add(task.id);
+  gateQueue = gateQueue.then(() => acceptNow(task)).catch((e) => log(`${task.id}: ошибка ворот: ${e.message}`)).finally(() => gating.delete(task.id));
+}
+
+async function acceptNow(task) {
+  const gate = await runGate(task.id);
   appendFileSync(join(RUNS, `${task.id}.gate.log`), gate.stdout + gate.stderr);
   if (gate.status !== 0) {
-    const why = gate.stdout.split('GATE FAIL')[1]?.trim().slice(0, 900) ?? gate.stderr.slice(-900);
+    const why = gate.stdout.split('GATE FAIL')[1]?.trim().slice(0, 900) || gate.stderr.slice(-900);
     const attempts = (task.attempts ?? 0) + 1;
     log(`${task.id}: ворота не пройдены (попытка ${attempts})`);
     update(task.id, { attempts, status: attempts < 2 ? 'todo' : 'blocked', note: `Ворота отклонили, исправь:\n${why}` });
@@ -260,9 +297,11 @@ for (const t of tasks()) if (t.status === 'in_progress' && !t.repo) update(t.id,
 log('диспетчер запущен');
 
 let paused = '';
+const HEARTBEAT = join(RUNS, 'auto.heartbeat');
 function tick() {
+  writeFileSync(HEARTBEAT, String(Date.now())); // сторож по нему узнаёт, что цикл не завис
   if (existsSync(STOP)) {
-    if (running.size === 0) {
+    if (running.size === 0 && gating.size === 0) {
       log('остановлен по farm/AUTO_STOP');
       process.exit(0);
     }

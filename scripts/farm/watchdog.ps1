@@ -5,6 +5,12 @@ $log = Join-Path $root 'farm\runs\watchdog.log'
 function Log($m) { Add-Content -Path $log -Value ("{0} {1}" -f (Get-Date).ToString('s'), $m) -Encoding utf8 }
 function Alive($pat) { [bool](Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'node.exe' -and $_.CommandLine -match $pat }) }
 if (Test-Path (Join-Path $root 'farm\AUTO_STOP')) { Log 'AUTO_STOP стоит — не трогаю'; exit 0 }
+# Зависший диспетчер: процесс жив, но пульс (farm\runs\auto.heartbeat, раз в минуту) старше 15 минут — снимаем и перезапускаем.
+$hb = Join-Path $root 'farm\runs\auto.heartbeat'
+if ((Test-Path $hb) -and (Alive 'scripts[\/]farm[\/]auto\.mjs') -and ((Get-Date) - (Get-Item $hb).LastWriteTime).TotalMinutes -gt 15) {
+  Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'node.exe' -and $_.CommandLine -match 'scripts[\/]farm[\/]auto\.mjs' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+  Log 'диспетчер завис (нет пульса 15 минут) — снят'
+}
 if (-not (Alive 'scripts[\/]farm[\/]auto\.mjs')) {
   Remove-Item (Join-Path $root 'farm\.auto.lock') -ErrorAction SilentlyContinue
   Start-Process node.exe -ArgumentList 'scripts/farm/auto.mjs' -WorkingDirectory $root -WindowStyle Hidden

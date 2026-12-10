@@ -3355,7 +3355,7 @@
       "id": "T-339",
       "floor": "floor-0",
       "byClient": true,
-      "status": "todo",
+      "status": "done",
       "priority": 1,
       "owner": "office-systems",
       "dependsOn": [],
@@ -3369,7 +3369,7 @@
         "src/**"
       ],
       "metricTarget": "пока идут одни ворота, новые задачи стартуют; зависшие ворота снимаются по таймауту; слияния по-прежнему строго по одному",
-      "note": "Был сбой: пропала node_modules/.bin, это исправлено. Правки в рабочей копии уже есть: прогони проверки и сдай.",
+      "note": "Влито Начальником после просмотра диффа.",
       "attempts": 0
     },
     {
@@ -3492,13 +3492,13 @@
       "id": "T-344",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "todo",
       "priority": 4,
       "duty": 1796928934122,
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Ворота отклонили, исправь:\n- playtest не отработал:\n'vite-node' is not recognized as an internal or external command,\r\noperable program or batch file.",
+      "note": "Ворота отклонили, исправь:\n- playtest не отработал:\n'vite-node' is not recognized as an internal or external command,\r\noperable program or batch file. Прошлый заход прерван перезапуском: правки в рабочей копии уже есть, продолжи с них.",
       "title": "Дежурный обход судьи: живая игра на 360×640 и 390×844, исправить всё некрасивое, пустое и сломанное",
       "allowedPaths": [
         "src/ui/**",
@@ -3511,7 +3511,7 @@
     {
       "id": "T-345",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "hold",
       "priority": 1,
       "owner": "ui-designer",
       "forbiddenPaths": [
@@ -3556,7 +3556,7 @@
     {
       "id": "T-347",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "todo",
       "priority": 2,
       "owner": "ui-dev",
       "dependsOn": [
@@ -3573,20 +3573,20 @@
         "tests/**"
       ],
       "metricTarget": "на экране итога при победе и поражении есть звук и вибрация; reduceMotion учитывается",
-      "note": "T-343 сделал функции, но arcade-app.ts был ему запрещён: вызвать в result2.",
+      "note": "T-343 сделал функции, но arcade-app.ts был ему запрещён: вызвать в result2. Прошлый заход прерван перезапуском: правки в рабочей копии уже есть, продолжи с них.",
       "attempts": 0
     },
     {
       "id": "T-348",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "todo",
       "priority": 4,
       "duty": 1796934911154,
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Ворота отклонили, исправь:\n- typecheck:\n> snake-sweeper@1.0.0 typecheck\n> tsc --noEmit\n\n'tsc' is not recognized as an internal or external command,\r\noperable program or batch file.\n- tests:\n> snake-sweeper@1.0.0 test\n> vitest run --no-file-parallelism\n\n'vitest' is not recognized as an internal or external command,\r\noperable program or batch file.\n- тестов стало меньше: 359 → 0\n- playtest не отработал:\n'vite-node' is not recognized as an internal or external command,\r\noperable program or batch file.",
+      "note": "Ворота отклонили, исправь:\n- typecheck:\n> snake-sweeper@1.0.0 typecheck\n> tsc --noEmit\n\n'tsc' is not recognized as an internal or external command,\r\noperable program or batch file.\n- tests:\n> snake-sweeper@1.0.0 test\n> vitest run --no-file-parallelism\n\n'vitest' is not recognized as an internal or external command,\r\noperable program or batch file.\n- тестов стало меньше: 359 → 0\n- playtest не отработал:\n'vite-node' is not recognized as an internal or external command,\r\noperable program or batch file. Прошлый заход прерван перезапуском: правки в рабочей копии уже есть, продолжи с них.",
       "title": "Дежурный обход играбельности: найти самое скучное или непроходимое место ботами и исправить одно",
       "allowedPaths": [
         "src/arcade/sim/**",
@@ -3600,13 +3600,13 @@
       "id": "T-349",
       "owner": "juice-audio",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "todo",
       "priority": 4,
       "duty": 1796934911155,
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови.",
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Прошлый заход прерван перезапуском: правки в рабочей копии уже есть, продолжи с них.",
       "title": "Дежурный обход отклика: найти игровое событие без внятного звука или вибрации и сделать его",
       "allowedPaths": [
         "src/audio/**",
@@ -3616,6 +3616,80 @@
       ],
       "metricTarget": "названо событие и новый отклик; fps не упал",
       "attempts": 0
+    },
+    {
+      "id": "T-350",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1796938157369,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови.",
+      "title": "Дежурный плейтест: где новый игрок на уровнях 1–10 скучает или сдаётся; до 3 тикетов без дублей",
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "metricTarget": "цифры по уровням и тикеты"
+    },
+    {
+      "id": "T-351",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1796938157369,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови.",
+      "title": "Дежурный обход мобильного UX на 360×640 и 390×844; до 3 тикетов без дублей",
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json"
+      ],
+      "metricTarget": "скрины и тикеты"
+    },
+    {
+      "id": "T-352",
+      "owner": "mechanic-writer",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1796938157369,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови.",
+      "title": "R&D: взять одну идею удержания, изучить, как это решено в известных играх, взвесить за и против для нашей; без случайных идей",
+      "allowedPaths": [
+        "farm/proposals/**",
+        "farm/runs/**"
+      ],
+      "metricTarget": "разбор одной идеи с источниками, ценой и риском"
+    },
+    {
+      "id": "T-353",
+      "owner": "archivist",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1796938157369,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови.",
+      "title": "Дежурный архив: сверить farm/CLIENT_DISLIKES.md и design/STYLE.md с отчётами и убрать противоречия",
+      "allowedPaths": [
+        "farm/CLIENT_DISLIKES.md",
+        "design/STYLE.md",
+        "farm/runs/**"
+      ],
+      "metricTarget": "список правок"
     }
   ]
 }

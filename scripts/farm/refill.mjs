@@ -30,6 +30,31 @@ const DUTY = {
     allowedPaths: ['src/audio/**', 'src/alt/juice.ts', 'src/ui/haptic.ts', 'tests/**'],
     metricTarget: 'названо событие и новый отклик; fps не упал',
   },
+  playtester: {
+    title: 'Дежурный плейтест: где новый игрок на уровнях 1–10 скучает или сдаётся; до 3 тикетов без дублей',
+    allowedPaths: ['farm/runs/**', 'farm/backlog.json', 'farm/experiments.md'],
+    metricTarget: 'цифры по уровням и тикеты',
+  },
+  'mobile-qa': {
+    title: 'Дежурный обход мобильного UX на 360×640 и 390×844; до 3 тикетов без дублей',
+    allowedPaths: ['farm/runs/**', 'farm/backlog.json'],
+    metricTarget: 'скрины и тикеты',
+  },
+  'mechanic-writer': {
+    title: 'R&D: взять одну идею удержания, изучить, как это решено в известных играх, взвесить за и против для нашей; без случайных идей',
+    allowedPaths: ['farm/proposals/**', 'farm/runs/**'],
+    metricTarget: 'разбор одной идеи с источниками, ценой и риском',
+  },
+  'office-rust-optimizer': {
+    title: 'Ускорить npm test и ворота (под нагрузкой десятки минут) без удаления тестов и без ослабления проверок',
+    allowedPaths: ['tests/**', 'farm/runs/**'],
+    metricTarget: 'время прогона до и после, число тестов не меньше',
+  },
+  archivist: {
+    title: 'Дежурный архив: сверить farm/CLIENT_DISLIKES.md и design/STYLE.md с отчётами и убрать противоречия',
+    allowedPaths: ['farm/CLIENT_DISLIKES.md', 'design/STYLE.md', 'farm/runs/**'],
+    metricTarget: 'список правок',
+  },
 };
 
 if (!existsSync(join(farm, 'AUTO_STOP'))) {
