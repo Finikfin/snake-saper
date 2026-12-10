@@ -3600,7 +3600,7 @@
       "id": "T-349",
       "owner": "juice-audio",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1796934911155,
       "forbiddenPaths": [
@@ -3914,6 +3914,48 @@
         "farm/runs/**"
       ],
       "metricTarget": "список правок"
+    },
+    {
+      "id": "T-366",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 3,
+      "title": "Мобильный UX: вкладка «Рейтинг» без ника открывает модалку «Как вас назвать?» без закрытия и поверх навигации — выйти можно только вписав ник или перезагрузкой (360×640, 390×844)",
+      "allowedPaths": [
+        "src/ui/**",
+        "index.html"
+      ],
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "metricTarget": "скрины и проверка зон нажатия ≥44 px; скрины farm/runs/T-363/",
+      "note": "Источник T-358: farm/runs/T-358/b/360-01-tutorial-start.png (1:00) → 360-03-tutorial-step2.png (0:57 уже на втором шаге). Удержание: новичок учится под часами. Таймер обучения не должен идти до первого действия или вообще не показываться.",
+      "artifacts": [
+        "farm/runs/T-363/360-tab-campaign.png",
+        "farm/runs/T-363/b/360-lvl-play.png"
+      ],
+      "owner": "ui-dev"
+    },
+    {
+      "id": "T-367",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 3,
+      "title": "Мобильный UX: экран «Эволюция» — кнопки «Новый забег» 40 px, «Генерация мира»/«В меню» 34 px высотой, меньше 44 px (360×640, 390×844)",
+      "allowedPaths": [
+        "src/ui/**",
+        "index.html"
+      ],
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "metricTarget": "скрины и проверка зон нажатия ≥44 px; скрины farm/runs/T-363/",
+      "note": "Источник T-358: farm/runs/T-358/b/360-01-tutorial-start.png (1:00) → 360-03-tutorial-step2.png (0:57 уже на втором шаге). Удержание: новичок учится под часами. Таймер обучения не должен идти до первого действия или вообще не показываться.",
+      "artifacts": [
+        "farm/runs/T-363/b/360-tab-profile.png",
+        "farm/runs/T-363/390-tab-evo.png"
+      ],
+      "owner": "ui-dev"
     }
   ]
 }
