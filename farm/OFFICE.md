@@ -20,7 +20,7 @@
 | office-hr | Claude (Claude Code, sonnet) | свободен · floor-0 | 2 | 2 | — |
 | office-product | Gemini (agy, joann) | свободен · floor-0 | 2 | 2 | — |
 | office-designer | Gemini (agy, joann) | свободен · floor-0 | 1 | 1 | — |
-| ui-dev | Claude (Claude Code, sonnet) | в работе, T-341 | 3 | 19 | по метрике.** Проверки проходят, но цель «нет кадров дольше 200 мс» не достигнут |
+| ui-dev | Claude (Claude Code, sonnet) | в работе, T-341/T-347/T-355/T-361 | 3 | 19 | по метрике.** Проверки проходят, но цель «нет кадров дольше 200 мс» не достигнут |
 | mechanic-writer | Gemini (agy, joann) | свободен | 11 | 11 | — |
 <!-- board:end -->
 

@@ -3511,7 +3511,7 @@
     {
       "id": "T-345",
       "floor": "floor-1",
-      "status": "review",
+      "status": "done",
       "priority": 1,
       "owner": "ui-designer",
       "forbiddenPaths": [
