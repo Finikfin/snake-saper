@@ -70,7 +70,7 @@ export function saveLevel(level: number, store: Pick<Storage, 'getItem' | 'setIt
 /** Разметка панели «Путь эпохи». Тексты: заголовок эпохи, «n / 10» и значок открытия — не больше трёх. */
 export function pathHtml(p: EpochPath): string {
   const nodes = p.nodes
-    .map((n) => `<span class="ep-node ${n.state}${n.form === p.nextForm && n.state === 'next' ? ' goal' : ''}"><img src="${n.src}" alt="" draggable="false"></span>`)
+    .map((n) => `<span class="ep-node ${n.state}${n.form === p.nextForm && n.state === 'next' ? ' goal' : ''}"><img src="${n.src}" data-creature="${n.form}" alt="" draggable="false"></span>`)
     .join('<i class="ep-link"></i>');
   const badge = p.unlock ? `<span class="ep-badge"><img src="sprites/ui/unlock-badge.png" alt="" draggable="false"><b>Откроется: ${p.unlock}</b></span>` : '';
   return `<div class="ep-head"><span>Эпоха ${p.epoch}</span><b>${p.step} / ${p.total}</b></div><div class="ep-bar" role="img" aria-label="Шаг ${p.step} из ${p.total}">${Array.from({ length: p.total }, (_, i) => `<i${i < p.step ? ' class="on"' : ''}></i>`).join('')}</div><div class="ep-row">${nodes}</div>${badge}`;
@@ -87,5 +87,5 @@ export function renderEpochPath(el: HTMLElement, level: number = loadLevel()): E
 /** Главный экран: подпись режима, путь эпохи, змея-герой и две кнопки. Текстов: «Классика», «Эпоха N», «n / 10», подпись открытия, «Играть», «Меню». */
 export function homeHtml(level: number): string {
   const p = epochPath(level);
-  return `<div class="hm-mode">Классика</div><div class="epoch-path" aria-label="Путь эволюции">${pathHtml(p)}</div><img class="ep-hero" src="${formSrc(p.epoch)}" alt="" draggable="false"><div class="hm-actions"><button data-a="play" class="ep-play" style="background-image:url(sprites/ui/btn-normal.png)">Играть</button><button data-a="exit" class="ghost">Меню</button></div>`;
+  return `<div class="hm-mode">Классика</div><div class="epoch-path" aria-label="Путь эволюции">${pathHtml(p)}</div><canvas class="ep-hero" data-hero="${Math.min(p.epoch, FORM_COUNT - 1)}" aria-hidden="true"></canvas><div class="hm-actions"><button data-a="play" class="ep-play" style="background-image:url(sprites/ui/btn-normal.png)">Играть</button><button data-a="exit" class="ghost">Меню</button></div>`;
 }
