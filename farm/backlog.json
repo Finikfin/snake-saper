@@ -3106,7 +3106,7 @@
         "server/**",
         "tests/**"
       ],
-      "status": "todo",
+      "status": "in_progress",
       "artifacts": [],
       "priority": 2,
       "dependsOn": [],
@@ -3119,8 +3119,8 @@
         "src/ui/**"
       ],
       "metricTarget": "Плашка не перекрывает клетки поля на 360×640 (вне поля или прозрачнее/компактнее); скриншот ДО/ПОСЛЕ. Доказательство дефекта: design/shots/mqa28-360-menu.png",
-      "note": "В основном репозитории есть незакоммиченные изменения (1 файлов). Сначала коммит — решает владелец репозитория.",
-      "attempts": 0
+      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
+      "attempts": 1
     },
     {
       "floor": "floor-1",
@@ -3169,6 +3169,53 @@
       "priority": 1,
       "note": "Прочитай design/STYLE.md, farm/CLIENT_DISLIKES.md, скиллы ui-no-slop/frontend-design/game-ui-frontend. Браузер только headless. Перед сдачей — judge.",
       "attempts": 0
+    },
+    {
+      "floor": "floor-1",
+      "branch": null,
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**",
+        "tests/**"
+      ],
+      "status": "todo",
+      "artifacts": [],
+      "priority": 1,
+      "id": "T-330",
+      "owner": "judge",
+      "dependsOn": [
+        "T-329"
+      ],
+      "allowedPaths": [
+        "src/arcade/ui/**",
+        "src/arcade/arcade.css",
+        "src/ui/**",
+        "design/shots/ui2/**"
+      ],
+      "title": "Судья: проверить UI v2 (T-329) кадр за кадром перед показом заказчику и исправить всё",
+      "metricTarget": "Прочитать каждый видимый текст (орфография, обрезка), сверить с design/STYLE.md и .claude/skills/ui-no-slop, найти и исправить всё; список прочитанных текстов в отчёте.",
+      "note": "Читай farm/CLIENT_DISLIKES.md. Браузер только headless, чужие chrome.exe не закрывать.",
+      "attempts": 0
+    },
+    {
+      "id": "T-331",
+      "title": "ЛАГИ: игра в уровне ~3.7 fps в headless, время в canvas drawImage в src/alt и src/evo — профилировать и ускорить (кэш слоёв, меньше перерисовок), вид не менять",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "allowedPaths": [
+        "src/alt/**",
+        "src/evo/**",
+        "src/arcade/**",
+        "tests/**",
+        "design/shots/perf/**"
+      ],
+      "forbiddenPaths": [
+        "src/core/**"
+      ],
+      "metricTarget": "fps в уровне минимум x3 против замера до (тот же сценарий, headless); замер до и после в отчёте; картинка не изменилась",
+      "status": "todo",
+      "priority": 1,
+      "note": "Сначала замер ДО. Браузер только headless."
     }
   ]
 }
