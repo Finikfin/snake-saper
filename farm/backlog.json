@@ -3355,7 +3355,7 @@
       "id": "T-339",
       "floor": "floor-0",
       "byClient": true,
-      "status": "blocked",
+      "status": "todo",
       "priority": 1,
       "owner": "office-systems",
       "dependsOn": [],
@@ -3369,8 +3369,8 @@
         "src/**"
       ],
       "metricTarget": "пока идут одни ворота, новые задачи стартуют; зависшие ворота снимаются по таймауту; слияния по-прежнему строго по одному",
-      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
-      "attempts": 2
+      "note": "Был сбой: пропала node_modules/.bin, это исправлено. Правки в рабочей копии уже есть: прогони проверки и сдай.",
+      "attempts": 0
     },
     {
       "id": "T-029",
@@ -3434,7 +3434,7 @@
     {
       "id": "T-341",
       "floor": "floor-1",
-      "status": "blocked",
+      "status": "todo",
       "forbiddenPaths": [
         "server/**"
       ],
@@ -3448,8 +3448,8 @@
         "tests/**"
       ],
       "metricTarget": "замер с ходами до и после; нет кадров дольше 200 мс; картинка не изменилась",
-      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
-      "attempts": 2
+      "note": "Был сбой: пропала node_modules/.bin, это исправлено. Правки в рабочей копии уже есть: прогони проверки и сдай.",
+      "attempts": 0
     },
     {
       "id": "T-342",
@@ -3506,7 +3506,7 @@
         "design/shots/auto/**"
       ],
       "metricTarget": "скрины до и после",
-      "attempts": 1
+      "attempts": 0
     },
     {
       "id": "T-345",
@@ -3528,7 +3528,7 @@
       ],
       "metricTarget": "главный, режимы, итог, настройки: ни одного шаблонного элемента; фон и значки неотличимы по стилю от уровня; fps в меню не ниже прежнего (фон пререндерен, без blur)",
       "note": "Ворота отклонили, исправь:\n- typecheck:\n> snake-sweeper@1.0.0 typecheck\n> tsc --noEmit\n\n'tsc' is not recognized as an internal or external command,\r\noperable program or batch file.\n- tests:\n> snake-sweeper@1.0.0 test\n> vitest run --no-file-parallelism\n\n'vitest' is not recognized as an internal or external command,\r\noperable program or batch file.\n- тестов стало меньше: 359 → 0\n- playtest не отработал:\n'vite-node' is not recognized as an internal or external command,\r\noperable program or batch file.",
-      "attempts": 1
+      "attempts": 0
     },
     {
       "id": "T-346",
@@ -3573,7 +3573,8 @@
         "tests/**"
       ],
       "metricTarget": "на экране итога при победе и поражении есть звук и вибрация; reduceMotion учитывается",
-      "note": "T-343 сделал функции, но arcade-app.ts был ему запрещён: вызвать в result2."
+      "note": "T-343 сделал функции, но arcade-app.ts был ему запрещён: вызвать в result2.",
+      "attempts": 0
     },
     {
       "id": "T-348",
@@ -3585,20 +3586,21 @@
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови.",
+      "note": "Ворота отклонили, исправь:\n- typecheck:\n> snake-sweeper@1.0.0 typecheck\n> tsc --noEmit\n\n'tsc' is not recognized as an internal or external command,\r\noperable program or batch file.\n- tests:\n> snake-sweeper@1.0.0 test\n> vitest run --no-file-parallelism\n\n'vitest' is not recognized as an internal or external command,\r\noperable program or batch file.\n- тестов стало меньше: 359 → 0\n- playtest не отработал:\n'vite-node' is not recognized as an internal or external command,\r\noperable program or batch file.",
       "title": "Дежурный обход играбельности: найти самое скучное или непроходимое место ботами и исправить одно",
       "allowedPaths": [
         "src/arcade/sim/**",
         "farm/experiments.md",
         "farm/runs/**"
       ],
-      "metricTarget": "цифры ботов до и после по исправленному месту"
+      "metricTarget": "цифры ботов до и после по исправленному месту",
+      "attempts": 0
     },
     {
       "id": "T-349",
       "owner": "juice-audio",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1796934911155,
       "forbiddenPaths": [
@@ -3612,7 +3614,8 @@
         "src/ui/haptic.ts",
         "tests/**"
       ],
-      "metricTarget": "названо событие и новый отклик; fps не упал"
+      "metricTarget": "названо событие и новый отклик; fps не упал",
+      "attempts": 0
     }
   ]
 }
