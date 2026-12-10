@@ -114,6 +114,12 @@
       "model": "gemini-4-neon-high",
       "zone": "meeting_room",
       "floor": "floor-1"
+    },
+    "ui-designer": {
+      "runner": "claude-code",
+      "model": "sonnet",
+      "zone": "art_lab",
+      "floor": "floor-1"
     }
   }
 }
