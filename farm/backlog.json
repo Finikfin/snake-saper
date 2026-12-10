@@ -3580,13 +3580,13 @@
       "id": "T-348",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "blocked",
       "priority": 4,
       "duty": 1796934911154,
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Ворота отклонили, исправь:\n- typecheck:\n> snake-sweeper@1.0.0 typecheck\n> tsc --noEmit\n\n'tsc' is not recognized as an internal or external command,\r\noperable program or batch file.\n- tests:\n> snake-sweeper@1.0.0 test\n> vitest run --no-file-parallelism\n\n'vitest' is not recognized as an internal or external command,\r\noperable program or batch file.\n- тестов стало меньше: 359 → 0\n- playtest не отработал:\n'vite-node' is not recognized as an internal or external command,\r\noperable program or batch file. Прошлый заход прерван перезапуском: правки в рабочей копии уже есть, продолжи с них.",
+      "note": "Конфликт слияния с main: ",
       "title": "Дежурный обход играбельности: найти самое скучное или непроходимое место ботами и исправить одно",
       "allowedPaths": [
         "src/arcade/sim/**",
