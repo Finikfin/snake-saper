@@ -750,3 +750,174 @@ body.reduce-motion .isl-map-ocean * { animation: none !important; }
   color: inherit; font: inherit; font-weight: 800; font-size: 16px; cursor: pointer;
 }
 .proto-rate button.on { background: #3BF5C9; color: #04060D; border-color: #3BF5C9; }
+
+/* =================== T-328: мир амёб («конфетка») для Настроек, Рейтинга, Профиля, модалки ника =================== */
+#screen-home, #screen-settings {
+  --deep: #0b1a22;
+  --mid: #14303a;
+  --teal: #7fe0e0;
+  --gold: #ffc978;
+  --foam: #eaf6f2;
+  --haze: #8fb3b5;
+  --disp: var(--font-display);
+  background: var(--deep);
+  color: var(--foam);
+}
+
+#screen-home .home-top {
+  background: rgba(11, 26, 34, 0.92);
+  border-bottom: 1px solid rgba(127, 224, 224, 0.14);
+}
+#screen-home .avatar { background: var(--teal); color: #08333a; font-family: var(--disp); }
+#screen-home .star-total { background: var(--mid); color: var(--gold); font-family: var(--disp); }
+#screen-home .icon-btn {
+  width: 44px; height: 44px; border-radius: 16px; border: 0;
+  background: var(--mid); color: var(--foam);
+}
+#screen-home .icon-btn svg { fill: var(--foam); }
+
+#screen-home .tabbar {
+  background: rgba(11, 26, 34, 0.96);
+  border-top: 1px solid rgba(127, 224, 224, 0.14);
+}
+#screen-home .tabbar button { color: var(--haze); }
+#screen-home .tabbar button.on { color: var(--teal); }
+#screen-home .tab-title { font: 700 26px/1.1 var(--disp); color: var(--foam); margin: 4px 0 14px; }
+
+/* Настройки */
+#screen-settings .page-head { gap: 12px; margin-bottom: 18px; }
+#screen-settings .page-head h2 { font: 700 24px/1.1 var(--disp); color: var(--foam); }
+#screen-settings .back {
+  min-height: 44px; padding: 0 16px; border-radius: 22px; border: 0;
+  background: var(--mid); color: var(--foam); font: 600 13px var(--disp);
+}
+#screen-settings .settings {
+  background: var(--mid); border: 0; border-radius: 22px; overflow: hidden;
+}
+#screen-settings .set-row {
+  padding: 14px 18px; border-bottom: 1px solid rgba(127, 224, 224, 0.10); color: var(--foam);
+}
+#screen-settings .set-row small { color: var(--haze); margin-top: 2px; }
+#screen-settings input[type='checkbox'] {
+  -webkit-appearance: none; appearance: none; flex: none;
+  width: 48px; height: 28px; border-radius: 14px; background: var(--deep);
+  position: relative; cursor: pointer; transition: background 0.18s;
+}
+#screen-settings input[type='checkbox']::after {
+  content: ''; position: absolute; top: 3px; left: 3px;
+  width: 22px; height: 22px; border-radius: 50%; background: var(--haze);
+  transition: transform 0.18s, background 0.18s;
+}
+#screen-settings input[type='checkbox']:checked { background: var(--teal); }
+#screen-settings input[type='checkbox']:checked::after {
+  transform: translateX(20px); background: #08333a;
+}
+#screen-settings input[type='range'] { accent-color: var(--teal); }
+#screen-settings select {
+  background: var(--deep); border: 2px solid rgba(127, 224, 224, 0.22);
+  border-radius: 14px; padding: 8px 12px; color: var(--foam); font-weight: 600;
+}
+#screen-settings .sub { font: 700 16px/1.2 var(--disp); color: var(--foam); margin: 22px 0 6px; }
+#screen-settings .muted { color: var(--haze); }
+#screen-settings .tune-group {
+  background: var(--mid); border: 0; border-radius: 20px; padding: 12px 16px; margin-bottom: 10px;
+}
+#screen-settings .tune-title { font: 700 13px/1.2 var(--disp); color: var(--teal); margin-bottom: 8px; }
+#screen-settings .tune-row {
+  color: var(--foam); border-bottom: 1px solid rgba(127, 224, 224, 0.08); padding: 8px 0;
+}
+#screen-settings .camp-set input, #screen-settings .camp-set select {
+  background: var(--mid); border: 2px solid rgba(127, 224, 224, 0.18);
+  border-radius: 14px; padding: 9px 12px; color: var(--foam);
+}
+#screen-settings .camp-set-btns .btn.ghost {
+  min-height: 44px; border-radius: 22px; border: 0; padding: 0 16px;
+  background: var(--mid); color: var(--teal); font: 600 13px var(--disp);
+}
+
+/* Рейтинг */
+#tab-rating .seg, #tab-rating .seg.wide {
+  display: flex; flex-wrap: wrap; gap: 6px; border: 0; border-radius: 0; overflow: visible; margin-bottom: 10px;
+}
+#tab-rating #rate-mode button {
+  min-height: 40px; padding: 0 14px; border-radius: 20px; border: 0;
+  background: var(--mid); color: var(--haze); font: 600 13px var(--disp);
+}
+#tab-rating #rate-mode button.on {
+  background: var(--teal); color: #08333a;
+  box-shadow: inset 0 -3px 0 rgba(8, 51, 58, 0.25);
+}
+#tab-rating #rate-period button {
+  min-height: 36px; padding: 0 14px; border-radius: 18px; border: 0;
+  background: var(--mid); color: var(--haze); font: 600 12px var(--disp);
+}
+#tab-rating #rate-period button.on { background: var(--gold); color: #0b1a22; }
+#tab-rating .rate-note { color: var(--haze); margin: 4px 0 12px; }
+#tab-rating .rate-list { gap: 8px; }
+#tab-rating .rate-list li, #tab-rating .rate-me {
+  background: var(--mid); border: 0; border-radius: 18px; padding: 12px 16px;
+}
+#tab-rating .rate-list li.me, #tab-rating .rate-me {
+  outline: 2px solid var(--teal); background: #183a46;
+}
+#tab-rating .rate-list .pl, #tab-rating .rate-me .pl { font-family: var(--disp); color: var(--haze); }
+#tab-rating .rate-list li:nth-child(1) .pl { color: var(--gold); }
+#tab-rating .rate-list li:nth-child(2) .pl { color: var(--teal); }
+#tab-rating .rate-list li:nth-child(3) .pl { color: var(--foam); }
+#tab-rating .rate-list .sc, #tab-rating .rate-me .sc { font-family: var(--disp); color: var(--gold); }
+#tab-rating .muted { color: var(--haze); }
+
+/* Профиль */
+#tab-profile .set-row {
+  background: var(--mid); border: 0; border-radius: 20px; padding: 12px 16px; color: var(--foam);
+}
+#tab-profile #nick-input {
+  background: var(--deep); border: 2px solid rgba(127, 224, 224, 0.22);
+  border-radius: 14px; padding: 9px 12px; color: var(--foam); font-weight: 600;
+}
+#tab-profile #nick-input:focus { outline: none; border-color: var(--teal); }
+#tab-profile .sub { font: 700 16px/1.2 var(--disp); color: var(--foam); margin: 22px 0 6px; }
+#tab-profile .muted { color: var(--haze); }
+#tab-profile .skins .epoch-head { font: 700 13px/1.2 var(--disp); color: var(--haze); margin-top: 8px; }
+#tab-profile .skin {
+  background: var(--mid); border: 2px solid transparent; border-radius: 18px;
+  padding: 12px 8px 10px; color: var(--foam); font-weight: 600;
+}
+#tab-profile .skin.on {
+  border-color: var(--teal); background: #183a46;
+  box-shadow: inset 0 -3px 0 rgba(127, 224, 224, 0.28);
+}
+#tab-profile .skin.locked { opacity: 0.55; background: #10252e; }
+#tab-profile .skin small { color: var(--haze); font-weight: 400; }
+#tab-profile #profile-stats {
+  background: var(--mid); border-radius: 20px; padding: 14px 18px; gap: 10px 16px;
+}
+#tab-profile #profile-stats dt { color: var(--haze); font-size: 13px; }
+#tab-profile #profile-stats dd { color: var(--foam); font: 700 15px/1.2 var(--disp); }
+#tab-profile .profile-btns .btn.ghost {
+  min-height: 46px; border-radius: 23px; border: 0; padding: 0 18px;
+  background: var(--mid); color: var(--teal); font: 600 14px var(--disp);
+}
+
+/* Модалка ника */
+#nick-modal.modal { background: rgba(11, 26, 34, 0.86); backdrop-filter: blur(6px); }
+#nick-modal .panel {
+  background: #14303a; border: 2px solid rgba(127, 224, 224, 0.26);
+  border-radius: 28px; padding: 26px 22px 22px; gap: 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+}
+#nick-modal h2 { font: 700 22px/1.15 var(--font-display); color: #eaf6f2; margin: 0; }
+#nick-modal .muted { color: #8fb3b5; font-size: 14px; margin: 0; }
+#nick-modal-input {
+  background: #0b1a22; border: 2px solid rgba(127, 224, 224, 0.28);
+  border-radius: 16px; padding: 12px 14px; font-size: 17px;
+  color: #eaf6f2; text-align: center; font-weight: 600;
+}
+#nick-modal-input:focus { outline: none; border-color: #7fe0e0; }
+#nick-save {
+  min-height: 64px; width: 100%; border: 0; border-radius: 0;
+  font: 700 19px var(--font-display); color: #08333a;
+  background: transparent url(/sprites/ui/btn-normal.png) center / 100% 100% no-repeat;
+  cursor: pointer;
+}
+#nick-save:active { background-image: url(/sprites/ui/btn-pressed.png); transform: scale(0.97); }
