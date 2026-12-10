@@ -3492,7 +3492,7 @@
       "id": "T-344",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1796928934122,
       "forbiddenPaths": [
@@ -3840,6 +3840,80 @@
       ],
       "metricTarget": "скрин обучения: таймер не тикает до первого хода/свайпа; typecheck 0",
       "note": "Источник T-358: farm/runs/T-358/b/360-01-tutorial-start.png (1:00) → 360-03-tutorial-step2.png (0:57 уже на втором шаге). Удержание: новичок учится под часами. Таймер обучения не должен идти до первого действия или вообще не показываться."
+    },
+    {
+      "id": "T-362",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1796942111545,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови.",
+      "title": "Дежурный плейтест: где новый игрок на уровнях 1–10 скучает или сдаётся; до 3 тикетов без дублей",
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "metricTarget": "цифры по уровням и тикеты"
+    },
+    {
+      "id": "T-363",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "status": "in_progress",
+      "priority": 4,
+      "duty": 1796942111546,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови.",
+      "title": "Дежурный обход мобильного UX на 360×640 и 390×844; до 3 тикетов без дублей",
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json"
+      ],
+      "metricTarget": "скрины и тикеты"
+    },
+    {
+      "id": "T-364",
+      "owner": "mechanic-writer",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1796942111546,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови.",
+      "title": "R&D: взять одну идею удержания, изучить, как это решено в известных играх, взвесить за и против для нашей; без случайных идей",
+      "allowedPaths": [
+        "farm/proposals/**",
+        "farm/runs/**"
+      ],
+      "metricTarget": "разбор одной идеи с источниками, ценой и риском"
+    },
+    {
+      "id": "T-365",
+      "owner": "archivist",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1796942111546,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови.",
+      "title": "Дежурный архив: сверить farm/CLIENT_DISLIKES.md и design/STYLE.md с отчётами и убрать противоречия",
+      "allowedPaths": [
+        "farm/CLIENT_DISLIKES.md",
+        "design/STYLE.md",
+        "farm/runs/**"
+      ],
+      "metricTarget": "список правок"
     }
   ]
 }
