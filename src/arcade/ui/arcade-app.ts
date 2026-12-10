@@ -265,7 +265,7 @@ export class ArcadeApp {
       const hd = this.view.toScreen(this.arena.run.head.x, this.arena.run.head.y);
       const top = hd.y > cvr.height / 2;
       el.classList.toggle('top', top);
-      el.style.top = top ? `${Math.round(cvr.top - this.root.getBoundingClientRect().top + 12)}px` : '';
+      el.style.top = top ? `${Math.round(cvr.top - this.root.getBoundingClientRect().top + 6)}px` : '';
     }
     if (!f || !f.ring || !text) {
       ring.hidden = true;
