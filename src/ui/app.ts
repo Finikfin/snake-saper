@@ -539,6 +539,14 @@ export class App {
       storage.saveProfile({ ...storage.profile(), nick: v });
       this.refreshHome();
     });
+    const closeNick = (): void => $('nick-modal').classList.remove('show');
+    $('nick-later').addEventListener('click', closeNick);
+    $('nick-modal').addEventListener('click', (e) => {
+      if (e.target === $('nick-modal')) closeNick();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && $('nick-modal').classList.contains('show')) closeNick();
+    });
     $('nick-save').addEventListener('click', () => {
       const v = $<HTMLInputElement>('nick-modal-input').value.trim().slice(0, 16);
       if (!v) return;
