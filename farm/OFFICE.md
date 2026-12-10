@@ -7,12 +7,12 @@
 <!-- board:start -->
 | Агент | Движок (Claude/Gemini) | Статус | Стрик (с 1-й попытки) | Всего APPROVED | Последний разбор от Начальника |
 | --- | --- | --- | --- | --- | --- |
-| core-balance | Claude (Claude Code, sonnet) | свободен | 3 | 34 | . Изменений нет. |
+| core-balance | Claude (Claude Code, sonnet) | в работе, T-369 | 3 | 34 | . Изменений нет. |
 | juice-audio | Claude (Claude Code, sonnet) | свободен | 4 | 6 | .** Звук и вибрация для `bonus_break` готовы, но до игры не доходят. Подключить |
 | designer | Gemini (agy, joann) | свободен | 8 | 8 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
 | judge | Claude (Claude Code, sonnet) | в работе, T-346 | 10 | 10 | - playtest не отработал: |
-| playtester | Gemini (agy, joann) | свободен | 11 | 15 | этой части.** |
-| mobile-qa | Gemini (agy, joann) | свободен | 11 | 11 | — |
+| playtester | Gemini (agy, joann) | свободен | 12 | 16 | этой части.** |
+| mobile-qa | Gemini (agy, joann) | свободен | 12 | 12 | — |
 | archivist | Gemini (agy, joann) | свободен | 8 | 8 | — |
 | marketer | Gemini (agy, finik) | Phase 2 — в отпуске | 0 | 0 | — |
 | office-systems | Claude (Claude Code, sonnet) | свободен · floor-0 | 4 | 4 | .** Код готов, но я не смог выполнить пункты 1–2 доказательств из §3 (полный `np |

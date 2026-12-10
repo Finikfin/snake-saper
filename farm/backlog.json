@@ -3995,7 +3995,7 @@
         "tests/**"
       ],
       "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
-      "status": "in_progress",
+      "status": "done",
       "artifacts": []
     },
     {
@@ -4015,14 +4015,14 @@
         "tests/**"
       ],
       "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
-      "status": "in_progress",
+      "status": "done",
       "artifacts": []
     },
     {
       "id": "T-369",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1796943910749,
       "forbiddenPaths": [
@@ -4036,6 +4036,26 @@
         "farm/runs/**"
       ],
       "metricTarget": "цифры ботов до и после по исправленному месту"
+    },
+    {
+      "id": "T-370",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 3,
+      "title": "Мобильный UX: главный экран 360×640 — кнопки «Эпохи» и «Облик» 155×40 px, меньше 44 px по высоте",
+      "allowedPaths": [
+        "src/ui/**",
+        "index.html"
+      ],
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "metricTarget": "высота кнопок ≥44 px на 360×640 и 390×844, поле и нижняя навигация не перекрыты; скрин",
+      "note": "Источник T-032: farm/runs/T-032-360-menu.png (измерено getBoundingClientRect). Остальное меню читаемо, горизонтального переполнения нет.",
+      "artifacts": [
+        "farm/runs/T-032-360-menu.png"
+      ],
+      "owner": "ui-dev"
     }
   ]
 }
