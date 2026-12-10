@@ -3270,9 +3270,68 @@
         "src/core/**"
       ],
       "metricTarget": "на скринах 390x844 и 360x640 герой неотличим по стилю от существа в уровне; анимация не роняет fps",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 1,
       "note": "Читай farm/CLIENT_DISLIKES.md. Новых персонажей не придумывать: только игровой рендер (импортируй, не копируй). Скрины только с живой игры, headless."
+    },
+    {
+      "id": "T-335",
+      "floor": "floor-1",
+      "status": "todo",
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "title": "Проверить лесенку уровней 1–10 ботами новичок/средний и выровнять: без стены и без пустых уровней",
+      "owner": "core-balance",
+      "priority": 2,
+      "allowedPaths": [
+        "src/arcade/sim/**",
+        "scripts/arcade-playtest.ts",
+        "farm/runs/**",
+        "farm/experiments.md"
+      ],
+      "metricTarget": "таблица win-rate по уровням 1–10 до и после; нет уровня сильно труднее соседних",
+      "note": "Цель — удержание. Цифры обязательны."
+    },
+    {
+      "id": "T-336",
+      "floor": "floor-1",
+      "status": "todo",
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "title": "Экран поражения «не хватило N ягод» с мгновенной кнопкой «Ещё раз» (идея 3 из farm/proposals/core-ideas-2.md)",
+      "owner": "ui-dev",
+      "priority": 2,
+      "allowedPaths": [
+        "src/arcade/ui/**",
+        "src/arcade/arcade.css",
+        "tests/**",
+        "design/shots/lose/**"
+      ],
+      "metricTarget": "после поражения видно, сколько не хватило; повтор в один тап; скрины 390x844 и 360x640",
+      "note": "Читай farm/CLIENT_DISLIKES.md. Без нейрошаблона и тяжёлых эффектов. Браузер только headless."
+    },
+    {
+      "id": "T-337",
+      "floor": "floor-1",
+      "status": "todo",
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "title": "Судья: проверить главный экран с игровым рендером (T-334) на живой игре и исправить всё",
+      "owner": "judge",
+      "priority": 1,
+      "dependsOn": [
+        "T-334"
+      ],
+      "allowedPaths": [
+        "src/arcade/ui/**",
+        "src/arcade/arcade.css",
+        "design/shots/ui4/**"
+      ],
+      "metricTarget": "нет недостатков, видимых заказчику; скрины с живой игры",
+      "note": "Читай farm/CLIENT_DISLIKES.md. Только headless, чужие chrome.exe не закрывать."
     }
   ]
 }
