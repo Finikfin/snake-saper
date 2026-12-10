@@ -105,16 +105,14 @@ export function modeBlurb(mode: ArenaModeId): string {
 /** Иконки режимов из кита (public/sprites/ui). */
 const MODE_ICON: Record<ArenaModeId, string> = {
   classic: 'sprites/ui/evo-0.png',
-  endless: 'sprites/ui/mode-endless.png',
-  blitz: 'sprites/ui/mode-blitz.png',
-  daily: 'sprites/ui/mode-daily.png',
+  endless: 'sprites/e0/item-whirl.png',
+  blitz: 'sprites/e0/item-current.png',
+  daily: 'sprites/e0/item-egg.png',
 };
 
-/** Значок награды: бонус — молния из кита, скин — капля краски. */
+/** Значок награды: вещи из игры. Бонус — магнит, скин — капля. */
 function rewardIcon(r: Reward): string {
-  return r.kind === 'skin'
-    ? '<svg class="mw-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c3.6 4.3 6.5 7.6 6.5 11.2a6.5 6.5 0 0 1-13 0C5.5 10.1 8.4 6.8 12 2.5Z" fill="#7fe0e0" stroke="#0b1a22" stroke-width="1.6" stroke-linejoin="round"/></svg>'
-    : `<img class="mw-ic" src="${MODE_ICON.blitz}" alt="" draggable="false">`;
+  return `<img class="mw-ic" src="sprites/e0/${r.kind === 'skin' ? 'item-vinegar' : 'item-magnet'}.png" alt="" draggable="false">`;
 }
 
 /** Что даёт следующий ранг: подпись у полосы. */
@@ -139,7 +137,7 @@ function rankHtml(m: TabModel): string {
   return `<div class="mw-rank"><div class="mw-rn"><small>Ранг</small><b>${r.rank}</b></div><div class="mw-rr"><div class="mw-pips">${pips}</div>${bar}</div></div>`;
 }
 
-const FLAME = '<svg class="mw-flame" viewBox="5 1.5 14 20" aria-hidden="true"><path d="M12 2.5c1 4-2.5 5.6-2.5 9.2 0 1.4.8 2.4 1.6 2.9-.2-2.4 1.2-3.5 2.2-4.8 2 2 3.7 3.5 3.7 6.1a5 5 0 0 1-10 0c0-1.7.7-3 1.7-4.1C9 8.4 11.6 6.8 12 2.5Z" fill="#ffc978"/></svg>';
+const FLAME = '<img class="mw-flame" src="sprites/e0/item-egg.png" alt="" draggable="false">';
 
 function dailyHtml(d: NonNullable<TabModel['daily']>): string {
   const cells = d.days
@@ -159,7 +157,7 @@ export function modesHtml(meta: MetaState, active: ArenaModeId, today: string): 
     (t) => `<button role="tab" class="mw-tab${t.id === active ? ' on' : ''}" data-mw-tab="${t.id}" aria-selected="${t.id === active}" aria-label="${esc(t.title)}"><img src="${t.id === 'classic' ? (creatureSnapshot(0) ?? MODE_ICON.classic) : MODE_ICON[t.id]}" alt="" draggable="false"></button>`,
   ).join('');
   const m = tabModel(meta, active, today);
-  const body = `<div class="mw-panel" role="tabpanel"><h3 class="mw-title">${esc(m.title)}</h3><p class="mw-blurb">${esc(modeBlurb(active))}</p>${rankHtml(m)}${statsHtml(m)}${m.daily ? dailyHtml(m.daily) : ''}<button class="btn btn-primary mw-play" data-mw-play="${active}" style="background-image:url(sprites/ui/btn-normal.png)">${playLabel(m)}</button></div>`;
+  const body = `<div class="mw-panel" role="tabpanel"><h3 class="mw-title">${esc(m.title)}</h3><p class="mw-blurb">${esc(modeBlurb(active))}</p>${rankHtml(m)}${statsHtml(m)}${m.daily ? dailyHtml(m.daily) : ''}<button class="btn btn-primary mw-play" data-mw-play="${active}">${playLabel(m)}</button></div>`;
   return `<div class="mw"><div class="mw-tabs" role="tablist">${tabs}</div>${body}</div>`;
 }
 

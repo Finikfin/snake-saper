@@ -1,0 +1,139 @@
+/* T-345: мир уровня на экранах интерфейса. Эталон — скрин живого уровня: мальвовые плитки-подушки со швами,
+   бледная кромка прорытого, тёмно-фиолетовая вода. Тайл фона рисуется кодом один раз (world-bg.ts → --world-tile).
+   Никаких blur, filter, mask, градиентов и анимаций: меню не тяжелее прежнего.
+   Палитра: Грунт #3a2a47, Плитка #8e5f98, Шов #2a1d36, Кромка #b9bde0, Вода #3b3a72, Бирюза #7fe0e0, Золото #ffc978, Пена #eaf6f2. */
+.arcade-screen, #screen-home, #screen-settings, .arc-home, .arc-modal {
+  --deep: #3a2a47; --mid: #3b3a72; --tile: #8e5f98; --tile-lo: #6c4676; --seam: #2a1d36; --kerb: #b9bde0;
+  --teal: #7fe0e0; --gold: #ffc978; --coral: #ff6b5e; --foam: #f1ecf6; --haze: #cdbfdc;
+  background-color: #3a2a47; background-image: var(--world-tile, none); background-size: 128px 128px; background-position: 0 0;
+}
+/* Модалка поверх уровня: плотнее, чтобы не просвечивал холст */
+.arc-modal { background-color: #3a2a47; background-image: var(--world-tile, none); }
+.arc-home { background-color: #3a2a47; background-image: var(--world-tile, none); }
+
+/* Прорытое: вода + бледная кромка + шов (так выглядит туннель в уровне) */
+.arc-bar, .mw-bar, .epoch-path .ep-row, .mw-tab.on, .mw-days i.on, .arc-epoch-cells i.done, .epoch-path .ep-bar i.done {
+  background-color: var(--mid);
+}
+
+/* ---- HUD уровня ---- */
+.arc-top { padding-left: 15px; padding-right: 15px; }
+.arc-bar { border-radius: 16px; margin: 3px; box-shadow: 0 0 0 3px var(--kerb), 0 0 0 5px var(--seam); }
+.arc-fill { border-radius: 13px; }
+.arc-num { -webkit-text-stroke: 4px var(--mid); }
+.arc-btn, .arc-modal button, .arc-home button.ep-play, .mw-play { position: relative; overflow: hidden; }
+.arc-btn { width: 46px; height: 46px; border-radius: 15px; background: var(--tile); box-shadow: inset 0 -4px 0 var(--tile-lo), 0 0 0 2px var(--seam); color: var(--foam); }
+.arc-btn::before { content: ''; position: absolute; left: 8px; top: 5px; width: 20px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .28); }
+.arc-time { text-shadow: 0 2px 0 var(--seam); }
+
+/* Путь эпохи над полем: 10 плиток; пройденные прорыты, текущая с ягодой */
+.arc-epoch-cells { gap: 4px; }
+.arc-epoch-cells i { height: 22px; border-radius: 6px; background: var(--tile); box-shadow: inset 0 4px 0 rgba(255, 255, 255, .16), 0 0 0 2px var(--seam); }
+.arc-epoch-cells i.done { background-color: var(--mid); box-shadow: inset 0 0 0 2px var(--kerb), 0 0 0 2px var(--seam); }
+.arc-epoch-cells i.cur { background: var(--mid) url(/sprites/e0/item-cache.png) center / auto 135% no-repeat; box-shadow: inset 0 0 0 2px var(--gold), 0 0 0 2px var(--seam); overflow: visible; }
+.arc-form { background: none; width: 40px; height: 32px; border-radius: 0; }
+.arc-form img { width: 40px; height: 32px; opacity: .55; }
+
+/* ---- Итог и пауза: существо плавает в прорытой воде с кромкой ---- */
+.arc-modal::before { width: min(60vw, 230px); height: min(60vw, 230px); border-radius: 30px; background: var(--creature, url(/sprites/ui/evo-0.png)) center / 82% no-repeat, radial-gradient(circle at 18% 22%, rgba(185,189,224,.55) 0 2px, transparent 3px), radial-gradient(circle at 80% 30%, rgba(185,189,224,.5) 0 3px, transparent 4px), radial-gradient(circle at 70% 82%, rgba(185,189,224,.45) 0 2px, transparent 3px), var(--mid); box-shadow: 0 0 0 9px var(--kerb), 0 0 0 12px var(--seam); margin: 12px 0 14px; }
+.arc-modal:has(#arc-reason)::before { opacity: 1; }
+.arc-modal h2 { text-shadow: 0 3px 0 var(--seam); }
+.arc-modal #arc-len { text-shadow: 0 2px 0 var(--seam); }
+.arc-reason { text-shadow: 0 2px 0 var(--seam); }
+.arc-best { color: var(--haze); }
+
+/* ---- Кнопки: плоская плитка уровня (светлая таблетка сверху, тёмный шов снизу), не пластик ---- */
+.arc-modal button:not(.ghost), .arc-home button.ep-play, .mw-play {
+  background: var(--teal); border-radius: 20px; color: #17303a; box-shadow: inset 0 -6px 0 #3fa9ad, 0 0 0 3px var(--seam);
+}
+.arc-modal button:not(.ghost)::before, .arc-home button.ep-play::before, .mw-play::before { content: ''; position: absolute; left: 22px; top: 10px; width: 36%; height: 9px; border-radius: 5px; background: rgba(255, 255, 255, .42); }
+.arc-modal button.ghost, .arc-home button.ghost { color: var(--haze); }
+.arc-modal button.ghost, .arc-home button.ghost { text-shadow: 0 2px 0 var(--seam); }
+.mw-play { background: var(--teal) !important; width: 100%; }
+.arc-home button.ep-play { background: var(--teal) !important; }
+
+/* ---- Главный экран ---- */
+.hm-mode { color: var(--haze); text-shadow: 0 2px 0 var(--seam); }
+.epoch-path .ep-head span { text-shadow: 0 3px 0 var(--seam); }
+.epoch-path .ep-head b { text-shadow: 0 2px 0 var(--seam); }
+.epoch-path .ep-bar { gap: 4px; height: 22px; margin: 14px 0 18px; }
+.epoch-path .ep-bar i { height: 22px; border-radius: 6px; background: var(--tile); box-shadow: inset 0 4px 0 rgba(255, 255, 255, .16), 0 0 0 2px var(--seam); }
+.epoch-path .ep-bar i.on { background: var(--mid) url(/sprites/e0/item-cache.png) center / auto 135% no-repeat; box-shadow: inset 0 0 0 2px var(--gold), 0 0 0 2px var(--seam); overflow: visible; }
+.epoch-path .ep-bar i.dug { background: var(--mid); box-shadow: inset 0 0 0 2px var(--kerb), 0 0 0 2px var(--seam); }
+/* Три существа плывут в одном туннеле; колец и линий нет */
+.epoch-path .ep-row { justify-content: space-between; padding: 6px 12px; margin: 0 5px; border-radius: 18px; box-shadow: inset 0 0 0 3px var(--kerb), 0 0 0 3px var(--seam); }
+.epoch-path .ep-link { display: none; }
+.epoch-path .ep-node, .epoch-path .ep-node.cur, .epoch-path .ep-node.next.goal { box-shadow: none; border-radius: 0; width: 64px; height: 48px; }
+.epoch-path .ep-node img { max-width: 60px; max-height: 44px; }
+.epoch-path .ep-node.done img { opacity: 1; }
+.epoch-path .ep-node.cur img { transform: scale(1.14); }
+.epoch-path .ep-node.next img, .epoch-path .ep-node.next.goal img { opacity: .38; filter: none; }
+.epoch-path .ep-node.next.goal img { opacity: .6; }
+.epoch-path .ep-badge { margin-top: 16px; }
+.epoch-path .ep-badge img { width: 36px; height: 36px; }
+.epoch-path .ep-badge b { text-shadow: 0 2px 0 var(--seam); }
+.hm-pool { position: relative; flex: 1; min-height: 150px; max-height: 50vh; margin: 14px 4px; }
+.hm-pool canvas[data-pool] { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hm-pool { contain: paint; }
+.hm-pool .ep-hero { will-change: transform; position: absolute; inset: 8% 6%; width: 88%; height: 84%; max-height: none; margin: 0; object-fit: contain; }
+
+/* ---- Окно «Режимы» ---- */
+.mw { --foam: #f1ecf6; --haze: #cdbfdc; }
+.mw-tabs { gap: 10px; }
+.mw-tab { height: 66px; border-radius: 18px; opacity: 1; background: var(--tile); box-shadow: inset 0 5px 0 rgba(255, 255, 255, .16), inset 0 -5px 0 var(--tile-lo), 0 0 0 3px var(--seam); }
+.mw-tab.on { background-color: var(--mid); box-shadow: inset 0 0 0 3px var(--kerb), 0 0 0 3px var(--seam); }
+.mw-tab img { width: 44px; height: 44px; }
+.mw-title, .mw-rn b, .mw-stat b { text-shadow: 0 3px 0 var(--seam); }
+.mw-rn small, .mw-blurb, .mw-next, .mw-stat span, .mw-streak span { text-shadow: 0 1px 0 var(--seam); }
+.mw-pips { gap: 4px; }
+.mw-pips i { height: 16px; border-radius: 5px; background: var(--tile); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .16), 0 0 0 2px var(--seam); }
+.mw-pips i.on { background: var(--gold); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .45), 0 0 0 2px var(--seam); }
+.mw-bar { height: 18px; border-radius: 9px; margin: 3px; box-shadow: 0 0 0 3px var(--kerb), 0 0 0 5px var(--seam); }
+.mw-bar > div { border-radius: 9px; }
+.mw-ic { width: 26px; height: 26px; margin-right: 8px; }
+.mw-flame { width: 30px; height: 30px; object-fit: contain; }
+.mw-days { gap: 6px; }
+.mw-days i { height: 30px; border-radius: 8px; background: var(--tile); box-shadow: inset 0 4px 0 rgba(255, 255, 255, .16), 0 0 0 2px var(--seam); }
+.mw-days i.on { background: var(--mid) url(/sprites/e0/item-egg.png) center / auto 86% no-repeat; box-shadow: inset 0 0 0 2px var(--kerb), 0 0 0 2px var(--seam); }
+.mw-days i.today { outline: 0; box-shadow: inset 0 0 0 3px var(--gold), 0 0 0 2px var(--seam); }
+
+/* ---- Оболочка: шапка, нижняя панель, настройки ---- */
+#screen-home .home-top, #screen-home .tabbar { background-color: rgba(42, 29, 54, .96); background-image: none; border-color: var(--seam); }
+#screen-home .tabbar { border-top: 3px solid var(--seam); }
+#screen-home .home-top { border-bottom: 3px solid var(--seam); }
+#screen-home .tabbar button { color: var(--haze); }
+#screen-home .tabbar button.on { color: var(--gold); }
+.tabbar button svg, #screen-home .icon-btn svg, #screen-home .star-total svg { display: none; }
+.tabbar button::before { content: ''; width: 30px; height: 30px; background: center / contain no-repeat; opacity: .6; }
+.tabbar button.on::before { opacity: 1; }
+.tabbar [data-tab="campaign"]::before { background-image: url(/sprites/e0/item-key.png); }
+.tabbar [data-tab="evo"]::before { background-image: url(/sprites/ui/evo-0.png); }
+.tabbar [data-tab="modes"]::before { background-image: url(/sprites/e0/item-whirl.png); }
+.tabbar [data-tab="rating"]::before { background-image: url(/sprites/e0/item-cache.png); }
+.tabbar [data-tab="profile"]::before { background-image: url(/sprites/e0/item-shell.png); }
+#screen-home .avatar { border-radius: 12px; background: var(--tile); color: var(--foam); box-shadow: inset 0 -3px 0 var(--tile-lo), 0 0 0 2px var(--seam); }
+#screen-home .star-total { background: var(--mid); box-shadow: inset 0 0 0 2px var(--kerb), 0 0 0 2px var(--seam); border-radius: 14px; }
+#screen-home .star-total::before { content: ''; width: 24px; height: 24px; background: url(/sprites/e0/item-cache.png) center / contain no-repeat; }
+#screen-home .icon-btn { border-radius: 14px; background: var(--tile); box-shadow: inset 0 -4px 0 var(--tile-lo), 0 0 0 2px var(--seam); }
+#screen-home .icon-btn::before { content: ''; width: 28px; height: 28px; background: url(/sprites/e0/item-shell.png) center / contain no-repeat; }
+#screen-home .tab-title, #screen-settings .page-head h2 { text-shadow: 0 3px 0 var(--seam); }
+#screen-settings .settings { background: var(--mid); border-radius: 18px; box-shadow: inset 0 0 0 3px var(--kerb), 0 0 0 3px var(--seam); }
+#screen-settings .back { background: var(--tile); border-radius: 14px; box-shadow: inset 0 -4px 0 var(--tile-lo), 0 0 0 2px var(--seam); }
+#screen-settings .set-row { border-bottom-color: rgba(185, 189, 224, .2); }
+
+/* ---- Кампания и профиль: те же плитки и прорытая вода ---- */
+.camp-hub-ep { text-shadow: 0 3px 0 var(--seam); }
+.camp-hub-prog { opacity: 1; color: var(--haze); text-shadow: 0 2px 0 var(--seam); }
+.camp-hub-bar { height: 16px; border-radius: 8px; background: var(--mid); box-shadow: 0 0 0 3px var(--kerb), 0 0 0 5px var(--seam); margin: 5px 0; }
+.camp-hub-bar i { border-radius: 8px; }
+.camp-hub-hero-wrap::before { display: none; }
+.camp-hub-hero-wrap { max-width: 340px; padding: 10px; border-radius: 28px; background: var(--mid); box-shadow: inset 0 0 0 6px var(--kerb), 0 0 0 3px var(--seam); box-sizing: border-box; }
+#screen-home .btn:not(.continue-btn):not(.camp-big):not(.arc-menu-btn) { position: relative; }
+#screen-home .btn { overflow: hidden; border: 0; border-radius: 18px; font-family: var(--disp); }
+#screen-home .btn.ghost { background: var(--tile); color: var(--foam); box-shadow: inset 0 -5px 0 var(--tile-lo), 0 0 0 3px var(--seam); }
+#screen-home .btn-primary { background: var(--teal); color: #17303a; box-shadow: inset 0 -6px 0 #3fa9ad, 0 0 0 3px var(--seam); }
+#screen-home .btn-primary:hover { background: var(--teal); }
+#screen-home .btn.ghost::before, #screen-home .btn-primary::before { content: ''; position: absolute; left: 16px; top: 8px; width: 34%; height: 7px; border-radius: 4px; background: rgba(255, 255, 255, .34); }
+#screen-home .skin { background: var(--mid); border-radius: 20px; border: 0; box-shadow: inset 0 0 0 3px transparent, 0 0 0 3px var(--seam); }
+#screen-home .skin.on { box-shadow: inset 0 0 0 3px var(--kerb), 0 0 0 3px var(--seam); background: var(--mid); }
+#screen-home .auto-ic img { width: 40px; height: 40px; object-fit: contain; }
