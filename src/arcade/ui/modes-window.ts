@@ -103,7 +103,7 @@ export function modeBlurb(mode: ArenaModeId): string {
 
 /** Иконки режимов из кита (public/sprites/ui). */
 const MODE_ICON: Record<ArenaModeId, string> = {
-  classic: 'sprites/ui/mode-classic.png',
+  classic: 'sprites/ui/evo-0.png',
   endless: 'sprites/ui/mode-endless.png',
   blitz: 'sprites/ui/mode-blitz.png',
   daily: 'sprites/ui/mode-daily.png',
