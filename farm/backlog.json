@@ -3006,7 +3006,7 @@
         "server/**",
         "tests/**"
       ],
-      "status": "todo",
+      "status": "in_progress",
       "artifacts": [],
       "priority": 2,
       "id": "T-325",
@@ -3022,7 +3022,124 @@
       ],
       "title": "Судья: проверить UI-редизайн T-324 кадр за кадром, тексты и нейрошаблон, исправить всё",
       "metricTarget": "Прочитать каждый видимый текст (орфография, обрезка), сверить с design/STYLE.md и .claude/skills/ui-no-slop, найти и исправить всё; список прочитанных текстов в отчёте.",
-      "note": "Показывать клиенту только после твоей правки."
+      "note": "Ворота отклонили, исправь:\n- вне allowedPaths: websocket_client-1.9.2-py3-none-any.whl",
+      "attempts": 0
+    },
+    {
+      "id": "T-027",
+      "title": "Новый обход: скучные и непроходимые места",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
+      "status": "done",
+      "artifacts": []
+    },
+    {
+      "id": "T-028",
+      "title": "Новый обход мобильного UX",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
+      "status": "done",
+      "artifacts": [
+        "design/shots/mqa28-360-home.png",
+        "design/shots/mqa28-390-home.png",
+        "design/shots/mqa28-360-s-Режим.png",
+        "design/shots/mqa28-360-s-Настрой.png",
+        "design/shots/mqa28-360-n-Рейтинг.png",
+        "design/shots/mqa28-360-n-Профиль.png",
+        "design/shots/mqa28-360-menu.png",
+        "design/shots/mqa28-390-menu.png"
+      ]
+    },
+    {
+      "floor": "floor-1",
+      "branch": null,
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**",
+        "tests/**"
+      ],
+      "status": "todo",
+      "artifacts": [],
+      "priority": 2,
+      "dependsOn": [],
+      "id": "T-326",
+      "owner": "ui-dev",
+      "title": "Главный экран 360×640: две зелёные кнопки «Уровень 1» и «Играть» дублируют друг друга, «Играть» в 11 px от нижней навигации",
+      "allowedPaths": [
+        "src/arcade/ui/**",
+        "src/arcade/arcade.css",
+        "src/ui/**"
+      ],
+      "metricTarget": "Одна главная кнопка запуска; зазор до нижней панели ≥16 px на 360×640; скриншоты ДО/ПОСЛЕ 360×640 и 390×844. Доказательство дефекта: design/shots/mqa28-360-home.png"
+    },
+    {
+      "floor": "floor-1",
+      "branch": null,
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**",
+        "tests/**"
+      ],
+      "status": "todo",
+      "artifacts": [],
+      "priority": 2,
+      "dependsOn": [],
+      "id": "T-327",
+      "owner": "ui-dev",
+      "title": "Обучение 360×640: плашка-подсказка «Копай тёмную траву» закрывает верхние ряды поля",
+      "allowedPaths": [
+        "src/arcade/ui/**",
+        "src/arcade/arcade.css",
+        "src/ui/**"
+      ],
+      "metricTarget": "Плашка не перекрывает клетки поля на 360×640 (вне поля или прозрачнее/компактнее); скриншот ДО/ПОСЛЕ. Доказательство дефекта: design/shots/mqa28-360-menu.png"
+    },
+    {
+      "floor": "floor-1",
+      "branch": null,
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**",
+        "tests/**"
+      ],
+      "status": "todo",
+      "artifacts": [],
+      "priority": 2,
+      "dependsOn": [],
+      "id": "T-328",
+      "owner": "designer",
+      "title": "Настройки, Рейтинг, Профиль и модалка ника остались в шаблонном тёмном стиле, не в «конфетке» мира амёб (после T-324)",
+      "allowedPaths": [
+        "src/arcade/ui/**",
+        "src/arcade/arcade.css",
+        "src/ui/**",
+        "design/shots/ui3/**"
+      ],
+      "metricTarget": "Эти экраны в стиле главного экрана и «Режимов»; скриншоты ДО/ПОСЛЕ 360×640 и 390×844. Доказательство: design/shots/mqa28-360-s-Настрой.png, mqa28-360-n-Рейтинг.png"
     }
   ]
 }
