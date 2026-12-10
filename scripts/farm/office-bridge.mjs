@@ -60,7 +60,7 @@ const team = roles.map(([id, r], i) => {
   const [name, color, group] = PEOPLE[id] ?? [id, '#64748b', ''];
   const claude = /^(claude|opus|sonnet|haiku)/.test(r.model);
   return {
-    id, name, color, team: group, kind: 'agent', hiredAt: i + 1,
+    id, name: r.shame ? `${name} · ПОЗОР` : name, color: r.shame ? '#6b7280' : color, team: group, kind: 'agent', hiredAt: i + 1,
     role: `${claude ? 'Claude' : 'Gemini'} · ${r.account ?? 'Claude Code'}`,
     provider: r.runner === 'agy' ? 'agy' : 'claude',
     model: r.model, prompt: '', cwd: '', permissionMode: 'default', allowedTools: '',
@@ -117,7 +117,7 @@ function boardState() {
       queued,
       status: active ? 'working' : a.status === 'working' && Date.now() - a.seenAt <= IDLE_AFTER_MS ? 'working' : 'idle',
       currentTaskId: active ? active.id : a.currentTaskId,
-      activity: active && (!a.activity || a.currentTaskId !== active.id) ? `${active.id} · ${active.title}` : a.activity,
+      activity: active && (!a.activity || a.currentTaskId !== active.id) ? `${active.id} · ${active.title}` : a.activity || (a.name.endsWith('ПОЗОР') ? 'Стыдится. Без премии.' : a.activity),
     };
     if (Object.keys(next).some((k) => a[k] !== next[k])) {
       Object.assign(a, next);
