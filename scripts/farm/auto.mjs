@@ -10,7 +10,7 @@ const a = args();
 const LANES = 8;
 const DAY_TOKENS = Number(process.env.FARM_DAY_TOKENS ?? 60_000_000);
 const COOLDOWN = 10 * 60_000;
-const REFILL_EVERY = 3 * 60 * 60_000;
+const REFILL_EVERY = 30 * 60_000;
 /** Подписка пользователя (Claude Code). Пользователь просил расходовать её активно. */
 const PRO = { key: 'pro', cli: 'claude', model: 'sonnet', account: 'joann' };
 const PRO_LANES = 5;

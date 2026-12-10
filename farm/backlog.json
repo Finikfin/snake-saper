@@ -3358,10 +3358,8 @@
       "status": "todo",
       "priority": 1,
       "owner": "office-systems",
-      "dependsOn": [
-        "T-333"
-      ],
-      "title": "Диспетчер: ворота (gate.mjs) запускать асинхронно с лимитом времени — сейчас spawnSync останавливает всю ферму на 25+ минут",
+      "dependsOn": [],
+      "title": "Диспетчер: ворота (gate.mjs) запускать асинхронно с лимитом времени — сейчас spawnSync останавливает всю ферму на 25+ минут; плюс сторож ловит зависший диспетчер (бывшая T-333)",
       "allowedPaths": [
         "scripts/farm/**",
         "tests/**"
@@ -3426,10 +3424,66 @@
         "tests/**"
       ],
       "metricTarget": "На 360×640 цифра соседних мин и ягода не перекрывают друг друга (ягода и цифра читаемы), скриншот farm/runs/T-030/360x640-4-after-swipe-down.png ДО и свежий ПОСЛЕ",
-      "status": "in_progress",
+      "status": "done",
       "artifacts": [
         "farm/runs/T-030/360x640-4-after-swipe-down.png"
       ]
+    },
+    {
+      "id": "T-341",
+      "floor": "floor-1",
+      "status": "todo",
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "priority": 2,
+      "owner": "ui-dev",
+      "title": "Лаги, часть 2: fps при реальных ходах и копании и разовый кадр ~1.6 с при построении плиток (после T-331)",
+      "allowedPaths": [
+        "src/alt/**",
+        "src/arcade/ui/**",
+        "design/shots/perf/**",
+        "tests/**"
+      ],
+      "metricTarget": "замер с ходами до и после; нет кадров дольше 200 мс; картинка не изменилась",
+      "note": "Бот не должен гибнуть на мине во время замера. Только headless; запущенные тобой vite-серверы останови."
+    },
+    {
+      "id": "T-342",
+      "floor": "floor-1",
+      "status": "todo",
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "priority": 2,
+      "owner": "core-balance",
+      "title": "Первые 3 минуты нового игрока: обучение и уровни 1–3 — где он бросит игру; исправить главное",
+      "allowedPaths": [
+        "src/arcade/sim/**",
+        "farm/experiments.md",
+        "farm/runs/**"
+      ],
+      "metricTarget": "цифры новичка-бота по уровням 1–3 до и после: доля побед, время до первой награды",
+      "note": "Цель — удержание. Читай farm/CLIENT_DISLIKES.md."
+    },
+    {
+      "id": "T-343",
+      "floor": "floor-1",
+      "status": "todo",
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "priority": 2,
+      "owner": "juice-audio",
+      "title": "Отклик победы и поражения на экране итога: звук и вибрация, подталкивающие нажать «Ещё раз»",
+      "allowedPaths": [
+        "src/audio/**",
+        "src/alt/juice.ts",
+        "src/ui/haptic.ts",
+        "tests/**"
+      ],
+      "metricTarget": "разные отклики на победу и поражение; без падения fps",
+      "note": "Без тяжёлых эффектов."
     }
   ]
 }
