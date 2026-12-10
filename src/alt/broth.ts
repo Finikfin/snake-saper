@@ -59,6 +59,99 @@ export class BrothWalls {
 
   /** Перерисовка — только когда изменились клетки, камера вышла за запас или настал кадр бурления (8 раз в секунду). */
   draw(a: BrothArgs): void {
+    if (a.still !== this.wasStill) {
+      // Кэш общий для обоих режимов: при смене режима начинаем заново.
+      this.wasStill = a.still;
+      this.key = '';
+      this.asmKey = '';
+      this.cache.width = 1;
+      this.cache.height = 1;
+    }
+    if (a.still) this.drawTiled(a);
+    else this.drawWhole(a);
+  }
+
+  // ---- Без анимации (облегчённый режим / «уменьшить анимации»): плитки 4×4 клетки, перерисовывается только изменившаяся плитка ----
+  private wasStill = false;
+  private tiles = new Map<string, { key: string; cv: HTMLCanvasElement }>();
+  private asmKey = '';
+  private asmOx = 0;
+  private asmOy = 0;
+  private asmW = 0;
+  private asmH = 0;
+
+  private drawTiled(a: BrothArgs): void {
+    const S = 4;
+    const { c, dpr: d } = a;
+    const wd = (n: number) => Math.round(n * c * d);
+    const tx0 = Math.floor(a.x0 / S);
+    const tx1 = Math.floor(a.x1 / S);
+    const ty0 = Math.floor(a.y0 / S);
+    const ty1 = Math.floor(a.y1 / S);
+    const ox0 = wd(tx0 * S);
+    const oy0 = wd(ty0 * S);
+    const aw = wd((tx1 + 1) * S) - ox0;
+    const ah = wd((ty1 + 1) * S) - oy0;
+    const base = `${c},${d},${a.base}`;
+    const asmKey = `${tx0},${ty0},${tx1},${ty1},${base}`;
+    const whole = asmKey !== this.asmKey;
+    if (whole) {
+      this.asmKey = asmKey;
+      if (this.cache.width < aw || this.cache.height < ah) {
+        this.cache.width = Math.max(this.cache.width, aw);
+        this.cache.height = Math.max(this.cache.height, ah);
+      } else this.cc.clearRect(0, 0, this.cache.width, this.cache.height);
+      this.asmOx = ox0;
+      this.asmOy = oy0;
+      this.asmW = aw;
+      this.asmH = ah;
+      if (this.tiles.size > 120) this.tiles.clear();
+    }
+    this.cc.setTransform(1, 0, 0, 1, 0, 0);
+    for (let ty = ty0; ty <= ty1; ty++) {
+      for (let tx = tx0; tx <= tx1; tx++) {
+        const cx0 = tx * S;
+        const cy0 = ty * S;
+        let h = 0;
+        for (let y = cy0 - 1; y <= cy0 + S; y++) for (let x = cx0 - 1; x <= cx0 + S; x++) h = (Math.imul(h, 31) + (a.closed(x, y) ? 1 + Math.round(a.risk(x, y) * 100) : 0)) | 0;
+        const key = `${base},${h}`;
+        const id = `${tx},${ty}`;
+        let t = this.tiles.get(id);
+        const px = wd(cx0);
+        const py = wd(cy0);
+        const pw = wd(cx0 + S) - px;
+        const ph = wd(cy0 + S) - py;
+        if (t && t.key === key && !whole) continue;
+        if (!t || t.key !== key) {
+          if (!t) t = { key: '', cv: document.createElement('canvas') };
+          t.key = key;
+          this.tiles.set(id, t);
+          t.cv.width = pw;
+          t.cv.height = ph;
+          const tc = t.cv.getContext('2d')!;
+          tc.setTransform(d, 0, 0, d, -px, -py);
+          this.paint({ ...a, ctx: tc, x0: cx0 - 1, y0: cy0 - 1, x1: cx0 + S, y1: cy0 + S, sx: (x) => x * c, sy: (y) => y * c, still: true });
+        }
+        this.cc.clearRect(px - ox0, py - oy0, pw, ph);
+        this.cc.drawImage(t.cv, px - ox0, py - oy0);
+      }
+    }
+    this.blit(a, a.sx(0) + this.asmOx / d, a.sy(0) + this.asmOy / d, this.asmW, this.asmH);
+  }
+
+  /** Копируем на экран только ту часть готовой картинки, что попадает в холст (запас по краям не копируем). */
+  private blit(a: BrothArgs, ox: number, oy: number, w: number, h: number): void {
+    const d = a.dpr;
+    const m = a.ctx.getTransform();
+    const cv = a.ctx.canvas;
+    const vx0 = Math.max(0, Math.floor(((-m.e) / m.a - ox) * d) - 1);
+    const vy0 = Math.max(0, Math.floor(((-m.f) / m.d - oy) * d) - 1);
+    const vx1 = Math.min(w, Math.ceil(((cv.width - m.e) / m.a - ox) * d) + 1);
+    const vy1 = Math.min(h, Math.ceil(((cv.height - m.f) / m.d - oy) * d) + 1);
+    if (vx1 > vx0 && vy1 > vy0) a.ctx.drawImage(this.cache, vx0, vy0, vx1 - vx0, vy1 - vy0, ox + vx0 / d, oy + vy0 / d, (vx1 - vx0) / d, (vy1 - vy0) / d);
+  }
+
+  private drawWhole(a: BrothArgs): void {
     const g = this.reg;
     const inside = a.x0 >= g.x0 && a.y0 >= g.y0 && a.x1 <= g.x1 && a.y1 <= g.y1;
     const r = inside ? g : { x0: a.x0 - 2, y0: a.y0 - 2, x1: a.x1 + 2, y1: a.y1 + 2 };
@@ -81,7 +174,7 @@ export class BrothWalls {
       this.cc.setTransform(a.dpr, 0, 0, a.dpr, 0, 0);
       this.paint({ ...a, ...r, ctx: this.cc, sx: (x) => (x - r.x0) * a.c, sy: (y) => (y - r.y0) * a.c });
     }
-    a.ctx.drawImage(this.cache, 0, 0, w * a.dpr, hh * a.dpr, a.sx(r.x0), a.sy(r.y0), w, hh);
+    this.blit(a, a.sx(r.x0), a.sy(r.y0), Math.ceil(w * a.dpr), Math.ceil(hh * a.dpr));
   }
 
   private paint(a: BrothArgs): void {
