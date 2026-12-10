@@ -3215,7 +3215,7 @@
         "src/core/**"
       ],
       "metricTarget": "fps в уровне минимум x3 против замера до (тот же сценарий, headless); замер до и после в отчёте; картинка не изменилась",
-      "status": "in_progress",
+      "status": "done",
       "priority": 1,
       "note": "Сначала замер ДО. Браузер только headless."
     },
