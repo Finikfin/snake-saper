@@ -72,7 +72,7 @@ export function pathHtml(p: EpochPath): string {
   const nodes = p.nodes
     .map((n) => `<span class="ep-node ${n.state}${n.form === p.nextForm && n.state === 'next' ? ' goal' : ''}"><img src="${n.src}" alt="" draggable="false"></span>`)
     .join('<i class="ep-link"></i>');
-  const badge = p.unlock ? `<span class="ep-badge"><img src="sprites/ui/unlock-badge.png" alt="" draggable="false"><b>${p.unlock}</b></span>` : '';
+  const badge = p.unlock ? `<span class="ep-badge"><img src="sprites/ui/unlock-badge.png" alt="" draggable="false"><b>Откроется: ${p.unlock}</b></span>` : '';
   return `<div class="ep-head"><span>Эпоха ${p.epoch}</span><b>${p.step} / ${p.total}</b></div><div class="ep-bar" role="img" aria-label="Шаг ${p.step} из ${p.total}"><i style="width:${Math.round(p.fill * 100)}%"></i></div><div class="ep-row">${nodes}</div>${badge}`;
 }
 

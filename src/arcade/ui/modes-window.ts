@@ -123,8 +123,8 @@ export function rewardName(r: Reward): string {
 
 function statsHtml(m: TabModel): string {
   const cell = (v: string, l: string) => `<div class="mw-stat"><b>${v}</b><span>${l}</span></div>`;
-  const cells = [cell(String(m.bestLength), 'длина')];
-  if (m.id !== 'classic') cells.push(cell(fmtTime(m.bestTimeSec), 'время'));
+  const cells = [cell(String(m.bestLength), 'лучшая длина')];
+  if (m.id !== 'classic') cells.push(cell(fmtTime(m.bestTimeSec), 'лучшее время'));
   cells.push(cell(String(m.runs), 'забегов'));
   return `<div class="mw-stats">${cells.join('')}</div>`;
 }
@@ -133,7 +133,7 @@ function rankHtml(m: TabModel): string {
   const r = m.rank;
   const pips = Array.from({ length: MASTERY_MAX }, (_, i) => `<i class="${i < r.rank ? 'on' : ''}"></i>`).join('');
   const bar = r.next
-    ? `<div class="mw-bar" role="img" aria-label="До ранга ${r.rank + 1}: ${r.into} из ${r.need}"><div style="width:${Math.round(r.fill * 100)}%"></div></div><div class="mw-next"><span class="mw-nl">${rewardIcon(r.next)}${rewardName(r.next)} за ранг ${r.rank + 1}</span><span class="mw-pts">${r.into}/${r.need}</span></div>`
+    ? `<div class="mw-bar" role="img" aria-label="До ранга ${r.rank + 1}: ${r.into} из ${r.need}"><div style="width:${Math.round(r.fill * 100)}%"></div></div><div class="mw-next"><span class="mw-nl">${rewardIcon(r.next)}${rewardName(r.next)} за ранг ${r.rank + 1}</span><span class="mw-pts">${r.into} / ${r.need}</span></div>`
     : '<div class="mw-bar full"><div style="width:100%"></div></div><div class="mw-next"><span>Максимальный ранг</span></div>';
   return `<div class="mw-rank"><div class="mw-rn"><small>Ранг</small><b>${r.rank}</b></div><div class="mw-rr"><div class="mw-pips">${pips}</div>${bar}</div></div>`;
 }
@@ -144,7 +144,7 @@ function dailyHtml(d: NonNullable<TabModel['daily']>): string {
   const cells = d.days
     .map((c) => `<i class="${c.done ? 'on' : ''}${c.today ? ' today' : ''}" title="${c.date}"></i>`)
     .join('');
-  return `<div class="mw-daily"><div class="mw-streak"><b>${FLAME}${d.streak}</b><span>серия, рекорд ${d.bestStreak}</span></div><div class="mw-days" aria-label="Последние 7 дней">${cells}</div></div>`;
+  return `<div class="mw-daily"><div class="mw-streak"><b>${FLAME}${d.streak}</b><span>дней подряд, рекорд ${d.bestStreak}</span></div><div class="mw-days" aria-label="Последние 7 дней">${cells}</div></div>`;
 }
 
 /** Подпись кнопки: попытка Испытания дня в зачёт одна, дальше — тренировка. */
