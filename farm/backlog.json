@@ -3744,7 +3744,7 @@
         "tests/**"
       ],
       "metricTarget": "У счётчика есть иконка/подпись (что считаем: длина или цель), цифры читаемы целиком при любом проценте заливки; скриншот ДО farm/runs/T-351/360-06-level-playing.png и ПОСЛЕ",
-      "status": "todo",
+      "status": "in_progress",
       "artifacts": [
         "farm/runs/T-351/360-06-level-playing.png"
       ]
