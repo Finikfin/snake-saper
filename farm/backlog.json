@@ -3469,7 +3469,7 @@
     {
       "id": "T-343",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "forbiddenPaths": [
         "server/**"
       ],
