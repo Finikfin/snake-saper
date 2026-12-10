@@ -3332,6 +3332,23 @@
       ],
       "metricTarget": "нет недостатков, видимых заказчику; скрины с живой игры",
       "note": "Читай farm/CLIENT_DISLIKES.md. Только headless, чужие chrome.exe не закрывать."
+    },
+    {
+      "id": "T-338",
+      "floor": "floor-1",
+      "status": "todo",
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "owner": "judge",
+      "priority": 1,
+      "title": "Судья: настройки, рейтинг, профиль, ник и главный хаб на живой игре — всё, что выглядит шаблонно, пусто или сломано, исправить",
+      "allowedPaths": [
+        "src/ui/**",
+        "design/shots/ui5/**"
+      ],
+      "metricTarget": "скрины с живой игры до и после; нет сломанных и пустых экранов",
+      "note": "Читай farm/CLIENT_DISLIKES.md. Только headless, чужие chrome.exe не закрывать."
     }
   ]
 }
