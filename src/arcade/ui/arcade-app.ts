@@ -1,5 +1,6 @@
 // Играбельный экран аркады (T-207): только вызовы Arena, рендер — EvoView + AltView (src/alt/alt-view.ts).
 // HUD — одна полоса «длина → цель». Каждое событие арены уходит в src/arcade/fx (onArenaEvent).
+import { drawScatter, scatterOn, SCATTER_SEC } from './scatter';
 import '../../evo/evo.css';
 import '../arcade.css';
 import './tutorial.css';
@@ -66,7 +67,7 @@ export class ArcadeApp {
         <button class="arc-btn" id="arc-exit" aria-label="В меню"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M10 19l-7-7 7-7v4.5h10v5H10V19Z"/></svg></button>
       </header>
       <div class="arc-epoch" id="arc-epoch" aria-label="Путь эпохи"><div class="arc-epoch-cells" id="arc-cells"></div><div class="arc-form" id="arc-form"></div></div>
-      <div class="arc-play"><div class="arc-box" id="arc-box"><canvas id="arc-canvas"></canvas><canvas class="arc-nums" id="arc-nums"></canvas></div></div>
+      <div class="arc-play"><div class="arc-box" id="arc-box"><canvas id="arc-canvas"></canvas><canvas class="arc-nums" id="arc-nums"></canvas><canvas class="arc-nums" id="arc-scatter"></canvas></div></div>
       <div class="arc-hint" id="arc-hint" hidden></div><div class="arc-ring" id="arc-ring" hidden></div>
       <div class="arc-card" id="arc-card" hidden></div>
       <div class="arc-modal" id="arc-modal"></div>
@@ -100,7 +101,8 @@ export class ArcadeApp {
     this.level = level;
     this.mode = mode;
     // Испытание дня: поле одинаково у всех, высоту под экран не подгоняем.
-    const r = rules && mode === 'daily' ? rules : this.fitHeight(rules ?? arenaRules('classic'));
+    let r = rules && mode === 'daily' ? rules : this.fitHeight(rules ?? arenaRules('classic'));
+    if (scatterOn() && mode !== 'daily') r = { ...r, scatterLoss: SCATTER_SEC };
     this.rules = r;
     const s = seed ?? seedFor(r, { date: todayKey(Date.now()), entropy: (Date.now() ^ Math.floor(Math.random() * 4294967296)) >>> 0 });
     this.tutorial = null;
@@ -216,6 +218,7 @@ export class ArcadeApp {
       this.flush(a, t);
       this.view.draw(a.run, t, dt);
       this.numbers(a);
+      if (this.rules.scatterLoss > 0) this.scatterFx(a, t);
       this.hud();
       this.hint();
       if (!this.ended && (a.outcome !== 'playing' || this.tutFrame?.done)) {
@@ -238,6 +241,13 @@ export class ArcadeApp {
     const cv = $(this.root, '#arc-canvas');
     const cell = cv.getBoundingClientRect().width / (this.rules.width + 0.7);
     drawFieldNumbers($(this.root, '#arc-nums') as HTMLCanvasElement, fieldNumbers(a.run, this.rules.width, this.rules.height), (x, y) => this.view.toScreen(x, y), cell);
+  }
+
+  /** T-323: кольца-таймеры тающих ягод (только при ?scatter=1). */
+  private scatterFx(a: Arena, t: number): void {
+    const cv = $(this.root, '#arc-canvas');
+    const cell = cv.getBoundingClientRect().width / (this.rules.width + 0.7);
+    drawScatter($(this.root, '#arc-scatter') as HTMLCanvasElement, a, (x, y) => this.view.toScreen(x, y), cell, t);
   }
 
   /** Облачко (≤4 слов) и кольцо подсветки клетки. */
