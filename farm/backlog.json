@@ -3434,7 +3434,7 @@
     {
       "id": "T-341",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "forbiddenPaths": [
         "server/**"
       ],
@@ -3492,7 +3492,7 @@
       "id": "T-344",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1796928934122,
       "forbiddenPaths": [
@@ -3580,7 +3580,7 @@
       "id": "T-348",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1796934911154,
       "forbiddenPaths": [
@@ -3600,7 +3600,7 @@
       "id": "T-349",
       "owner": "juice-audio",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1796934911155,
       "forbiddenPaths": [

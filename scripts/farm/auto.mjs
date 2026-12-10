@@ -13,7 +13,7 @@ const COOLDOWN = 10 * 60_000;
 const REFILL_EVERY = 30 * 60_000;
 /** Подписка пользователя (Claude Code). Пользователь просил расходовать её активно. */
 const PRO = { key: 'pro', cli: 'claude', model: 'sonnet', account: 'joann' };
-/** Сколько Claude-агентов сразу: число в farm/LANES, читается на ходу. */
+/** Сколько агентов сразу: число в farm/LANES, читается на ходу. */
 const proLanes = () => (existsSync(join(FARM, 'LANES')) ? Number(readFileSync(join(FARM, 'LANES'), 'utf8')) || 5 : 5);
 const MANAGERS = ['orchestrator', 'office-hr', 'office-product']; // только они на opus
 const ART = ['designer', 'office-designer']; // рисуют в Antigravity
@@ -315,7 +315,7 @@ function tick() {
     return;
   }
   paused = '';
-  while (running.size < LANES) {
+  while (running.size < Math.min(LANES, proLanes())) {
     const t = pick();
     if (!t) break;
     start(t);
