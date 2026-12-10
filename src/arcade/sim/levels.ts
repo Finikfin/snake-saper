@@ -91,6 +91,8 @@ export function levelRules(level: number): ArenaRules {
     blight,
     bush,
     xpNeed: xpNeedFor(n),
+    // T-321: попытка 60 с вместо 90 — меньше пустого ожидания проигрыша.
+    durationSec: 60,
   });
   const shift = FEEL_SHIFT[n];
   return shift ? { ...base, ...shift(base) } : base;
