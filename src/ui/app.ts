@@ -40,6 +40,7 @@ import { modesHtml, todayKey } from '../arcade/ui/modes-window';
 import { loadMeta } from '../arcade/sim/meta';
 import { arenaRules, seedFor, type ArenaModeId } from '../arcade/sim/rules';
 import '../arcade/ui/modes.css';
+import '../arcade/ui/world-bg';
 import { PROTO_LEVELS, VARIANTS, protoDef } from '../proto/levels';
 import { ProtoScreen } from '../proto/proto-ui';
 import { addAttempt, levelOpen as protoLevelOpen, markPassed, protoSettings, rateSession, type ProtoResult } from '../proto/stats';
@@ -561,7 +562,7 @@ export class App {
     // Коллекция (16.6): «Скин эпохи» и сетка по эпохам; закрытые — силуэтом и строкой, как получить.
     const auto = document.createElement('button');
     auto.className = 'skin auto' + (this.settings.skin === 'auto' || !this.isEpochSkin(this.settings.skin) ? ' on' : '');
-    auto.innerHTML = '<span class="auto-ic">✦</span>Скин эпохи';
+    auto.innerHTML = '<span class="auto-ic"><img src="sprites/e0/item-egg.png" alt="" draggable="false"></span>Скин эпохи';
     auto.addEventListener('click', () => {
       this.settings.skin = 'auto';
       storage.saveSettings(this.settings);

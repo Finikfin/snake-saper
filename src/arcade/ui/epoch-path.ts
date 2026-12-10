@@ -2,6 +2,7 @@
 import { MAX_LEVEL } from '../sim/unlocks';
 import { discoveryFor, epochStrip } from './discovery';
 import './screens.css';
+import './world-bg';
 
 /** Сколько форм нарисовано в ките (sprites/ui/evo-N.png). */
 export const FORM_COUNT = 3;
@@ -26,6 +27,8 @@ export interface EpochPath {
   fill: number;
   /** Что откроет следующий уровень (≤4 слов) или null. */
   unlock: string | null;
+  /** Спрайт того, что откроется (вещь из игры); без своего спрайта — ключ. */
+  unlockSprite: string;
 }
 
 export function formSrc(form: number): string {
@@ -47,6 +50,7 @@ export function epochPath(level: number): EpochPath {
     nextForm: Math.min(s.epoch + 1, FORM_COUNT - 1),
     fill: (s.step - 1) / s.total,
     unlock: card ? card.label : null,
+    unlockSprite: card?.sprite ?? 'sprites/e0/item-key.png',
   };
 }
 
@@ -72,8 +76,8 @@ export function pathHtml(p: EpochPath): string {
   const nodes = p.nodes
     .map((n) => `<span class="ep-node ${n.state}${n.form === p.nextForm && n.state === 'next' ? ' goal' : ''}"><img src="${n.src}" data-creature="${n.form}" alt="" draggable="false"></span>`)
     .join('<i class="ep-link"></i>');
-  const badge = p.unlock ? `<span class="ep-badge"><img src="sprites/ui/unlock-badge.png" alt="" draggable="false"><b>Откроется: ${p.unlock}</b></span>` : '';
-  return `<div class="ep-head"><span>Эпоха ${p.epoch + 1}</span><b>${p.step} / ${p.total}</b></div><div class="ep-bar" role="img" aria-label="Шаг ${p.step} из ${p.total}">${Array.from({ length: p.total }, (_, i) => `<i${i < p.step ? ' class="on"' : ''}></i>`).join('')}</div><div class="ep-row">${nodes}</div>${badge}`;
+  const badge = p.unlock ? `<span class="ep-badge"><img src="${p.unlockSprite}" alt="" draggable="false"><b>Откроется: ${p.unlock}</b></span>` : '';
+  return `<div class="ep-head"><span>Эпоха ${p.epoch + 1}</span><b>${p.step} / ${p.total}</b></div><div class="ep-bar" role="img" aria-label="Шаг ${p.step} из ${p.total}">${Array.from({ length: p.total }, (_, i) => `<i${i < p.step - 1 ? ' class="dug"' : i === p.step - 1 ? ' class="on"' : ''}></i>`).join('')}</div><div class="ep-row">${nodes}</div>${badge}`;
 }
 
 export function renderEpochPath(el: HTMLElement, level: number = loadLevel()): EpochPath {
@@ -87,5 +91,5 @@ export function renderEpochPath(el: HTMLElement, level: number = loadLevel()): E
 /** Главный экран: подпись режима, путь эпохи, змея-герой и две кнопки. Текстов: «Классика», «Эпоха N», «n / 10», подпись открытия, «Играть», «Меню». */
 export function homeHtml(level: number): string {
   const p = epochPath(level);
-  return `<div class="hm-mode">Классика</div><div class="epoch-path" aria-label="Путь эволюции">${pathHtml(p)}</div><canvas class="ep-hero" data-hero="${Math.min(p.epoch, FORM_COUNT - 1)}" aria-hidden="true"></canvas><div class="hm-actions"><button data-a="play" class="ep-play" style="background-image:url(sprites/ui/btn-normal.png)">Играть</button><button data-a="exit" class="ghost">Меню</button></div>`;
+  return `<div class="hm-mode">Классика</div><div class="epoch-path" aria-label="Путь эволюции">${pathHtml(p)}</div><div class="hm-pool"><canvas data-pool="22" aria-hidden="true"></canvas><canvas class="ep-hero" data-hero="${Math.min(p.epoch, FORM_COUNT - 1)}" aria-hidden="true"></canvas></div><div class="hm-actions"><button data-a="play" class="ep-play">Играть</button><button data-a="exit" class="ghost">Меню</button></div>`;
 }
