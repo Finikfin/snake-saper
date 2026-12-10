@@ -1,9 +1,10 @@
 /* Окно «Режимы» (II.0, редизайн T-324): ряд иконок-режимов, заголовок режима, ранг, числа в строку, одна кнопка.
    Палитра мира амёб: Глубь #0b1a22, Толща #14303a, Бирюза #7fe0e0, Золото #ffc978, Пена #eaf6f2. 360×640: без горизонтального скролла, касания ≥44px. */
 .mw { --mid: #14303a; --teal: #7fe0e0; --gold: #ffc978; --foam: #eaf6f2; --haze: #8fb3b5; --disp: 'Unbounded', 'Segoe UI', system-ui, sans-serif; display: grid; gap: 14px; color: var(--foam); }
-.mw-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-.mw-tab { height: 64px; border: 0; border-radius: 32px 32px 18px 18px; background: var(--mid); cursor: pointer; display: grid; place-items: center; padding: 0; opacity: .6; }
-.mw-tab img { width: 40px; height: 40px; object-fit: contain; }
+.mw-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.mw-tab { min-height: 76px; border: 0; border-radius: 28px 28px 18px 18px; background: var(--mid); color: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px 2px; opacity: .6; }
+.mw-tab img { width: 36px; height: 36px; object-fit: contain; }
+.mw-tab-l { font-size: 11px; line-height: 13px; font-weight: 700; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: clip; }
 .mw-tab.on { opacity: 1; box-shadow: inset 0 -4px 0 var(--teal); }
 .mw-panel { display: grid; gap: 16px; padding: 4px 2px 0; }
 .mw-title { margin: 0; font: 700 26px/1.1 var(--disp); }

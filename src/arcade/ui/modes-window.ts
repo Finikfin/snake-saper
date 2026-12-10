@@ -9,14 +9,16 @@ import {
 export interface ModeTab {
   id: ArenaModeId;
   title: string;
+  /** Короткая подпись под иконкой. */
+  label: string;
 }
 
 /** Порядок и названия вкладок. */
 export const MODE_TABS: readonly ModeTab[] = [
-  { id: 'classic', title: 'Классика' },
-  { id: 'endless', title: 'Бесконечный' },
-  { id: 'blitz', title: 'Блиц 90 с' },
-  { id: 'daily', title: 'Испытание дня' },
+  { id: 'classic', title: 'Классика', label: 'Классика' },
+  { id: 'endless', title: 'Бесконечный', label: 'Бесконечный' },
+  { id: 'blitz', title: 'Блиц 90 с', label: 'Блиц' },
+  { id: 'daily', title: 'Испытание дня', label: 'Поле дня' },
 ];
 
 export interface RankInfo {
@@ -154,7 +156,7 @@ export function playLabel(m: TabModel): string {
 /** HTML окна: ряд иконок-режимов + панель активного режима. Название режима — заголовок панели, у иконок только aria-label. */
 export function modesHtml(meta: MetaState, active: ArenaModeId, today: string): string {
   const tabs = MODE_TABS.map(
-    (t) => `<button role="tab" class="mw-tab${t.id === active ? ' on' : ''}" data-mw-tab="${t.id}" aria-selected="${t.id === active}" aria-label="${esc(t.title)}"><img src="${t.id === 'classic' ? (creatureSnapshot(0) ?? MODE_ICON.classic) : MODE_ICON[t.id]}" alt="" draggable="false"></button>`,
+    (t) => `<button role="tab" class="mw-tab${t.id === active ? ' on' : ''}" data-mw-tab="${t.id}" aria-selected="${t.id === active}" aria-label="${esc(t.title)}"><img src="${t.id === 'classic' ? (creatureSnapshot(0) ?? MODE_ICON.classic) : MODE_ICON[t.id]}" alt="" draggable="false"><span class="mw-tab-l">${esc(t.label)}</span></button>`,
   ).join('');
   const m = tabModel(meta, active, today);
   const body = `<div class="mw-panel" role="tabpanel"><h3 class="mw-title">${esc(m.title)}</h3><p class="mw-blurb">${esc(modeBlurb(active))}</p>${rankHtml(m)}${statsHtml(m)}${m.daily ? dailyHtml(m.daily) : ''}<button class="btn btn-primary mw-play" data-mw-play="${active}">${playLabel(m)}</button></div>`;
