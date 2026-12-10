@@ -73,3 +73,6 @@ These three are reserved: never use them for decoration or as a main skin colour
 - Cache heavy drawing as sprites; keep 60 fps on a phone.
 - Respect В«РЈРјРµРЅСЊС€РёС‚СЊ Р°РЅРёРјР°С†РёРёВ».
 - APPROVED 2026-12-04: virus mob A (design/gen/mob-a.png в†’ public/sprites/e0/mob-a-0..3.png): a round wine-red capsid with coral knob spikes, faceless, in the snake style (flat fill, thick soft outline, light rim). The client preferred it over B (hexagon) and C (horns).
+
+## Отклонено заказчиком (2026-12-10)
+- Скетчевая мультяшная змея на главном экране и иконка змеи на экране режимов (T-324) — «уебищно». Нужна графика как у амёб в игре, не скетч. UI T-324 не принят целиком.
