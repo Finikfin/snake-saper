@@ -4135,7 +4135,7 @@
     {
       "id": "T-375",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 3,
       "title": "Мобильный UX: главный экран нового игрока 360×640 — полоска прогресса эпохи пустая без подписи, заголовок «Эпоха 0 · Молекулярный мир» переносится на 2 строки",
       "allowedPaths": [
@@ -4217,6 +4217,25 @@
       ],
       "metricTarget": "скрины живой игры 360×640 и 390×844",
       "note": "Читай farm/CLIENT_DISLIKES.md. Только headless."
+    },
+    {
+      "id": "T-379",
+      "owner": "judge",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1796946310711,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови.",
+      "title": "Дежурный обход судьи: живая игра на 360×640 и 390×844, исправить всё некрасивое, пустое и сломанное",
+      "allowedPaths": [
+        "src/ui/**",
+        "src/arcade/arcade.css",
+        "design/shots/auto/**"
+      ],
+      "metricTarget": "скрины до и после"
     }
   ]
 }
