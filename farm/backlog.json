@@ -3547,6 +3547,28 @@
       ],
       "metricTarget": "нет нейрошаблонных элементов; скрины с живой игры",
       "note": "Читай farm/CLIENT_DISLIKES.md. Только headless, чужие chrome.exe не закрывать."
+    },
+    {
+      "id": "T-347",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 2,
+      "owner": "ui-dev",
+      "dependsOn": [
+        "T-343"
+      ],
+      "forbiddenPaths": [
+        "server/**",
+        "src/core/**"
+      ],
+      "title": "Подключить звук и вибрацию победы/поражения (sound.runEnd, haptic.runEnd) к экрану итога",
+      "allowedPaths": [
+        "src/arcade/ui/arcade-app.ts",
+        "src/ui/haptic.ts",
+        "tests/**"
+      ],
+      "metricTarget": "на экране итога при победе и поражении есть звук и вибрация; reduceMotion учитывается",
+      "note": "T-343 сделал функции, но arcade-app.ts был ему запрещён: вызвать в result2."
     }
   ]
 }
