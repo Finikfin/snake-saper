@@ -143,12 +143,22 @@ export class Sound {
     this.noise(0.3, { gain: 0.4, freq: 3000, type: 'highpass' });
     this.tone(1046, 0.3, { type: 'sine', gain: 0.15, to: 300 });
   }
+  /** Поражение: низкое падение, затем тихий восходящий «зов» ре→соль — подталкивает нажать «Ещё раз». */
   death(): void {
     this.tone(160, 0.9, { type: 'sawtooth', gain: 0.18, to: 50 });
     this.noise(0.6, { gain: 0.3, freq: 300 });
+    this.tone(294, 0.14, { type: 'sine', gain: 0.1, delay: 0.95 });
+    this.tone(392, 0.22, { type: 'sine', gain: 0.12, delay: 1.1 });
   }
+  /** Победа: светлое арпеджио вверх и звонкая верхняя нота с «искрой». */
   win(): void {
     [523, 659, 784, 1046].forEach((f, k) => this.tone(f, 0.25, { type: 'triangle', gain: 0.15, delay: k * 0.1 }));
+    this.tone(1568, 0.4, { type: 'sine', gain: 0.1, delay: 0.4 });
+  }
+  /** Итог забега для экрана результата. */
+  runEnd(won: boolean): void {
+    if (won) this.win();
+    else this.death();
   }
   grow(): void {
     this.tone(300, 0.06, { type: 'square', gain: 0.05, to: 380 });
