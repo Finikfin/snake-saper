@@ -1,3 +1,6 @@
+/* Unbounded рисует «0» как букву «О» — цифры берём из системного гротеска, остальное — Unbounded. */
+@font-face { font-family: 'Unbounded'; font-style: normal; font-weight: 500; font-display: swap; src: local('Segoe UI Bold'), local('Roboto Bold'), local('Arial Bold'), local('Helvetica Neue Bold'); unicode-range: U+0030-0039; }
+@font-face { font-family: 'Unbounded'; font-style: normal; font-weight: 700; font-display: swap; src: local('Segoe UI Bold'), local('Roboto Bold'), local('Arial Bold'), local('Helvetica Neue Bold'); unicode-range: U+0030-0039; }
 :root {
   --bg: #14161a;
   --panel: #1b1e24;
