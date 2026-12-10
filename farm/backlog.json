@@ -3355,7 +3355,7 @@
       "id": "T-339",
       "floor": "floor-0",
       "byClient": true,
-      "status": "in_progress",
+      "status": "todo",
       "priority": 1,
       "owner": "office-systems",
       "dependsOn": [],
@@ -3368,7 +3368,8 @@
         "src/**"
       ],
       "metricTarget": "пока идут одни ворота, новые задачи стартуют; зависшие ворота снимаются по таймауту; слияния по-прежнему строго по одному",
-      "note": "Работающий диспетчер не убивай и второй не запускай."
+      "note": "Ворота отклонили, исправь:\n- защищённый файл: scripts/farm/auto.mjs\n- защищённый файл: scripts/farm/watchdog.ps1",
+      "attempts": 1
     },
     {
       "id": "T-029",
