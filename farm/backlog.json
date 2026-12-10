@@ -4176,7 +4176,7 @@
     {
       "id": "T-377",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 1,
       "owner": "ui-designer",
       "forbiddenPaths": [
