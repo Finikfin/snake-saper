@@ -160,7 +160,7 @@
         "tests/**"
       ],
       "metricTarget": "Решение Начальника: цель 2.9 каскада принята. Поставь difficulty 1.2 в src/camp/tune.ts, если уровни 11–50 не хуже по решаемости и мёртвым отрезкам; иначе напиши цифры и не меняй",
-      "status": "todo",
+      "status": "in_progress",
       "artifacts": [],
       "floor": "floor-1",
       "infra": 2,
@@ -2837,7 +2837,7 @@
         "server/**",
         "tests/**"
       ],
-      "status": "todo",
+      "status": "in_progress",
       "priority": 2,
       "artifacts": [],
       "owner": "core-balance",
