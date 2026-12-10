@@ -3095,8 +3095,8 @@
         "src/ui/**"
       ],
       "metricTarget": "Одна главная кнопка запуска; зазор до нижней панели ≥16 px на 360×640; скриншоты ДО/ПОСЛЕ 360×640 и 390×844. Доказательство дефекта: design/shots/mqa28-360-home.png",
-      "note": "В основном репозитории есть незакоммиченные изменения (1 файлов). Сначала коммит — решает владелец репозитория.",
-      "attempts": 0
+      "note": "Ворота отклонили, исправь:\n- вне allowedPaths: design/shots/ui/t326-after-360x640.png\n- вне allowedPaths: design/shots/ui/t326-after-390x844.png",
+      "attempts": 1
     },
     {
       "floor": "floor-1",
@@ -3130,7 +3130,7 @@
         "server/**",
         "tests/**"
       ],
-      "status": "in_progress",
+      "status": "done",
       "artifacts": [],
       "priority": 2,
       "dependsOn": [],
