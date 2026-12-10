@@ -18,6 +18,8 @@ function tg(): TgHaptic | null {
 
 const VIBRO: Record<string, number | number[]> = {
   tap: 8,
+  pickup: [10, 30, 16],
+  loss: [60, 40, 90],
   light: 12,
   medium: 22,
   heavy: 40,
@@ -53,6 +55,30 @@ export const haptic = {
       const h = tg();
       if (h) h.notificationOccurred(t);
       else navigator.vibrate?.(VIBRO[t]);
+    } catch {
+      /* нет вибрации */
+    }
+  },
+
+  /** Подбор рассыпанной длины: короткий бодрый «тик-тик». */
+  pickup(): void {
+    if (!this.enabled) return;
+    try {
+      const h = tg();
+      if (h) h.impactOccurred('rigid');
+      else navigator.vibrate?.(VIBRO.pickup);
+    } catch {
+      /* нет вибрации */
+    }
+  },
+
+  /** Потеря длины: тяжёлый двойной удар. */
+  loss(): void {
+    if (!this.enabled) return;
+    try {
+      const h = tg();
+      if (h) h.notificationOccurred('error');
+      else navigator.vibrate?.(VIBRO.loss);
     } catch {
       /* нет вибрации */
     }
