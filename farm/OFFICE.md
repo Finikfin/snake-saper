@@ -7,8 +7,8 @@
 <!-- board:start -->
 | Агент | Движок (Claude/Gemini) | Статус | Стрик (с 1-й попытки) | Всего APPROVED | Последний разбор от Начальника |
 | --- | --- | --- | --- | --- | --- |
-| core-balance | Claude (Claude Code, sonnet) | в работе, T-348 | 3 | 34 | . Изменений нет. |
-| juice-audio | Claude (Claude Code, sonnet) | свободен | 4 | 6 | .** Код T-224 готов и проверен тестами. GIF 30 fps не снят, поэтому по правилу 3 |
+| core-balance | Claude (Claude Code, sonnet) | свободен | 3 | 34 | . Изменений нет. |
+| juice-audio | Claude (Claude Code, sonnet) | свободен | 4 | 6 | .** Звук и вибрация для `bonus_break` готовы, но до игры не доходят. Подключить |
 | designer | Gemini (agy, joann) | свободен | 8 | 8 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
 | judge | Claude (Claude Code, sonnet) | в работе, T-346 | 10 | 10 | - playtest не отработал: |
 | playtester | Gemini (agy, joann) | свободен | 11 | 15 | этой части.** |
@@ -20,7 +20,7 @@
 | office-hr | Claude (Claude Code, sonnet) | свободен · floor-0 | 2 | 2 | — |
 | office-product | Gemini (agy, joann) | свободен · floor-0 | 2 | 2 | — |
 | office-designer | Gemini (agy, joann) | свободен · floor-0 | 1 | 1 | — |
-| ui-dev | Claude (Claude Code, sonnet) | в работе, T-341/T-347/T-355/T-356/T-361/T-366 | 3 | 19 | по метрике.** Проверки проходят, но цель «нет кадров дольше 200 мс» не достигнут |
+| ui-dev | Claude (Claude Code, sonnet) | в работе, T-341/T-347/T-355/T-356/T-361/T-366/T-367 | 3 | 19 | по метрике.** Проверки проходят, но цель «нет кадров дольше 200 мс» не достигнут |
 | mechanic-writer | Gemini (agy, joann) | свободен | 12 | 12 | — |
 <!-- board:end -->
 
