@@ -10,10 +10,10 @@
 .arc-epoch[hidden] { display: none; }
 .arc-epoch { display: flex; align-items: center; gap: 8px; padding: 0 12px 6px; position: relative; z-index: 1; }
 .arc-epoch-cells { flex: 1; display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
-.arc-epoch-cells i { height: 8px; border-radius: 4px; background: rgba(255,255,255,.18); }
-.arc-epoch-cells i.done { background: #5fd38d; }
-.arc-epoch-cells i.cur { background: #ffe36a; box-shadow: 0 0 8px #ffe36a; }
-.arc-form { width: 36px; height: 36px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(255,255,255,.1); }
+.arc-epoch-cells i { height: 10px; border-radius: 5px; background: #14303a; }
+.arc-epoch-cells i.done { background: #7fe0e0; }
+.arc-epoch-cells i.cur { background: #ffc978; }
+.arc-form { width: 36px; height: 36px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #14303a; }
 .arc-form img { width: 28px; height: 28px; object-fit: contain; opacity: .85; }
 .arc-form span { font: 800 18px system-ui, sans-serif; color: rgba(255,255,255,.5); }
 .arc-card { position: absolute; z-index: 4; left: 50%; bottom: 6px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 12px 22px; border-radius: 26px; background: #fff7d6; color: #3a2a00; font: 800 20px/1.1 system-ui, sans-serif; box-shadow: 0 6px 22px #000a; max-width: calc(100% - 32px); min-height: 56px; white-space: nowrap; animation: arc-card-in .25s ease-out; cursor: pointer; }
