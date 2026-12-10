@@ -8,7 +8,7 @@
 | Агент | Движок (Claude/Gemini) | Статус | Стрик (с 1-й попытки) | Всего APPROVED | Последний разбор от Начальника |
 | --- | --- | --- | --- | --- | --- |
 | core-balance | Claude (Claude Code, sonnet) | в работе, T-318 | 1 | 31 | .** `difficulty: 1.2` не поставлен, `tune.ts` не менялся и остался на `difficult |
-| juice-audio | Claude (Claude Code, sonnet) | в работе, T-332 | 1 | 3 | .** Код T-224 готов и проверен тестами. GIF 30 fps не снят, поэтому по правилу 3 |
+| juice-audio | Claude (Claude Code, sonnet) | свободен | 2 | 4 | .** Код T-224 готов и проверен тестами. GIF 30 fps не снят, поэтому по правилу 3 |
 | designer | Gemini (agy, joann) | свободен | 8 | 8 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
 | judge | Claude (Claude Code, sonnet) | свободен | 7 | 7 | - вне allowedPaths: websocket_client-1.9.2-py3-none-any.whl |
 | playtester | Gemini (agy, joann) | свободен | 7 | 11 | этой части.** |
