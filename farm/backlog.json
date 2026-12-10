@@ -3337,7 +3337,7 @@
     {
       "id": "T-338",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "forbiddenPaths": [
         "server/**"
       ],
