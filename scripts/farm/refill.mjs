@@ -38,7 +38,10 @@ if (!existsSync(join(farm, 'AUTO_STOP'))) {
   const added = [];
   for (const [owner, duty] of Object.entries(DUTY)) {
     const mine = data.tasks.filter((t) => t.owner === owner);
-    if (mine.some((t) => ['todo', 'in_progress', 'review'].includes(t.status))) continue;
+    // задачи, которые диспетчер запустить не может (чужой репозиторий, невыполненные зависимости), не в счёт
+    const done = new Set(data.tasks.filter((t) => t.status === 'done').map((t) => t.id));
+    const busy = (t) => ['in_progress', 'review'].includes(t.status) || (t.status === 'todo' && !t.repo && (t.dependsOn ?? []).every((d) => done.has(d)));
+    if (mine.some(busy)) continue;
     const last = Math.max(0, ...mine.map((t) => t.duty ?? 0));
     if (Date.now() - last < EVERY) continue;
     const id = `T-${++n}`;
