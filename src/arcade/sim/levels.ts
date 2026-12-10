@@ -39,20 +39,20 @@ export function goalTarget(n: number): number {
  */
 const FEEL_SHIFT: Readonly<Record<number, (r: ArenaRules) => Partial<ArenaRules>>> = {
   7: () => ({ regrowIntervalSec: 2.0, mineGraceSec: 6 }), // мятный: трава дышит быстрее, пощада короче
-  8: (r) => ({ hatchSec: r.hatchSec - 8, hunterBerryDrop: 3 }), // метеор: охотники раньше, но щедрее
-  9: (r) => ({ hatchSec: r.hatchSec - 14, hatchGapSec: 3, hunterLifeSec: 14 }), // волна: охотники идут чаще и гонятся дольше
+  8: (r) => ({ hatchSec: r.hatchSec - 12, hunterBerryDrop: 3, mineDensity: r.mineDensity + 0.012 }), // метеор: охотники раньше, но щедрее
+  9: (r) => ({ hatchSec: r.hatchSec - 20, hatchGapSec: 3, hunterLifeSec: 20, mineDensity: r.mineDensity - 0.03, tickMs: r.tickMs - 30 }), // волна: охотники идут чаще и гонятся дольше
   10: (r) => ({ tickMs: r.tickMs - 20, mineGraceSec: 9 }), // янтарный: быстрее ход, но мягче первый удар
   16: (r) => ({ mineDensity: r.mineDensity + 0.015 }), // бур: мин больше — есть что бурить
   17: (r) => ({ tickMs: r.tickMs + 14, regrowIntervalSec: 2.0 }), // коралловый: ход спокойнее, трава быстрее
   18: () => ({ regrowMineChance: 0.3 }), // молния: зарастающие клетки чаще с миной
   19: (r) => ({ hatchSec: r.hatchSec - 18, hatchGapSec: 3, hunterLifeSec: 7, mineDensity: r.mineDensity - 0.025 }), // прилив: охотники часто, но недолго
   20: (r) => ({ tickMs: r.tickMs - 30, regrowIntervalSec: 3.2, hunterBerryDrop: 3 }), // фиолетовый: ход быстрее, охотник щедрее
-  23: () => ({ regrowMineChance: 0.14, mineGraceSec: 10 }), // золотой бонус: безопаснее зарастание
+  23: (r) => ({ regrowMineChance: 0.14, mineGraceSec: 10, mineDensity: r.mineDensity - 0.02, tickMs: r.tickMs + 18, regrowIntervalSec: 2.4 }), // золотой бонус: безопаснее зарастание
   24: (r) => ({ hatchSec: r.hatchSec - 6, hatchGapSec: 4 }), // королева: охотники раньше и гуще
   26: (r) => ({ mineDensity: r.mineDensity - 0.02 }), // озарение: меньше мин — видно больше
   27: (r) => ({ tickMs: r.tickMs + 16, regrowIntervalSec: 1.8 }), // золотой скин: ход спокойнее, но трава бодрее
-  28: (r) => ({ hunterLifeSec: 14, hatchGapSec: 3, hatchSec: r.hatchSec - 8, mineDensity: r.mineDensity + 0.02 }), // шторм: охотники гонятся долго
-  29: () => ({ regrowMineChance: 0.3, mineGraceSec: 6 }), // лава: зарастание злее
+  28: (r) => ({ hunterLifeSec: 14, hatchGapSec: 3, hatchSec: r.hatchSec - 8, mineDensity: r.mineDensity + 0.03, tickMs: r.tickMs - 12 }), // шторм: охотники гонятся долго
+  29: (r) => ({ regrowMineChance: 0.3, mineGraceSec: 6, mineDensity: r.mineDensity - 0.02, tickMs: r.tickMs + 10 }), // лава: зарастание злее
   30: (r) => ({ tickMs: r.tickMs - 22, hunterBerryDrop: 3 }), // корона: финальный темп
 };
 
