@@ -1094,6 +1094,7 @@ export class App {
       b.disabled = !allowed.includes(p);
       b.classList.toggle('on', p === this.ratePeriod);
     });
+    $('rate-period').style.display = allowed.length < 2 ? 'none' : '';
     const list = $('rate-list');
     const me = $('rate-me');
     const note = $('rate-note');
@@ -1104,7 +1105,7 @@ export class App {
     try {
       const res = await api.leaderboard(m, this.ratePeriod, prof.deviceId);
       note.textContent = m === 'campaign' ? 'Сумма звёзд, затем очков. Забеги проверяются сервером по реплею.' : 'Забеги проверяются сервером по реплею.';
-      if (!res.rows.length) list.innerHTML = '<li><span></span><span class="muted">Пока никого — станьте первым</span><span></span></li>';
+      if (!res.rows.length) list.innerHTML = '<li class="empty"><b>Пока никого</b>Сыграйте забег — ваш результат станет первой строкой.</li>';
       list.innerHTML += res.rows
         .map((r) => `<li class="${r.me ? 'me' : ''}"><span class="pl">${r.place}</span><span class="nm">${esc(r.nickname)}</span><span class="sc">${m === 'campaign' ? `★${r.stars ?? 0} · ` : ''}${fmtNum(r.score)}</span></li>`)
         .join('');
@@ -1119,7 +1120,7 @@ export class App {
       const recs = storage.records(m as RecordTable);
       list.innerHTML = recs.length
         ? recs.map((r, k) => `<li><span class="pl">${k + 1}</span><span class="nm">${new Date(r.date).toLocaleDateString('ru-RU')}</span><span class="sc">${fmtNum(r.score)}</span></li>`).join('')
-        : '<li><span></span><span class="muted">Пока пусто</span><span></span></li>';
+        : '<li class="empty"><b>Пока пусто</b>Сыграйте забег в этом режиме — рекорды появятся здесь.</li>';
     }
   }
 
