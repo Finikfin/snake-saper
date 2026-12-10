@@ -3159,9 +3159,9 @@
         "tests/**"
       ],
       "metricTarget": "Заказчик принимает вид; 60 fps на мобильном (headless замер); скиллы ui-no-slop, frontend-design, game-ui-frontend прочитаны",
-      "status": "todo",
+      "status": "blocked",
       "priority": 1,
-      "note": "Прочитай design/STYLE.md (раздел отклонённого), 3 скилла в .claude/skills. Браузер только headless. Перед сдачей — judge."
+      "note": "В основном репозитории есть незакоммиченные изменения (1 файлов). Сначала коммит — решает владелец репозитория."
     }
   ]
 }
