@@ -258,6 +258,16 @@ export class Sound {
   dig(): void {
     this.noise(0.07, { gain: 0.22, freq: 900, type: 'bandpass', q: 2 });
   }
+  /** Аркада, «на волосок» (near_miss): быстрый свист мимо уха + резкий высокий «пинг». Старт сразу. */
+  nearMiss(): void {
+    this.noise(0.14, { gain: 0.26, freq: 2600, type: 'bandpass', q: 4 });
+    this.tone(1320, 0.1, { type: 'triangle', gain: 0.14, to: 1760, delay: 0.05 });
+  }
+  /** Аркада, угроза не попала (dodge): мягкий нисходящий «уф» из двух нот, без резкости. */
+  dodge(): void {
+    this.tone(784, 0.09, { type: 'sine', gain: 0.13 });
+    this.tone(587, 0.14, { type: 'sine', gain: 0.12, delay: 0.07 });
+  }
   /** Прототип B: тихий стук — рядом с головой мина. */
   knock(): void {
     this.tone(180, 0.07, { type: 'sine', gain: 0.1, to: 120 });
