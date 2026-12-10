@@ -8,9 +8,9 @@
 | Агент | Движок (Claude/Gemini) | Статус | Стрик (с 1-й попытки) | Всего APPROVED | Последний разбор от Начальника |
 | --- | --- | --- | --- | --- | --- |
 | core-balance | Claude (Claude Code, sonnet) | в работе, T-369 | 3 | 34 | . Изменений нет. |
-| juice-audio | Claude (Claude Code, sonnet) | свободен | 4 | 6 | .** Отклики для `bonus_break` и `near_miss` написаны и проверены тестами, но в и |
+| juice-audio | Claude (Claude Code, sonnet) | свободен | 4 | 6 | .** T-376: отклики для `bonus_break` и `near_miss` написаны, но в игре их пока н |
 | designer | Gemini (agy, joann) | свободен | 8 | 8 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
-| judge | Claude (Claude Code, sonnet) | свободен | 11 | 11 | - playtest не отработал: |
+| judge | Claude (Claude Code, sonnet) | в работе, T-379 | 11 | 11 | - playtest не отработал: |
 | playtester | Gemini (agy, joann) | свободен | 13 | 17 | этой части.** |
 | mobile-qa | Gemini (agy, joann) | свободен | 13 | 13 | — |
 | archivist | Gemini (agy, joann) | свободен | 9 | 9 | — |
@@ -20,7 +20,7 @@
 | office-hr | Claude (Claude Code, sonnet) | свободен · floor-0 | 2 | 2 | — |
 | office-product | Gemini (agy, joann) | свободен · floor-0 | 2 | 2 | — |
 | office-designer | Gemini (agy, joann) | свободен · floor-0 | 1 | 1 | — |
-| ui-dev | Claude (Claude Code, sonnet) | в работе, T-366/T-367/T-370 | 7 | 23 | по метрике.** Проверки проходят, но цель «нет кадров дольше 200 мс» не достигнут |
+| ui-dev | Claude (Claude Code, sonnet) | в работе, T-366/T-367/T-370/T-375 | 7 | 23 | по метрике.** Проверки проходят, но цель «нет кадров дольше 200 мс» не достигнут |
 | mechanic-writer | Gemini (agy, joann) | свободен | 13 | 13 | — |
 <!-- board:end -->
 

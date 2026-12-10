@@ -4156,7 +4156,7 @@
       "id": "T-376",
       "owner": "juice-audio",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "blocked",
       "priority": 4,
       "duty": 1796945711022,
       "forbiddenPaths": [
@@ -4171,7 +4171,7 @@
         "tests/**"
       ],
       "metricTarget": "названо событие и новый отклик; fps не упал",
-      "attempts": 1
+      "attempts": 2
     },
     {
       "id": "T-377",
@@ -4222,7 +4222,7 @@
       "id": "T-379",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1796946310711,
       "forbiddenPaths": [
