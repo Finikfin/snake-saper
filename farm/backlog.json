@@ -3556,7 +3556,7 @@
     {
       "id": "T-347",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 2,
       "owner": "ui-dev",
       "dependsOn": [
