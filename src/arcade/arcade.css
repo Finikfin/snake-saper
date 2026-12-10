@@ -26,7 +26,7 @@
    Победа — золото и цветная змея; проигрыш (есть #arc-reason) — серая змея и коралловая причина. */
 .arc-modal { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 10px; background: rgba(11,26,34,.94); z-index: 5; text-align: center; padding: 0 20px 28px; }
 .arc-modal.show { display: flex; }
-.arc-modal::before { content: ''; flex: none; width: min(62vw, 240px); height: min(62vw, 240px); margin-bottom: 4px; background: url(/sprites/ui/evo-0.png) center / contain no-repeat; }
+.arc-modal::before { content: ''; flex: none; width: min(62vw, 240px); height: min(62vw, 240px); margin-bottom: 4px; background: var(--creature, url(/sprites/ui/evo-0.png)) center / contain no-repeat; }
 .arc-modal:not(:has(#arc-len))::before { display: none; }
 .arc-modal:has(#arc-reason)::before { opacity: .45; }
 .arc-modal h2 { margin: 0; font: 700 34px/1.05 var(--disp); color: var(--gold); }

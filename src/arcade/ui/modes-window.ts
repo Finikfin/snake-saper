@@ -1,5 +1,6 @@
 // Окно «Режимы» (II.0): 4 вкладки (Классика, Бесконечный, Блиц 90 с, Испытание дня) и инфографика меты из meta.ts.
 // Модуль чистый: модель вкладки + HTML; запуск режима делает вызывающий (app.ts → ArcadeApp.play).
+import { creatureSnapshot } from './creature';
 import { ARENA_PRESETS, type ArenaModeId } from '../sim/rules';
 import {
   MASTERY_MAX, RANK_POINTS, currentStreak, dailyDone, rankOf, rewardFor, type MetaState, type Reward,
@@ -155,7 +156,7 @@ export function playLabel(m: TabModel): string {
 /** HTML окна: ряд иконок-режимов + панель активного режима. Название режима — заголовок панели, у иконок только aria-label. */
 export function modesHtml(meta: MetaState, active: ArenaModeId, today: string): string {
   const tabs = MODE_TABS.map(
-    (t) => `<button role="tab" class="mw-tab${t.id === active ? ' on' : ''}" data-mw-tab="${t.id}" aria-selected="${t.id === active}" aria-label="${esc(t.title)}"><img src="${MODE_ICON[t.id]}" alt="" draggable="false"></button>`,
+    (t) => `<button role="tab" class="mw-tab${t.id === active ? ' on' : ''}" data-mw-tab="${t.id}" aria-selected="${t.id === active}" aria-label="${esc(t.title)}"><img src="${t.id === 'classic' ? (creatureSnapshot(0) ?? MODE_ICON.classic) : MODE_ICON[t.id]}" alt="" draggable="false"></button>`,
   ).join('');
   const m = tabModel(meta, active, today);
   const body = `<div class="mw-panel" role="tabpanel"><h3 class="mw-title">${esc(m.title)}</h3><p class="mw-blurb">${esc(modeBlurb(active))}</p>${rankHtml(m)}${statsHtml(m)}${m.daily ? dailyHtml(m.daily) : ''}<button class="btn btn-primary mw-play" data-mw-play="${active}" style="background-image:url(sprites/ui/btn-normal.png)">${playLabel(m)}</button></div>`;

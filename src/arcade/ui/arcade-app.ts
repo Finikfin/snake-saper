@@ -21,7 +21,8 @@ import type { ArenaEvent } from '../sim/metrics';
 import { drainArenaEvents, endInfo, formatClock, lengthBar, timeLeftSec, TUTORIAL_TARGET } from './hud';
 import { drawFieldNumbers, fieldNumbers } from './numbers';
 import { CARD_MS, discoveryFor, epochStrip } from './discovery';
-import { formSrc, homeHtml, loadLevel, saveLevel } from './epoch-path';
+import { creatureSnapshot, hydrateCreatures, mountHero, setCreatureVar } from './creature';
+import { FORM_COUNT, epochPath, formSrc, homeHtml, loadLevel, saveLevel } from './epoch-path';
 import { Tutorial, tutorialLevel, type TutorialFrame } from './tutorial';
 import { markTutorialDone } from './launch';
 
@@ -89,7 +90,10 @@ export class ArcadeApp {
     cancelAnimationFrame(this.raf);
     const h = $(this.root, '#arc-home');
     h.innerHTML = homeHtml(loadLevel());
+    hydrateCreatures(h);
+    const hero = h.querySelector<HTMLCanvasElement>('canvas[data-hero]');
     h.hidden = false;
+    if (hero) mountHero(hero, Number(hero.dataset.hero));
     h.querySelector('[data-a="play"]')?.addEventListener('click', () => this.play(undefined, undefined, loadLevel()));
     h.querySelector('[data-a="exit"]')?.addEventListener('click', () => this.exit());
   }
@@ -97,7 +101,7 @@ export class ArcadeApp {
   /** Запустить уровень (по умолчанию — пресет `classic`, высота поля подгоняется под экран). */
   play(rules?: ArenaRules, seed?: number, level = 1, mode: ArenaModeId = 'classic'): void {
     this.hooks.showGame();
-    $(this.root, '#arc-home').hidden = true;
+    this.hideHome();
     this.level = level;
     this.mode = mode;
     // Испытание дня: поле одинаково у всех, высоту под экран не подгоняем.
@@ -112,7 +116,7 @@ export class ArcadeApp {
   /** Обучающий уровень «Первая минута»: ручная раскладка, шаги по трекеру понимания. */
   playTutorial(): void {
     this.hooks.showGame();
-    $(this.root, '#arc-home').hidden = true;
+    this.hideHome();
     const { rules, layout } = tutorialLevel();
     this.rules = rules;
     this.tutorial = new Tutorial(rules.tickMs);
@@ -319,7 +323,15 @@ export class ArcadeApp {
     }
   }
 
+  /** Спрятать главный экран и снять холст героя: цикл анимации тогда останавливается и не ест кадры в игре. */
+  private hideHome(): void {
+    const h = $(this.root, '#arc-home');
+    h.hidden = true;
+    h.innerHTML = '';
+  }
+
   private showModal(html: string): void {
+    setCreatureVar(this.root, Math.min(epochPath(this.level).epoch, FORM_COUNT - 1));
     const m = $(this.root, '#arc-modal');
     m.innerHTML = html;
     m.classList.add('show');
@@ -369,7 +381,7 @@ export class ArcadeApp {
       f.appendChild(im);
     };
     im.alt = '';
-    im.src = formSrc(s.nextForm);
+    im.src = creatureSnapshot(s.nextForm) ?? formSrc(s.nextForm);
   }
 
   private hideCard(): void {
@@ -431,6 +443,7 @@ export class ArcadeApp {
     this.afterCard = null;
     this.hideCard();
     this.arena = null;
+    this.hideHome();
     this.hooks.toHome();
   }
 
