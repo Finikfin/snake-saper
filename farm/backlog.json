@@ -3316,7 +3316,7 @@
     {
       "id": "T-337",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "forbiddenPaths": [
         "server/**"
       ],
@@ -3371,6 +3371,65 @@
       ],
       "metricTarget": "пока идут одни ворота, новые задачи стартуют; зависшие ворота снимаются по таймауту; слияния по-прежнему строго по одному",
       "note": "Работающий диспетчер не убивай и второй не запускай."
+    },
+    {
+      "id": "T-029",
+      "title": "Новый обход: скучные и непроходимые места",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
+      "status": "done",
+      "artifacts": []
+    },
+    {
+      "id": "T-030",
+      "title": "Новый обход мобильного UX",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
+      "status": "done",
+      "artifacts": []
+    },
+    {
+      "id": "T-340",
+      "title": "Мобильный UX: цифра мин рисуется поверх ягоды на клетке (360×640)",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "src/**"
+      ],
+      "forbiddenPaths": [
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "На 360×640 цифра соседних мин и ягода не перекрывают друг друга (ягода и цифра читаемы), скриншот farm/runs/T-030/360x640-4-after-swipe-down.png ДО и свежий ПОСЛЕ",
+      "status": "todo",
+      "artifacts": [
+        "farm/runs/T-030/360x640-4-after-swipe-down.png"
+      ]
     }
   ]
 }
