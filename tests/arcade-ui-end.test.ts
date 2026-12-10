@@ -58,4 +58,23 @@ describe('аркада: конец и таймер', () => {
     expect(t.outcome).toBe('timeout');
     expect(endInfo(t).reason).toBe('Время вышло');
   });
+
+  it('проигрыш показывает, сколько не хватило до цели', () => {
+    const a = new Arena(arenaRules('classic'), 1);
+    const target = (a.rules.goal as { target: number }).target;
+    a.maxLength = target - 3;
+    a.outcome = 'dead';
+    expect(endInfo(a).missing).toBe(3);
+    a.maxLength = target + 5;
+    expect(endInfo(a).missing).toBe(1);
+  });
+
+  it('победа и режим без цели — без «не хватило»', () => {
+    const w = new Arena(arenaRules('classic'), 1);
+    w.outcome = 'won';
+    expect(endInfo(w).missing).toBeNull();
+    const e = new Arena(arenaRules('endless'), 1);
+    e.outcome = 'dead';
+    expect(endInfo(e).missing).toBeNull();
+  });
 });

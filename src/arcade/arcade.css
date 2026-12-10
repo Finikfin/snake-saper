@@ -33,6 +33,7 @@
 .arc-modal:has(#arc-reason) h2, .arc-modal:not(:has(#arc-len)) h2 { color: var(--foam); }
 .arc-modal #arc-len { font: 500 20px/1.2 var(--disp); color: var(--teal); }
 .arc-reason { font-size: 17px; font-weight: 600; color: var(--coral); }
+.arc-miss { font: 700 24px/1.15 var(--disp); color: var(--gold); }
 .arc-best { color: var(--haze); font-size: 14px; }
 .arc-modal .row { display: flex; flex-direction: column; align-items: stretch; gap: 6px; width: min(100%, 320px); margin-top: 20px; }
 .arc-modal button { min-height: 56px; border-radius: 28px; border: 0; font: 700 17px var(--disp); background: var(--teal); color: #0b1a22; cursor: pointer; }

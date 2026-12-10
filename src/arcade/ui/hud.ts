@@ -59,17 +59,21 @@ export interface EndInfo {
   best: number | null;
   /** Причина проигрыша; null — не проигрыш. */
   reason: string | null;
+  /** Сколько длины не хватило до цели (по лучшей длине забега); null — не проигрыш или цели нет. */
+  missing: number | null;
 }
 
 export function endInfo(arena: Arena): EndInfo {
   const length = arena.length;
   const best = arena.maxLength > length ? arena.maxLength : null;
-  if (arena.outcome === 'won') return { title: 'Победа!', length, best, reason: null };
-  if (arena.outcome === 'timeout' && arena.rules.goal.kind === 'maxLength') return { title: 'Время вышло', length, best, reason: null };
+  if (arena.outcome === 'won') return { title: 'Победа!', length, best, reason: null, missing: null };
+  if (arena.outcome === 'timeout' && arena.rules.goal.kind === 'maxLength') return { title: 'Время вышло', length, best, reason: null, missing: null };
   let cause = 'time';
   if (arena.outcome === 'dead') {
     const d = [...arena.log].reverse().find((e) => e.type === 'death');
     cause = d?.cause ?? arena.run.deathCause ?? 'mine';
   }
-  return { title: 'Конец', length, best, reason: CAUSE_TEXT[cause] ?? 'Змейка погибла' };
+  const g = arena.rules.goal;
+  const missing = g.kind === 'length' ? Math.max(1, g.target - Math.max(arena.maxLength, length)) : null;
+  return { title: 'Конец', length, best, reason: CAUSE_TEXT[cause] ?? 'Змейка погибла', missing };
 }
