@@ -3426,7 +3426,7 @@
         "tests/**"
       ],
       "metricTarget": "На 360×640 цифра соседних мин и ягода не перекрывают друг друга (ягода и цифра читаемы), скриншот farm/runs/T-030/360x640-4-after-swipe-down.png ДО и свежий ПОСЛЕ",
-      "status": "todo",
+      "status": "in_progress",
       "artifacts": [
         "farm/runs/T-030/360x640-4-after-swipe-down.png"
       ]
