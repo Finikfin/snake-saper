@@ -1,0 +1,100 @@
+{
+ "frames": 392,
+ "secs": 20.1,
+ "fps": 19.5,
+ "moves": 15,
+ "worstMs": 317,
+ "p50": 50,
+ "p95": 66.8,
+ "framesOver50": 87,
+ "framesOver200": 6,
+ "long": [
+  {
+   "at": 1504,
+   "ms": 300,
+   "tick": 1,
+   "paints": 20,
+   "paintMs": 37,
+   "brothMs": 190,
+   "drawMs": 228
+  },
+  {
+   "at": 7953,
+   "ms": 217,
+   "tick": 6,
+   "paints": 0,
+   "paintMs": 0,
+   "brothMs": 2,
+   "drawMs": 11
+  },
+  {
+   "at": 10353,
+   "ms": 267,
+   "tick": 8,
+   "paints": 0,
+   "paintMs": 0,
+   "brothMs": 6,
+   "drawMs": 19
+  },
+  {
+   "at": 12687,
+   "ms": 300,
+   "tick": 10,
+   "paints": 0,
+   "paintMs": 0,
+   "brothMs": 1,
+   "drawMs": 11
+  },
+  {
+   "at": 15053,
+   "ms": 300,
+   "tick": 11,
+   "paints": 0,
+   "paintMs": 0,
+   "brothMs": 2,
+   "drawMs": 9
+  },
+  {
+   "at": 19820,
+   "ms": 317,
+   "tick": 14,
+   "paints": 0,
+   "paintMs": 0,
+   "brothMs": 1,
+   "drawMs": 11
+  }
+ ],
+ "F": {
+  "paints": 72,
+  "paintMs": 144.40000015497208,
+  "brothMs": 1432.299999833107,
+  "drawMs": 4377.3000001609325
+ },
+ "B": {
+  "setTransform": 21.499999940395355,
+  "setTransform#": 487,
+  "getContext": 26.69999995827675,
+  "getContext#": 72,
+  "fill": 20,
+  "fill#": 5324,
+  "drawImage": 582.9000001549721,
+  "drawImage#": 631,
+  "clearRect": 0.30000004172325134,
+  "clearRect#": 72
+ },
+ "T": {
+  "tickMax": 16.30000001192093,
+  "tickSum": 0,
+  "botMax": 4.4000000059604645,
+  "flushMax": 4.699999988079071,
+  "numMax": 42.099999994039536,
+  "hudMax": 1.100000023841858
+ },
+ "R": {
+  "n": 107,
+  "tot": 40,
+  "mx": 4
+ },
+ "outcome": "playing",
+ "lite": true
+}
