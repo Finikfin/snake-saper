@@ -45,3 +45,24 @@
 #camp-hub .camp-big { display: none; }
 #camp-hub .camp-hub { padding-bottom: 88px; }
 .arc-menu-btn { bottom: 24px; }
+
+/* T-344: главный экран и итоги — не плоская заливка, а толща воды мира амёб: свет сверху, глубина снизу, россыпь планктона.
+   Только статичные градиенты (без анимации и фильтров), чтобы не стоить кадров. */
+.arcade-screen .arc-home, .arcade-screen .arc-modal {
+  background:
+    radial-gradient(circle at 18% 22%, rgba(127,224,224,.20) 0 2px, transparent 3px),
+    radial-gradient(circle at 82% 14%, rgba(127,224,224,.16) 0 3px, transparent 4px),
+    radial-gradient(circle at 70% 38%, rgba(255,201,120,.16) 0 2px, transparent 3px),
+    radial-gradient(circle at 10% 58%, rgba(127,224,224,.14) 0 3px, transparent 4px),
+    radial-gradient(circle at 90% 66%, rgba(127,224,224,.18) 0 2px, transparent 3px),
+    radial-gradient(circle at 30% 84%, rgba(255,201,120,.14) 0 3px, transparent 4px),
+    radial-gradient(ellipse 90% 46% at 50% 54%, rgba(127,224,224,.22), transparent 70%),
+    radial-gradient(ellipse 120% 40% at 50% 112%, rgba(255,107,94,.22), transparent 70%),
+    linear-gradient(180deg, #0c1d26 0%, #0b1a22 58%, #0a161d 100%);
+}
+.arcade-screen .arc-modal { background-color: #0b1a22; }
+.arcade-screen .arc-home .ep-hero { filter: drop-shadow(0 10px 18px rgba(0,0,0,.35)); }
+/* Шкала и связки эпох читаются на подсвеченном фоне. */
+.arcade-screen .epoch-path .ep-bar i { background: #1f4452; }
+.arcade-screen .epoch-path .ep-bar i.on { background: var(--teal); }
+.arcade-screen .epoch-path .ep-link { background: #2a5666; }
