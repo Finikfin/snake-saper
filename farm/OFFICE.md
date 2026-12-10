@@ -20,7 +20,7 @@
 | office-hr | Claude (Claude Code, sonnet) | свободен · floor-0 | 2 | 2 | — |
 | office-product | Gemini (agy, joann) | свободен · floor-0 | 2 | 2 | — |
 | office-designer | Gemini (agy, joann) | свободен · floor-0 | 1 | 1 | — |
-| ui-dev | Claude (Claude Code, sonnet) | свободен | 8 | 14 | - вне allowedPaths: design/shots/ui/t326-after-360x640.png |
+| ui-dev | Claude (Claude Code, sonnet) | свободен | 0 | 15 | - вне allowedPaths: design/shots/ui/t326-after-360x640.png |
 | mechanic-writer | Gemini (agy, joann) | свободен | 9 | 9 | — |
 <!-- board:end -->
 
