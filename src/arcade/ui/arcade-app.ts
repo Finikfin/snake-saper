@@ -328,8 +328,9 @@ export class ArcadeApp {
     if (!a) return;
     const b = lengthBar(a, this.tutorial ? TUTORIAL_TARGET : 0);
     $(this.root, '#arc-fill').style.width = `${Math.round(b.fill * 100)}%`;
-    $(this.root, '#arc-bar').classList.toggle('danger', b.danger);
-    $(this.root, '#arc-num').textContent = b.target ? `${b.length} / ${b.target}` : String(b.length);
+    // Обучение без давления: ни часов, ни красной полосы, ни «5 / 8» — просто длина.
+    $(this.root, '#arc-bar').classList.toggle('danger', b.danger && !this.tutorial);
+    $(this.root, '#arc-num').textContent = b.target && !this.tutorial ? `${b.length} / ${b.target}` : String(b.length);
     const left = timeLeftSec(a);
     const tm = $(this.root, '#arc-time');
     tm.hidden = left === null;
