@@ -19,7 +19,13 @@ export function xpNeedFor(level: number): number {
  * (его потолок длины ≈ 12–13 за 90 с, исход «time»). Теперь кривая плавная: 1–4 высокая цель (угроз ещё нет, змейка растёт быстро,
  * уровень 40–60 с), дальше угрозы и зарастание замедляют рост, и цель падает до 13 и держится на 13.
  */
-const GOAL_TABLE = [18, 18, 17, 16, 15, 15, 14, 14, 14, 13];
+const GOAL_TABLE = [13, 15, 14, 15, 14, 15, 14, 14, 14, 13];
+/**
+ * Лестница ур.1–5 (T-320). После T-317 цель 18 и плотность мин 0,10–0,116 дали средний бот 6% побед, новичок 0% на ур.1.
+ * Теперь плотность мин растёт 0 → 0,06, а цель 13–15: ур.1 — почти без мин (знакомство с ягодами, новичок 55%, средний 100%),
+ * дальше победа среднего бота плавно падает 1,0 → 0,8 → 0,8 → 0,6 → 0,55, и ур.5 не проще ур.30 (0,55).
+ */
+const EARLY_MINES = [0, 0.02, 0.05, 0.04, 0.06, 0.08];
 export function goalTarget(n: number): number {
   if (n <= GOAL_TABLE.length) return GOAL_TABLE[n - 1];
   return 13;
@@ -72,7 +78,7 @@ export function levelRules(level: number): ArenaRules {
     height: 8 + epoch,
     // Цель растёт плавно: 12 → 21; уровень 60–90 с.
     goal: { kind: 'length', target: goalTarget(n) },
-    mineDensity: Math.round((0.1 + 0.004 * step) * 1000) / 1000,
+    mineDensity: n <= EARLY_MINES.length ? EARLY_MINES[n - 1] : Math.round((0.1 + 0.004 * step) * 1000) / 1000,
     regrowSpeed: 1 + 0.03 * step,
     tickMs: Math.max(300, 420 - 4 * step),
     hatchSec: hunters ? 30 : 0,
