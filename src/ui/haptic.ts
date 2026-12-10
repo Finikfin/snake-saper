@@ -28,6 +28,15 @@ const VIBRO: Record<string, number | number[]> = {
   error: [50, 40, 70],
 };
 
+/**
+ * Итог забега. Победа — бодрая восходящая «дробь»; поражение — один тяжёлый удар и после паузы
+ * два мягких тика («попробуй ещё»), которые подталкивают к «Ещё раз». Нечётная длина, до 600 мс.
+ */
+export const RUN_END_PATTERN = {
+  won: [16, 40, 16, 40, 56],
+  lost: [80, 330, 12, 60, 12],
+} as const;
+
 let last = 0;
 
 export const haptic = {
@@ -79,6 +88,20 @@ export const haptic = {
       const h = tg();
       if (h) h.notificationOccurred('error');
       else navigator.vibrate?.(VIBRO.loss);
+    } catch {
+      /* нет вибрации */
+    }
+  },
+
+  /** Экран итога: разные отклики на победу и поражение, без тяжёлых эффектов. */
+  runEnd(won: boolean): void {
+    if (!this.enabled) return;
+    try {
+      const h = tg();
+      if (h) {
+        h.notificationOccurred(won ? 'success' : 'error');
+        if (!won) setTimeout(() => this.enabled && h.impactOccurred('soft'), 420);
+      } else navigator.vibrate?.([...(won ? RUN_END_PATTERN.won : RUN_END_PATTERN.lost)]);
     } catch {
       /* нет вибрации */
     }
