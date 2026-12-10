@@ -3252,9 +3252,10 @@
         "src/**"
       ],
       "metricTarget": "сторож перезапускает зависший диспетчер; T-306 берётся в работу или в отчёте объяснено, почему небезопасно; AUTO_STOP уважается",
-      "status": "in_progress",
+      "status": "todo",
       "priority": 2,
-      "note": "Работающий диспетчер не убивай и не запускай второй. watchdog.ps1 сохраняй в UTF-8 с BOM."
+      "note": "Ворота отклонили, исправь:\n- защищённый файл: scripts/farm/auto.mjs\n- защищённый файл: scripts/farm/watchdog.ps1",
+      "attempts": 1
     },
     {
       "id": "T-334",
@@ -3296,7 +3297,7 @@
     {
       "id": "T-336",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "forbiddenPaths": [
         "server/**"
       ],
