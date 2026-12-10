@@ -253,6 +253,10 @@ export class Arena implements ArenaHooks {
   outcome: ArenaOutcome = 'playing';
   /** Сколько длины потеряно за уровень (для звёзд). */
   damageTaken = 0;
+  /** T-322: рассыпанные ягоды: клетка → тик, когда растают. */
+  private readonly scattered = new Map<number, number>();
+  /** T-322: сколько ягод рассыпано / подобрано / растаяло за уровень (метрики прототипа). */
+  scatterStats = { dropped: 0, eaten: 0, melted: 0 };
   maxLength: number;
   private stepped = false;
   /** Клетки с предупреждением: ключ клетки мира → тик, когда зарастёт, и будет ли мина. */
@@ -392,6 +396,7 @@ export class Arena implements ArenaHooks {
     this.run.arenaCut(keep);
     this.damageTaken += lost;
     this.logHit('self', cell, keep + this.run.pendingGrow);
+    this.scatter(lost, cell);
     return true;
   }
 
@@ -425,7 +430,35 @@ export class Arena implements ArenaHooks {
     }
     this.mineGraceUntil = this.tickCount + Math.ceil((this.rules.mineGraceSec * 1000) / this.rules.tickMs);
     this.logHit(kind, cell, keep + this.run.pendingGrow);
+    this.scatter(lost, cell);
     return true;
+  }
+
+  /** T-322: потерянная длина падает ягодами рядом с ударом и тает через scatterLoss секунд. */
+  private scatter(lost: number, cell: number): void {
+    const sec = this.rules.scatterLoss;
+    if (sec <= 0 || lost <= 0) return;
+    const w = this.run.world as LevelWorld;
+    const born = this.dropBerries(w, cell, [], this.run.occupancy(), lost);
+    const due = this.tickCount + Math.ceil((sec * 1000) / this.rules.tickMs);
+    for (const c of born) this.scattered.set(c, due);
+    this.scatterStats.dropped += born.length;
+  }
+
+  /** T-322: подобранные ягоды выходят из учёта, просроченные — тают. */
+  private scatterStep(): void {
+    if (!this.scattered.size) return;
+    const A = this.run.level!.alt!;
+    for (const [c, due] of [...this.scattered]) {
+      if (!A.berries.has(c)) {
+        this.scattered.delete(c);
+        this.scatterStats.eaten++;
+      } else if (this.tickCount >= due) {
+        A.berries.delete(c);
+        this.scattered.delete(c);
+        this.scatterStats.melted++;
+      }
+    }
   }
 
   private kill(kind: string, cell: number, lost: number, keep: number): boolean {
@@ -494,6 +527,7 @@ export class Arena implements ArenaHooks {
     this.nestStep();
     this.blightStep();
     this.bushStep();
+    this.scatterStep();
     this.regrowStep();
     this.skirtCheck(prevIdx);
     this.nearMissStep();
@@ -751,7 +785,7 @@ export class Arena implements ArenaHooks {
   }
 
   /** Лопнувший охотник сыплет ягоды: сначала в обвитой области, потом на ближайшей свободной траве. */
-  private dropBerries(w: LevelWorld, k: number, area: number[], body: Set<number>, count = this.rules.hunterBerryDrop): void {
+  private dropBerries(w: LevelWorld, k: number, area: number[], body: Set<number>, count = this.rules.hunterBerryDrop): number[] {
     const A = this.run.level!.alt!;
     const hx = kx(k);
     const hy = ky(k);
@@ -769,6 +803,7 @@ export class Arena implements ArenaHooks {
     const born = free.slice(0, count);
     for (const c of born) A.berries.add(c);
     if (born.length) this.run.fx.push({ t: 'berrySpawn', keys: born });
+    return born;
   }
 
   // ---------- клапаны (T-215) ----------
@@ -875,6 +910,7 @@ export class Arena implements ArenaHooks {
       this.run.arenaCut(keep);
       this.damageTaken += lost;
       this.logHit('valve_tail_cut', w.k(cutAt.x, cutAt.y), keep + this.run.pendingGrow);
+      this.scatter(lost, w.k(cutAt.x, cutAt.y));
     } else {
       this.record('dodge', this.xy(v.keys[0]), { kind: 'valve' });
     }
