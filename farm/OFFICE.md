@@ -12,7 +12,7 @@
 | designer | Gemini (agy, joann) | свободен | 8 | 8 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
 | judge | Claude (Claude Code, sonnet) | в работе, T-346 | 10 | 10 | - playtest не отработал: |
 | playtester | Gemini (agy, joann) | свободен | 11 | 15 | этой части.** |
-| mobile-qa | Gemini (agy, joann) | в работе, T-363 | 10 | 10 | — |
+| mobile-qa | Gemini (agy, joann) | свободен | 11 | 11 | — |
 | archivist | Gemini (agy, joann) | свободен | 8 | 8 | — |
 | marketer | Gemini (agy, finik) | Phase 2 — в отпуске | 0 | 0 | — |
 | office-systems | Claude (Claude Code, sonnet) | свободен · floor-0 | 4 | 4 | .** Код готов, но я не смог выполнить пункты 1–2 доказательств из §3 (полный `np |
@@ -20,7 +20,7 @@
 | office-hr | Claude (Claude Code, sonnet) | свободен · floor-0 | 2 | 2 | — |
 | office-product | Gemini (agy, joann) | свободен · floor-0 | 2 | 2 | — |
 | office-designer | Gemini (agy, joann) | свободен · floor-0 | 1 | 1 | — |
-| ui-dev | Claude (Claude Code, sonnet) | в работе, T-341/T-347/T-355/T-356/T-361 | 3 | 19 | по метрике.** Проверки проходят, но цель «нет кадров дольше 200 мс» не достигнут |
+| ui-dev | Claude (Claude Code, sonnet) | в работе, T-341/T-347/T-355/T-356/T-361/T-366 | 3 | 19 | по метрике.** Проверки проходят, но цель «нет кадров дольше 200 мс» не достигнут |
 | mechanic-writer | Gemini (agy, joann) | свободен | 12 | 12 | — |
 <!-- board:end -->
 

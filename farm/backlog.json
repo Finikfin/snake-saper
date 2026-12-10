@@ -3864,7 +3864,7 @@
       "id": "T-363",
       "owner": "mobile-qa",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1796942111546,
       "forbiddenPaths": [
@@ -3918,7 +3918,7 @@
     {
       "id": "T-366",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 3,
       "title": "Мобильный UX: вкладка «Рейтинг» без ника открывает модалку «Как вас назвать?» без закрытия и поверх навигации — выйти можно только вписав ник или перезагрузкой (360×640, 390×844)",
       "allowedPaths": [
