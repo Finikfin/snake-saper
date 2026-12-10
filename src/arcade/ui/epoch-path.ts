@@ -1,6 +1,7 @@
 /** Главный экран аркады (I.10): путь эпохи — силуэты форм из кита (T-219) и следующая форма. Модель чистая, DOM — в `renderEpochPath`. */
 import { MAX_LEVEL } from '../sim/unlocks';
 import { discoveryFor, epochStrip } from './discovery';
+import './screens.css';
 
 /** Сколько форм нарисовано в ките (sprites/ui/evo-N.png). */
 export const FORM_COUNT = 3;
@@ -72,20 +73,19 @@ export function pathHtml(p: EpochPath): string {
     .map((n) => `<span class="ep-node ${n.state}${n.form === p.nextForm && n.state === 'next' ? ' goal' : ''}"><img src="${n.src}" alt="" draggable="false"></span>`)
     .join('<i class="ep-link"></i>');
   const badge = p.unlock ? `<span class="ep-badge"><img src="sprites/ui/unlock-badge.png" alt="" draggable="false"><b>${p.unlock}</b></span>` : '';
-  return `<div class="ep-head"><span>Эпоха ${p.epoch}</span><b>${p.step} / ${p.total}</b></div><div class="ep-row">${nodes}</div><div class="ep-bar"><i style="width:${Math.round(p.fill * 100)}%"></i></div>${badge}`;
+  return `<div class="ep-head"><span>Эпоха ${p.epoch}</span><b>${p.step} / ${p.total}</b></div><div class="ep-bar" role="img" aria-label="Шаг ${p.step} из ${p.total}"><i style="width:${Math.round(p.fill * 100)}%"></i></div><div class="ep-row">${nodes}</div>${badge}`;
 }
 
 export function renderEpochPath(el: HTMLElement, level: number = loadLevel()): EpochPath {
   const p = epochPath(level);
   el.className = 'epoch-path';
-  el.style.backgroundImage = 'url(sprites/ui/panel.png)';
   el.setAttribute('aria-label', 'Путь эволюции');
   el.innerHTML = pathHtml(p);
   return p;
 }
 
-/** Главный экран: путь эпохи, карточка «Классика» и кнопки. Текстов: заголовок, «Эпоха N», «n / 10», подпись открытия, две кнопки. */
+/** Главный экран: подпись режима, путь эпохи, змея-герой и две кнопки. Текстов: «Классика», «Эпоха N», «n / 10», подпись открытия, «Играть», «Меню». */
 export function homeHtml(level: number): string {
   const p = epochPath(level);
-  return `<div class="ep-title">Классика</div><div class="epoch-path" style="background-image:url(sprites/ui/panel.png)" aria-label="Путь эволюции">${pathHtml(p)}</div><img class="ep-hero" src="sprites/ui/mode-classic.png" alt="" draggable="false"><div class="row"><button data-a="play" class="ep-play" style="background-image:url(sprites/ui/btn-normal.png)">Играть</button><button data-a="exit" class="ghost">Меню</button></div>`;
+  return `<div class="hm-mode">Классика</div><div class="epoch-path" aria-label="Путь эволюции">${pathHtml(p)}</div><img class="ep-hero" src="sprites/ui/mode-classic.png" alt="" draggable="false"><div class="hm-actions"><button data-a="play" class="ep-play" style="background-image:url(sprites/ui/btn-normal.png)">Играть</button><button data-a="exit" class="ghost">Меню</button></div>`;
 }

@@ -1,0 +1,29 @@
+/* Главный экран (T-221, T-324): путь эпохи тихий, змея-герой крупно, одна большая кнопка под пальцем. */
+.arc-home { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: stretch; padding: 22px 22px 18px; background: var(--deep); overflow-y: auto; }
+.arc-home[hidden] { display: none; }
+.hm-mode { font: 500 13px/1 var(--disp); color: var(--haze); margin-bottom: 6px; }
+.epoch-path { color: var(--foam); }
+.epoch-path .ep-head { display: flex; justify-content: space-between; align-items: baseline; }
+.epoch-path .ep-head span { font: 700 24px/1.1 var(--disp); }
+.epoch-path .ep-head b { font: 700 18px/1 var(--disp); color: var(--gold); font-variant-numeric: tabular-nums; }
+/* Шкала эпохи — 10 сегментов, по числу уровней. */
+.epoch-path .ep-bar { height: 12px; margin: 12px 0 14px; border-radius: 6px; background: var(--mid); overflow: hidden; -webkit-mask: repeating-linear-gradient(90deg, #000 0 calc(10% - 4px), transparent calc(10% - 4px) 10%); mask: repeating-linear-gradient(90deg, #000 0 calc(10% - 4px), transparent calc(10% - 4px) 10%); }
+.epoch-path .ep-bar i { display: block; height: 100%; background: var(--teal); }
+.epoch-path .ep-row { display: flex; align-items: center; gap: 8px; }
+.epoch-path .ep-node { flex: none; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%; }
+.epoch-path .ep-node img { max-width: 44px; max-height: 44px; object-fit: contain; }
+.epoch-path .ep-node.cur { box-shadow: inset 0 0 0 3px var(--teal); }
+.epoch-path .ep-node.done img { opacity: .55; }
+.epoch-path .ep-node.next img { filter: brightness(.4) saturate(.4); }
+.epoch-path .ep-node.next.goal { box-shadow: inset 0 0 0 3px var(--gold); }
+.epoch-path .ep-node.next.goal img { filter: brightness(.7) saturate(.7); }
+.epoch-path .ep-link { flex: 1; height: 3px; border-radius: 2px; background: var(--mid); }
+.epoch-path .ep-badge { display: flex; align-items: center; gap: 8px; margin-top: 10px; min-height: 28px; }
+.epoch-path .ep-badge img { width: 28px; height: 28px; object-fit: contain; }
+.epoch-path .ep-badge b { font-size: 14px; font-weight: 600; color: var(--gold); }
+.arc-home .ep-hero { flex: 1; min-height: 120px; width: 100%; max-height: 46vh; object-fit: contain; margin: 8px 0; }
+.hm-actions { display: flex; flex-direction: column; gap: 4px; }
+.arc-home button { border: 0; cursor: pointer; font-family: var(--disp); }
+.arc-home button.ep-play { min-height: 72px; font-size: 24px; font-weight: 700; color: #08333a; background: center / 100% 100% no-repeat; }
+.arc-home button.ep-play:active { transform: scale(.97); }
+.arc-home button.ghost { min-height: 48px; background: transparent; color: var(--haze); font-size: 15px; font-weight: 500; }
