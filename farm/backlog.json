@@ -3355,7 +3355,7 @@
       "id": "T-339",
       "floor": "floor-0",
       "byClient": true,
-      "status": "in_progress",
+      "status": "blocked",
       "priority": 1,
       "owner": "office-systems",
       "dependsOn": [],
@@ -3369,8 +3369,8 @@
         "src/**"
       ],
       "metricTarget": "пока идут одни ворота, новые задачи стартуют; зависшие ворота снимаются по таймауту; слияния по-прежнему строго по одному",
-      "note": "Ворота отклонили, исправь:\n- защищённый файл: scripts/farm/auto.mjs\n- защищённый файл: scripts/farm/watchdog.ps1",
-      "attempts": 1
+      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
+      "attempts": 2
     },
     {
       "id": "T-029",
@@ -3556,7 +3556,7 @@
     {
       "id": "T-347",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 2,
       "owner": "ui-dev",
       "dependsOn": [
