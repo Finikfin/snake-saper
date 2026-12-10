@@ -33,6 +33,14 @@ export interface ArcadeHooks {
   toHome(): void;
 }
 
+/** «1 ягоды»-ошибок не допускаем: 1 ягода, 2–4 ягоды, 5+ ягод. */
+function missWord(n: number): string {
+  const m = n % 100;
+  if (m >= 11 && m <= 14) return 'ягод';
+  const d = n % 10;
+  return d === 1 ? 'ягоду' : d >= 2 && d <= 4 ? 'ягоды' : 'ягод';
+}
+
 export class ArcadeApp {
   private view: EvoView;
   private arena: Arena | null = null;
@@ -433,7 +441,7 @@ export class ArcadeApp {
     const e = endInfo(a);
     this.recordMeta(a);
     this.showModal(
-      `<h2>${e.title}</h2>${e.reason ? `<div class="arc-reason" id="arc-reason">${e.reason}</div>` : ''}<div id="arc-len">Длина: ${e.length}</div>${e.best ? `<div class="arc-best">Максимум за забег: ${e.best}</div>` : ''}<div class="row"><button data-a="again">Заново</button><button class="ghost" data-a="exit">Меню</button></div>`,
+      `<h2>${e.title}</h2>${e.reason ? `<div class="arc-reason" id="arc-reason">${e.reason}</div>` : ''}${e.missing ? `<div class="arc-miss" id="arc-miss">Не хватило ${e.missing} ${missWord(e.missing)}</div>` : ''}<div id="arc-len">Длина: ${e.length}</div>${e.best ? `<div class="arc-best">Максимум за забег: ${e.best}</div>` : ''}<div class="row"><button data-a="again">Ещё раз</button><button class="ghost" data-a="exit">Меню</button></div>`,
     );
   }
 
