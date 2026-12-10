@@ -518,6 +518,8 @@ export class Arena implements ArenaHooks {
           this.record('bonus', head, { kind: e.kind });
           break;
       }
+      // T-319: клетки, открытые не копанием головы (метеор, бур, молния, волна, золото), — разрушение бонусом.
+      if (e.t === 'open' && !e.head && e.keys.length) this.record('bonus_break', head, { count: e.keys.length });
     }
     if (this.isDead) return true;
     this.valveStep();

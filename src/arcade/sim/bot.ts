@@ -30,6 +30,8 @@ export function botRng(seed: number): () => number {
 
 export class ArenaBot {
   private readonly rnd: () => number;
+  /** T-319: последние клетки головы — чтобы не ходить по кругу (пауза 4–6 с на ур.25–27 была кружением по 2×2). */
+  private recent: number[] = [];
   constructor(readonly skill: BotSkill, seed: number) {
     this.rnd = botRng(seed * 3 + skill);
   }
@@ -88,6 +90,10 @@ export class ArenaBot {
       let best = Infinity;
       if (berries.length) {
         for (const k of berries) best = Math.min(best, dist(x, y, kx(k), ky(k)));
+        // T-319: мастер по дороге копает клетку, которую цифры доказали безопасной, если ягода далеко (иначе паузы >3 с).
+        if (solved && best > 4) {
+          for (const k of solved.safe) if (!world.isOpen(kx(k), ky(k)) && !world.isWall(kx(k), ky(k))) best = Math.min(best, dist(x, y, kx(k), ky(k)) + 3);
+        }
         return best;
       }
       // Ягод нет: тянет к ближайшей закрытой клетке (копать); список закрытых клеток один на ход.
@@ -105,7 +111,12 @@ export class ArenaBot {
 
     const valves = a.valves;
     const blight = a.blight;
-    const opts = DIRS.filter((d) => d !== OPP[run.dir]);
+    // T-319: после упора в стену run.dir — это направление в стену, а не последнего шага; «назад» — на шею (сегмент 1),
+    // и укус шеи обрезал бы хвост до 1 (смерть «self»). Шею исключаем всегда; если других ходов нет — прежний набор.
+    const neck = run.snake[1];
+    const intoNeck = (d: Dir) => !!neck && mod(head.x + DX[d], w) === mod(neck.x, w) && mod(head.y + DY[d], h) === mod(neck.y, h);
+    const base = DIRS.filter((d) => d !== OPP[run.dir]);
+    const opts = base.filter((d) => !intoNeck(d)).length ? base.filter((d) => !intoNeck(d)) : base;
     if (this.skill === 0 && this.rnd() < 0.2) return opts[Math.floor(this.rnd() * opts.length)];
 
     let bestDir = opts[0];
@@ -144,12 +155,20 @@ export class ArenaBot {
           else if (dd === 2 && this.skill >= 2) score += 6;
         }
       }
+      if (this.skill >= 1) {
+        const key = ny * w + nx;
+        let seen = 0;
+        for (const r of this.recent) if (r === key) seen++;
+        score += 4 * Math.max(0, seen - 1);
+      }
       score += this.rnd() * 0.01; // детерминированная развязка ничьих
       if (score < bestScore) {
         bestScore = score;
         bestDir = d;
       }
     }
+    this.recent.push(mod(head.y, h) * w + mod(head.x, w));
+    if (this.recent.length > 20) this.recent.shift();
     return bestDir;
   }
 }
