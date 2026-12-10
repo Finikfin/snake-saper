@@ -137,3 +137,18 @@
 #screen-home .skin { background: var(--mid); border-radius: 20px; border: 0; box-shadow: inset 0 0 0 3px transparent, 0 0 0 3px var(--seam); }
 #screen-home .skin.on { box-shadow: inset 0 0 0 3px var(--kerb), 0 0 0 3px var(--seam); background: var(--mid); }
 #screen-home .auto-ic img { width: 40px; height: 40px; object-fit: contain; }
+/* T-346: закрытые скины — плотная карточка без просвета плиток; текст по фону читается (тень-шов) */
+#screen-home .skin.locked { opacity: 1; background: #2e2a52; box-shadow: 0 0 0 3px var(--seam); }
+#screen-home .skin.locked canvas, #screen-home .skin.locked img { opacity: .45; }
+#screen-home .skin.locked, #screen-home .skin.locked small { color: #b7abc9; }
+#tab-profile p, #tab-profile .muted, #screen-settings .page-sub, #screen-settings p { text-shadow: 0 1px 0 var(--seam), 0 0 3px var(--seam); }
+/* T-346: диалог ника (первый заход в рейтинг) — прорытая вода с кромкой, плиточная кнопка, как остальной интерфейс */
+#nick-modal { background: rgba(42, 29, 54, .92); -webkit-backdrop-filter: none; backdrop-filter: none; }
+#nick-modal .panel { background: #3b3a72; border: 0; border-radius: 24px; box-shadow: inset 0 0 0 4px #b9bde0, 0 0 0 3px #2a1d36; color: #f1ecf6; }
+#nick-modal .panel h2 { text-shadow: 0 3px 0 #2a1d36; }
+#nick-modal .panel .muted { color: #cdbfdc; }
+#nick-modal input { background: #3a2a47; border: 0; border-radius: 16px; color: #f1ecf6; box-shadow: inset 0 0 0 3px #2a1d36; }
+#nick-modal input::placeholder { color: #9d8bb0; }
+#nick-modal .btn-primary { position: relative; overflow: hidden; background: #7fe0e0; color: #17303a; border: 0; border-radius: 20px; box-shadow: inset 0 -6px 0 #3fa9ad, 0 0 0 3px #2a1d36; }
+#nick-modal .btn-primary::before { content: ''; position: absolute; left: 16px; top: 8px; width: 34%; height: 7px; border-radius: 4px; background: rgba(255, 255, 255, .34); }
+#tab-rating .rate-list li.empty { background: #3b3a72; border: 0; border-radius: 18px; box-shadow: inset 0 0 0 3px #b9bde0, 0 0 0 3px #2a1d36; margin: 3px; }

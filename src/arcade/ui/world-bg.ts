@@ -76,7 +76,7 @@ export function worldTileUrl(css = 64): string | null {
       for (let i = 0; i < 2; i++) {
         const t = hash(i, j, 5);
         const shade = t < 0.5 ? '#3f2c4d' : '#47324f';
-        cell(ctx, i * css, j * css, css, shade, 0.08 + 0.03 * hash(i, j, 6), i * 2 + j);
+        cell(ctx, i * css, j * css, css, shade, 0.04 + 0.015 * hash(i, j, 6), i * 2 + j);
       }
     }
     return cv.toDataURL('image/png');
