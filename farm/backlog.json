@@ -3434,7 +3434,7 @@
     {
       "id": "T-341",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "todo",
       "forbiddenPaths": [
         "server/**"
       ],
@@ -3448,7 +3448,7 @@
         "tests/**"
       ],
       "metricTarget": "замер с ходами до и после; нет кадров дольше 200 мс; картинка не изменилась",
-      "note": "Был сбой: пропала node_modules/.bin, это исправлено. Правки в рабочей копии уже есть: прогони проверки и сдай.",
+      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths. Прошлый заход прерван перезапуском: правки в рабочей копии уже есть, продолжи с них.",
       "attempts": 0
     },
     {
@@ -3492,7 +3492,7 @@
       "id": "T-344",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "todo",
       "priority": 4,
       "duty": 1796928934122,
       "forbiddenPaths": [
@@ -3580,7 +3580,7 @@
       "id": "T-348",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "todo",
       "priority": 4,
       "duty": 1796934911154,
       "forbiddenPaths": [
@@ -3600,7 +3600,7 @@
       "id": "T-349",
       "owner": "juice-audio",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "todo",
       "priority": 4,
       "duty": 1796934911155,
       "forbiddenPaths": [
@@ -3640,7 +3640,7 @@
       "id": "T-351",
       "owner": "mobile-qa",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1796938157369,
       "forbiddenPaths": [
@@ -3695,7 +3695,7 @@
       "id": "T-354",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "blocked",
       "priority": 4,
       "forbiddenPaths": [
         "server/**"
@@ -3707,8 +3707,47 @@
       ],
       "title": "Уровни-выходы 3 и 9 проходятся за 2.7–3.1 с (открыто 8–9 клеток, 1 каскад): добавить препятствие или объём, чтобы цель ощущалась",
       "metricTarget": "timeMs уровней 3 и 9 в playtest: с ~3 с до 6–10 с; winPct не ниже 90",
-      "note": "Источник: farm/runs/T-350.playtest.json (уровни 1–10). Остальные уровни 6–15 с, deadSegments 0. Не трогать уровень 4 (bot-boxed — слабость бота, не уровня).",
-      "attempts": 0
+      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
+      "attempts": 2
+    },
+    {
+      "id": "T-355",
+      "title": "Мобильный UX: вкладки режимов (Классика/Бесконечный/Блиц/Поле дня) — только иконки, без подписей (360×640 и 390×844)",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "src/**"
+      ],
+      "forbiddenPaths": [
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "У каждой из 4 вкладок режимов видна текстовая подпись (≥11 px) под иконкой, зона ≥44 px; скриншоты ДО farm/runs/T-351/360-08-modes-classic.png и ПОСЛЕ",
+      "status": "todo",
+      "artifacts": [
+        "farm/runs/T-351/360-08-modes-classic.png",
+        "farm/runs/T-351/390-08-modes-classic.png"
+      ]
+    },
+    {
+      "id": "T-356",
+      "title": "Мобильный UX: счётчик «5/15» в HUD уровня без подписи, заливка режет цифры пополам (360×640)",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "src/**"
+      ],
+      "forbiddenPaths": [
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "У счётчика есть иконка/подпись (что считаем: длина или цель), цифры читаемы целиком при любом проценте заливки; скриншот ДО farm/runs/T-351/360-06-level-playing.png и ПОСЛЕ",
+      "status": "todo",
+      "artifacts": [
+        "farm/runs/T-351/360-06-level-playing.png"
+      ]
     }
   ]
 }

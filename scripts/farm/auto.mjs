@@ -13,7 +13,8 @@ const COOLDOWN = 10 * 60_000;
 const REFILL_EVERY = 30 * 60_000;
 /** Подписка пользователя (Claude Code). Пользователь просил расходовать её активно. */
 const PRO = { key: 'pro', cli: 'claude', model: 'sonnet', account: 'joann' };
-const PRO_LANES = 8;
+/** Сколько Claude-агентов сразу: число в farm/LANES, читается на ходу. */
+const proLanes = () => (existsSync(join(FARM, 'LANES')) ? Number(readFileSync(join(FARM, 'LANES'), 'utf8')) || 5 : 5);
 const MANAGERS = ['orchestrator', 'office-hr', 'office-product']; // только они на opus
 const ART = ['designer', 'office-designer']; // рисуют в Antigravity
 
@@ -70,7 +71,7 @@ function engineFor(t) {
   const proBusy = [...running.values()].filter((x) => x.engine?.startsWith('pro')).length;
   const free = order.filter((e) => !(frozen() && e !== gemini) && !(cooldown[e.key] > Date.now()));
   // Подписка занята: Claude-роли ждут места, Gemini-роли работают на своём Gemini.
-  if (free[0] === pro && proBusy >= PRO_LANES) return claude ? null : (free[1] ?? null);
+  if (free[0] === pro && proBusy >= proLanes()) return claude ? null : (free[1] ?? null);
   return free[0] ?? null;
 }
 const touchesGame = (t) => (t.allowedPaths ?? []).some((p) => /^(src|tests|public|server|scripts|tools|index\.html)/.test(p));
