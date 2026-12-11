@@ -6181,7 +6181,7 @@
         "src/core/**"
       ],
       "metricTarget": "В scripts/arcade-playtest.ts --perLevel --from 8 --to 10 --levels 20 у skill 0 winPct >= 40% и timeToFirstBonusSec <= 7.0 с на ур. 8–10, skill 1 >= 80%, skill 2 >= 95%, без регрессии ур. 1–7; npm run typecheck и tests/arcade-sim-*.test.ts — 0 ошибок",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "artifacts": [],
       "note": "Из T-467 (farm/runs/T-467.arcade.json): после T-439 skill 0 ур. 8/9/10 = 30%/30%/30%, avgSeconds 43.75/40.37/38.17 с (почти весь лимит 60 с), 1stBonus 8.81/8.27/7.89 с, threats/min 10.5/10.7/8.4. Ур. 4–7 закрыты T-449 и T-460, не дублируем. Ур. 1–3 (85/70/65%) и alt 1–10 (flow 90, deadSegments 0; ур. 4 bot-boxed — слабость бота) в норме."
