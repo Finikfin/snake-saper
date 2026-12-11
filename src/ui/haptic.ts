@@ -19,6 +19,7 @@ function tg(): TgHaptic | null {
 const VIBRO: Record<string, number | number[]> = {
   tap: 8,
   dig: 10,
+  bite: [18, 28, 26],
   pickup: [10, 30, 16],
   loss: [60, 40, 90],
   light: 12,
@@ -152,6 +153,21 @@ export const haptic = {
       const h = tg();
       if (h) h.impactOccurred('soft');
       else navigator.vibrate?.(VIBRO.dig);
+    } catch {
+      /* нет вибрации */
+    }
+  },
+
+  /** Укус жука / откусывание сегмента: резкий двойной щипок, с троттлингом и уважением reduceMotion. */
+  bite(): void {
+    if (!this.enabled || this.reducedMotion) return;
+    const now = performance.now();
+    if (now - last < 80) return;
+    last = now;
+    try {
+      const h = tg();
+      if (h) h.impactOccurred('medium');
+      else navigator.vibrate?.(VIBRO.bite);
     } catch {
       /* нет вибрации */
     }
