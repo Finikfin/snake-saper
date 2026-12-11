@@ -7436,7 +7436,7 @@
       "id": "T-529",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797010510699,
       "forbiddenPaths": [
@@ -7455,7 +7455,7 @@
       "id": "T-530",
       "owner": "playtester",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1797010510701,
       "forbiddenPaths": [
@@ -7474,7 +7474,7 @@
       "id": "T-531",
       "owner": "mobile-qa",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797010510701,
       "forbiddenPaths": [
