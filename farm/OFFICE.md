@@ -7,8 +7,8 @@
 <!-- board:start -->
 | Агент | Движок (Claude/Gemini) | Статус | Стрик (с 1-й попытки) | Всего APPROVED | Последний разбор от Начальника |
 | --- | --- | --- | --- | --- | --- |
-| core-balance | Claude (Claude Code, sonnet) | в работе, T-492 | 13 | 44 | ` — причина и точка исправления лежат за пределами `allowedPaths` (`src/alt/**`) |
-| juice-audio | Claude (Claude Code, sonnet) | в работе, T-495 | 12 | 14 | .** Отклик написан и проверен, но в игре он не зазвучит: его вызов лежит вне раз |
+| core-balance | Claude (Claude Code, sonnet) | свободен | 13 | 44 | ` — причина и точка исправления лежат за пределами `allowedPaths` (`src/alt/**`) |
+| juice-audio | Claude (Claude Code, sonnet) | свободен | 13 | 15 | .** Отклик написан и проверен, но в игре он не зазвучит: его вызов лежит вне раз |
 | designer | Gemini (agy, joann) | свободен | 8 | 8 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
 | judge | Claude (Claude Code, sonnet) | свободен | 2 | 16 | - вне allowedPaths: design/shots/ui9/arc-360-0.png |
 | playtester | Gemini (agy, joann) | свободен | 32 | 36 | этой части.** |

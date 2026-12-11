@@ -6650,12 +6650,12 @@
         "server/**"
       ],
       "metricTarget": "В farm:playtest --mode arcade --from 31 --levels 30: deadSegments <= 1 (сейчас 7: ур. 34 4125 мс, ур. 36 3700 мс/46.0 с, ур. 48 3975 мс, ур. 52 4725 мс, ур. 60 4225 мс/44.5 с), deadTimePct <= 2% (сейчас 5.8%), flowScore >= 60",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 3,
       "source": "T-039",
       "artifacts": [],
       "note": "Из T-039 (farm/runs/T-039.arcade31-60.playtest.json): после T-443 аркада 1–30 чистая (deadSegments=0, flowScore=70), а в 31–60 остались 7 мёртвых отрезков на ур. 34, 36, 48, 52, 60 и долгие прохождения 46.0 с (ур. 36) и 44.5 с (ур. 60).",
-      "infra": 2
+      "infra": 3
     },
     {
       "id": "T-493",
@@ -6697,17 +6697,17 @@
         "server/**"
       ],
       "metricTarget": "На 360×640 на вкладке «Режимы» между нижней границей карточки режимов и панелью вкладок есть зазор ≥8 px, жёлтый индикатор активной вкладки «Режимы» полностью виден и не перекрывается карточкой (farm/runs/T-040/360-hub-Режимы.png)",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 3,
       "source": "T-040",
       "artifacts": [],
-      "infra": 2
+      "infra": 3
     },
     {
       "id": "T-495",
       "owner": "juice-audio",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797001543105,
       "forbiddenPaths": [
@@ -6897,7 +6897,7 @@
       "id": "T-504",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797002710801,
       "forbiddenPaths": [
@@ -6911,13 +6911,13 @@
         "design/shots/auto/**"
       ],
       "metricTarget": "скрины до и после",
-      "infra": 2
+      "infra": 3
     },
     {
       "id": "T-505",
       "owner": "archivist",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797002710805,
       "forbiddenPaths": [
@@ -6931,7 +6931,86 @@
         "farm/runs/**"
       ],
       "metricTarget": "список правок",
-      "infra": 2
+      "infra": 3
+    },
+    {
+      "id": "T-041",
+      "title": "Новый обход: скучные и непроходимые места",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
+      "status": "todo",
+      "artifacts": [],
+      "infra": 1
+    },
+    {
+      "id": "T-042",
+      "title": "Новый обход мобильного UX",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
+      "status": "todo",
+      "artifacts": []
+    },
+    {
+      "id": "T-506",
+      "owner": "juice-audio",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797003910334,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный обход отклика: найти игровое событие без внятного звука или вибрации и сделать его",
+      "allowedPaths": [
+        "src/audio/**",
+        "src/alt/juice.ts",
+        "src/ui/haptic.ts",
+        "tests/**"
+      ],
+      "metricTarget": "названо событие и новый отклик; fps не упал"
+    },
+    {
+      "id": "T-507",
+      "owner": "mechanic-writer",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797003910334,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "R&D: взять одну идею удержания, изучить, как это решено в известных играх, взвесить за и против для нашей; без случайных идей",
+      "allowedPaths": [
+        "farm/proposals/**",
+        "farm/runs/**"
+      ],
+      "metricTarget": "разбор одной идеи с источниками, ценой и риском"
     }
   ]
 }
