@@ -28,7 +28,7 @@ const GOAL_TABLE = [11, 12, 12, 15, 14, 13, 12, 12, 12, 12];
 const EARLY_MINES = [0, 0.02, 0.05, 0.04, 0.06, 0.07, 0.08, 0.09, 0.1, 0.11];
 export function goalTarget(n: number): number {
   if (n <= GOAL_TABLE.length) return GOAL_TABLE[n - 1];
-  return 13;
+  return n <= 14 ? 12 : 13; // T-420: после смены эпохи (поле больше) цель 13 не достигается за 60 с, 11–14 держат 12
 }
 
 /**
