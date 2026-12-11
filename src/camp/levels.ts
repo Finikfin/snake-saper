@@ -718,7 +718,7 @@ export function resetLevelCache(): void {
  * есть мёртвый отрезок дольше 3 с — голова идёт к последней клетке без единого открытия.
  * Следующая раскладка той же генерации (тот же номер, тот же отбор) такого отрезка не даёт.
  */
-export const LAYOUT_SKIP: Record<number, number> = { 5: 1, 15: 1, 16: 4, 24: 4, 27: 2, 28: 1 };
+export const LAYOUT_SKIP: Record<number, number> = { 5: 1, 15: 1, 16: 4, 24: 4, 27: 2, 28: 1, 34: 1, 36: 29, 48: 8, 52: 14, 60: 35 };
 
 /** Найти N честных раскладок уровня (детерминированно от номера). */
 export function findLayouts(n: number, c: CampConfig, count = c.layouts): LevelLayout[] {
@@ -757,7 +757,7 @@ export function buildLevel(n: number, c: CampConfig = loadCampConfig(), mode: Ca
     goals = hand.goals;
   } else {
     goals = levelGoals(epoch, i);
-    const sig = mode === 'alt' ? `${configSig(c)}:alt3:${ALT.groupCap.join()}:${ALT.tries}:${tuneSig()}` : `${configSig(c)}:live1`;
+    const sig = mode === 'alt' ? `${configSig(c)}:alt3:${ALT.groupCap.join()}:${ALT.tries}:${tuneSig()}` : `${configSig(c)}:live2`;
     const cache = readCache(sig, mode);
     layouts = cache.levels[n] ?? [];
     if (!layouts.length) {
