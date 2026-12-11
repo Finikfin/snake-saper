@@ -112,8 +112,12 @@ export class Sound {
     this.tone(220, 0.25, { type: 'square', gain: 0.12, to: 110 });
     this.tone(880, 0.3, { type: 'sine', gain: 0.15, delay: 0.08 });
   }
+  /** Замыкание пустой области без мин (emptyDefuse): лёгкий свист + две чистые ноты (< 100 мс) и вибро. */
   emptyDefuse(): void {
-    this.tone(520, 0.12, { type: 'triangle', gain: 0.15, to: 780 });
+    this.noise(0.06, { gain: 0.14, freq: 1800, type: 'bandpass', q: 2.2 });
+    this.tone(520, 0.08, { type: 'triangle', gain: 0.14, to: 659 });
+    this.tone(784, 0.11, { type: 'sine', gain: 0.12, delay: 0.045 });
+    haptic.emptyDefuse();
   }
   dice(): void {
     for (let k = 0; k < 6; k++) this.noise(0.04, { gain: 0.25, freq: 2500, type: 'bandpass', q: 3, delay: k * 0.15 + Math.random() * 0.04 });

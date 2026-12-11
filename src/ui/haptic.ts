@@ -19,6 +19,7 @@ function tg(): TgHaptic | null {
 const VIBRO: Record<string, number | number[]> = {
   tap: 8,
   dig: 10,
+  emptyDefuse: [10, 24, 14],
   bite: [18, 28, 26],
   rollback: [24, 32, 16],
   pickup: [10, 30, 16],
@@ -184,6 +185,21 @@ export const haptic = {
       const h = tg();
       if (h) h.impactOccurred('medium');
       else navigator.vibrate?.(VIBRO.rollback);
+    } catch {
+      /* нет вибрации */
+    }
+  },
+
+  /** Замыкание пустой области без мин (emptyDefuse): лёгкий двойной тик с троттлингом и уважением reduceMotion. */
+  emptyDefuse(): void {
+    if (!this.enabled || this.reducedMotion) return;
+    const now = performance.now();
+    if (now - last < 70) return;
+    last = now;
+    try {
+      const h = tg();
+      if (h) h.impactOccurred('light');
+      else navigator.vibrate?.(VIBRO.emptyDefuse);
     } catch {
       /* нет вибрации */
     }
