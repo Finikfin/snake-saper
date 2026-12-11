@@ -3940,7 +3940,7 @@
     {
       "id": "T-367",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 3,
       "title": "Мобильный UX: экран «Эволюция» — кнопки «Новый забег» 40 px, «Генерация мира»/«В меню» 34 px высотой, меньше 44 px (360×640, 390×844)",
       "allowedPaths": [
@@ -4310,6 +4310,26 @@
         "farm/runs/**"
       ],
       "metricTarget": "список правок"
+    },
+    {
+      "id": "T-384",
+      "owner": "juice-audio",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1796947511274,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови.",
+      "title": "Дежурный обход отклика: найти игровое событие без внятного звука или вибрации и сделать его",
+      "allowedPaths": [
+        "src/audio/**",
+        "src/alt/juice.ts",
+        "src/ui/haptic.ts",
+        "tests/**"
+      ],
+      "metricTarget": "названо событие и новый отклик; fps не упал"
     }
   ]
 }
