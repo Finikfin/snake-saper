@@ -4817,7 +4817,7 @@
       "id": "T-409",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1796978110914,
       "forbiddenPaths": [
@@ -4831,7 +4831,7 @@
         "design/shots/auto/**"
       ],
       "metricTarget": "скрины до и после",
-      "infra": 8
+      "infra": 9
     },
     {
       "id": "T-410",
@@ -5444,9 +5444,9 @@
         "tests/**"
       ],
       "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
-      "status": "todo",
+      "status": "in_progress",
       "artifacts": [],
-      "infra": 2
+      "infra": 3
     },
     {
       "id": "T-437",
@@ -5522,7 +5522,8 @@
         "server/**"
       ],
       "title": "Мобильный UX: на вкладке «Профиль» поле #nick-input высотой 43 px (<44 px), а в модалке «Как вас назвать?» кнопка «Позже» без плашки (360×640 и 390×844; farm/runs/t034/360-profile-open.png, 360-hub-Рейтинг.png)",
-      "metricTarget": "Поле #nick-input имеет высоту ≥44 px, а кнопка «Позже» в модалке ника оформлена как нажимаемая кнопка высотой ≥44 px на 360×640 и 390×844"
+      "metricTarget": "Поле #nick-input имеет высоту ≥44 px, а кнопка «Позже» в модалке ника оформлена как нажимаемая кнопка высотой ≥44 px на 360×640 и 390×844",
+      "infra": 1
     },
     {
       "id": "T-441",
@@ -5559,10 +5560,11 @@
         "tests/**"
       ],
       "metricTarget": "В npm run farm:playtest -- --mode arcade --from 1 --levels 60: 0 таймаутов и 0 застреваний на opened=16 на ур. 43, 47, 51, 55, 59; solvablePct = 100%, flowScore >= 60",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 2,
       "artifacts": [],
-      "note": "Из T-035 (farm/runs/T-035.arcade60.playtest.json): ур. 1–60 дают flowScore=5.7, deadSegments=153, deadTimePct=85.7%. Ур. 43 (timeout 1209 с, 61 deadSegments), 47 (dead 238 с, 13 deadSegments), 51 (timeout 1182 с, longestDeadMs 1176875), 55 (timeout 1167 с, 59 deadSegments), 59 (dead 118 с, 7 deadSegments) — все останавливаются на opened=16."
+      "note": "Из T-035 (farm/runs/T-035.arcade60.playtest.json): ур. 1–60 дают flowScore=5.7, deadSegments=153, deadTimePct=85.7%. Ур. 43 (timeout 1209 с, 61 deadSegments), 47 (dead 238 с, 13 deadSegments), 51 (timeout 1182 с, longestDeadMs 1176875), 55 (timeout 1167 с, 59 deadSegments), 59 (dead 118 с, 7 deadSegments) — все останавливаются на opened=16.",
+      "infra": 1
     },
     {
       "id": "T-443",
@@ -5656,7 +5658,7 @@
       "id": "T-447",
       "owner": "playtester",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1796988913191,
       "forbiddenPaths": [
@@ -5669,7 +5671,8 @@
         "farm/backlog.json",
         "farm/experiments.md"
       ],
-      "metricTarget": "цифры по уровням и тикеты"
+      "metricTarget": "цифры по уровням и тикеты",
+      "infra": 1
     },
     {
       "id": "T-037",
@@ -5710,6 +5713,24 @@
       "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
       "status": "todo",
       "artifacts": []
+    },
+    {
+      "id": "T-448",
+      "owner": "mechanic-writer",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1796989511153,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "R&D: взять одну идею удержания, изучить, как это решено в известных играх, взвесить за и против для нашей; без случайных идей",
+      "allowedPaths": [
+        "farm/proposals/**",
+        "farm/runs/**"
+      ],
+      "metricTarget": "разбор одной идеи с источниками, ценой и риском"
     }
   ]
 }
