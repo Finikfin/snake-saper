@@ -5883,10 +5883,10 @@
         "tests/**"
       ],
       "metricTarget": "На уровне 60 (alt) timeSec <= 32 с при solvable = true, oracleMoves = 0 и deadSegments = 0",
-      "status": "in_progress",
+      "status": "blocked",
       "priority": 4,
       "artifacts": [],
-      "note": "Из T-037 (farm/runs/T-037.all.playtest.json): на L60 (alt, goals=[clear, chests]) время 39.2 с (109 кл., 10 каскадов) при deadSegments=0. Не покрыт T-018 и T-444."
+      "note": "Конфликт слияния с main: "
     },
     {
       "id": "T-456",
@@ -6891,6 +6891,44 @@
       "artifacts": [
         "farm/runs/T-500/360x640-tab-profile.png"
       ]
+    },
+    {
+      "id": "T-504",
+      "owner": "judge",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797002710801,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный обход судьи: живая игра на 360×640 и 390×844, исправить всё некрасивое, пустое и сломанное",
+      "allowedPaths": [
+        "src/ui/**",
+        "src/arcade/arcade.css",
+        "design/shots/auto/**"
+      ],
+      "metricTarget": "скрины до и после"
+    },
+    {
+      "id": "T-505",
+      "owner": "archivist",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797002710805,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный архив: сверить farm/CLIENT_DISLIKES.md и design/STYLE.md с отчётами и убрать противоречия",
+      "allowedPaths": [
+        "farm/CLIENT_DISLIKES.md",
+        "design/STYLE.md",
+        "farm/runs/**"
+      ],
+      "metricTarget": "список правок"
     }
   ]
 }
