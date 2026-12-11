@@ -7100,7 +7100,7 @@
       "id": "T-512",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797006310586,
       "forbiddenPaths": [
@@ -7119,7 +7119,7 @@
       "id": "T-513",
       "owner": "playtester",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797006310586,
       "forbiddenPaths": [
