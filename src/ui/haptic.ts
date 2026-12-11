@@ -20,6 +20,7 @@ const VIBRO: Record<string, number | number[]> = {
   tap: 8,
   dig: 10,
   bite: [18, 28, 26],
+  rollback: [24, 32, 16],
   pickup: [10, 30, 16],
   loss: [60, 40, 90],
   light: 12,
@@ -168,6 +169,21 @@ export const haptic = {
       const h = tg();
       if (h) h.impactOccurred('medium');
       else navigator.vibrate?.(VIBRO.bite);
+    } catch {
+      /* нет вибрации */
+    }
+  },
+
+  /** Откат после упирания в стену или хвост (bump): упругий двойной толчок, с троттлингом и уважением reduceMotion. */
+  rollback(): void {
+    if (!this.enabled || this.reducedMotion) return;
+    const now = performance.now();
+    if (now - last < 80) return;
+    last = now;
+    try {
+      const h = tg();
+      if (h) h.impactOccurred('medium');
+      else navigator.vibrate?.(VIBRO.rollback);
     } catch {
       /* нет вибрации */
     }
