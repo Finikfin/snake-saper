@@ -8,7 +8,7 @@
 | Агент | Движок (Claude/Gemini) | Статус | Стрик (с 1-й попытки) | Всего APPROVED | Последний разбор от Начальника |
 | --- | --- | --- | --- | --- | --- |
 | core-balance | Claude (Claude Code, sonnet) | в работе, T-493/T-498 | 14 | 45 | ` — причина и точка исправления лежат за пределами `allowedPaths` (`src/alt/**`) |
-| juice-audio | Claude (Claude Code, sonnet) | в работе, T-509 | 14 | 16 | .** Отклик написан и проверен, но в игре он не зазвучит: его вызов лежит вне раз |
+| juice-audio | Claude (Claude Code, sonnet) | свободен | 15 | 17 | .** Отклик написан и проверен, но в игре он не зазвучит: его вызов лежит вне раз |
 | designer | Gemini (agy, joann) | свободен | 8 | 8 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
 | judge | Claude (Claude Code, sonnet) | в работе, T-512 | 3 | 17 | - вне allowedPaths: design/shots/ui9/arc-360-0.png |
 | playtester | Gemini (agy, joann) | свободен | 34 | 38 | этой части.** |
@@ -20,7 +20,7 @@
 | office-hr | Claude (Claude Code, sonnet) | свободен · floor-0 | 2 | 2 | — |
 | office-product | Gemini (agy, joann) | свободен · floor-0 | 2 | 2 | — |
 | office-designer | Gemini (agy, joann) | свободен · floor-0 | 1 | 1 | — |
-| ui-dev | Claude (Claude Code, sonnet) | в работе, T-501 | 10 | 44 | .** Я не нашёл дефект, который можно было бы исправить с доказательством. Кода я |
+| ui-dev | Claude (Claude Code, sonnet) | свободен | 10 | 44 | .** Я не нашёл дефект, который можно было бы исправить с доказательством. Кода я |
 | mechanic-writer | Gemini (agy, joann) | свободен | 31 | 31 | — |
 <!-- board:end -->
 

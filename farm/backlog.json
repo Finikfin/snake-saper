@@ -6850,7 +6850,7 @@
         "farm/runs/T-500/360-settings-bottom.png",
         "farm/runs/T-500/390x844-settings.png"
       ],
-      "infra": 2
+      "infra": 3
     },
     {
       "id": "T-502",
@@ -7039,7 +7039,7 @@
       "id": "T-509",
       "owner": "juice-audio",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797005712204,
       "forbiddenPaths": [
@@ -7152,6 +7152,26 @@
         "farm/backlog.json"
       ],
       "metricTarget": "скрины и тикеты"
+    },
+    {
+      "id": "T-515",
+      "owner": "archivist",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797006941815,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный архив: сверить farm/CLIENT_DISLIKES.md и design/STYLE.md с отчётами и убрать противоречия",
+      "allowedPaths": [
+        "farm/CLIENT_DISLIKES.md",
+        "design/STYLE.md",
+        "farm/runs/**"
+      ],
+      "metricTarget": "список правок",
+      "infra": 1
     }
   ]
 }
