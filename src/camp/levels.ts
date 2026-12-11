@@ -136,8 +136,9 @@ export function levelParams(epoch: number, i: number, c: CampConfig): { size: nu
     const density = Math.min(0.3, (0.15 + 0.09 * g + 0.05 * r) * T.difficulty);
     const tickMs = 450 - 110 * g - 30 * r;
     const d = density * biomeDensity(levelBiome(epoch, i));
-    const cap = T.easyStart ? earlyDensityCap(levelNumber(epoch, i)) * T.difficulty : Infinity;
-    return { size, density: Math.min(d, cap), tickMs: Math.round(tickMs) };
+    const n = levelNumber(epoch, i);
+    const cap = T.easyStart ? earlyDensityCap(n) * T.difficulty : Infinity;
+    return { size, density: Math.min(d, cap, n > 24 ? 0.16 * T.difficulty : Infinity), tickMs: Math.round(tickMs) };
   }
   const e = Math.min(epoch, 2);
   let size = c.sizeFrom[e] + Math.floor((i - 1) / c.sizeEvery);
@@ -488,12 +489,12 @@ export function windowShare(epoch: number, i: number): number {
   return h < T.windowLevels ? 1 : Math.max(0, Math.min(1, T.windows));
 }
 
-/** Уровень-ловушка: во второй половине игры, примерно каждый 4-й уровень, не испытание. */
+/** Уровень-ловушка: во второй половине игры (с 61-го уровня), примерно каждый 4-й уровень, не испытание. */
 export function isTrapLevel(epoch: number, i: number): boolean {
   const T = loadTune();
   if (!T.traps || i === LEVELS_PER_EPOCH || i < 3) return false;
   const n = levelNumber(epoch, i);
-  return n > TOTAL_LEVELS * 0.15 && (n * 7 + 3) % 4 === 0;
+  return n > TOTAL_LEVELS * 0.55 && (n * 7 + 3) % 4 === 0;
 }
 
 /** Одна попытка сгенерировать раскладку уровня. null — не вышло (ограничения не выполнились). */
