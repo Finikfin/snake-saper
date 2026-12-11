@@ -6869,7 +6869,7 @@
         "server/**"
       ],
       "metricTarget": "На 360×640 и 390×844 кнопки «Эпохи» и «Облик» (.btn.ghost в #tab-campaign) имеют высоту >=44 px (сейчас 155×40 px; farm/runs/T-500/audit.json)",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "artifacts": [
         "farm/runs/T-500/360x640-tab-campaign.png",
@@ -7092,7 +7092,7 @@
         "server/**"
       ],
       "metricTarget": "На уровне 73 (alt) в farm:playtest --from 73 --levels 1: timeMs <= 32000 мс (сейчас 34700 мс), deadSegments = 0, solvable = true, guessMoves = 0; npm run typecheck и tests/alt.test.ts — 0 ошибок",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "source": "T-041",
       "artifacts": [],
