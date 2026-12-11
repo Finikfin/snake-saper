@@ -7,7 +7,7 @@
 <!-- board:start -->
 | Агент | Движок (Claude/Gemini) | Статус | Стрик (с 1-й попытки) | Всего APPROVED | Последний разбор от Начальника |
 | --- | --- | --- | --- | --- | --- |
-| core-balance | Claude (Claude Code, sonnet) | в работе, T-455/T-470 | 12 | 43 | ` — причина и точка исправления лежат за пределами `allowedPaths` (`src/alt/**`) |
+| core-balance | Claude (Claude Code, sonnet) | в работе, T-455/T-470/T-492 | 12 | 43 | ` — причина и точка исправления лежат за пределами `allowedPaths` (`src/alt/**`) |
 | juice-audio | Claude (Claude Code, sonnet) | в работе, T-495 | 12 | 14 | .** Отклик написан и проверен, но в игре он не зазвучит: его вызов лежит вне раз |
 | designer | Gemini (agy, joann) | свободен | 8 | 8 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
 | judge | Claude (Claude Code, sonnet) | в работе, T-484 | 1 | 15 | - вне allowedPaths: design/shots/ui9/arc-360-0.png |
@@ -21,7 +21,7 @@
 | office-product | Gemini (agy, joann) | свободен · floor-0 | 2 | 2 | — |
 | office-designer | Gemini (agy, joann) | свободен · floor-0 | 1 | 1 | — |
 | ui-dev | Claude (Claude Code, sonnet) | в работе, T-489 | 9 | 43 | .** Я не нашёл дефект, который можно было бы исправить с доказательством. Кода я |
-| mechanic-writer | Gemini (agy, joann) | в работе, T-497 | 28 | 28 | — |
+| mechanic-writer | Gemini (agy, joann) | свободен | 29 | 29 | — |
 <!-- board:end -->
 
 ## Сотрудник смены

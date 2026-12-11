@@ -6649,7 +6649,7 @@
         "server/**"
       ],
       "metricTarget": "В farm:playtest --mode arcade --from 31 --levels 30: deadSegments <= 1 (сейчас 7: ур. 34 4125 мс, ур. 36 3700 мс/46.0 с, ур. 48 3975 мс, ур. 52 4725 мс, ур. 60 4225 мс/44.5 с), deadTimePct <= 2% (сейчас 5.8%), flowScore >= 60",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 3,
       "source": "T-039",
       "artifacts": [],
@@ -6745,7 +6745,7 @@
       "id": "T-497",
       "owner": "mechanic-writer",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797001543105,
       "forbiddenPaths": [
