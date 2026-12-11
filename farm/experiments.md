@@ -2,6 +2,18 @@
 
 Гипотеза → метрика ДО/ПОСЛЕ → GIF и скрины → merge или reject. Новое — сверху.
 
+### `T-040` — Новый обход мобильного UX (`360×640` и `390×844`)
+
+- Гипотеза: проверить актуальную сборку на `360×640`, `390×844` и в эмуляции Telegram Mini App через Chrome CDP (`mobile: true`, `deviceScaleFactor: 2`, touch): первый экран аркады (`#screen-arcade`), свайпы, читаемость цифр, паузу, домашний экран аркады, хаб («Кампания», «Режимы», «Рейтинг», «Профиль»), модалки «Эпохи» и «Облик», «Настройки», «Как играть».
+- Метрика ДО → ПОСЛЕ: аудит без правок кода игры (`0` consoleErrors, `overflowX: false`, `overflowY: false`, `scrollY: 0`, `overscrollBehavior: "none"`).
+  - Аркада и свайпы: кнопки `#arc-pause` и `#arc-exit` `46×46 px` (`≥ 44 px`), свайпы двигают змейку и открывают поле, цифры `1` (включая поверх ягод) контрастны и читаемы; пауза («Дальше»/«Заново»/«Меню») и экран раунда чистые.
+  - Telegram Mini App (`360tg`): `Telegram.WebApp.disableVerticalSwipes()` вызывается (`isVerticalSwipesEnabled: false`), `--tg-top: 68px`, `--tg-bottom: 34px`, HUD аркады сдвинут ниже шапки Telegram (`T-452` подтверждён).
+  - Найден 1 новый дефект без дублей:
+    1. На `360×640` на вкладке «Режимы» карточка режимов упирается в нижнюю панель вкладок и перекрывает жёлтый индикатор активной вкладки (`T-494`).
+  - Известное (дубли не заведены): «Эпохи»/«Облик» `155×40 px` (`T-370`), модалка `#camp-pop` (`T-466`), «Настройки»/`Механики` (`T-395`), кнопка «← Назад» в «Как играть» (`T-459`), холодный старт Vite (`T-482`), цвет выбранного режима «Классика» (`T-485`).
+- GIF / скриншоты: `farm/runs/T-040/360-01-first.png`, `farm/runs/T-040/360-02-digits.png`, `farm/runs/T-040/360-03-pause.png`, `farm/runs/T-040/360-04-home.png`, `farm/runs/T-040/360-hub-Кампания.png`, `farm/runs/T-040/360-hub-Режимы.png`, `farm/runs/T-040/360-hub-Рейтинг.png`, `farm/runs/T-040/360-hub-Профиль.png`, `farm/runs/T-040/360-epochs.png`, `farm/runs/T-040/360-skins.png`, `farm/runs/T-040/360-settings.png`, `farm/runs/T-040/360-howto.png`, `farm/runs/T-040/360-classic.png`, `farm/runs/T-040/390-01-first.png`, `farm/runs/T-040/390-02-digits.png`, `farm/runs/T-040/390-03-pause.png`, `farm/runs/T-040/390-04-home.png`, `farm/runs/T-040/390-hub-Кампания.png`, `farm/runs/T-040/390-hub-Режимы.png`, `farm/runs/T-040/390-hub-Профиль.png`, `farm/runs/T-040/390-settings.png`, `farm/runs/T-040/390-howto.png`, `farm/runs/T-040/390-classic.png`, `farm/runs/T-040/360tg-01-first.png`, `farm/runs/T-040/360tg-02-digits.png`, сводка `farm/runs/T-040/audit-summary.json`.
+- Решение: заведён 1 новый тикет `T-494` в `farm/backlog.json` (`status: "todo"`, `owner: "ui-dev"`).
+
 ### `T-039` — Новый обход: скучные и непроходимые места (`alt` 1–108 и `arcade`)
 
 - Гипотеза: прогнать плейтест всех уровней `alt` (1–20, 1–50 против `farm/baseline.playtest.json`, 1–108), `arcade` через `farm:playtest --mode arcade` (1–30 и 31–60) и `scripts/arcade-playtest.ts --perLevel --from 11 --to 30 --levels 20`, сверить с `server/data/runs.json` и завести до 3 новых тикетов без дублей.

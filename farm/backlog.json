@@ -5986,10 +5986,10 @@
         "src/core/**"
       ],
       "metricTarget": "В scripts/arcade-playtest.ts --perLevel --from 6 --to 7 --levels 20 у skill 0 winPct >= 35% на ур. 6 и 7 (threatsPerMin <= 12.0 на ур. 7, timeToFirstBonusSec <= 8.0 с), у skill 1 >= 85%, у skill 2 >= 95%, без регрессии ур. 1–5 и 8–10; npm run typecheck и tests/arcade-sim-*.test.ts — 0 ошибок",
-      "status": "in_progress",
+      "status": "blocked",
       "priority": 3,
       "artifacts": [],
-      "note": "Из T-457 (scripts/arcade-playtest.ts --perLevel --from 1 --to 10 --levels 20, farm/runs/T-457.arcade.json): после T-449 (ур. 4–5) и до T-439 (ур. 8–9) провал остаётся на ур. 6 (skill 0: 25% — 9 mine, 6 timeout, 1stBonus=8.91 с, threats/min=11.3; даже skill 2 падает до 85% — 3 timeout) и ур. 7 (skill 0: 25% — 10 timeout, 5 mine, 1stBonus=9.0 с, hits=4.35; threats/min=14.24 — пик во всей эпохе 1–10 из-за FEEL_SHIFT[7]: regrowIntervalSec=2.0, mineGraceSec=6)."
+      "note": "Конфликт слияния с main: "
     },
     {
       "id": "T-461",
@@ -6564,7 +6564,7 @@
         "tests/**"
       ],
       "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
-      "status": "in_progress",
+      "status": "done",
       "artifacts": [],
       "infra": 1
     },
@@ -6628,7 +6628,8 @@
       "priority": 2,
       "source": "T-039",
       "artifacts": [],
-      "note": "Из T-039 (farm/runs/T-039.after.json, T-039.all.playtest.json): ур. 34 (goals: ['exit']) завис на opened=50, cascades=6, timeMs=1239000, longestDeadMs=1212150, уронив flowScore 1–50 с 82.5 (в T-037) до 28.3 и подняв deadTimePct до 65.4%."
+      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
+      "attempts": 1
     },
     {
       "id": "T-492",
@@ -6675,6 +6676,85 @@
       "source": "T-039",
       "artifacts": [],
       "note": "Из T-039 (farm/runs/T-039.arcade-sim-11-30.json): на ур. 23 skill 0 = 10% (52.3 с, 14 таймаутов, threats/min 25.2); на ур. 24 skill 0 = 10% (46.6 с, 11 таймаутов, thr 28.0), skill 1 = 35% (43.6 с, 13 таймаутов, thr 29.8), skill 2 = 80% (22.5 с, 4 таймаута, thr 21.6). Ур. 15 и 19 уже в T-456, не дублируем."
+    },
+    {
+      "id": "T-494",
+      "title": "Мобильный UX: на вкладке «Режимы» (360×640) карточка перекрывает жёлтый индикатор активной вкладки",
+      "owner": "ui-dev",
+      "engine": "claude",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "src/style.css",
+        "src/ui/**",
+        "src/arcade/ui/**"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**"
+      ],
+      "metricTarget": "На 360×640 на вкладке «Режимы» между нижней границей карточки режимов и панелью вкладок есть зазор ≥8 px, жёлтый индикатор активной вкладки «Режимы» полностью виден и не перекрывается карточкой (farm/runs/T-040/360-hub-Режимы.png)",
+      "status": "todo",
+      "priority": 3,
+      "source": "T-040",
+      "artifacts": []
+    },
+    {
+      "id": "T-495",
+      "owner": "juice-audio",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797001543105,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный обход отклика: найти игровое событие без внятного звука или вибрации и сделать его",
+      "allowedPaths": [
+        "src/audio/**",
+        "src/alt/juice.ts",
+        "src/ui/haptic.ts",
+        "tests/**"
+      ],
+      "metricTarget": "названо событие и новый отклик; fps не упал"
+    },
+    {
+      "id": "T-496",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797001543105,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный плейтест: где новый игрок на уровнях 1–10 скучает или сдаётся; до 3 тикетов без дублей",
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "metricTarget": "цифры по уровням и тикеты"
+    },
+    {
+      "id": "T-497",
+      "owner": "mechanic-writer",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797001543105,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "R&D: взять одну идею удержания, изучить, как это решено в известных играх, взвесить за и против для нашей; без случайных идей",
+      "allowedPaths": [
+        "farm/proposals/**",
+        "farm/runs/**"
+      ],
+      "metricTarget": "разбор одной идеи с источниками, ценой и риском"
     }
   ]
 }
