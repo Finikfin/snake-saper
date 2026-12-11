@@ -572,7 +572,7 @@ export class App {
     // Коллекция (16.6): «Скин эпохи» и сетка по эпохам; закрытые — силуэтом и строкой, как получить.
     const auto = document.createElement('button');
     auto.className = 'skin auto' + (this.settings.skin === 'auto' || !this.isEpochSkin(this.settings.skin) ? ' on' : '');
-    auto.innerHTML = '<span class="auto-ic"><img src="sprites/e0/item-egg.png" alt="" draggable="false"></span>Скин эпохи';
+    auto.innerHTML = 'Скин эпохи';
     auto.addEventListener('click', () => {
       this.settings.skin = 'auto';
       storage.saveSettings(this.settings);

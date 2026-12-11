@@ -71,12 +71,15 @@ export function saveLevel(level: number, store: Pick<Storage, 'getItem' | 'setIt
   if (n > loadLevel(store)) store.setItem(LEVEL_KEY, String(n));
 }
 
-/** Разметка панели «Путь эпохи». Тексты: заголовок эпохи, «n / 10» и значок открытия — не больше трёх. */
+/** Пустая картинка: настоящий силуэт существа рисует игровой рендер (hydrateCreatures), файл из public/sprites в меню не нужен. */
+const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
+/** Разметка панели «Путь эпохи». Тексты: «Эпоха N», «n / 10» и слово о том, что откроется, — не больше трёх. Значков-спрайтов нет. */
 export function pathHtml(p: EpochPath): string {
   const nodes = p.nodes
-    .map((n) => `<span class="ep-node ${n.state}${n.form === p.nextForm && n.state === 'next' ? ' goal' : ''}"><img src="${n.src}" data-creature="${n.form}" alt="" draggable="false"></span>`)
+    .map((n) => `<span class="ep-node ${n.state}${n.form === p.nextForm && n.state === 'next' ? ' goal' : ''}"><img src="${BLANK}" data-creature="${n.form}" alt="" draggable="false"></span>`)
     .join('<i class="ep-link"></i>');
-  const badge = p.unlock ? `<span class="ep-badge"><img src="${p.unlockSprite}" alt="" draggable="false"><b>Откроется: ${p.unlock}</b></span>` : '';
+  const badge = p.unlock ? `<div class="ep-badge"><b>Дальше: ${p.unlock}</b></div>` : '';
   return `<div class="ep-head"><span>Эпоха ${p.epoch + 1}</span><b>${p.step} / ${p.total}</b></div><div class="ep-bar" role="img" aria-label="Шаг ${p.step} из ${p.total}">${Array.from({ length: p.total }, (_, i) => `<i${i < p.step - 1 ? ' class="dug"' : i === p.step - 1 ? ' class="on"' : ''}></i>`).join('')}</div><div class="ep-row">${nodes}</div>${badge}`;
 }
 
@@ -88,8 +91,8 @@ export function renderEpochPath(el: HTMLElement, level: number = loadLevel()): E
   return p;
 }
 
-/** Главный экран: подпись режима, путь эпохи, змея-герой и две кнопки. Текстов: «Классика», «Эпоха N», «n / 10», подпись открытия, «Играть», «Меню». */
+/** Главный экран: одна плотная плашка с путём эпохи сверху, свободный мир посередине (играет бот), «Играть» и «Меню» снизу. */
 export function homeHtml(level: number): string {
   const p = epochPath(level);
-  return `<div class="hm-mode">Классика</div><div class="epoch-path" aria-label="Путь эволюции">${pathHtml(p)}</div><div class="hm-pool"><canvas data-pool="22" aria-hidden="true"></canvas><canvas class="ep-hero" data-hero="${Math.min(p.epoch, FORM_COUNT - 1)}" aria-hidden="true"></canvas></div><div class="hm-actions"><button data-a="play" class="ep-play">Играть</button><button data-a="exit" class="ghost">Меню</button></div>`;
+  return `<div class="epoch-path hm-plate" aria-label="Путь эволюции">${pathHtml(p)}</div><div class="hm-gap"></div><div class="hm-actions"><button data-a="play" class="ep-play">Играть</button><button data-a="exit" class="ghost">Меню</button></div>`;
 }
