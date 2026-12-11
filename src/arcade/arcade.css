@@ -7,7 +7,7 @@
 /* HUD уровня: главное — длина. */
 .arc-top { display: flex; align-items: center; gap: 10px; padding: 10px 12px; position: relative; z-index: 1; }
 .arc-bar { position: relative; flex: 1; height: 40px; border-radius: 20px; background: var(--mid); overflow: hidden; }
-.arc-fill { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 20px; background: var(--teal); transition: width .18s ease-out; min-width: 40px; }
+.arc-fill { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 20px; background: var(--teal); transition: width .18s ease-out; min-width: 74px; }
 .arc-bar.danger .arc-fill { background: var(--coral); animation: arc-pulse .5s infinite alternate; }
 .arc-num { position: absolute; inset: 0; display: flex; align-items: center; gap: 8px; padding: 0 14px; font: 700 17px/1 var(--disp); color: var(--foam); -webkit-text-stroke: 4px var(--deep); paint-order: stroke fill; }
 .arc-lbl { font: 700 12px/1 'Segoe UI', system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: var(--foam); -webkit-text-stroke: 3px var(--deep); paint-order: stroke fill; }
@@ -87,3 +87,7 @@
 .arcade-screen .arc-lbl { -webkit-text-stroke: 3px #1d1a38; paint-order: stroke fill; }
 .arcade-screen .arc-form { width: 38px; height: 32px; border-radius: 10px; background: var(--mid); box-shadow: inset 0 0 0 2px var(--kerb), 0 0 0 2px var(--seam); }
 .arcade-screen .arc-form img { width: 32px; height: 26px; opacity: .92; }
+
+/* T-520: подложки под таймер и шкалу этапов, чтобы не сливались с анимированным фоном. */
+.arcade-screen .arc-time:not([hidden]) { min-width: 56px; height: 40px; padding: 0 10px; display: grid; place-items: center; border-radius: 20px; background: var(--mid); box-shadow: inset 0 0 0 2px var(--kerb), 0 0 0 2px var(--seam); box-sizing: border-box; }
+.arcade-screen .arc-epoch:not([hidden]) { margin: 0 12px 6px; padding: 5px 8px; border-radius: 14px; background: rgba(20, 12, 30, .82); box-shadow: 0 0 0 2px var(--seam); }
