@@ -6978,7 +6978,7 @@
       "id": "T-506",
       "owner": "juice-audio",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797003910334,
       "forbiddenPaths": [
