@@ -6093,7 +6093,7 @@
       "title": "Мобильный UX: в модалке «Облик» (#camp-pop) кнопка закрытия #camp-pop-x размером 41.4×41.4 px (<44 px), а нижние карточки обрезаются без отступа прокрутки (360×640; farm/runs/T-461/360x640-v2-oblik.png)",
       "owner": "ui-dev",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "blocked",
       "priority": 3,
       "allowedPaths": [
         "index.html",
@@ -6106,7 +6106,8 @@
         "server/**"
       ],
       "metricTarget": "0 перекрытий и зоны нажатия >=44 px на 360x640 и 390x844",
-      "source": "T-461"
+      "source": "T-461",
+      "note": "Конфликт слияния с main: "
     },
     {
       "id": "T-467",
@@ -6367,13 +6368,14 @@
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
       "title": "Дежурный обход мобильного UX на 360×640 и 390×844; до 3 тикетов без дублей",
       "allowedPaths": [
         "farm/runs/**",
         "farm/backlog.json"
       ],
-      "metricTarget": "скрины и тикеты"
+      "metricTarget": "скрины и тикеты",
+      "attempts": 1
     },
     {
       "id": "T-481",
@@ -6392,6 +6394,45 @@
         "farm/runs/**"
       ],
       "metricTarget": "разбор одной идеи с источниками, ценой и риском"
+    },
+    {
+      "id": "T-482",
+      "title": "Мобильный UX: холодная загрузка dev-страницы на 360×640 и 390×844 повторно даёт голый HTML без стилей (кнопки 21 px, JS/CSS не подключаются за 9–12 с) даже после async-фикса T-396 и с заблокированным telegram.org; нужна причина (цепочка import в src/main.ts) (farm/runs/T-480/360x640-home.png, farm/runs/T-480/audit.json)",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "status": "pending",
+      "priority": 2,
+      "allowedPaths": [
+        "index.html",
+        "src/main.ts",
+        "src/ui/**",
+        "vite.config.*",
+        "tests/**"
+      ],
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "metricTarget": "стили применены и body отрисован <3 с на холодном старте 360x640 и 390x844",
+      "source": "T-480"
+    },
+    {
+      "id": "T-483",
+      "owner": "archivist",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1796998599854,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный архив: сверить farm/CLIENT_DISLIKES.md и design/STYLE.md с отчётами и убрать противоречия",
+      "allowedPaths": [
+        "farm/CLIENT_DISLIKES.md",
+        "design/STYLE.md",
+        "farm/runs/**"
+      ],
+      "metricTarget": "список правок"
     }
   ]
 }
