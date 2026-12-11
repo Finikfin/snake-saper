@@ -224,8 +224,12 @@ export class Sound {
     this.tone(300, 0.3, { type: 'sawtooth', gain: 0.08, to: 900 });
   }
 
+  /** Золотой плод / фрукт (goldenEat, fruitSpawn): яркий сочный перелив (< 100 мс атака) и вибро. */
   fruit(): void {
-    this.tone(520, 0.12, { type: 'sine', gain: 0.2, to: 900 });
+    this.tone(520, 0.11, { type: 'triangle', gain: 0.2, to: 900 });
+    this.tone(1046, 0.09, { type: 'sine', gain: 0.15, to: 1319, delay: 0.035 });
+    this.tone(1568, 0.12, { type: 'sine', gain: 0.11, delay: 0.075 });
+    haptic.fruit();
   }
 
   slow(): void {
