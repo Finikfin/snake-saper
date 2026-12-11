@@ -7323,7 +7323,7 @@
       "owner": "ui-dev",
       "floor": "floor-1",
       "priority": 4,
-      "status": "todo",
+      "status": "in_progress",
       "source": "T-522",
       "allowedPaths": [
         "src/arcade/**",
@@ -7474,7 +7474,7 @@
       "id": "T-531",
       "owner": "mobile-qa",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797010510701,
       "forbiddenPaths": [
