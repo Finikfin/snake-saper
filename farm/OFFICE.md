@@ -7,11 +7,11 @@
 <!-- board:start -->
 | Агент | Движок (Claude/Gemini) | Статус | Стрик (с 1-й попытки) | Всего APPROVED | Последний разбор от Начальника |
 | --- | --- | --- | --- | --- | --- |
-| core-balance | Claude (Claude Code, sonnet) | свободен | 3 | 34 | . Изменений нет. |
+| core-balance | Claude (Claude Code, sonnet) | в работе, T-408 | 3 | 34 | . Изменений нет. |
 | juice-audio | Claude (Claude Code, sonnet) | в работе, T-407 | 5 | 7 | .** T-376: отклики для `bonus_break` и `near_miss` написаны, но в игре их пока н |
 | designer | Gemini (agy, joann) | свободен | 8 | 8 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
-| judge | Claude (Claude Code, sonnet) | свободен | 0 | 13 | агент не сдал: блокер |
-| playtester | Gemini (agy, joann) | свободен | 17 | 21 | этой части.** |
+| judge | Claude (Claude Code, sonnet) | в работе, T-409 | 0 | 13 | агент не сдал: блокер |
+| playtester | Gemini (agy, joann) | свободен | 18 | 22 | этой части.** |
 | mobile-qa | Gemini (agy, joann) | свободен | 17 | 17 | — |
 | archivist | Gemini (agy, joann) | свободен | 13 | 13 | — |
 | marketer | Gemini (agy, finik) | Phase 2 — в отпуске | 0 | 0 | — |
@@ -20,8 +20,8 @@
 | office-hr | Claude (Claude Code, sonnet) | свободен · floor-0 | 2 | 2 | — |
 | office-product | Gemini (agy, joann) | свободен · floor-0 | 2 | 2 | — |
 | office-designer | Gemini (agy, joann) | свободен · floor-0 | 1 | 1 | — |
-| ui-dev | Claude (Claude Code, sonnet) | в работе, T-386/T-395/T-396 | 10 | 26 | - вне allowedPaths: tests/arcade-field-mask.test.ts |
-| mechanic-writer | Gemini (agy, joann) | свободен | 17 | 17 | — |
+| ui-dev | Claude (Claude Code, sonnet) | в работе, T-386/T-396 | 10 | 26 | - typecheck: |
+| mechanic-writer | Gemini (agy, joann) | свободен | 18 | 18 | — |
 <!-- board:end -->
 
 ## Сотрудник смены

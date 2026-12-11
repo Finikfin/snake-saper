@@ -4523,19 +4523,19 @@
       "id": "T-395",
       "owner": "ui-dev",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "blocked",
       "priority": 4,
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
+      "note": "Ворота отклонили, исправь:\n- typecheck:\n> snake-sweeper@1.0.0 typecheck\n> tsc --noEmit\n\n\"tsc\" �� ���� ����७��� ��� ���譥�\r\n��������, �ᯮ��塞�� �ணࠬ��� ��� ������ 䠩���.\n- tests:\n> snake-sweeper@1.0.0 test\n> vitest run --no-file-parallelism\n\n\"vitest\" �� ���� ����७��� ��� ���譥�\r\n��������, �ᯮ��塞�� �ணࠬ��� ��� ������ 䠩���.\n- тестов стало меньше: 359 → 0\n- playtest не отработал:\nvite.config.ts (1:391) [UNRESOLVED_IMPORT] Could not resolve 'vitest/config' in vite.config.ts\n - Module not found, treating it as an external dependency in vite.config.ts at 405..420\n\nfailed to load config from C:\\Users\\finik\\проекты vsc\\sdvgsaper-wt\\T-395\\vite.config.ts\nnode:internal/modules/package_json_reader:314\r\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\r\n        ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'vitest' imported from C:\\Users\\finik\\проекты vsc\\sdvgsaper-wt\\T-395\\node_modules\\.vite-temp\\vit",
       "title": "Мобильный UX: страница «Настройки» ~3500 px высотой (≈5,5 экранов 360×640), внизу тюнинг-кнопки «Механики по умолчанию», «Сбросить кеш уровней», «Значения по умолчанию» — игроку не нужны (360×640)",
       "allowedPaths": [
         "src/ui/**",
         "farm/runs/**"
       ],
       "metricTarget": "скриншот 360×640 и 390×844 ДО→ПОСЛЕ",
-      "attempts": 1
+      "attempts": 2
     },
     {
       "id": "T-396",
@@ -4812,7 +4812,7 @@
       "id": "T-409",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1796978110914,
       "forbiddenPaths": [
@@ -4831,7 +4831,7 @@
       "id": "T-410",
       "owner": "playtester",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1796978110915,
       "forbiddenPaths": [
@@ -4850,7 +4850,7 @@
       "id": "T-411",
       "owner": "mechanic-writer",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1796978110916,
       "forbiddenPaths": [
@@ -4863,6 +4863,43 @@
         "farm/runs/**"
       ],
       "metricTarget": "разбор одной идеи с источниками, ценой и риском"
+    },
+    {
+      "id": "T-412",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1796978711058,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови.",
+      "title": "Дежурный обход мобильного UX на 360×640 и 390×844; до 3 тикетов без дублей",
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json"
+      ],
+      "metricTarget": "скрины и тикеты"
+    },
+    {
+      "id": "T-413",
+      "owner": "archivist",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1796978711061,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови.",
+      "title": "Дежурный архив: сверить farm/CLIENT_DISLIKES.md и design/STYLE.md с отчётами и убрать противоречия",
+      "allowedPaths": [
+        "farm/CLIENT_DISLIKES.md",
+        "design/STYLE.md",
+        "farm/runs/**"
+      ],
+      "metricTarget": "список правок"
     }
   ]
 }
