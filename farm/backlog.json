@@ -4676,7 +4676,7 @@
     {
       "id": "T-402",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 3,
       "title": "Мобильный UX: в обучении новичка (360×640) кнопка «←» в шапке не ведёт назад в меню, а перезапускает уровень (полоска прогресса откатывается), в меню новичку не выйти (design/shots/t397/360-first.png → 360-afterback.png)",
       "allowedPaths": [
