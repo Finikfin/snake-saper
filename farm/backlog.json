@@ -6438,7 +6438,7 @@
       "id": "T-484",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1796999122934,
       "forbiddenPaths": [
@@ -6572,7 +6572,7 @@
       "id": "T-489",
       "owner": "ui-dev",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "todo",
       "priority": 4,
       "duty": 1797000910582,
       "forbiddenPaths": [
@@ -6586,7 +6586,8 @@
         "tests/**",
         "design/shots/auto/**"
       ],
-      "metricTarget": "скрины или замер fps до и после"
+      "metricTarget": "скрины или замер fps до и после",
+      "infra": 1
     },
     {
       "id": "T-490",
@@ -6653,7 +6654,8 @@
       "priority": 3,
       "source": "T-039",
       "artifacts": [],
-      "note": "Из T-039 (farm/runs/T-039.arcade31-60.playtest.json): после T-443 аркада 1–30 чистая (deadSegments=0, flowScore=70), а в 31–60 остались 7 мёртвых отрезков на ур. 34, 36, 48, 52, 60 и долгие прохождения 46.0 с (ур. 36) и 44.5 с (ур. 60)."
+      "note": "Из T-039 (farm/runs/T-039.arcade31-60.playtest.json): после T-443 аркада 1–30 чистая (deadSegments=0, flowScore=70), а в 31–60 остались 7 мёртвых отрезков на ур. 34, 36, 48, 52, 60 и долгие прохождения 46.0 с (ур. 36) и 44.5 с (ур. 60).",
+      "infra": 1
     },
     {
       "id": "T-493",
@@ -6810,7 +6812,7 @@
       "id": "T-500",
       "owner": "mobile-qa",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797002119374,
       "forbiddenPaths": [
@@ -6823,6 +6825,72 @@
         "farm/backlog.json"
       ],
       "metricTarget": "скрины и тикеты"
+    },
+    {
+      "id": "T-501",
+      "title": "Мобильный UX: на экране «Настройки» в секции «Механики» сломана вёрстка тумблеров и сливается текст (360×640 и 390×844)",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "src/style.css",
+        "src/ui/**"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**"
+      ],
+      "metricTarget": "На 360×640 и 390×844 каждый тумблер и ползунок в секции «Механики» (#screen-settings) выровнен в аккуратную строку без склейки подписей («стен+1 к хвосту») и с читаемым контрастом текста; доказано скриншотом farm/runs/T-500/360-settings-bottom.png → после правки",
+      "status": "todo",
+      "priority": 3,
+      "artifacts": [
+        "farm/runs/T-500/360-settings-bottom.png",
+        "farm/runs/T-500/390x844-settings.png"
+      ]
+    },
+    {
+      "id": "T-502",
+      "title": "Мобильный UX: кнопки «Эпохи» и «Облик» на вкладке «Кампания» имеют высоту 40 px (<44 px) на 360×640 и 390×844",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "src/style.css",
+        "src/camp/camp.css",
+        "src/ui/**"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**"
+      ],
+      "metricTarget": "На 360×640 и 390×844 кнопки «Эпохи» и «Облик» (.btn.ghost в #tab-campaign) имеют высоту >=44 px (сейчас 155×40 px; farm/runs/T-500/audit.json)",
+      "status": "todo",
+      "priority": 4,
+      "artifacts": [
+        "farm/runs/T-500/360x640-tab-campaign.png",
+        "farm/runs/T-500/390x844-tab-campaign.png"
+      ]
+    },
+    {
+      "id": "T-503",
+      "title": "Мобильный UX: на вкладке «Профиль» (360×640) карточка перекрывает жёлтый индикатор активной вкладки и обрезает нижний ряд коллекции",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "src/style.css",
+        "src/ui/**"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**"
+      ],
+      "metricTarget": "На 360×640 нижняя граница карточки в #tab-profile не перекрывает жёлтый индикатор активной вкладки (y < 575 px), а нижний ряд карточек коллекции имеет внутренний отступ прокрутки (farm/runs/T-500/360x640-tab-profile.png)",
+      "status": "todo",
+      "priority": 4,
+      "artifacts": [
+        "farm/runs/T-500/360x640-tab-profile.png"
+      ]
     }
   ]
 }
