@@ -785,6 +785,27 @@ body.reduce-motion .isl-map-ocean * { animation: none !important; }
 #screen-home .tab-title { font: 700 26px/1.1 var(--disp); color: var(--foam); margin: 4px 0 14px; }
 
 /* Настройки */
+#screen-settings {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(127, 224, 224, 0.5) rgba(8, 16, 28, 0.25);
+}
+#screen-settings::-webkit-scrollbar { width: 5px; }
+#screen-settings::-webkit-scrollbar-track { background: rgba(8, 16, 28, 0.2); }
+#screen-settings::-webkit-scrollbar-thumb { background: rgba(127, 224, 224, 0.5); border-radius: 99px; }
+#screen-settings .page {
+  padding-bottom: max(64px, calc(48px + env(safe-area-inset-bottom)));
+}
+#screen-settings.active::after {
+  content: '';
+  position: sticky;
+  bottom: 0;
+  display: block;
+  height: 40px;
+  margin-top: -40px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(12, 14, 28, 0) 0%, rgba(12, 14, 28, 0.88) 72%, rgba(12, 14, 28, 0.96) 100%);
+  z-index: 4;
+}
 #screen-settings .page-head { gap: 12px; margin-bottom: 18px; }
 #screen-settings .page-head h2 { font: 700 24px/1.1 var(--disp); color: var(--foam); }
 #screen-settings .back {
@@ -797,6 +818,11 @@ body.reduce-motion .isl-map-ocean * { animation: none !important; }
 #screen-settings .set-row {
   min-height: 44px; box-sizing: border-box;
   padding: 10px 18px; border-bottom: 1px solid rgba(127, 224, 224, 0.10); color: var(--foam);
+}
+@media (max-width: 520px) {
+  #screen-settings .page { padding: 16px 14px max(68px, calc(52px + env(safe-area-inset-bottom))); }
+  #screen-settings .page-head { margin-bottom: 12px; }
+  #screen-settings .set-row { padding: 9px 14px; }
 }
 #screen-settings .set-row small { color: var(--haze); margin-top: 2px; }
 #screen-settings input[type='checkbox'] {
