@@ -6572,7 +6572,7 @@
       "id": "T-489",
       "owner": "ui-dev",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797000910582,
       "forbiddenPaths": [
@@ -7253,7 +7253,7 @@
       "id": "T-520",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797008111561,
       "forbiddenPaths": [
@@ -7272,7 +7272,7 @@
       "id": "T-521",
       "owner": "playtester",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797008111562,
       "forbiddenPaths": [
@@ -7291,7 +7291,7 @@
       "id": "T-522",
       "owner": "mobile-qa",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797008111562,
       "forbiddenPaths": [
