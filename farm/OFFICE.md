@@ -12,8 +12,8 @@
 | designer | Gemini (agy, joann) | свободен | 8 | 8 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
 | judge | Claude (Claude Code, sonnet) | в работе, T-409 | 0 | 13 | агент не сдал: блокер |
 | playtester | Gemini (agy, joann) | свободен | 18 | 22 | этой части.** |
-| mobile-qa | Gemini (agy, joann) | свободен | 17 | 17 | — |
-| archivist | Gemini (agy, joann) | свободен | 13 | 13 | — |
+| mobile-qa | Gemini (agy, joann) | в работе, T-412 | 17 | 17 | — |
+| archivist | Gemini (agy, joann) | свободен | 14 | 14 | — |
 | marketer | Gemini (agy, finik) | Phase 2 — в отпуске | 0 | 0 | — |
 | office-systems | Claude (Claude Code, sonnet) | свободен · floor-0 | 4 | 4 | .** Код готов, но я не смог выполнить пункты 1–2 доказательств из §3 (полный `np |
 | office-rust-optimizer | Claude (Claude Code, sonnet) | свободен · floor-0 | 3 | 3 | — |

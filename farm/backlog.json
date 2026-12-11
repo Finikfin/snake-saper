@@ -4578,7 +4578,7 @@
     {
       "id": "T-398",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 1,
       "owner": "ui-designer",
       "dependsOn": [
@@ -4868,7 +4868,7 @@
       "id": "T-412",
       "owner": "mobile-qa",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1796978711058,
       "forbiddenPaths": [
@@ -4886,7 +4886,7 @@
       "id": "T-413",
       "owner": "archivist",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1796978711061,
       "forbiddenPaths": [
