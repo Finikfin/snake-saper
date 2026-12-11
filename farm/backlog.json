@@ -5450,7 +5450,7 @@
       "id": "T-437",
       "owner": "mechanic-writer",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1796987117133,
       "forbiddenPaths": [
@@ -5483,7 +5483,8 @@
       "metricTarget": "В scripts/arcade-playtest.ts --perLevel --from 1 --to 10 --levels 20 на ур. 3 у skill 0 winPct ≥50% (таймауты ≤40%), без регрессии ур. 1–2 и 4; npm run typecheck и tests/arcade-sim-*.test.ts — 0 ошибок",
       "status": "todo",
       "priority": 2,
-      "artifacts": []
+      "artifacts": [],
+      "infra": 1
     },
     {
       "id": "T-439",
