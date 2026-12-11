@@ -5986,7 +5986,7 @@
         "src/core/**"
       ],
       "metricTarget": "В scripts/arcade-playtest.ts --perLevel --from 6 --to 7 --levels 20 у skill 0 winPct >= 35% на ур. 6 и 7 (threatsPerMin <= 12.0 на ур. 7, timeToFirstBonusSec <= 8.0 с), у skill 1 >= 85%, у skill 2 >= 95%, без регрессии ур. 1–5 и 8–10; npm run typecheck и tests/arcade-sim-*.test.ts — 0 ошибок",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 3,
       "artifacts": [],
       "note": "Из T-457 (scripts/arcade-playtest.ts --perLevel --from 1 --to 10 --levels 20, farm/runs/T-457.arcade.json): после T-449 (ур. 4–5) и до T-439 (ур. 8–9) провал остаётся на ур. 6 (skill 0: 25% — 9 mine, 6 timeout, 1stBonus=8.91 с, threats/min=11.3; даже skill 2 падает до 85% — 3 timeout) и ур. 7 (skill 0: 25% — 10 timeout, 5 mine, 1stBonus=9.0 с, hits=4.35; threats/min=14.24 — пик во всей эпохе 1–10 из-за FEEL_SHIFT[7]: regrowIntervalSec=2.0, mineGraceSec=6)."
@@ -6298,6 +6298,45 @@
         "farm/runs/**"
       ],
       "metricTarget": "разбор одной идеи с источниками, ценой и риском"
+    },
+    {
+      "id": "T-477",
+      "owner": "juice-audio",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1796996711194,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный обход отклика: найти игровое событие без внятного звука или вибрации и сделать его",
+      "allowedPaths": [
+        "src/audio/**",
+        "src/alt/juice.ts",
+        "src/ui/haptic.ts",
+        "tests/**"
+      ],
+      "metricTarget": "названо событие и новый отклик; fps не упал"
+    },
+    {
+      "id": "T-478",
+      "owner": "archivist",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1796996711198,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный архив: сверить farm/CLIENT_DISLIKES.md и design/STYLE.md с отчётами и убрать противоречия",
+      "allowedPaths": [
+        "farm/CLIENT_DISLIKES.md",
+        "design/STYLE.md",
+        "farm/runs/**"
+      ],
+      "metricTarget": "список правок"
     }
   ]
 }
