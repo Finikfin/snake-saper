@@ -1,6 +1,36 @@
 # Журнал экспериментов
 
 Гипотеза → метрика ДО/ПОСЛЕ → GIF и скрины → merge или reject. Новое — сверху.
+### `T-499` — Аркада-симулятор ур. 2: 25% таймаутов у новичка (`skill 0`)
+
+- Гипотеза: на 2-м уровне аркады при первом вводе мин (`0.02`) и бонуса `slow` одновременно росли цель (`11 → 12`), порог бонуса (`xpNeed 2 → 3`), минный нарост оставался на базовых `0.2` (против `0.05` на ур. 3), а пощада после удара — на `8 с` (против `12 с` на ур. 3). Если удержать цель `11` (`GOAL_TABLE[1] = 11`), смягчить начальные мины (`EARLY_MINES[1] = 0.01`) и добавить `FEEL_SHIFT[2]` (`regrowMineChance: 0.05, mineGraceSec: 12, xpNeed: 2`), снизятся урон по длине и число таймаутов новичка без регрессии `L1` и `L3`.
+- Правка (`src/arcade/sim/levels.ts`): `GOAL_TABLE[1] = 11`, `EARLY_MINES[1] = 0.01`, добавлен `FEEL_SHIFT[2]: () => ({ regrowMineChance: 0.05, mineGraceSec: 12, xpNeed: 2 })`.
+- Метрика ДО → ПОСЛЕ (`npx tsx scripts/arcade-playtest.ts --perLevel --from 1 --to 3 --levels 20`, `farm/runs/T-499.before.json` → `farm/runs/T-499.after.json`):
+  - `L2` (`skill 0`): `survival` `0.70 → 0.85` (`>= 80%`), `timeout` `5/20 → 3/20` (`<= 3/20`), `avgSeconds` `26.62 → 20.76` (`<= 21 с`), `lengthDamage` `7 → 4.7`, `hits` `2.2 → 1.6`, `timeToFirstBonusSec` `3.41 → 2.72`.
+  - `L2` (`skill 1` / `skill 2`): `survival` `1 → 1` / `1 → 1`, `avgSeconds` `10.44 → 8.96` / `9.98 → 7.61`.
+  - `L1` и `L3`: без изменений (`L1 skill 0` `0.85` / `18.23 с`; `L3 skill 0` `0.65` / `29.66 с`).
+- Проверки: `npm run typecheck` — 0 ошибок; `npx vitest run arcade-sim-` — 13 файлов, 117/117 passed.
+- GIF / скриншоты: — (баланс симулятора аркады, графика не менялась).
+- Решение: готово к ревью (`src/arcade/sim/levels.ts`).
+
+### `T-521` — Дежурный плейтест уровней 1–10 (удержание и играбельность нового игрока)
+
+- Гипотеза: прогнать `alt` (1–10 и 1–50 против `farm/baseline.playtest.json`), `arcade` (`farm:playtest --mode arcade` 1–10) и `scripts/arcade-playtest.ts --perLevel --from 1 --to 10 --levels 20` (навыки 0/1/2), сверить с живыми забегами `server/data/runs.json` и проверить наличие новых проблем на уровнях 1–10 без дублей в `farm/backlog.json`.
+- Метрика (аудит симуляцией без правок кода игры):
+  - `alt` 1–50 (`farm/runs/T-521.after.json` vs `farm/baseline.playtest.json`): `flowScore 26.1 → 28.3`, `avgTimeSec 37.9 → 37`, `avgCascades 4.5 → 4.3`, `deadSegments 303 → 1`, `deadTimePct 68.9 → 65.4`, `solvablePct = 100%`, `botWinPct 84 → 82` (регрессия ур. 34 уже в `T-491`).
+  - `alt` 1–10 (`farm/runs/T-521.playtest.json`): `flowScore = 90`, `solvablePct = 100%`, `botWinPct = 90%`, `avgTimeSec = 8.1`, `avgCascades = 2.6`, `deadSegments = 0`, `guessMoves = 0` (L4 `bot-boxed` — слабость бота; быстрые выходы L3 `2.7 с` / L9 `3.1 с` уже в `T-354`).
+  - `arcade` (`farm:playtest --mode arcade` 1–10, `farm/runs/T-521.arcade.playtest.json`): `flowScore = 80`, `solvablePct = 100%`, `botWinPct = 80%`, `avgTimeSec = 8.8`, `avgCascades = 1.5`, `deadSegments = 0` (L4/L8 `bot-boxed` — слабость бота; быстрые выходы без каскадов L3 `2.7 с` / L6 `3.125 с` уже в работе по `T-498`).
+  - `arcade` поуровнево 1–10, 20 сидов (`farm/runs/T-521.arcade-1-10.json`):
+    - L1: `skill 0` 85% (`18.23 с`), `skill 1` 100% (`7.62 с`), `skill 2` 100% (`7.58 с`).
+    - L2: `skill 0` 70% (`14 won, 5 timeout (25%), 1 dead`, `avgSeconds = 26.62 с`, `lengthDamage = 7`, `hits = 2.2`) — уже в работе по `T-499`.
+    - L3: `skill 0` 65% (`29.66 с`, `6 timeout`, `1 dead`), `skill 1/2` 100% (`9.76 с` / `10.26 с`).
+    - L4–L5: `skill 0` 35% / 20% (`40.34 с`, `threatsPerMin = 10.33`, `timeToFirstBonusSec = 9.19 с`), `skill 1` 100% / 80% — уже в `T-449`.
+    - L6–L7: `skill 0` 25% / 25%, `skill 1` 85% / 80%, `skill 2` 85% / 95% (`threatsPerMin = 14.24` на L7) — уже в `T-460`.
+    - L8–L10: `skill 0` 45% / 45% / 65%, `skill 1` 95% / 100% / 95%, `skill 2` 100% / 100% / 100% (`T-470`).
+  - Живые забеги `server/data/runs.json`: 8 записей, новых забегов по уровням 1–10 нет.
+- GIF / скриншоты: — (headless-аудит симуляцией, код игры не менялся).
+- Решение: 0 новых тикетов (все найденные проблемы ур. 1–10 уже покрыты `T-354`, `T-449`, `T-460`, `T-498`, `T-499`).
+
 ### `T-498` — Аркада ур. 3 и 6 (camp): уровни-выходы проходятся за 2.7–3.1 с без каскадов
 
 - Гипотеза: на 7×7-полях ур. 3 и 6 охранное кольцо `keep` (5×5) оставляло стороны у портала открытыми, а вход выбирался случайно, поэтому бот доходил до выхода за 4–5 клеток без каскадов. Минимальный размер `8×8` для уровней с `exit` при `portalWalled`, выбор дальней от старта стороны входа на ранних уровнях (`n <= 6`) и пропуск первых неудачных раскладок (`LAYOUT_SKIP`: `3: 5, 6: 5`) заставят обходить мины и вызывать каскады.

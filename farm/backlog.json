@@ -7215,7 +7215,7 @@
       "id": "T-518",
       "owner": "juice-audio",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797007519581,
       "forbiddenPaths": [
@@ -7272,7 +7272,7 @@
       "id": "T-521",
       "owner": "playtester",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797008111562,
       "forbiddenPaths": [
@@ -7291,7 +7291,7 @@
       "id": "T-522",
       "owner": "mobile-qa",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797008111562,
       "forbiddenPaths": [
@@ -7303,7 +7303,74 @@
         "farm/runs/**",
         "farm/backlog.json"
       ],
-      "metricTarget": "скрины и тикеты"
+      "metricTarget": "скрины и тикеты",
+      "artifacts": [
+        "farm/runs/T-522/audit-full.json",
+        "farm/runs/T-522/360x640-01-onboarding.png",
+        "farm/runs/T-522/360x640-03-hub.png",
+        "farm/runs/T-522/360x640-tab-modes.png",
+        "farm/runs/T-522/360x640-tab-rating.png",
+        "farm/runs/T-522/360x640-settings.png",
+        "farm/runs/T-522/390x844-02-gameplay.png"
+      ]
+    },
+    {
+      "id": "T-523",
+      "title": "Мобильный UX: на поле аркады цифра сапёра в углу клетки с ягодой наползает на спрайт ягоды (360×640 и 390×844)",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "priority": 4,
+      "status": "todo",
+      "source": "T-522",
+      "allowedPaths": [
+        "src/arcade/**",
+        "src/evo/**"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**"
+      ],
+      "metricTarget": "На 360×640 и 390×844 в #screen-arcade цифра сапёра на клетке с ягодой не перекрывает спрайт ягоды (farm/runs/T-522/360x640-03-hub.png, farm/runs/T-522/390x844-02-gameplay.png)",
+      "artifacts": []
+    },
+    {
+      "id": "T-524",
+      "title": "Мобильный UX: в настройках (#screen-settings → .camp-settings) 15 числовых полей ввода имеют высоту 41 px (<44 px) на 360×640 и 390×844",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "priority": 4,
+      "status": "todo",
+      "source": "T-522",
+      "allowedPaths": [
+        "src/style.css",
+        "src/ui/**",
+        "src/camp/**"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**"
+      ],
+      "metricTarget": "На 360×640 и 390×844 все поля ввода <input> в #screen-settings → .camp-settings имеют высоту >= 44 px (сейчас 41 px; farm/runs/T-522/audit-full.json)",
+      "artifacts": []
+    },
+    {
+      "id": "T-525",
+      "title": "Мобильный UX: при первом заходе на вкладку «Рейтинг» модалка #nick-modal перехватывает тап по нижней панели вкладок (360×640 и 390×844)",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "priority": 4,
+      "status": "todo",
+      "source": "T-522",
+      "allowedPaths": [
+        "src/ui/**",
+        "src/style.css"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**"
+      ],
+      "metricTarget": "На 360×640 и 390×844 при открытой #nick-modal тап по другой вкладке в #tabbar переключает вкладку после закрытия модалки (farm/runs/T-522/360x640-tab-rating.png, 360x640-tab-profile.png)",
+      "artifacts": []
     }
   ]
 }
