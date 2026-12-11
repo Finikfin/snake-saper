@@ -392,3 +392,8 @@ problems: только ур.4 bot-boxed (слабость бота, не обв�
 - `farm:playtest --levels 10 --from 1` (`farm/runs/T-467.playtest.json`): `flowScore 90`, `solvablePct 100`, `botWinPct 90`, `avgTimeSec 8.1`, `deadSegments 0`, `guessMoves 0`; `problems` — только ур. 4 (`bot-boxed`, слабость бота).
 - `arcade --perLevel 1–10` (`farm/runs/T-467.arcade.json`), skill 0: 85/70/65/35/20/25/25/30/30/30%; `longestQuietSec` ≤ 2.1 (мёртвых отрезков нет). Ур. 4–7 покрыты `T-449`, `T-460`.
 - Новый тикет: `T-470` (`core-balance`, `todo`) — ур. 8–10, новичок 30%, 1-й бонус 7.9–8.8 с.
+
+## T-454 — Уровень 83 (alt): угадывания и затянутость
+- Причина: первая серия зёрен L83 давала поле, на котором бот делал 3 угадывания (`oracleMoves=3`, 38.3 с).
+- Правка: `ALT_SEED_SALT = { 83: 16 }` в `src/camp/levels.ts` — L83 берёт другую серию зёрен; остальные уровни не затронуты (соль 0). Подбор по соли 1–23: чистые победы с ≤32 с только у 16 (31.5 с); соль 5 (19 с) отвергнута — бот `boxed`.
+- ДО → ПОСЛЕ (L83, alt): `oracleMoves` 3 → 0, `timeMs` 38325 → 31525, `deadSegments` 0 → 0, `solvable` true → true, результат won.
