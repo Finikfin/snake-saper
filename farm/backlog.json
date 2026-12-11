@@ -4817,7 +4817,7 @@
       "id": "T-409",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1796978110914,
       "forbiddenPaths": [
@@ -5963,7 +5963,7 @@
         "server/**"
       ],
       "metricTarget": "На 360×640 и 390×844 кнопка «← Назад» на #screen-howto имеет высоту >=44 px и единый стиль с кнопкой «← Назад» в «Настройках»; скриншоты",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 3,
       "artifacts": [],
       "note": "Из обхода T-038 (farm/runs/t038/360-howto.png, 390-howto.png): #screen-howto .back имеет размер 89×39 px (высота <44 px) и плоскую рамку вместо объёмной кнопки как на экране «Настройки»."
