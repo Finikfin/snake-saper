@@ -5814,7 +5814,8 @@
       "status": "todo",
       "priority": 3,
       "artifacts": [],
-      "note": "Из обхода T-036 (farm/runs/t036/360tg-hud-inset.png): --tg-top вычисляется (68px) и disableVerticalSwipes() вызывается (isVerticalSwipesEnabled=false), но верхний HUD аркады всё равно рисуется у верхнего края."
+      "note": "Из обхода T-036 (farm/runs/t036/360tg-hud-inset.png): --tg-top вычисляется (68px) и disableVerticalSwipes() вызывается (isVerticalSwipesEnabled=false), но верхний HUD аркады всё равно рисуется у верхнего края.",
+      "infra": 1
     },
     {
       "id": "T-453",
