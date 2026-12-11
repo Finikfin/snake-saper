@@ -129,6 +129,18 @@ export const haptic = {
     }
   },
 
+  /** Бонус разрушил стены: один плотный «хруст» и короткий хвост; число клеток чуть удлиняет первый удар. */
+  bonusBreak(count = 1): void {
+    if (!this.enabled || this.reducedMotion) return;
+    try {
+      const h = tg();
+      if (h) h.impactOccurred(count >= 3 ? 'heavy' : 'medium');
+      else navigator.vibrate?.([Math.min(40, 20 + 4 * Math.max(1, Math.floor(count))), 30, 14]);
+    } catch {
+      /* нет вибрации */
+    }
+  },
+
   /** Нажатие кнопки / выбор. */
   tap(): void {
     if (!this.enabled) return;

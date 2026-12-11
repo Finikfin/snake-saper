@@ -278,6 +278,16 @@ export class Sound {
     this.tone(784, 0.09, { type: 'sine', gain: 0.13 });
     this.tone(587, 0.14, { type: 'sine', gain: 0.12, delay: 0.07 });
   }
+  /**
+   * Аркада, бонус разрушил закрытые клетки (bonus_break): низкий хруст, сразу же — восходящий «звон».
+   * Чем больше клеток (count), тем ниже хруст и длиннее звон, но всё короче 300 мс.
+   */
+  bonusBreak(count = 1): void {
+    const k = Math.max(1, Math.min(6, Math.floor(Number.isFinite(count) ? count : 1)));
+    this.noise(0.09 + k * 0.01, { gain: 0.28, freq: 900 - k * 60, type: 'lowpass', q: 1.5 });
+    this.tone(392, 0.08, { type: 'triangle', gain: 0.15, to: 587, delay: 0.02 });
+    this.tone(784, 0.1 + k * 0.01, { type: 'triangle', gain: 0.13, to: 1175, delay: 0.07 });
+  }
   /** Прототип B: тихий стук — рядом с головой мина. */
   knock(): void {
     this.tone(180, 0.07, { type: 'sine', gain: 0.1, to: 120 });
