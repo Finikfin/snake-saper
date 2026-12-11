@@ -132,6 +132,7 @@ export function levelParams(epoch: number, i: number, c: CampConfig): { size: nu
     const r = T.epochRamp * g;
     let size = 7 + Math.round(g * 7) + Math.round(r * 2);
     if (i === LEVELS_PER_EPOCH) size += c.challengeExtra;
+    size = Math.min(12, size);
     const density = Math.min(0.3, (0.15 + 0.09 * g + 0.05 * r) * T.difficulty);
     const tickMs = 450 - 110 * g - 30 * r;
     const d = density * biomeDensity(levelBiome(epoch, i));
