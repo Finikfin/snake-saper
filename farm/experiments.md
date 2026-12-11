@@ -2,6 +2,18 @@
 
 Гипотеза → метрика ДО/ПОСЛЕ → GIF и скрины → merge или reject. Новое — сверху.
 
+### `T-035` — Новый обход: скучные и непроходимые места (`alt` 1–108 и `arcade` 1–60)
+
+- Гипотеза: прогнать плейтест всех 108 уровней `alt`, сравнить 1–50 с `farm/baseline.playtest.json`, а также проверить `arcade` (1–30 и 1–60) на новые скучные, затянутые и непроходимые места без дублей.
+- Метрика ДО → ПОСЛЕ (аудит симуляцией без правок кода игры):
+  - `alt` 1–50 (`farm/runs/T-035.after.json` vs `farm/baseline.playtest.json`): `flowScore` `26.1 → 82.5`, `avgTimeSec` `37.9 → 12.3`, `avgCascades` `4.5 → 4.4`, `deadSegments` `303 → 3`, `deadTimePct` `68.9 → 1.8`, `solvablePct = 100%`, `botWinPct = 84%`.
+  - `alt` 1–20 (`farm/runs/T-035.playtest.json`): `flowScore = 80`, `solvablePct = 100%`, `botWinPct = 80%`, `avgTimeSec = 10.1`, `avgCascades = 3.2`, `deadSegments = 0`, `guessMoves = 0`.
+  - `alt` 1–108 (`farm/runs/T-035.all.playtest.json`): `flowScore = 52.6`, `solvablePct = 100%`, `botWinPct = 80.6%`, `avgTimeSec = 27.4`, `avgCascades = 7.3`, `deadSegments = 198`, `deadTimePct = 34.7%`, `guessMoves = 3`. Известное не дублировано: L106 (`T-016`), L71/79 (`T-017`), мёртвые отрезки L44–108 (`T-018`), L84 (`T-435`), L67 `bot-dead` (`T-014`/`T-033`). Новое: затянутые L72 (`41.5 с`, `122` кл.) и L94 (`41.1 с`, `153` кл.) при `deadSegments = 0` → `T-444`.
+  - `arcade` 1–30 (`farm/runs/T-035.arcade.playtest.json`): `flowScore = 56.2`, `solvablePct = 100%`, `botWinPct = 60%`, `avgTimeSec = 10.4`, `deadSegments = 5` (L5 `4000 мс`, L15 `3900 мс`, L16 `5175 мс`, L24 `3400 мс`, L28 `3375 мс`) → `T-443`.
+  - `arcade` 1–60 (`farm/runs/T-035.arcade60.playtest.json`): `flowScore = 5.7`, `solvablePct = 100%`, `botWinPct = 40%`, `avgTimeSec = 76.5`, `deadSegments = 153`, `deadTimePct = 85.7%`. Критический обрыв на ур. 43, 47, 51, 55, 59 — все застревают на `opened = 16` с таймаутами `1167–1209 с` и мёртвыми отрезками `>20 с` → `T-442`.
+- GIF / скриншоты: — (аудит симуляцией, код игры не менялся).
+- Решение: заведены 3 новых тикета `T-442`, `T-443`, `T-444` в `farm/backlog.json` (`status: "todo"`, `owner: "core-balance"`).
+
 ### `T-034` — Новый обход мобильного UX (`360×640` и `390×844`)
 
 - Гипотеза: проверить актуальную сборку на `360×640` и `390×844` (старт, геймплей аркады и классики, свайпы, пауза, главный экран, хаб «Кампания»/«Режимы»/«Рейтинг»/«Профиль», модалки «Эпохи»/«Облик»/ника, «Настройки», Telegram Mini App).

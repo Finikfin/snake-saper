@@ -5379,7 +5379,7 @@
         "tests/**"
       ],
       "metricTarget": "На уровне 84 (alt) timeSec ≤ 35 с без потери решаемости (solvablePct = 100%) и без мёртвых отрезков >3 с",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "artifacts": [],
       "note": "Из T-033 (farm/runs/T-033.all.playtest.json): L84 идёт 57.8 с (177 открытых клеток, 17 каскадов, deadSegments=0 — не покрыто T-018). Среднее по 108 уровням — 27.4 с.",
@@ -5422,7 +5422,7 @@
         "tests/**"
       ],
       "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
-      "status": "in_progress",
+      "status": "done",
       "artifacts": [],
       "infra": 1
     },
@@ -5444,7 +5444,8 @@
       ],
       "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
       "status": "todo",
-      "artifacts": []
+      "artifacts": [],
+      "infra": 1
     },
     {
       "id": "T-437",
@@ -5481,10 +5482,10 @@
         "src/core/**"
       ],
       "metricTarget": "В scripts/arcade-playtest.ts --perLevel --from 1 --to 10 --levels 20 на ур. 3 у skill 0 winPct ≥50% (таймауты ≤40%), без регрессии ур. 1–2 и 4; npm run typecheck и tests/arcade-sim-*.test.ts — 0 ошибок",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 2,
       "artifacts": [],
-      "infra": 1
+      "infra": 2
     },
     {
       "id": "T-439",
@@ -5536,6 +5537,119 @@
       ],
       "title": "Мобильный UX: на вкладке «Режимы» (360×640) подпись «Бесконечный» упирается в боковые края кнопки без горизонтальных отступов (farm/runs/t034/360-hub-Режимы.png)",
       "metricTarget": "На 360×640 все 4 кнопки выбора режима («Классика», «Бесконечный», «Блиц», «Поле дня») имеют читаемые боковые отступы ≥6 px без касания рамки"
+    },
+    {
+      "id": "T-442",
+      "title": "Режим arcade (ур. 43, 47, 51, 55, 59): застревание на 16 открытых клетках, таймауты 1167–1209 с и мёртвые отрезки >20 с",
+      "owner": "core-balance",
+      "engine": "claude",
+      "floor": "floor-1",
+      "branch": "exp/T-442",
+      "allowedPaths": [
+        "src/camp/levels.ts",
+        "src/camp/tune.ts",
+        "src/arcade/sim/**",
+        "farm/runs/**",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "В npm run farm:playtest -- --mode arcade --from 1 --levels 60: 0 таймаутов и 0 застреваний на opened=16 на ур. 43, 47, 51, 55, 59; solvablePct = 100%, flowScore >= 60",
+      "status": "todo",
+      "priority": 2,
+      "artifacts": [],
+      "note": "Из T-035 (farm/runs/T-035.arcade60.playtest.json): ур. 1–60 дают flowScore=5.7, deadSegments=153, deadTimePct=85.7%. Ур. 43 (timeout 1209 с, 61 deadSegments), 47 (dead 238 с, 13 deadSegments), 51 (timeout 1182 с, longestDeadMs 1176875), 55 (timeout 1167 с, 59 deadSegments), 59 (dead 118 с, 7 deadSegments) — все останавливаются на opened=16."
+    },
+    {
+      "id": "T-443",
+      "title": "Режим arcade (ур. 5, 15, 16, 40, 52): мёртвые отрезки >3 с (до 5175 мс на ур. 16)",
+      "owner": "core-balance",
+      "engine": "claude",
+      "floor": "floor-1",
+      "branch": "exp/T-443",
+      "allowedPaths": [
+        "src/camp/levels.ts",
+        "src/camp/tune.ts",
+        "src/arcade/sim/**",
+        "farm/runs/**",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "В npm run farm:playtest -- --mode arcade --from 1 --levels 30: deadSegments = 0 (сейчас 5: L5 4000 мс, L15 3900 мс, L16 5175 мс, L24 3400 мс, L28 3375 мс), solvablePct = 100%",
+      "status": "todo",
+      "priority": 3,
+      "artifacts": [],
+      "note": "Из T-035 (farm/runs/T-035.arcade.playtest.json, T-035.arcade60.playtest.json): также на ур. 32 (3750 мс), 40 (4875 мс), 52 (3925 мс) есть мёртвые отрезки >3 с."
+    },
+    {
+      "id": "T-444",
+      "title": "Уровни 72 и 94 (alt): затянуты до 41.5 с и 41.1 с (122 и 153 кл., 11 и 15 каскадов) при deadSegments=0",
+      "owner": "core-balance",
+      "engine": "claude",
+      "floor": "floor-1",
+      "branch": "exp/T-444",
+      "allowedPaths": [
+        "src/camp/levels.ts",
+        "src/camp/tune.ts",
+        "farm/runs/**",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "На уровнях 72 и 94 (alt) timeSec <= 32 с без потери решаемости (solvablePct = 100%) и при deadSegments = 0",
+      "status": "todo",
+      "priority": 4,
+      "artifacts": [],
+      "note": "Из T-035 (farm/runs/T-035.all.playtest.json): L72 (41.5 с, 122 кл., 11 каскадов) и L94 (41.1 с, 153 кл., 15 каскадов) при deadSegments=0 (не покрыты T-018 и T-435)."
+    },
+    {
+      "id": "T-445",
+      "owner": "juice-audio",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1796988311103,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный обход отклика: найти игровое событие без внятного звука или вибрации и сделать его",
+      "allowedPaths": [
+        "src/audio/**",
+        "src/alt/juice.ts",
+        "src/ui/haptic.ts",
+        "tests/**"
+      ],
+      "metricTarget": "названо событие и новый отклик; fps не упал"
+    },
+    {
+      "id": "T-446",
+      "owner": "archivist",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1796988311103,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный архив: сверить farm/CLIENT_DISLIKES.md и design/STYLE.md с отчётами и убрать противоречия",
+      "allowedPaths": [
+        "farm/CLIENT_DISLIKES.md",
+        "design/STYLE.md",
+        "farm/runs/**"
+      ],
+      "metricTarget": "список правок"
     }
   ]
 }
