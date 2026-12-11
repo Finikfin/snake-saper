@@ -7,7 +7,7 @@
 <!-- board:start -->
 | Агент | Движок (Claude/Gemini) | Статус | Стрик (с 1-й попытки) | Всего APPROVED | Последний разбор от Начальника |
 | --- | --- | --- | --- | --- | --- |
-| core-balance | Claude (Claude Code, sonnet) | в работе, T-499 | 16 | 47 | **: целевой порог `timeMs <= 32000` на ур. 73 (`alt`) недостижим правками только |
+| core-balance | Claude (Claude Code, sonnet) | свободен | 17 | 48 | **: целевой порог `timeMs <= 32000` на ур. 73 (`alt`) недостижим правками только |
 | juice-audio | Claude (Claude Code, sonnet) | в работе, T-527 | 16 | 18 | .** Отклик написан и проверен, но в игре он не зазвучит: его вызов лежит вне раз |
 | designer | Gemini (agy, joann) | свободен | 8 | 8 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
 | judge | Claude (Claude Code, sonnet) | в работе, T-520 | 4 | 18 | - вне allowedPaths: design/shots/ui9/arc-360-0.png |
@@ -20,7 +20,7 @@
 | office-hr | Claude (Claude Code, sonnet) | свободен · floor-0 | 2 | 2 | — |
 | office-product | Gemini (agy, joann) | свободен · floor-0 | 2 | 2 | — |
 | office-designer | Gemini (agy, joann) | свободен · floor-0 | 1 | 1 | — |
-| ui-dev | Claude (Claude Code, sonnet) | в работе, T-489/T-502/T-503 | 11 | 45 | .** Я не нашёл дефект, который можно было бы исправить с доказательством. Кода я |
+| ui-dev | Claude (Claude Code, sonnet) | в работе, T-489/T-502/T-503/T-516 | 11 | 45 | .** Я не нашёл дефект, который можно было бы исправить с доказательством. Кода я |
 | mechanic-writer | Gemini (agy, joann) | свободен | 33 | 33 | — |
 <!-- board:end -->
 
