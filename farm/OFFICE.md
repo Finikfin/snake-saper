@@ -11,17 +11,17 @@
 | juice-audio | Claude (Claude Code, sonnet) | свободен | 4 | 6 | .** T-376: отклики для `bonus_break` и `near_miss` написаны, но в игре их пока н |
 | designer | Gemini (agy, joann) | свободен | 8 | 8 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
 | judge | Claude (Claude Code, sonnet) | в работе, T-379 | 11 | 11 | - playtest не отработал: |
-| playtester | Gemini (agy, joann) | свободен | 13 | 17 | этой части.** |
-| mobile-qa | Gemini (agy, joann) | свободен | 13 | 13 | — |
-| archivist | Gemini (agy, joann) | свободен | 9 | 9 | — |
+| playtester | Gemini (agy, joann) | свободен | 14 | 18 | этой части.** |
+| mobile-qa | Gemini (agy, joann) | в работе, T-381 | 13 | 13 | — |
+| archivist | Gemini (agy, joann) | свободен | 10 | 10 | — |
 | marketer | Gemini (agy, finik) | Phase 2 — в отпуске | 0 | 0 | — |
 | office-systems | Claude (Claude Code, sonnet) | свободен · floor-0 | 4 | 4 | .** Код готов, но я не смог выполнить пункты 1–2 доказательств из §3 (полный `np |
 | office-rust-optimizer | Claude (Claude Code, sonnet) | свободен · floor-0 | 3 | 3 | — |
 | office-hr | Claude (Claude Code, sonnet) | свободен · floor-0 | 2 | 2 | — |
 | office-product | Gemini (agy, joann) | свободен · floor-0 | 2 | 2 | — |
 | office-designer | Gemini (agy, joann) | свободен · floor-0 | 1 | 1 | — |
-| ui-dev | Claude (Claude Code, sonnet) | в работе, T-366/T-367/T-370/T-375 | 7 | 23 | по метрике.** Проверки проходят, но цель «нет кадров дольше 200 мс» не достигнут |
-| mechanic-writer | Gemini (agy, joann) | свободен | 13 | 13 | — |
+| ui-dev | Claude (Claude Code, sonnet) | в работе, T-367/T-370/T-375 | 8 | 24 | по метрике.** Проверки проходят, но цель «нет кадров дольше 200 мс» не достигнут |
+| mechanic-writer | Gemini (agy, joann) | свободен | 14 | 14 | — |
 <!-- board:end -->
 
 ## Сотрудник смены
