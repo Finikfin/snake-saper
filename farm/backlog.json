@@ -4337,7 +4337,7 @@
       "id": "T-385",
       "owner": "ui-dev",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "forbiddenPaths": [
         "server/**"
@@ -4727,6 +4727,46 @@
         "farm/runs/**"
       ],
       "metricTarget": "список правок"
+    },
+    {
+      "id": "T-405",
+      "floor": "floor-1",
+      "status": "todo",
+      "allowedPaths": [
+        "src/arcade/ui/**",
+        "src/arcade/arcade.css",
+        "src/ui/**",
+        "tests/**",
+        "design/shots/**"
+      ],
+      "forbiddenPaths": [
+        "server/**",
+        "src/core/**"
+      ],
+      "note": "Нашёл T-403. Читай farm/CLIENT_DISLIKES.md. Только headless.",
+      "priority": 4,
+      "title": "Мобильный UX: вкладка «Рейтинг» — фильтры «Поле дня/Кампания/Марафон/Хаос/Охота» высотой 40 px, меньше 44 px (360×640 и 390×844; design/shots/t403/360-x-Рейтинг.png)",
+      "metricTarget": "чипы фильтров ≥44 px по высоте на 360×640 и 390×844, без горизонтального скролла; скрин до/после"
+    },
+    {
+      "id": "T-406",
+      "floor": "floor-1",
+      "status": "todo",
+      "allowedPaths": [
+        "src/arcade/ui/**",
+        "src/arcade/arcade.css",
+        "src/ui/**",
+        "tests/**",
+        "design/shots/**"
+      ],
+      "forbiddenPaths": [
+        "server/**",
+        "src/core/**"
+      ],
+      "note": "Нашёл T-403. Читай farm/CLIENT_DISLIKES.md. Только headless.",
+      "priority": 4,
+      "title": "Мобильный UX: кнопка «Настройки» в шапке нарисована той же улиткой, что и вкладка «Профиль» внизу — два одинаковых значка ведут в разные места, шестерёнки/подсказки нет (360×640, 390×844; design/shots/t403/360-m0.png)",
+      "metricTarget": "значок настроек в шапке отличим от вкладки «Профиль» (другая иконка в стиле амёб, не кодовый рисунок); скрин до/после"
     }
   ]
 }

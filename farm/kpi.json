@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-11T08:11:21.931Z",
+  "updated": "2026-12-11T08:16:42.635Z",
   "definitions": {
     "firstTryApprovalRate": "% принятых задач без единого возврата",
     "avgTokensPerTask": "оценка токенов собранного контекста на задачу (не биллинг)",
@@ -10,14 +10,14 @@
   },
   "sprintStart": null,
   "office": {
-    "approved": 147,
-    "firstTryApprovalRate": 86.39,
+    "approved": 148,
+    "firstTryApprovalRate": 86.49,
     "avgTokensPerTask": 4812.35,
     "contextBytesPerRun": 9858.31,
-    "avgGateDurationMs": 473387.22,
+    "avgGateDurationMs": 482488.23,
     "reworkLoops": 59,
-    "totalTokens": 18960194,
-    "avgTokensPerRun": 53864.19
+    "totalTokens": 18989795,
+    "avgTokensPerRun": 53795.45
   },
   "floors": {
     "floor-0": {
@@ -31,20 +31,20 @@
       "avgTokensPerRun": 86192.54
     },
     "floor-1": {
-      "approved": 144,
-      "firstTryApprovalRate": 86.81,
+      "approved": 145,
+      "firstTryApprovalRate": 86.9,
       "avgTokensPerTask": 4697.39,
       "contextBytesPerRun": 9557.68,
-      "avgGateDurationMs": 465655.45,
+      "avgGateDurationMs": 475630.27,
       "reworkLoops": 54,
-      "totalTokens": 16891573,
-      "avgTokensPerRun": 51498.7
+      "totalTokens": 16921174,
+      "avgTokensPerRun": 51432.14
     }
   },
   "selfImprovementDelta": 3,
   "floor0Budget": {
     "limitPct": 20.0,
-    "usedPctOfFloor1": 12.25,
+    "usedPctOfFloor1": 12.23,
     "overLimit": false
   },
   "brokenEventLines": 0,
@@ -256,16 +256,16 @@
       "streak": 1
     },
     "ui-dev": {
-      "approved": 23,
-      "firstTryApprovalRate": 82.61,
+      "approved": 24,
+      "firstTryApprovalRate": 83.33,
       "avgTokensPerTask": 5156.42,
       "contextBytesPerRun": 10032.99,
-      "avgGateDurationMs": 623336.97,
+      "avgGateDurationMs": 653633.03,
       "reworkLoops": 9,
-      "totalTokens": 2985081,
-      "avgTokensPerRun": 48146.47,
+      "totalTokens": 3014682,
+      "avgTokensPerRun": 47852.1,
       "floor": "floor-1",
-      "streak": 9
+      "streak": 10
     },
     "mechanic-writer": {
       "approved": 16,
