@@ -265,8 +265,11 @@ export class Sound {
     const base = 523 * Math.pow(1.12, n);
     [1, 1.26, 1.5].forEach((m, k) => this.tone(base * m, 0.09, { type: 'triangle', gain: 0.16, delay: k * 0.06 }));
   }
+  /** Раскопка закрытой клетки: короткий хруст грунта + мягкий низкий тук (< 70 мс) и лёгкое вибро. */
   dig(): void {
-    this.noise(0.07, { gain: 0.22, freq: 900, type: 'bandpass', q: 2 });
+    this.noise(0.065, { gain: 0.24, freq: 950, type: 'bandpass', q: 2 });
+    this.tone(170, 0.055, { type: 'triangle', gain: 0.14, to: 95 });
+    haptic.dig();
   }
   /** Аркада, «на волосок» (near_miss): быстрый свист мимо уха + резкий высокий «пинг». Старт сразу. */
   nearMiss(): void {

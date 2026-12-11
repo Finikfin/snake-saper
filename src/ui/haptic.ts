@@ -18,6 +18,7 @@ function tg(): TgHaptic | null {
 
 const VIBRO: Record<string, number | number[]> = {
   tap: 8,
+  dig: 10,
   pickup: [10, 30, 16],
   loss: [60, 40, 90],
   light: 12,
@@ -136,6 +137,21 @@ export const haptic = {
       const h = tg();
       if (h) h.impactOccurred(count >= 3 ? 'heavy' : 'medium');
       else navigator.vibrate?.([Math.min(40, 20 + 4 * Math.max(1, Math.floor(count))), 30, 14]);
+    } catch {
+      /* нет вибрации */
+    }
+  },
+
+  /** Раскопка закрытой клетки: мягкий короткий толчок, с троттлингом и уважением reduceMotion. */
+  dig(): void {
+    if (!this.enabled || this.reducedMotion) return;
+    const now = performance.now();
+    if (now - last < 50) return;
+    last = now;
+    try {
+      const h = tg();
+      if (h) h.impactOccurred('soft');
+      else navigator.vibrate?.(VIBRO.dig);
     } catch {
       /* нет вибрации */
     }
