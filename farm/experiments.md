@@ -2,6 +2,18 @@
 
 Гипотеза → метрика ДО/ПОСЛЕ → GIF и скрины → merge или reject. Новое — сверху.
 
+### `T-034` — Новый обход мобильного UX (`360×640` и `390×844`)
+
+- Гипотеза: проверить актуальную сборку на `360×640` и `390×844` (старт, геймплей аркады и классики, свайпы, пауза, главный экран, хаб «Кампания»/«Режимы»/«Рейтинг»/«Профиль», модалки «Эпохи»/«Облик»/ника, «Настройки», Telegram Mini App).
+- Метрика ДО → ПОСЛЕ: аудит без правок кода игры (`0` consoleErrors, `0` pageErrors).
+  - Общее: `overflowX: false`, `overflowY: false`, `scrollY: 0` до и после свайпов, `overscrollBehavior: "none"`, `#arc-pause` и `#arc-exit` = `46×46 px`, свайпы двигают змейку и открывают поле с контрастными цифрами, пауза (`Заново`/`Меню` с плашками) и классика (`360-classic-play.png`) чистые.
+  - Найдены 2 новых дефекта без дублей:
+    1. В «Профиле» `#nick-input` высотой `43 px` (`< 44 px`), а в модалке «Как вас назвать?» кнопка «Позже» — голый текст без плашки кнопки (`T-440`).
+    2. Во вкладке «Режимы» на `360×640` подпись «Бесконечный» упирается в боковые края кнопки (`T-441`).
+  - Известное (дубли не заведены): `T-415` (метка `5` и цвет подсказки), `T-425` (тумблеры/ползунок в «Настройках»), `T-395` («Механики» в «Настройках»), `T-012`/`T-024` («Эпохи»/«Облик» `155×40 px`), `T-423`/`T-023` (Telegram Mini App `disableVerticalSwipes` / `safe-area`).
+- GIF / скриншоты: `farm/runs/t034/360-01-first.png`, `farm/runs/t034/360-04-after-swipe.png`, `farm/runs/t034/360-pause.png`, `farm/runs/t034/360-home.png`, `farm/runs/t034/360-tab-Меню.png`, `farm/runs/t034/360-hub-Режимы.png`, `farm/runs/t034/360-rating-open.png`, `farm/runs/t034/360-profile-open.png`, `farm/runs/t034/360-classic-play.png`, `farm/runs/t034/390-04-after-swipe.png`, `farm/runs/t034/390-home.png`, `farm/runs/t034/390-hub-Режимы.png`, `farm/runs/t034/390-profile-open.png`, сводки `farm/runs/t034/audit*-summary.json`.
+- Решение: заведены тикеты `T-440` и `T-441` в `farm/backlog.json` (`status: "todo"`, `owner: "ui-dev"`).
+
 ### `T-436` — Дежурный плейтест уровней 1–10 (удержание и играбельность нового игрока)
 
 - Гипотеза: прогнать `alt` (1–10 и 1–50 против `farm/baseline.playtest.json`) и `arcade` (`--perLevel --from 1 --to 10 --levels 20` на ботах навыка 0/1/2), сверить с живыми забегами `server/data/runs.json` и завести до 3 тикетов без дублей.
@@ -265,3 +277,12 @@ problems: только ур.4 bot-boxed (слабость бота, не обв�
   - Ур. 11–13 (`10%/10%/10%` и `50%/70%/80%`) без регрессии.
 - `farm:playtest` (baseline → `farm/runs/T-431.after.json`): flowScore `26.1 → 82.5`, solvable 100%, botWin 84%, deadTimePct `68.9 → 1.8`.
 - Проверки: `npm run typecheck` — 0 ошибок; `npx vitest run` по 9 файлам `tests/arcade-sim-*.test.ts` — 84/84 теста.
+
+## T-435 — Уровень 84 (alt): снизить время с 57.9 с до ≤35 с без потери решаемости (2026-12-11)
+- Причина: при `T.noEpochReset` размер поля на L84 (`epoch 6, i=12`) вырастал до `13 + challengeExtra (2) = 15×15` (225 клеток) с целями `clear + chests`, что давало 177 открытых клеток и 57.85 с при `tickMs=357`.
+- Правка в `src/camp/levels.ts` (`levelParams`): при `T.noEpochReset` итоговый `size` ограничен `Math.min(12, size)`, что не затрагивает уровни 1–59 и убирает раздувание поздних испытаний до 14×14–17×17.
+- Плейтест L84 (`--from 84 --levels 1`, `farm/runs/T-435.before.json` → `farm/runs/T-435.L84.after.json`), ДО → ПОСЛЕ:
+  - `timeSec`: `57.9 → 24.3` (`57850 мс → 24300 мс`), `opened`: `177 → 112`, `cascades`: `17 → 14`.
+  - `solvablePct`: `100%`, `botWinPct`: `100%`, `deadSegments`: `0`, `longestDeadMs`: `2500 → 1425 мс`.
+- `farm:playtest` (baseline → `farm/runs/T-435.after.json`, ур. 1–50): `flowScore 26.1 → 82.5`, `solvablePct 100%`, `botWinPct 84%`, `deadTimePct 68.9 → 1.8`.
+- Проверки: `npm run typecheck` — 0 ошибок; `npx vitest run tests/camp.test.ts tests/alt.test.ts tests/patch.test.ts` — 249/249 тестов.

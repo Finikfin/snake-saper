@@ -5122,7 +5122,7 @@
       "id": "T-425",
       "owner": "ui-dev",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 3,
       "allowedPaths": [
         "src/**"
@@ -5232,7 +5232,7 @@
         "tests/**"
       ],
       "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
-      "status": "in_progress",
+      "status": "done",
       "artifacts": [],
       "infra": 2
     },
@@ -5422,8 +5422,9 @@
         "tests/**"
       ],
       "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
-      "status": "todo",
-      "artifacts": []
+      "status": "in_progress",
+      "artifacts": [],
+      "infra": 1
     },
     {
       "id": "T-036",
@@ -5504,6 +5505,36 @@
       "status": "todo",
       "priority": 3,
       "artifacts": []
+    },
+    {
+      "id": "T-440",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 2,
+      "allowedPaths": [
+        "src/**"
+      ],
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "title": "Мобильный UX: на вкладке «Профиль» поле #nick-input высотой 43 px (<44 px), а в модалке «Как вас назвать?» кнопка «Позже» без плашки (360×640 и 390×844; farm/runs/t034/360-profile-open.png, 360-hub-Рейтинг.png)",
+      "metricTarget": "Поле #nick-input имеет высоту ≥44 px, а кнопка «Позже» в модалке ника оформлена как нажимаемая кнопка высотой ≥44 px на 360×640 и 390×844"
+    },
+    {
+      "id": "T-441",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 3,
+      "allowedPaths": [
+        "src/**"
+      ],
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "title": "Мобильный UX: на вкладке «Режимы» (360×640) подпись «Бесконечный» упирается в боковые края кнопки без горизонтальных отступов (farm/runs/t034/360-hub-Режимы.png)",
+      "metricTarget": "На 360×640 все 4 кнопки выбора режима («Классика», «Бесконечный», «Блиц», «Поле дня») имеют читаемые боковые отступы ≥6 px без касания рамки"
     }
   ]
 }
