@@ -410,3 +410,8 @@ problems: только ур.4 bot-boxed (слабость бота, не обв�
 - `farm:playtest --levels 10 --from 1` (`farm/runs/T-479.playtest.json`): `flowScore 90`, `solvablePct 100`, `botWinPct 90`, `avgTimeSec 8.1`, `deadSegments 0`, `guessMoves 0`; `problems` — только ур. 4 (`bot-boxed`, слабость бота).
 - `arcade --perLevel 1–10` (`farm/runs/T-479.arcade.json`): цифры совпадают с `T-467`/`T-474` (skill 0 на ур. 8–10 = 30%, ~38–40 с на попытку).
 - Все просадки покрыты открытыми тикетами `T-449`, `T-460`, `T-470`. Новых тикетов нет (дубли не заводились).
+
+## T-486 — дежурный плейтест ур. 1–10 (2026-12-11)
+- `farm:playtest --levels 10 --from 1` (`farm/runs/T-486.playtest.json`): `flowScore 90`, `solvablePct 100`, `botWinPct 90`, `avgTimeSec 8.1`, `deadSegments 0`, `guessMoves 0`; `problems` — только ур. 4 (`bot-boxed`, слабость бота).
+- `arcade --perLevel 1–10` (`farm/runs/T-486.arcade.json`): цифры совпадают с `T-467`/`T-474`/`T-479` (skill 0 ур. 10 = 30%, 38 с на попытку).
+- Просадки покрыты `T-449` (blocked), `T-460` (in_progress), `T-470` (todo). Новых тикетов нет (дубли не заводились).

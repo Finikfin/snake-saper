@@ -5859,10 +5859,10 @@
         "tests/**"
       ],
       "metricTarget": "На уровне 83 (alt) oracleMoves = 0, solvable = true, timeSec <= 32 с при deadSegments = 0",
-      "status": "in_progress",
+      "status": "blocked",
       "priority": 3,
       "artifacts": [],
-      "note": "Из T-037 (farm/runs/T-037.all.playtest.json): на L83 (alt, goal=clear) бот сделал 3 угадывания (oracleMoves=3, timeMs=38325, opened=113, cascades=15, deadSegments=0). Не покрыт T-017 (там только L71 и L79)."
+      "note": "Конфликт слияния с main: "
     },
     {
       "id": "T-455",
@@ -6475,7 +6475,7 @@
       "id": "T-486",
       "owner": "playtester",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1796999719833,
       "forbiddenPaths": [
@@ -6494,7 +6494,7 @@
       "id": "T-487",
       "owner": "mobile-qa",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1796999719842,
       "forbiddenPaths": [
@@ -6512,7 +6512,7 @@
       "id": "T-488",
       "owner": "mechanic-writer",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1796999719864,
       "forbiddenPaths": [
