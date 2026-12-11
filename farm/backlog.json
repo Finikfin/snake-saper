@@ -7492,7 +7492,7 @@
       "id": "T-532",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797011207749,
       "forbiddenPaths": [
@@ -7511,7 +7511,7 @@
       "id": "T-533",
       "owner": "archivist",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797011210138,
       "forbiddenPaths": [
