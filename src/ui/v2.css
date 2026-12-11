@@ -979,3 +979,15 @@ body.reduce-motion .isl-map-ocean * { animation: none !important; }
 .evo-hub .evo-hub-new,
 .evo-hub .evo-hub-mini { min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; }
 .evo-hub .evo-hub-mini { font-size: 12.5px; }
+
+/* T-464: «Профиль» — карточки коллекции не режутся панелью навигации */
+#tab-profile {
+  padding-bottom: 28px; scroll-padding-bottom: 28px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent);
+}
+#tab-profile .page { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+#tab-profile .skins { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px; }
+#tab-profile .skin { min-height: 96px; min-width: 44px; box-sizing: border-box; }
+#tab-profile .skin.auto { min-height: 64px; }
+#tab-profile .profile-btns { padding-bottom: 8px; }
