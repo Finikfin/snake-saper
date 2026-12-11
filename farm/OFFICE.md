@@ -8,7 +8,7 @@
 | Агент | Движок (Claude/Gemini) | Статус | Стрик (с 1-й попытки) | Всего APPROVED | Последний разбор от Начальника |
 | --- | --- | --- | --- | --- | --- |
 | core-balance | Claude (Claude Code, sonnet) | свободен | 3 | 34 | . Изменений нет. |
-| juice-audio | Claude (Claude Code, sonnet) | свободен | 6 | 8 | , готово наполовину.** Звук для четырёх немых событий написан и проверен. В игре |
+| juice-audio | Claude (Claude Code, sonnet) | свободен | 6 | 8 | .** Код отклика готов и проверен, но в игре он не звучит: подключить его можно т |
 | designer | Gemini (agy, joann) | свободен | 8 | 8 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
 | judge | Claude (Claude Code, sonnet) | в работе, T-399 | 0 | 13 | агент не сдал: блокер |
 | playtester | Gemini (agy, joann) | свободен | 19 | 23 | этой части.** |
@@ -20,7 +20,7 @@
 | office-hr | Claude (Claude Code, sonnet) | свободен · floor-0 | 2 | 2 | — |
 | office-product | Gemini (agy, joann) | свободен · floor-0 | 2 | 2 | — |
 | office-designer | Gemini (agy, joann) | свободен · floor-0 | 1 | 1 | — |
-| ui-dev | Claude (Claude Code, sonnet) | в работе, T-402 | 0 | 28 | - typecheck: |
+| ui-dev | Claude (Claude Code, sonnet) | в работе, T-402/T-405 | 0 | 28 | - typecheck: |
 | mechanic-writer | Gemini (agy, joann) | свободен | 19 | 19 | — |
 <!-- board:end -->
 

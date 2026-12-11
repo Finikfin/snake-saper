@@ -4734,7 +4734,7 @@
     {
       "id": "T-405",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "allowedPaths": [
         "src/arcade/ui/**",
         "src/arcade/arcade.css",
@@ -4972,7 +4972,7 @@
       "id": "T-417",
       "owner": "juice-audio",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "blocked",
       "priority": 4,
       "duty": 1796979910956,
       "forbiddenPaths": [
@@ -4987,7 +4987,7 @@
         "tests/**"
       ],
       "metricTarget": "названо событие и новый отклик; fps не упал",
-      "attempts": 1
+      "attempts": 2
     },
     {
       "id": "T-418",
