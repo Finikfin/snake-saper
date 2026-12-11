@@ -6674,7 +6674,7 @@
         "server/**"
       ],
       "metricTarget": "В scripts/arcade-playtest.ts --perLevel --from 23 --to 24 --levels 20: skill 2 >= 90% (сейчас 95%/80%), skill 1 >= 55% (сейчас 45%/35%), skill 0 >= 25% (сейчас 10%/10%), таймауты на ур. 24 <= 40% у skill 1 и <= 10% у skill 2",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 3,
       "source": "T-039",
       "artifacts": [],
@@ -6899,7 +6899,7 @@
       "id": "T-504",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797002710801,
       "forbiddenPaths": [
@@ -6952,7 +6952,7 @@
         "tests/**"
       ],
       "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
-      "status": "in_progress",
+      "status": "done",
       "artifacts": [],
       "infra": 4
     },
@@ -6973,7 +6973,7 @@
         "tests/**"
       ],
       "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
-      "status": "in_progress",
+      "status": "done",
       "artifacts": []
     },
     {
@@ -7038,7 +7038,7 @@
       "id": "T-509",
       "owner": "juice-audio",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797005712204,
       "forbiddenPaths": [
@@ -7059,7 +7059,7 @@
       "id": "T-510",
       "owner": "mechanic-writer",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797005712205,
       "forbiddenPaths": [
@@ -7072,6 +7072,29 @@
         "farm/runs/**"
       ],
       "metricTarget": "разбор одной идеи с источниками, ценой и риском"
+    },
+    {
+      "id": "T-511",
+      "title": "Уровень 73 (alt): затянутость 34.7 с (107 кл., 11 каскадов) при deadSegments = 0",
+      "owner": "core-balance",
+      "engine": "claude",
+      "floor": "floor-1",
+      "branch": "exp/T-511",
+      "allowedPaths": [
+        "src/alt/**",
+        "farm/experiments.md",
+        "farm/runs/**"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**"
+      ],
+      "metricTarget": "На уровне 73 (alt) в farm:playtest --from 73 --levels 1: timeMs <= 32000 мс (сейчас 34700 мс), deadSegments = 0, solvable = true, guessMoves = 0; npm run typecheck и tests/alt.test.ts — 0 ошибок",
+      "status": "todo",
+      "priority": 4,
+      "source": "T-041",
+      "artifacts": [],
+      "note": "Из T-041 (farm/runs/T-041.all.playtest.json): ур. 73 (цель clear) тянется 34.7 с (107 открытых клеток, 11 каскадов, bot-boxed, guessMoves=0). Дублей нет (T-444 для L72/L94, T-455 для L60)."
     }
   ]
 }
