@@ -38,8 +38,8 @@ export function goalTarget(n: number): number {
 const FEEL_SHIFT: Readonly<Record<number, (r: ArenaRules) => Partial<ArenaRules>>> = {
   3: () => ({ regrowMineChance: 0.05, hunterLifeSec: 7, hunterBerryDrop: 3, mineGraceSec: 12, hatchSec: 35 }), // T-438: первый охотник мягче (меньше минных наростов, короче погоня, щедрее дроп)
   7: () => ({ regrowIntervalSec: 2.0, mineGraceSec: 6 }), // мятный: трава дышит быстрее, пощада короче
-  8: (r) => ({ hatchSec: r.hatchSec - 6, hunterBerryDrop: 3, tickMs: r.tickMs - 20 }), // метеор: охотники раньше, но щедрее
-  9: (r) => ({ hatchSec: r.hatchSec - 10, hatchGapSec: 4, hunterLifeSec: 14, tickMs: r.tickMs - 40 }), // волна: охотники идут чаще и гонятся дольше
+  8: (r) => ({ hatchSec: r.hatchSec - 3, hunterBerryDrop: 3, hunterLifeSec: 7, mineGraceSec: 11, mineDensity: r.mineDensity - 0.02, regrowMineChance: 0.12 }), // метеор: охотники чуть раньше и щедрее, мины и погоня мягче (T-439)
+  9: (r) => ({ hatchSec: r.hatchSec - 6, hatchGapSec: 5, hunterLifeSec: 9, hunterBerryDrop: 3, mineGraceSec: 11, mineDensity: r.mineDensity - 0.025, regrowMineChance: 0.12, tickMs: r.tickMs - 20 }), // волна: охотники идут чаще, но мины и погоня мягче (T-439)
   10: (r) => ({ tickMs: r.tickMs - 40, mineGraceSec: 11, mineDensity: 0.08, regrowMineChance: 0.12 }), // янтарный: бодрый темп, мягче мины и пощада в финале эпохи
   16: (r) => ({ mineDensity: r.mineDensity + 0.015 }), // бур: мин больше — есть что бурить
   17: (r) => ({ tickMs: r.tickMs + 14, regrowIntervalSec: 2.0 }), // коралловый: ход спокойнее, трава быстрее

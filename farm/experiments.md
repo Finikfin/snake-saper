@@ -382,3 +382,8 @@ problems: только ур.4 bot-boxed (слабость бота, не обв�
   - L8–L9: `skill 0` 15% / 10% — уже покрыто `T-439` (`todo`).
   - L10: `skill 0` 30%, `skill 1` 90%, `skill 2` 100% (исправлено в `T-431`).
 - Заведён 1 новый тикет без дублей: `T-460` (`core-balance`, `todo`) на аркаду ур. 6–7.
+
+## T-439 — аркада ур. 8–9: поднять выживаемость новичка (2026-12-11)
+- Причина: на ур. 8–9 новичок (skill 0) брал 15% / 10% побед (ур. 8: 10 таймаутов, 7 смертей; ур. 9: 9 смертей, 9 таймаутов) из-за ускорения `tickMs` (−20 / −40) и долгих охотников (`hunterLifeSec 14`).
+- Правка `src/arcade/sim/levels.ts`: `FEEL_SHIFT[8]` — `hatchSec −3` (было −6), без ускорения хода, `hunterLifeSec 7`, `mineGraceSec 11`, `mineDensity −0.02`, `regrowMineChance 0.12`; `FEEL_SHIFT[9]` — `hatchSec −6` (было −10), `hatchGapSec 5`, `hunterLifeSec 9` (было 14), `hunterBerryDrop 3`, `mineGraceSec 11`, `mineDensity −0.025`, `regrowMineChance 0.12`, `tickMs −20` (было −40). Метрики: меньше смертей от мин/охотников, мягче погоня.
+- `arcade-playtest --perLevel --from 8 --to 9 --levels 20` (`farm/runs/T-439.before.json` → `T-439.after.json`), ДО → ПОСЛЕ: ур. 8 skill 0 `15% → 30%`, skill 1 `75% → 80%`, skill 2 `85% → 95%`; ур. 9 skill 0 `10% → 30%`, skill 1 `75% → 85%`, skill 2 `95% → 95%`.
