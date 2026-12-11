@@ -4830,7 +4830,7 @@
         "design/shots/auto/**"
       ],
       "metricTarget": "скрины до и после",
-      "infra": 1
+      "infra": 2
     },
     {
       "id": "T-410",
@@ -4909,7 +4909,7 @@
     {
       "id": "T-414",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "allowedPaths": [
         "src/arcade/ui/**",
         "src/arcade/arcade.css",
@@ -4925,7 +4925,8 @@
       "priority": 4,
       "title": "Мобильный UX: экран «Пауза» снова с голым текстом «Заново»/«Меню» без плашек рядом с большой «Дальше» (повтор дефекта T-385, 360×640 и 390×844; design/shots/t412/390-s1.png)",
       "metricTarget": "«Заново» и «Меню» — плашки ≥44 px, читаются как кнопки; скрин до/после на 360×640 и 390×844",
-      "owner": "ui-dev"
+      "owner": "ui-dev",
+      "infra": 1
     },
     {
       "id": "T-415",
@@ -5061,7 +5062,8 @@
         "farm/runs/**",
         "farm/backlog.json"
       ],
-      "metricTarget": "скрины и тикеты"
+      "metricTarget": "скрины и тикеты",
+      "infra": 1
     },
     {
       "id": "T-422",
