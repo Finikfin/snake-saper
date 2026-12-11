@@ -1,6 +1,17 @@
 # Журнал экспериментов
 
 Гипотеза → метрика ДО/ПОСЛЕ → GIF и скрины → merge или reject. Новое — сверху.
+### `T-493` — Аркада-симулятор ур. 23–24: провал выживаемости и волна таймаутов
+
+- Гипотеза: на ур. 23–24 высокая плотность мин (`0.168`/`0.192`), частый минный нарост (`0.14`/`0.20`), `xpNeed = 5` (первый бонус через 8.1–9.3 с), скромный дроп с охотников (`2` ягоды) и резкий скачок на ур. 24 (`hatchSec 30→24`, `hatchGapSec 6→4`, `mineGraceSec 10→8`) вызывают серию таймаутов и провал выживаемости. Точечная правка `FEEL_SHIFT[23]` и `FEEL_SHIFT[24]` (мягче мины и нарост, `mineGraceSec: 12`, `hunterBerryDrop: 3`, `xpNeed: 3`, короче погоня `hunterLifeSec: 8/7`, умеренный сдвиг охотников королевы `hatchSec - 4, hatchGapSec: 5`) снимет таймауты и выровняет кривую побед.
+- Правка (`src/arcade/sim/levels.ts`): обновлены `FEEL_SHIFT[23]` и `FEEL_SHIFT[24]`.
+- Метрика ДО → ПОСЛЕ (`npx tsx scripts/arcade-playtest.ts --perLevel --from 23 --to 24 --levels 20`, `farm/runs/T-493.before.json` → `farm/runs/T-493.after.json`):
+  - Ур. 23: `skill 0` `10% → 25%` (`>= 25%`, `52.26 с → 48.65 с`), `skill 1` `45% → 65%` (`>= 55%`, таймауты `7 → 5`), `skill 2` `95% → 95%` (`>= 90%`).
+  - Ур. 24: `skill 0` `10% → 40%` (`>= 25%`, таймауты `11 → 7`), `skill 1` `35% → 60%` (`>= 55%`, таймауты `13 (65%) → 7 (35%) <= 40%`), `skill 2` `80% → 100%` (`>= 90%`, таймауты `4 (20%) → 0 (0%) <= 10%`).
+- Проверки: `npm run typecheck` — 0 ошибок; `npx vitest run tests/arcade-sim-levels.test.ts tests/arcade-sim-rules.test.ts tests/arcade-sim-core.test.ts tests/arcade-audit-determinism.test.ts`.
+- GIF / скриншоты: — (баланс симулятора аркады, графика не менялась).
+- Решение: готово к ревью (`src/arcade/sim/levels.ts`).
+
 ### `T-042` — Новый обход мобильного UX (`360×640` и `390×844`)
 
 - Гипотеза: проверить актуальную сборку на `360×640`, `390×844` и в эмуляции Telegram Mini App (`safeAreaInset.top=24`, `contentSafeAreaInset.top=44`, `safeAreaInset.bottom=34`, `disableVerticalSwipes`) через Chrome CDP (`mobile: true`, `deviceScaleFactor: 2`, touch): первый экран аркады, свайпы, читаемость цифр, паузу, хаб («Кампания», «Режимы», «Рейтинг», «Профиль»), модалку «Эпохи» и «Настройки».

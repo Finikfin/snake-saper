@@ -6650,7 +6650,7 @@
         "server/**"
       ],
       "metricTarget": "В farm:playtest --mode arcade --from 31 --levels 30: deadSegments <= 1 (сейчас 7: ур. 34 4125 мс, ур. 36 3700 мс/46.0 с, ур. 48 3975 мс, ур. 52 4725 мс, ур. 60 4225 мс/44.5 с), deadTimePct <= 2% (сейчас 5.8%), flowScore >= 60",
-      "status": "in_progress",
+      "status": "done",
       "priority": 3,
       "source": "T-039",
       "artifacts": [],
@@ -7095,6 +7095,62 @@
       "source": "T-041",
       "artifacts": [],
       "note": "Из T-041 (farm/runs/T-041.all.playtest.json): ур. 73 (цель clear) тянется 34.7 с (107 открытых клеток, 11 каскадов, bot-boxed, guessMoves=0). Дублей нет (T-444 для L72/L94, T-455 для L60)."
+    },
+    {
+      "id": "T-512",
+      "owner": "judge",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797006310586,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный обход судьи: живая игра на 360×640 и 390×844, исправить всё некрасивое, пустое и сломанное",
+      "allowedPaths": [
+        "src/ui/**",
+        "src/arcade/arcade.css",
+        "design/shots/auto/**"
+      ],
+      "metricTarget": "скрины до и после"
+    },
+    {
+      "id": "T-513",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797006310586,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный плейтест: где новый игрок на уровнях 1–10 скучает или сдаётся; до 3 тикетов без дублей",
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "metricTarget": "цифры по уровням и тикеты"
+    },
+    {
+      "id": "T-514",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797006310586,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный обход мобильного UX на 360×640 и 390×844; до 3 тикетов без дублей",
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json"
+      ],
+      "metricTarget": "скрины и тикеты"
     }
   ]
 }
