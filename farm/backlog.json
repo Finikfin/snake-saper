@@ -6781,7 +6781,7 @@
         "server/**"
       ],
       "metricTarget": "В farm:playtest --mode arcade --from 1 --levels 10 ур. 3 и 6: timeMs 6000–12000 мс (сейчас 2700 и 3125 мс), opened >= 10 (сейчас 4 и 5), cascades >= 1 (сейчас 0), deadSegments = 0, solvablePct = 100%; npm run typecheck и tests/camp.test.ts — 0 ошибок",
-      "status": "in_progress",
+      "status": "done",
       "priority": 3,
       "source": "T-496",
       "artifacts": [],
