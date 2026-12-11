@@ -11,6 +11,21 @@
 - Решение: код не менялся; `timeSec <= 32` достигнуто эффектом `T-435`. Маргинальный мёртвый отрезок L94 (3.1 с) не правил: рычага пропуска раскладок в `alt` нет (`LAYOUT_SKIP` только для кампании).
 
 
+### `T-496` — Дежурный плейтест уровней 1–10 (удержание и играбельность нового игрока)
+
+- Гипотеза: прогнать `alt` (1–10 и 1–50 против `farm/baseline.playtest.json`), `arcade` (`farm:playtest --mode arcade` 1–10) и `scripts/arcade-playtest.ts --perLevel --from 1 --to 10 --levels 20` (навыки 0/1/2), найти точки скуки и отвала нового игрока без дублей.
+- Метрика (аудит симуляцией без правок кода игры):
+  - `alt` 1–50 (`farm/runs/T-496.after.json` vs `farm/baseline.playtest.json`): `flowScore 26.1 → 28.3`, `avgTimeSec 37.9 → 37`, `avgCascades 4.5 → 4.3`, `deadSegments 303 → 1`, `deadTimePct 68.9 → 65.4`, `solvablePct = 100%`, `botWinPct 84 → 82` (регрессия ур. 34 уже в `T-491`).
+  - `alt` 1–10 (`farm/runs/T-496.playtest.json`): `flowScore = 90`, `solvablePct = 100%`, `botWinPct = 90%`, `avgTimeSec = 8.1`, `avgCascades = 2.6`, `deadSegments = 0`, `guessMoves = 0` (L4 `bot-boxed` — слабость бота; быстрые L3 2.7 с / L9 3.1 с уже в `T-354`).
+  - `arcade` (`farm:playtest --mode arcade` 1–10, `farm/runs/T-496.arcade.playtest.json`): `flowScore = 80`, `solvablePct = 100%`, `botWinPct = 80%`, `avgTimeSec = 8.8`, `avgCascades = 1.5`, `deadSegments = 0` (после `T-443`; L4/L8 `bot-boxed` — слабость бота). Новое: ур. 3 (`exit`, `2.7 с`, `opened = 4`, `cascades = 0`) и ур. 6 (`exit`, `3.125 с`, `opened = 5`, `cascades = 0`) пролетаются без каскадов → `T-498`.
+  - `arcade` поуровнево 1–10, 20 сидов (`farm/runs/T-496.arcade-1-10.txt`):
+    - L1: `skill 0` 85% (`18.23 с`), `skill 1` 100%, `skill 2` 100%.
+    - L2: `skill 0` 70% (`14 won, 5 timeout (25%), 1 dead`, `avgSeconds = 26.62 с`, `lengthDamage = 7`, `hits = 2.2`) → `T-499`.
+    - L3: `skill 0` 65% (`29.66 с`, `eventsPerMin = 111.3`), `skill 1/2` 100% (после `T-438`).
+    - L4–L10 (`skill 0` 35% / 20% / 25% / 25% / 30% / 30% / 30%): уже покрыты `T-449` (L4–L5), `T-460` (L6–L7), `T-470` (L8–L10).
+- GIF / скриншоты: — (headless-аудит симуляцией, код игры не менялся).
+- Решение: заведены 2 новых тикета `T-498` и `T-499` в `farm/backlog.json` (`status: "todo"`, `owner: "core-balance"`).
+
 ### `T-040` — Новый обход мобильного UX (`360×640` и `390×844`)
 
 - Гипотеза: проверить актуальную сборку на `360×640`, `390×844` и в эмуляции Telegram Mini App через Chrome CDP (`mobile: true`, `deviceScaleFactor: 2`, touch): первый экран аркады (`#screen-arcade`), свайпы, читаемость цифр, паузу, домашний экран аркады, хаб («Кампания», «Режимы», «Рейтинг», «Профиль»), модалки «Эпохи» и «Облик», «Настройки», «Как играть».

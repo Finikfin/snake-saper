@@ -5612,7 +5612,7 @@
         "tests/**"
       ],
       "metricTarget": "На уровнях 72 и 94 (alt) timeSec <= 32 с без потери решаемости (solvablePct = 100%) и при deadSegments = 0",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "artifacts": [],
       "note": "Из T-035 (farm/runs/T-035.all.playtest.json): L72 (41.5 с, 122 кл., 11 каскадов) и L94 (41.1 с, 153 кл., 15 каскадов) при deadSegments=0 (не покрыты T-018 и T-435)."
@@ -6624,12 +6624,12 @@
         "server/**"
       ],
       "metricTarget": "На уровне 34 (alt) 0 таймаутов и longestDeadMs <= 3000 мс (сейчас 1212150 мс); flowScore 1–50 в farm:playtest >= 75 без регрессии остальных уровней",
-      "status": "in_progress",
+      "status": "blocked",
       "priority": 2,
       "source": "T-039",
       "artifacts": [],
       "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
-      "attempts": 1,
+      "attempts": 2,
       "infra": 1
     },
     {
@@ -6725,7 +6725,7 @@
       "id": "T-496",
       "owner": "playtester",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797001543105,
       "forbiddenPaths": [
@@ -6759,6 +6759,70 @@
       ],
       "metricTarget": "разбор одной идеи с источниками, ценой и риском",
       "infra": 1
+    },
+    {
+      "id": "T-498",
+      "title": "Аркада ур. 3 и 6 (camp): уровни-выходы проходятся за 2.7–3.1 с без каскадов (opened 4–5, cascades 0)",
+      "owner": "core-balance",
+      "engine": "claude",
+      "floor": "floor-1",
+      "branch": "exp/T-498",
+      "allowedPaths": [
+        "src/camp/levels.ts",
+        "farm/experiments.md",
+        "farm/runs/**"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**"
+      ],
+      "metricTarget": "В farm:playtest --mode arcade --from 1 --levels 10 ур. 3 и 6: timeMs 6000–12000 мс (сейчас 2700 и 3125 мс), opened >= 10 (сейчас 4 и 5), cascades >= 1 (сейчас 0), deadSegments = 0, solvablePct = 100%; npm run typecheck и tests/camp.test.ts — 0 ошибок",
+      "status": "todo",
+      "priority": 3,
+      "source": "T-496",
+      "artifacts": [],
+      "note": "Из T-496 (farm/runs/T-496.arcade.playtest.json): в camp-режиме ур. 3 (exit, 2.7 с, opened 4, cascades 0) и ур. 6 (exit, 3.125 с, opened 5, cascades 0) пролетаются мгновенно без единого каскада. В отличие от T-354 (alt ур. 3 и 9), здесь речь о src/camp/levels.ts."
+    },
+    {
+      "id": "T-499",
+      "title": "Аркада-симулятор ур. 2: 25% таймаутов у новичка (skill 0: 70% побед, avgSeconds 26.62 с, lengthDamage 7)",
+      "owner": "core-balance",
+      "engine": "claude",
+      "floor": "floor-1",
+      "branch": "exp/T-499",
+      "allowedPaths": [
+        "src/arcade/sim/levels.ts",
+        "farm/experiments.md",
+        "farm/runs/**"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**"
+      ],
+      "metricTarget": "В scripts/arcade-playtest.ts --perLevel --from 1 --to 3 --levels 20 на L2 у skill 0: survival >= 80% (сейчас 70%), timeout <= 3/20 (сейчас 5/20), avgSeconds <= 21 с (сейчас 26.62 с), без регрессии L1 и L3; npm run typecheck и tests/arcade-sim-*.test.ts — 0 ошибок",
+      "status": "todo",
+      "priority": 3,
+      "source": "T-496",
+      "artifacts": [],
+      "note": "Из T-496 (farm/runs/T-496.arcade-1-10.txt): уже на 2-м уровне аркады (до появления охотников) новичок skill 0 упирается в 25% таймаутов (5/20, +1 смерть от мины) и тратит 26.62 с против 18.23 с на L1."
+    },
+    {
+      "id": "T-500",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "status": "in_progress",
+      "priority": 4,
+      "duty": 1797002119374,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный обход мобильного UX на 360×640 и 390×844; до 3 тикетов без дублей",
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json"
+      ],
+      "metricTarget": "скрины и тикеты"
     }
   ]
 }
