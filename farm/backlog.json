@@ -5157,7 +5157,7 @@
       "id": "T-427",
       "owner": "playtester",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1796981711103,
       "forbiddenPaths": [
@@ -5236,7 +5236,7 @@
       "id": "T-429",
       "owner": "archivist",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1796984111017,
       "forbiddenPaths": [
@@ -5272,7 +5272,8 @@
       "status": "todo",
       "priority": 3,
       "artifacts": [],
-      "note": "Из T-427 (farm/runs/T-427.arcade-sim.json): GOAL_TABLE прыгает 12→15→14→13 на ур. 4–6 одновременно с вводом створок (ур.5) и ростом EARLY_MINES (0.04→0.06→0.07). Ур.4: skill 0 10% (70% time), ур.5: 0% (60% mine, 40% time), ур.6: 0% (70% time), skill 1 падает до 40%/30%, хотя на ур.7–9 снова 70–90%."
+      "note": "Из T-427 (farm/runs/T-427.arcade-sim.json): GOAL_TABLE прыгает 12→15→14→13 на ур. 4–6 одновременно с вводом створок (ур.5) и ростом EARLY_MINES (0.04→0.06→0.07). Ур.4: skill 0 10% (70% time), ур.5: 0% (60% mine, 40% time), ур.6: 0% (70% time), skill 1 падает до 40%/30%, хотя на ур.7–9 снова 70–90%.",
+      "infra": 1
     },
     {
       "id": "T-431",
