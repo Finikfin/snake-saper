@@ -4315,7 +4315,7 @@
       "id": "T-384",
       "owner": "juice-audio",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1796947511274,
       "forbiddenPaths": [
@@ -4330,6 +4330,42 @@
         "tests/**"
       ],
       "metricTarget": "названо событие и новый отклик; fps не упал"
+    },
+    {
+      "id": "T-385",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Скрины: design/shots/t381-*. Читай farm/CLIENT_DISLIKES.md. Только headless.",
+      "title": "Мобильный UX: экран «Пауза» — «Заново» и «Меню» голый текст без плашки кнопки, не читаются как нажимаемые рядом с большой «Дальше» (360×640, 390×844; design/shots/t381-360-pause.png)",
+      "allowedPaths": [
+        "src/ui/**",
+        "src/arcade/**",
+        "farm/runs/**"
+      ],
+      "metricTarget": "скриншот 360×640 и 390×844 ДО→ПОСЛЕ"
+    },
+    {
+      "id": "T-386",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Скрины: design/shots/t381-*. Читай farm/CLIENT_DISLIKES.md. Только headless.",
+      "title": "Обучение 360×640 и 390×844: вокруг поля видны полупрозрачные копии поля с дубликатами змеи сверху и снизу — новичок видит 3 змеи и не понимает, какую вести (design/shots/t381-390-home.png)",
+      "allowedPaths": [
+        "src/render/**",
+        "src/arcade/**",
+        "farm/runs/**"
+      ],
+      "metricTarget": "скриншот 360×640 и 390×844 ДО→ПОСЛЕ"
     }
   ]
 }
