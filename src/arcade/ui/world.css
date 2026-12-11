@@ -30,7 +30,7 @@
 .arc-epoch-cells { gap: 4px; }
 .arc-epoch-cells i { height: 22px; border-radius: 6px; background: var(--tile); box-shadow: inset 0 4px 0 rgba(255, 255, 255, .16), 0 0 0 2px var(--seam); }
 .arc-epoch-cells i.done { background-color: var(--mid); box-shadow: inset 0 0 0 2px var(--kerb), 0 0 0 2px var(--seam); }
-.arc-epoch-cells i.cur { background: var(--mid) url(/sprites/e0/item-cache.png) center / auto 135% no-repeat; box-shadow: inset 0 0 0 2px var(--gold), 0 0 0 2px var(--seam); overflow: visible; }
+.arc-epoch-cells i.cur { background: var(--teal); box-shadow: inset 0 0 0 3px var(--gold), 0 0 0 2px var(--seam); }
 .arc-form { background: none; width: 40px; height: 32px; border-radius: 0; }
 .arc-form img { width: 40px; height: 32px; opacity: .55; }
 
@@ -58,7 +58,7 @@
 .epoch-path .ep-head b { text-shadow: 0 2px 0 var(--seam); }
 .epoch-path .ep-bar { gap: 4px; height: 22px; margin: 14px 0 18px; }
 .epoch-path .ep-bar i { height: 22px; border-radius: 6px; background: var(--tile); box-shadow: inset 0 4px 0 rgba(255, 255, 255, .16), 0 0 0 2px var(--seam); }
-.epoch-path .ep-bar i.on { background: var(--mid) url(/sprites/e0/item-cache.png) center / auto 135% no-repeat; box-shadow: inset 0 0 0 2px var(--gold), 0 0 0 2px var(--seam); overflow: visible; }
+.epoch-path .ep-bar i.on { background: var(--teal); box-shadow: inset 0 0 0 3px var(--gold), 0 0 0 2px var(--seam); }
 .epoch-path .ep-bar i.dug { background: var(--mid); box-shadow: inset 0 0 0 2px var(--kerb), 0 0 0 2px var(--seam); }
 /* Три существа плывут в одном туннеле; колец и линий нет */
 .epoch-path .ep-row { justify-content: space-between; padding: 6px 12px; margin: 0 5px; border-radius: 18px; box-shadow: inset 0 0 0 3px var(--kerb), 0 0 0 3px var(--seam); }
@@ -94,7 +94,7 @@
 .mw-flame { width: 30px; height: 30px; object-fit: contain; }
 .mw-days { gap: 6px; }
 .mw-days i { height: 30px; border-radius: 8px; background: var(--tile); box-shadow: inset 0 4px 0 rgba(255, 255, 255, .16), 0 0 0 2px var(--seam); }
-.mw-days i.on { background: var(--mid) url(/sprites/e0/item-egg.png) center / auto 86% no-repeat; box-shadow: inset 0 0 0 2px var(--kerb), 0 0 0 2px var(--seam); }
+.mw-days i.on { background: var(--teal); box-shadow: inset 0 0 0 2px var(--kerb), 0 0 0 2px var(--seam); }
 .mw-days i.today { outline: 0; box-shadow: inset 0 0 0 3px var(--gold), 0 0 0 2px var(--seam); }
 
 /* ---- Оболочка: шапка, нижняя панель, настройки ---- */
@@ -104,18 +104,14 @@
 #screen-home .tabbar button { color: var(--haze); }
 #screen-home .tabbar button.on { color: var(--gold); }
 .tabbar button svg, #screen-home .icon-btn svg, #screen-home .star-total svg { display: none; }
-.tabbar button::before { content: ''; width: 30px; height: 30px; background: center / contain no-repeat; opacity: .6; }
-.tabbar button.on::before { opacity: 1; }
-.tabbar [data-tab="campaign"]::before { background-image: url(/sprites/e0/item-key.png); }
-.tabbar [data-tab="evo"]::before { background-image: url(/sprites/ui/evo-0.png); }
-.tabbar [data-tab="modes"]::before { background-image: url(/sprites/e0/item-whirl.png); }
-.tabbar [data-tab="rating"]::before { background-image: url(/sprites/e0/item-cache.png); }
-.tabbar [data-tab="profile"]::before { background-image: url(/sprites/e0/item-shell.png); }
+/* T-398: на панели вкладок слова, без значков; активная — золотая планка сверху */
+.tabbar button { position: relative; font: 500 11px/1 var(--disp, 'Unbounded', sans-serif); letter-spacing: 0; }
+.tabbar button.on::after { content: ''; position: absolute; top: 0; left: 22%; right: 22%; height: 4px; border-radius: 0 0 4px 4px; background: var(--gold); }
 #screen-home .avatar { border-radius: 12px; background: var(--tile); color: var(--foam); box-shadow: inset 0 -3px 0 var(--tile-lo), 0 0 0 2px var(--seam); }
 #screen-home .star-total { background: var(--mid); box-shadow: inset 0 0 0 2px var(--kerb), 0 0 0 2px var(--seam); border-radius: 14px; }
-#screen-home .star-total::before { content: ''; width: 24px; height: 24px; background: url(/sprites/e0/item-cache.png) center / contain no-repeat; }
+#screen-home .star-total::before { content: ''; width: 14px; height: 14px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 3px var(--seam); margin-right: 6px; }
 #screen-home .icon-btn { border-radius: 14px; background: var(--tile); box-shadow: inset 0 -4px 0 var(--tile-lo), 0 0 0 2px var(--seam); }
-#screen-home .icon-btn::before { content: ''; width: 28px; height: 28px; background: url(/sprites/e0/item-shell.png) center / contain no-repeat; }
+#screen-home .icon-btn::before { content: ''; width: 20px; height: 16px; background: linear-gradient(var(--foam), var(--foam)) 0 0 / 100% 4px no-repeat, linear-gradient(var(--foam), var(--foam)) 0 6px / 100% 4px no-repeat, linear-gradient(var(--foam), var(--foam)) 0 12px / 100% 4px no-repeat; border-radius: 2px; }
 #screen-home .tab-title, #screen-settings .page-head h2 { text-shadow: 0 3px 0 var(--seam); }
 #screen-settings .settings { background: var(--mid); border-radius: 18px; box-shadow: inset 0 0 0 3px var(--kerb), 0 0 0 3px var(--seam); }
 #screen-settings .back { background: var(--tile); border-radius: 14px; box-shadow: inset 0 -4px 0 var(--tile-lo), 0 0 0 2px var(--seam); }
@@ -154,7 +150,40 @@
 #tab-rating .rate-list li.empty { background: #3b3a72; border: 0; border-radius: 18px; box-shadow: inset 0 0 0 3px #b9bde0, 0 0 0 3px #2a1d36; margin: 3px; }
 
 /* T-377: пустые полоски → мелкие лунки (не плитки-шаблон); аватар-буква → существо; «★ 0» прячется в app.ts/camp-app.ts */
-.epoch-path .ep-bar i:not(.dug):not(.on), .arc-epoch-cells i:not(.done):not(.cur), .mw-days i:not(.on):not(.today) { background: rgba(20, 12, 30, .55); box-shadow: inset 0 0 0 2px rgba(185, 189, 224, .22); height: 12px; align-self: center; border-radius: 6px; }
+.arc-epoch-cells i:not(.done):not(.cur), .mw-days i:not(.on):not(.today) { background: rgba(20, 12, 30, .55); box-shadow: inset 0 0 0 2px rgba(185, 189, 224, .22); height: 12px; align-self: center; border-radius: 6px; }
 .mw-pips i:not(.on) { background: rgba(20, 12, 30, .55); box-shadow: inset 0 0 0 2px rgba(185, 189, 224, .22); height: 10px; align-self: center; border-radius: 5px; }
-#screen-home .avatar { font-size: 0; background: url(/sprites/ui/evo-0.png) center / contain no-repeat; box-shadow: none; border-radius: 0; width: 40px; height: 32px; }
+#screen-home .avatar { font-size: 0; background: radial-gradient(circle at 34% 40%, #fff 0 3px, transparent 3.5px), radial-gradient(circle at 66% 40%, #fff 0 3px, transparent 3.5px), var(--teal); box-shadow: 0 0 0 3px var(--seam); border-radius: 50% 50% 46% 46% / 56% 56% 44% 44%; width: 34px; height: 30px; }
 #screen-home .star-total[hidden] { display: none; }
+
+/* ---- T-398: живой мир за меню. Холст — тот же рендер, что в уровне; вуаль приглушает; текст лежит только на плотных подложках ---- */
+.menu-world, .menu-veil { position: absolute; inset: 0; width: 100%; height: 100%; display: none; pointer-events: none; z-index: 0; }
+.menu-veil { background: rgba(30, 20, 44, .46); }
+body.menu-live .menu-world, body.menu-live .menu-veil { display: block; }
+body.menu-live #screen-home, body.menu-live #screen-settings, body.menu-live .arcade-screen, body.menu-live .arc-home { background-image: none; background-color: transparent; }
+/* На главном экране аркады игровой HUD и пустое поле не нужны: за плашками — живой мир */
+body.menu-live .arcade-screen .arc-top, body.menu-live .arcade-screen .arc-epoch, body.menu-live .arcade-screen .arc-play { visibility: hidden; }
+
+/* ---- T-398: плотные подложки под любым текстом; середина свободна — там играет бот ---- */
+.hm-plate, .camp-hub-plate, .hm-actions .ghost { background: rgba(42, 29, 54, .94); }
+.arc-home { padding: 18px 16px 16px; }
+.hm-plate { padding: 14px 16px 16px; border-radius: 22px; box-shadow: inset 0 0 0 3px var(--kerb), 0 0 0 3px var(--seam); }
+.hm-plate .ep-bar { margin: 12px 0 14px; }
+.hm-plate .ep-row { margin: 0; box-shadow: none; background: rgba(20, 12, 30, .55); border-radius: 14px; }
+.hm-plate .ep-badge { margin-top: 12px; min-height: 0; }
+.hm-gap { flex: 1; min-height: 120px; }
+.hm-actions { gap: 10px; }
+.arc-home button.ghost { min-height: 50px; border-radius: 16px; background: rgba(42, 29, 54, .94); color: var(--foam); box-shadow: 0 0 0 3px var(--seam); text-shadow: none; }
+.camp-hub-plate { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 22px 14px; border-radius: 20px; box-shadow: inset 0 0 0 3px var(--kerb), 0 0 0 3px var(--seam); }
+.camp-hub-plate .camp-hub-ep { color: var(--foam); text-shadow: none; font-size: 20px; }
+.camp-hub-plate .camp-hub-prog { color: var(--gold); text-shadow: none; }
+.camp-hub-plate .camp-hub-bar { width: 220px; margin: 2px 0 0; }
+.camp-hub .camp-mode, .camp-hub .seg { background: rgba(42, 29, 54, .94); }
+/* Будущие шаги — не пустые полоски: пока не пройдены, места на плашке не рисуются (длину пути даёт «n / 10») */
+.epoch-path .ep-bar i:not(.dug):not(.on) { background: transparent; box-shadow: none; }
+/* Герой кампании — маленькая плашка: большую часть экрана занимает живой мир */
+.camp-hub-hero-wrap { max-width: 190px; padding: 6px; border-radius: 22px; box-shadow: inset 0 0 0 4px var(--kerb), 0 0 0 3px var(--seam); }
+.camp-hub { gap: 10px; }
+/* Вкладки с текстом: вся страница — одна плотная плашка, ни одна надпись не лежит на узоре; мир виден по краям и под короткими страницами */
+#tab-modes .page, #tab-rating .page, #tab-profile .page { background: rgba(42, 29, 54, .95); border-radius: 22px; box-shadow: inset 0 0 0 3px var(--kerb), 0 0 0 3px var(--seam); margin: 12px 14px; padding: 16px 16px 20px; box-sizing: border-box; max-width: none; }
+#tab-modes .page .tab-title, #tab-rating .page .tab-title, #tab-profile .page .tab-title, #tab-profile p, #tab-profile .muted, #tab-modes .mw-title, #tab-modes .mw-rn b, #tab-modes .mw-stat b, #tab-modes .mw-rn small, #tab-modes .mw-blurb, #tab-modes .mw-next, #tab-modes .mw-stat span, #tab-modes .mw-streak span { text-shadow: none; }
+.mw-pips i:not(.on) { background: transparent; box-shadow: none; }

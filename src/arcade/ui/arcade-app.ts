@@ -23,8 +23,7 @@ import type { ArenaEvent } from '../sim/metrics';
 import { drainArenaEvents, endInfo, formatClock, lengthBar, timeLeftSec, TUTORIAL_TARGET } from './hud';
 import { drawFieldNumbers, fieldNumbers } from './numbers';
 import { CARD_MS, discoveryFor, epochStrip } from './discovery';
-import { paintPools } from './world-bg';
-import { creatureSnapshot, hydrateCreatures, mountHero, setCreatureVar } from './creature';
+import { creatureSnapshot, hydrateCreatures, setCreatureVar } from './creature';
 import { FORM_COUNT, epochPath, formSrc, homeHtml, loadLevel, saveLevel } from './epoch-path';
 import { Tutorial, tutorialLevel, type TutorialFrame } from './tutorial';
 import { markTutorialDone } from './launch';
@@ -104,10 +103,7 @@ export class ArcadeApp {
     const h = $(this.root, '#arc-home');
     h.innerHTML = homeHtml(loadLevel());
     hydrateCreatures(h);
-    const hero = h.querySelector<HTMLCanvasElement>('canvas[data-hero]');
     h.hidden = false;
-    paintPools(h);
-    if (hero) mountHero(hero, Number(hero.dataset.hero));
     h.querySelector('[data-a="play"]')?.addEventListener('click', () => this.play(undefined, undefined, loadLevel()));
     h.querySelector('[data-a="exit"]')?.addEventListener('click', () => this.exit());
   }
