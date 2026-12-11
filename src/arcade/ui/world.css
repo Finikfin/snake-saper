@@ -1,11 +1,11 @@
 /* T-345: мир уровня на экранах интерфейса. Эталон — скрин живого уровня: мальвовые плитки-подушки со швами,
-   бледная кромка прорытого, тёмно-фиолетовая вода. Тайл фона рисуется кодом один раз (world-bg.ts → --world-tile).
+   бледная кромка прорытого, тёмно-фиолетовая вода. Фон — одна нарисованная сцена (не обои), кодом один раз (world-bg.ts → --world-tile).
    Никаких blur, filter, mask, градиентов и анимаций: меню не тяжелее прежнего.
    Палитра: Грунт #3a2a47, Плитка #8e5f98, Шов #2a1d36, Кромка #b9bde0, Вода #3b3a72, Бирюза #7fe0e0, Золото #ffc978, Пена #eaf6f2. */
 .arcade-screen, #screen-home, #screen-settings, .arc-home, .arc-modal {
   --deep: #3a2a47; --mid: #3b3a72; --tile: #8e5f98; --tile-lo: #6c4676; --seam: #2a1d36; --kerb: #b9bde0;
   --teal: #7fe0e0; --gold: #ffc978; --coral: #ff6b5e; --foam: #f1ecf6; --haze: #cdbfdc;
-  background-color: #3a2a47; background-image: var(--world-tile, none); background-size: 128px 128px; background-position: 0 0;
+  background-color: #3a2a47; background-image: var(--world-tile, none); background-size: cover; background-position: center top; background-repeat: no-repeat;
 }
 /* Модалка поверх уровня: плотнее, чтобы не просвечивал холст */
 .arc-modal { background-color: #3a2a47; background-image: var(--world-tile, none); }
@@ -152,3 +152,9 @@
 #nick-modal .btn-primary { position: relative; overflow: hidden; background: #7fe0e0; color: #17303a; border: 0; border-radius: 20px; box-shadow: inset 0 -6px 0 #3fa9ad, 0 0 0 3px #2a1d36; }
 #nick-modal .btn-primary::before { content: ''; position: absolute; left: 16px; top: 8px; width: 34%; height: 7px; border-radius: 4px; background: rgba(255, 255, 255, .34); }
 #tab-rating .rate-list li.empty { background: #3b3a72; border: 0; border-radius: 18px; box-shadow: inset 0 0 0 3px #b9bde0, 0 0 0 3px #2a1d36; margin: 3px; }
+
+/* T-377: пустые полоски → мелкие лунки (не плитки-шаблон); аватар-буква → существо; «★ 0» прячется в app.ts/camp-app.ts */
+.epoch-path .ep-bar i:not(.dug):not(.on), .arc-epoch-cells i:not(.done):not(.cur), .mw-days i:not(.on):not(.today) { background: rgba(20, 12, 30, .55); box-shadow: inset 0 0 0 2px rgba(185, 189, 224, .22); height: 12px; align-self: center; border-radius: 6px; }
+.mw-pips i:not(.on) { background: rgba(20, 12, 30, .55); box-shadow: inset 0 0 0 2px rgba(185, 189, 224, .22); height: 10px; align-self: center; border-radius: 5px; }
+#screen-home .avatar { font-size: 0; background: url(/sprites/ui/evo-0.png) center / contain no-repeat; box-shadow: none; border-radius: 0; width: 40px; height: 32px; }
+#screen-home .star-total[hidden] { display: none; }

@@ -156,7 +156,7 @@ export class CampApp {
           <button data-mode="alt" class="${this.mode === 'alt' ? 'on' : ''}">Альтернативный</button>
         </div>` : ''}
         <div class="camp-hub-ep">Эпоха ${epoch} · ${ep.name}</div>
-        <div class="camp-hub-prog">★ ${stars}</div>
+        ${stars > 0 ? `<div class="camp-hub-prog">★ ${stars}</div>` : ''}
         <div class="camp-hub-bar"><i style="width:${(passed / LEVELS_PER_EPOCH) * 100}%"></i></div>
         <div class="camp-hub-hero-wrap"><canvas class="camp-hub-hero" id="camp-hub-hero" width="560" height="360"></canvas></div>
         <button class="btn btn-primary camp-big" data-a="play">Уровень ${n}</button>
