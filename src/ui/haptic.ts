@@ -113,6 +113,22 @@ export const haptic = {
     }
   },
 
+  /** Рост множителя комбо: короткий тик, с множителем чуть длиннее (до 20 мс), не гудит на серии. */
+  combo(mult: number): void {
+    if (!this.enabled) return;
+    const now = performance.now();
+    if (now - last < 50) return;
+    last = now;
+    const ms = Math.min(20, 8 + 2 * Math.max(0, Math.floor(mult)));
+    try {
+      const h = tg();
+      if (h) h.impactOccurred(mult >= 4 ? 'medium' : 'light');
+      else navigator.vibrate?.(ms);
+    } catch {
+      /* нет вибрации */
+    }
+  },
+
   /** Нажатие кнопки / выбор. */
   tap(): void {
     if (!this.enabled) return;
