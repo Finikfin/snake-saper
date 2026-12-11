@@ -6572,7 +6572,7 @@
       "id": "T-489",
       "owner": "ui-dev",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797000910582,
       "forbiddenPaths": [
@@ -6592,7 +6592,7 @@
       "id": "T-490",
       "owner": "archivist",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797000910583,
       "forbiddenPaths": [
@@ -6606,6 +6606,75 @@
         "farm/runs/**"
       ],
       "metricTarget": "список правок"
+    },
+    {
+      "id": "T-491",
+      "title": "Уровень 34 (alt): bot-timeout и мёртвый отрезок 1212.2 с на цели exit (обрушил flowScore 1–50 до 28.3)",
+      "owner": "core-balance",
+      "engine": "claude",
+      "floor": "floor-1",
+      "branch": "exp/T-491",
+      "allowedPaths": [
+        "src/alt/**",
+        "farm/experiments.md",
+        "farm/runs/**"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**"
+      ],
+      "metricTarget": "На уровне 34 (alt) 0 таймаутов и longestDeadMs <= 3000 мс (сейчас 1212150 мс); flowScore 1–50 в farm:playtest >= 75 без регрессии остальных уровней",
+      "status": "todo",
+      "priority": 2,
+      "source": "T-039",
+      "artifacts": [],
+      "note": "Из T-039 (farm/runs/T-039.after.json, T-039.all.playtest.json): ур. 34 (goals: ['exit']) завис на opened=50, cascades=6, timeMs=1239000, longestDeadMs=1212150, уронив flowScore 1–50 с 82.5 (в T-037) до 28.3 и подняв deadTimePct до 65.4%."
+    },
+    {
+      "id": "T-492",
+      "title": "Аркада ур. 34, 36, 48, 52, 60 (camp): 7 мёртвых отрезков >3 с (до 4.7 с) и затянутость ур. 36/60 (46.0 с / 44.5 с)",
+      "owner": "core-balance",
+      "engine": "claude",
+      "floor": "floor-1",
+      "branch": "exp/T-492",
+      "allowedPaths": [
+        "src/camp/levels.ts",
+        "farm/experiments.md",
+        "farm/runs/**"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**"
+      ],
+      "metricTarget": "В farm:playtest --mode arcade --from 31 --levels 30: deadSegments <= 1 (сейчас 7: ур. 34 4125 мс, ур. 36 3700 мс/46.0 с, ур. 48 3975 мс, ур. 52 4725 мс, ур. 60 4225 мс/44.5 с), deadTimePct <= 2% (сейчас 5.8%), flowScore >= 60",
+      "status": "todo",
+      "priority": 3,
+      "source": "T-039",
+      "artifacts": [],
+      "note": "Из T-039 (farm/runs/T-039.arcade31-60.playtest.json): после T-443 аркада 1–30 чистая (deadSegments=0, flowScore=70), а в 31–60 остались 7 мёртвых отрезков на ур. 34, 36, 48, 52, 60 и долгие прохождения 46.0 с (ур. 36) и 44.5 с (ур. 60)."
+    },
+    {
+      "id": "T-493",
+      "title": "Аркада-симулятор ур. 23–24: провал выживаемости и волна таймаутов (skill 0 10%, skill 1 35% на ур. 24, skill 2 80% на ур. 24)",
+      "owner": "core-balance",
+      "engine": "claude",
+      "floor": "floor-1",
+      "branch": "exp/T-493",
+      "allowedPaths": [
+        "src/arcade/sim/levels.ts",
+        "farm/experiments.md",
+        "farm/runs/**"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**"
+      ],
+      "metricTarget": "В scripts/arcade-playtest.ts --perLevel --from 23 --to 24 --levels 20: skill 2 >= 90% (сейчас 95%/80%), skill 1 >= 55% (сейчас 45%/35%), skill 0 >= 25% (сейчас 10%/10%), таймауты на ур. 24 <= 40% у skill 1 и <= 10% у skill 2",
+      "status": "todo",
+      "priority": 3,
+      "source": "T-039",
+      "artifacts": [],
+      "note": "Из T-039 (farm/runs/T-039.arcade-sim-11-30.json): на ур. 23 skill 0 = 10% (52.3 с, 14 таймаутов, threats/min 25.2); на ур. 24 skill 0 = 10% (46.6 с, 11 таймаутов, thr 28.0), skill 1 = 35% (43.6 с, 13 таймаутов, thr 29.8), skill 2 = 80% (22.5 с, 4 таймаута, thr 21.6). Ур. 15 и 19 уже в T-456, не дублируем."
     }
   ]
 }

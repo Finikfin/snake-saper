@@ -2,6 +2,20 @@
 
 Гипотеза → метрика ДО/ПОСЛЕ → GIF и скрины → merge или reject. Новое — сверху.
 
+### `T-039` — Новый обход: скучные и непроходимые места (`alt` 1–108 и `arcade`)
+
+- Гипотеза: прогнать плейтест всех уровней `alt` (1–20, 1–50 против `farm/baseline.playtest.json`, 1–108), `arcade` через `farm:playtest --mode arcade` (1–30 и 31–60) и `scripts/arcade-playtest.ts --perLevel --from 11 --to 30 --levels 20`, сверить с `server/data/runs.json` и завести до 3 новых тикетов без дублей.
+- Метрика (аудит симуляцией без правок кода игры):
+  - `alt` 1–50 (`farm/runs/T-039.after.json` vs `farm/baseline.playtest.json`): `flowScore 26.1 → 28.3` (упал с `82.5` в `T-037`), `avgTimeSec 37.9 → 37`, `avgCascades 4.5 → 4.3`, `deadSegments 303 → 1`, `deadTimePct 68.9 → 65.4`, `solvablePct = 100%`, `botWinPct 84 → 82`. Причина — регрессия на ур. 34 (`goals: ['exit']`, `bot-timeout`, `1239 с`, `longestDeadMs = 1212150`, `opened = 50`) → `T-491`.
+  - `alt` 1–20 (`farm/runs/T-039.playtest.json`): `flowScore = 80`, `solvablePct = 100%`, `botWinPct = 80%`, `avgTimeSec = 10.1`, `avgCascades = 3.2`, `deadSegments = 0`, `guessMoves = 0`.
+  - `alt` 1–108 (`farm/runs/T-039.all.playtest.json`): `flowScore = 46.4`, `solvablePct = 100%`, `botWinPct = 81.5%`, `avgTimeSec = 26.5`, `avgCascades = 6.1`, `deadSegments = 7`, `deadTimePct = 43%`, `guessMoves = 5`. Известное не дублировано (`T-017` L71, `T-454` L83, `T-444` L94, `T-455` L60, `T-018` L89/96/97/108).
+  - `arcade` 1–30 (`farm/runs/T-039.arcade.playtest.json`): `flowScore = 70`, `solvablePct = 100%`, `botWinPct = 70%`, `avgTimeSec = 11.2`, `deadSegments = 0`, `guessMoves = 0`.
+  - `arcade` 31–60 (`farm/runs/T-039.arcade31-60.playtest.json`): `flowScore = 56.5`, `solvablePct = 100%`, `botWinPct = 60%`, `avgTimeSec = 15.7`, `deadSegments = 7` (`5.8%`): ур. 34 (`4125 мс`), ур. 36 (`3700 мс`, `46.0 с`), ур. 48 (`3975 мс`), ур. 52 (`4725 мс`, `31.9 с`), ур. 60 (`4225 мс`, `44.5 с`) → `T-492`.
+  - `arcade` симулятор ур. 11–30 (`farm/runs/T-039.arcade-sim-11-30.json`): провал на ур. 23–24 (`skill 0` 10% / 10%, `14` / `11` таймаутов, `52.3 с` / `46.6 с`; на ур. 24 `skill 1` 35% с `13` таймаутами и `threats/min = 29.8`, `skill 2` 80% с `4` таймаутами) → `T-493`. Ур. 15 и 19 уже в `T-456`.
+  - Живые забеги `server/data/runs.json`: 8 записей, без новых забегов.
+- GIF / скриншоты: — (аудит симуляцией, код игры не менялся).
+- Решение: заведены 3 новых тикета `T-491`, `T-492`, `T-493` в `farm/backlog.json` (`status: "todo"`, `owner: "core-balance"`).
+
 ### `T-443` — Аркада ур. 5, 15, 16, 24, 27, 28: мёртвые отрезки >3 с
 
 - Гипотеза: бот режима кампании идёт к последней выводимой клетке по уже открытому полю, без единого открытия 3,4–5,2 с. Причина в самой раскладке (первая из честных), а не в тике. Проверено: прикидка «жадный пробег» по раскладке плохо предсказывает плейтест, поэтому выбор сделан перебором по настоящему плейтесту.
