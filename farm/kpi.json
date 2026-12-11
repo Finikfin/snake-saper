@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-11T16:11:15.391Z",
+  "updated": "2026-12-11T16:15:42.755Z",
   "definitions": {
     "firstTryApprovalRate": "% принятых задач без единого возврата",
     "avgTokensPerTask": "оценка токенов собранного контекста на задачу (не биллинг)",
@@ -12,12 +12,12 @@
   "office": {
     "approved": 245,
     "firstTryApprovalRate": 89.39,
-    "avgTokensPerTask": 4494.66,
-    "contextBytesPerRun": 9685.48,
+    "avgTokensPerTask": 4494.97,
+    "contextBytesPerRun": 9683.73,
     "avgGateDurationMs": 470674.66,
     "reworkLoops": 70,
     "totalTokens": 31320714,
-    "avgTokensPerRun": 58325.35
+    "avgTokensPerRun": 58108.93
   },
   "floors": {
     "floor-0": {
@@ -33,12 +33,12 @@
     "floor-1": {
       "approved": 242,
       "firstTryApprovalRate": 89.67,
-      "avgTokensPerTask": 4408.07,
-      "contextBytesPerRun": 9480.57,
+      "avgTokensPerTask": 4408.69,
+      "contextBytesPerRun": 9479.5,
       "avgGateDurationMs": 465390.14,
       "reworkLoops": 65,
       "totalTokens": 29252093,
-      "avgTokensPerRun": 57021.62
+      "avgTokensPerRun": 56800.18
     }
   },
   "selfImprovementDelta": 3,
@@ -114,24 +114,24 @@
     "core-balance": {
       "approved": 42,
       "firstTryApprovalRate": 80.95,
-      "avgTokensPerTask": 4623.44,
-      "contextBytesPerRun": 9052.79,
+      "avgTokensPerTask": 4662.05,
+      "contextBytesPerRun": 9053.44,
       "avgGateDurationMs": 370571.32,
       "reworkLoops": 26,
       "totalTokens": 6008865,
-      "avgTokensPerRun": 51800.56,
+      "avgTokensPerRun": 51357.82,
       "floor": "floor-1",
       "streak": 13
     },
     "juice-audio": {
       "approved": 16,
       "firstTryApprovalRate": 87.5,
-      "avgTokensPerTask": 5284.5,
-      "contextBytesPerRun": 9220.22,
+      "avgTokensPerTask": 5142.81,
+      "contextBytesPerRun": 9220.89,
       "avgGateDurationMs": 442026.24,
       "reworkLoops": 12,
       "totalTokens": 1833807,
-      "avgTokensPerRun": 40751.27,
+      "avgTokensPerRun": 39865.37,
       "floor": "floor-1",
       "streak": 14
     },
