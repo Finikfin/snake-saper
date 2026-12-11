@@ -283,11 +283,13 @@ export class Sound {
   nearMiss(): void {
     this.noise(0.14, { gain: 0.26, freq: 2600, type: 'bandpass', q: 4 });
     this.tone(1320, 0.1, { type: 'triangle', gain: 0.14, to: 1760, delay: 0.05 });
+    haptic.nearMiss();
   }
   /** Аркада, угроза не попала (dodge): мягкий нисходящий «уф» из двух нот, без резкости. */
   dodge(): void {
     this.tone(784, 0.09, { type: 'sine', gain: 0.13 });
     this.tone(587, 0.14, { type: 'sine', gain: 0.12, delay: 0.07 });
+    haptic.dodge();
   }
   /**
    * Аркада, бонус разрушил закрытые клетки (bonus_break): низкий хруст, сразу же — восходящий «звон».
