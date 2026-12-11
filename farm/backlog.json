@@ -5122,7 +5122,7 @@
       "id": "T-425",
       "owner": "ui-dev",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 3,
       "allowedPaths": [
         "src/**"
