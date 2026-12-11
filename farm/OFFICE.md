@@ -7,7 +7,7 @@
 <!-- board:start -->
 | Агент | Движок (Claude/Gemini) | Статус | Стрик (с 1-й попытки) | Всего APPROVED | Последний разбор от Начальника |
 | --- | --- | --- | --- | --- | --- |
-| core-balance | Claude (Claude Code, sonnet) | в работе, T-444/T-455/T-456/T-460 | 11 | 42 | . Изменений нет. |
+| core-balance | Claude (Claude Code, sonnet) | в работе, T-444/T-455/T-460/T-470 | 11 | 42 | . Изменений нет. |
 | juice-audio | Claude (Claude Code, sonnet) | в работе, T-477 | 11 | 13 | .** Отклик написан и проверен, но в игре он не зазвучит: его вызов лежит вне раз |
 | designer | Gemini (agy, joann) | свободен | 8 | 8 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
 | judge | Claude (Claude Code, sonnet) | в работе, T-484 | 1 | 15 | - вне allowedPaths: design/shots/ui9/arc-360-0.png |
@@ -20,7 +20,7 @@
 | office-hr | Claude (Claude Code, sonnet) | свободен · floor-0 | 2 | 2 | — |
 | office-product | Gemini (agy, joann) | свободен · floor-0 | 2 | 2 | — |
 | office-designer | Gemini (agy, joann) | свободен · floor-0 | 1 | 1 | — |
-| ui-dev | Claude (Claude Code, sonnet) | в работе, T-416 | 14 | 42 | .** Я не нашёл дефект, который можно было бы исправить с доказательством. Кода я |
+| ui-dev | Claude (Claude Code, sonnet) | свободен | 9 | 43 | .** Я не нашёл дефект, который можно было бы исправить с доказательством. Кода я |
 | mechanic-writer | Gemini (agy, joann) | свободен | 28 | 28 | — |
 <!-- board:end -->
 
