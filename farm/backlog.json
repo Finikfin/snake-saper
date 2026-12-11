@@ -5905,10 +5905,10 @@
         "src/core/**"
       ],
       "metricTarget": "В scripts/arcade-playtest.ts --perLevel --from 15 --to 19 --levels 20 на ур. 15 и 19 у skill 0 winPct >= 15%, у skill 1 winPct >= 55%, у skill 2 winPct >= 90%; npm run typecheck и tests/arcade-sim-*.test.ts — 0 ошибок",
-      "status": "in_progress",
+      "status": "blocked",
       "priority": 3,
       "artifacts": [],
-      "note": "Из T-037 (scripts/arcade-playtest.ts --perLevel --from 11 --to 20 --levels 20): L15 (skill 0: 5% — 1 won, 14 timeout, 5 dead, avgSeconds=51.67 с; skill 2: 85%, 3 timeout) и L19 (skill 0: 5% — 1 won, 11 timeout, 8 dead, avgSeconds=49.15 с; skill 1: 40%, 10 timeout; skill 2: 75%, 5 timeout, threatsPerMin=19.38)."
+      "note": "Конфликт слияния с main: "
     },
     {
       "id": "T-457",
