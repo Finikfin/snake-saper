@@ -106,7 +106,9 @@
 #screen-home .home-top { border-bottom: 3px solid var(--seam); }
 #screen-home .tabbar button { color: var(--haze); }
 #screen-home .tabbar button.on { color: var(--gold); }
-.tabbar button svg, #screen-home .icon-btn svg, #screen-home .star-total svg { display: none; }
+.tabbar button svg, #screen-home .star-total svg { display: none; }
+/* T-406: «Настройки» в шапке — шестерёнка (не три полоски, не значок профиля) */
+#screen-home .icon-btn svg { display: block; width: 26px; height: 26px; fill: var(--foam); }
 /* T-398: на панели вкладок слова, без значков; активная — золотая планка сверху */
 .tabbar button { position: relative; font: 500 11px/1 var(--disp, 'Unbounded', sans-serif); letter-spacing: 0; }
 .tabbar button.on::after { content: ''; position: absolute; top: 0; left: 22%; right: 22%; height: 4px; border-radius: 0 0 4px 4px; background: var(--gold); }
@@ -114,7 +116,6 @@
 #screen-home .star-total { background: var(--mid); box-shadow: inset 0 0 0 2px var(--kerb), 0 0 0 2px var(--seam); border-radius: 14px; }
 #screen-home .star-total::before { content: ''; width: 14px; height: 14px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 3px var(--seam); margin-right: 6px; }
 #screen-home .icon-btn { border-radius: 14px; background: var(--tile); box-shadow: inset 0 -4px 0 var(--tile-lo), 0 0 0 2px var(--seam); }
-#screen-home .icon-btn::before { content: ''; width: 20px; height: 16px; background: linear-gradient(var(--foam), var(--foam)) 0 0 / 100% 4px no-repeat, linear-gradient(var(--foam), var(--foam)) 0 6px / 100% 4px no-repeat, linear-gradient(var(--foam), var(--foam)) 0 12px / 100% 4px no-repeat; border-radius: 2px; }
 #screen-home .tab-title, #screen-settings .page-head h2 { text-shadow: 0 3px 0 var(--seam); }
 #screen-settings .settings { background: var(--mid); border-radius: 18px; box-shadow: inset 0 0 0 3px var(--kerb), 0 0 0 3px var(--seam); }
 #screen-settings .back { background: var(--tile); border-radius: 14px; box-shadow: inset 0 -4px 0 var(--tile-lo), 0 0 0 2px var(--seam); }
