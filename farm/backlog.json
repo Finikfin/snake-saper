@@ -4223,7 +4223,7 @@
       "id": "T-379",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1796946310711,
       "forbiddenPaths": [
@@ -4788,6 +4788,81 @@
         "tests/**"
       ],
       "metricTarget": "названо событие и новый отклик; fps не упал"
+    },
+    {
+      "id": "T-408",
+      "owner": "core-balance",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1796978110914,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови.",
+      "title": "Дежурный обход играбельности: найти самое скучное или непроходимое место ботами и исправить одно",
+      "allowedPaths": [
+        "src/arcade/sim/**",
+        "farm/experiments.md",
+        "farm/runs/**"
+      ],
+      "metricTarget": "цифры ботов до и после по исправленному месту"
+    },
+    {
+      "id": "T-409",
+      "owner": "judge",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1796978110914,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови.",
+      "title": "Дежурный обход судьи: живая игра на 360×640 и 390×844, исправить всё некрасивое, пустое и сломанное",
+      "allowedPaths": [
+        "src/ui/**",
+        "src/arcade/arcade.css",
+        "design/shots/auto/**"
+      ],
+      "metricTarget": "скрины до и после"
+    },
+    {
+      "id": "T-410",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1796978110915,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови.",
+      "title": "Дежурный плейтест: где новый игрок на уровнях 1–10 скучает или сдаётся; до 3 тикетов без дублей",
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "metricTarget": "цифры по уровням и тикеты"
+    },
+    {
+      "id": "T-411",
+      "owner": "mechanic-writer",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1796978110916,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови.",
+      "title": "R&D: взять одну идею удержания, изучить, как это решено в известных играх, взвесить за и против для нашей; без случайных идей",
+      "allowedPaths": [
+        "farm/proposals/**",
+        "farm/runs/**"
+      ],
+      "metricTarget": "разбор одной идеи с источниками, ценой и риском"
     }
   ]
 }

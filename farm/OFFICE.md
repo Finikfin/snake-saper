@@ -10,7 +10,7 @@
 | core-balance | Claude (Claude Code, sonnet) | свободен | 3 | 34 | . Изменений нет. |
 | juice-audio | Claude (Claude Code, sonnet) | в работе, T-407 | 5 | 7 | .** T-376: отклики для `bonus_break` и `near_miss` написаны, но в игре их пока н |
 | designer | Gemini (agy, joann) | свободен | 8 | 8 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
-| judge | Claude (Claude Code, sonnet) | в работе, T-379 | 0 | 12 | агент не сдал: блокер |
+| judge | Claude (Claude Code, sonnet) | свободен | 0 | 13 | агент не сдал: блокер |
 | playtester | Gemini (agy, joann) | свободен | 17 | 21 | этой части.** |
 | mobile-qa | Gemini (agy, joann) | свободен | 17 | 17 | — |
 | archivist | Gemini (agy, joann) | свободен | 13 | 13 | — |
@@ -20,7 +20,7 @@
 | office-hr | Claude (Claude Code, sonnet) | свободен · floor-0 | 2 | 2 | — |
 | office-product | Gemini (agy, joann) | свободен · floor-0 | 2 | 2 | — |
 | office-designer | Gemini (agy, joann) | свободен · floor-0 | 1 | 1 | — |
-| ui-dev | Claude (Claude Code, sonnet) | в работе, T-395/T-396 | 10 | 26 | - вне allowedPaths: tests/arcade-field-mask.test.ts |
+| ui-dev | Claude (Claude Code, sonnet) | в работе, T-386/T-395/T-396 | 10 | 26 | - вне allowedPaths: tests/arcade-field-mask.test.ts |
 | mechanic-writer | Gemini (agy, joann) | свободен | 17 | 17 | — |
 <!-- board:end -->
 
