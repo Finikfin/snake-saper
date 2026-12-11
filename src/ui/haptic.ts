@@ -26,6 +26,7 @@ const VIBRO: Record<string, number | number[]> = {
   dodge: 12,
   melt: [14, 24, 10],
   hungry: [12, 36, 18],
+  bubblePop: [14, 22, 10],
   pickup: [10, 30, 16],
   loss: [60, 40, 90],
   light: 12,
@@ -264,6 +265,21 @@ export const haptic = {
       const h = tg();
       if (h) h.impactOccurred('soft');
       else navigator.vibrate?.(VIBRO.hungry);
+    } catch {
+      /* нет вибрации */
+    }
+  },
+
+  /** Лопнул защитный пузырь (bubblePop): упругий короткий двойной щелчок, троттлинг и уважение reduceMotion. */
+  bubblePop(): void {
+    if (!this.enabled || this.reducedMotion) return;
+    const now = performance.now();
+    if (now - last < 70) return;
+    last = now;
+    try {
+      const h = tg();
+      if (h) h.impactOccurred('medium');
+      else navigator.vibrate?.(VIBRO.bubblePop);
     } catch {
       /* нет вибрации */
     }
