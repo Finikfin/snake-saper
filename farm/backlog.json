@@ -4633,8 +4633,9 @@
         "design/ui-plan.md"
       ],
       "metricTarget": "несколько кадров подряд доказывают движение фона; весь текст читается на 360×640 и 390×844",
-      "note": "Заказчик 2026-12-11: «нет живого мира и анимации на фоне, нечитаемо, надписи и значки нейронные». Статичный фон = отклонить. Читай farm/CLIENT_DISLIKES.md. Только headless.",
-      "infra": 1
+      "note": "Ворота отклонили, исправь:\n- вне allowedPaths: design/shots/ui9/arc-360-0.png\n- вне allowedPaths: design/shots/ui9/arc-360-1.png\n- вне allowedPaths: design/shots/ui9/arc-360-2.png\n- вне allowedPaths: design/shots/ui9/arc-390-0.png\n- вне allowedPaths: design/shots/ui9/arc-390-1.png\n- вне allowedPaths: design/shots/ui9/arc-390-2.png\n- вне allowedPaths: design/shots/ui9/home-360-0.png\n- вне allowedPaths: design/shots/ui9/home-360-1.png\n- вне allowedPaths: design/shots/ui9/home-360-2.png\n- вне allowedPaths: design/shots/ui9/home-360-3.png\n- вне allowedPaths: design/shots/ui9/home-360-4.png\n- вне allowedPaths: design/shots/ui9/home-360-strip.png\n- вне allowedPaths: design/shots/ui9/home-390-0.png\n- вне allowedPaths: design/shots/ui9/home-390-1.png\n- вне allowedPaths: design/shots/ui9/home-390-2.png\n- вне allowedPaths: design/shots/ui9/home-390-3.png\n- вне allowedPaths: design/shots/ui9/home-390-4.png\n- вне allowedPaths",
+      "infra": 1,
+      "attempts": 1
     },
     {
       "id": "T-400",
@@ -4816,7 +4817,7 @@
       "id": "T-409",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "todo",
       "priority": 4,
       "duty": 1796978110914,
       "forbiddenPaths": [
@@ -4830,7 +4831,7 @@
         "design/shots/auto/**"
       ],
       "metricTarget": "скрины до и после",
-      "infra": 2
+      "infra": 3
     },
     {
       "id": "T-410",
@@ -4909,7 +4910,7 @@
     {
       "id": "T-414",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "todo",
       "allowedPaths": [
         "src/arcade/ui/**",
         "src/arcade/arcade.css",
@@ -4926,7 +4927,7 @@
       "title": "Мобильный UX: экран «Пауза» снова с голым текстом «Заново»/«Меню» без плашек рядом с большой «Дальше» (повтор дефекта T-385, 360×640 и 390×844; design/shots/t412/390-s1.png)",
       "metricTarget": "«Заново» и «Меню» — плашки ≥44 px, читаются как кнопки; скрин до/после на 360×640 и 390×844",
       "owner": "ui-dev",
-      "infra": 1
+      "infra": 2
     },
     {
       "id": "T-415",
@@ -5148,7 +5149,8 @@
         "src/ui/haptic.ts",
         "tests/**"
       ],
-      "metricTarget": "названо событие и новый отклик; fps не упал"
+      "metricTarget": "названо событие и новый отклик; fps не упал",
+      "infra": 1
     },
     {
       "id": "T-427",
@@ -5167,7 +5169,8 @@
         "farm/backlog.json",
         "farm/experiments.md"
       ],
-      "metricTarget": "цифры по уровням и тикеты"
+      "metricTarget": "цифры по уровням и тикеты",
+      "infra": 1
     },
     {
       "id": "T-428",
@@ -5185,7 +5188,8 @@
         "farm/proposals/**",
         "farm/runs/**"
       ],
-      "metricTarget": "разбор одной идеи с источниками, ценой и риском"
+      "metricTarget": "разбор одной идеи с источниками, ценой и риском",
+      "infra": 1
     }
   ]
 }
