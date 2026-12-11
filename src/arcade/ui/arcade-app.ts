@@ -103,6 +103,8 @@ export class ArcadeApp {
     const h = $(this.root, '#arc-home');
     h.innerHTML = homeHtml(loadLevel());
     hydrateCreatures(h);
+    // Подсказка, кольцо и карточка уровня не должны просвечивать сквозь плашку главного экрана.
+    for (const id of ['#arc-hint', '#arc-ring', '#arc-card']) $(this.root, id).hidden = true;
     h.hidden = false;
     h.querySelector('[data-a="play"]')?.addEventListener('click', () => this.play(undefined, undefined, loadLevel()));
     h.querySelector('[data-a="exit"]')?.addEventListener('click', () => this.exit());
