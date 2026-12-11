@@ -5719,7 +5719,7 @@
       "id": "T-448",
       "owner": "mechanic-writer",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1796989511153,
       "forbiddenPaths": [
@@ -5759,7 +5759,7 @@
       "id": "T-450",
       "owner": "juice-audio",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1796990117532,
       "forbiddenPaths": [
@@ -5779,7 +5779,7 @@
       "id": "T-451",
       "owner": "archivist",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1796990117533,
       "forbiddenPaths": [
