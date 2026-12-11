@@ -7202,7 +7202,7 @@
       "engine": "claude",
       "floor": "floor-1",
       "priority": 4,
-      "status": "todo",
+      "status": "in_progress",
       "allowedPaths": [
         "src/ui/**",
         "src/camp/**"
