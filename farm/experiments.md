@@ -415,3 +415,9 @@ problems: только ур.4 bot-boxed (слабость бота, не обв�
 - `farm:playtest --levels 10 --from 1` (`farm/runs/T-486.playtest.json`): `flowScore 90`, `solvablePct 100`, `botWinPct 90`, `avgTimeSec 8.1`, `deadSegments 0`, `guessMoves 0`; `problems` — только ур. 4 (`bot-boxed`, слабость бота).
 - `arcade --perLevel 1–10` (`farm/runs/T-486.arcade.json`): цифры совпадают с `T-467`/`T-474`/`T-479` (skill 0 ур. 10 = 30%, 38 с на попытку).
 - Просадки покрыты `T-449` (blocked), `T-460` (in_progress), `T-470` (todo). Новых тикетов нет (дубли не заводились).
+
+## T-470 — аркада ур. 8–10: новичок застрял на 30% (2026-12-11)
+- Причина: skill 0 на ур. 8–10 упирался в лимит 60 с (9–12 таймаутов из 20), первый бонус на 7.9–8.8 с (`xpNeed` 5).
+- Правка `src/arcade/sim/levels.ts`: `xpNeedFor` = 3 на ур. 8–10 (двигает `timeToFirstBonusSec`), `GOAL_TABLE` ур. 8–10 = 10 вместо 12 (двигает таймауты и `avgSeconds`). Ур. 1–7 не затронуты (цифры идентичны).
+- `arcade-playtest --perLevel --from 1 --to 10 --levels 20` (`farm/runs/T-470.before.json` → `T-470.after.json`), ДО → ПОСЛЕ, skill 0: ур. 8 `30% → 45%` (1stBonus 8.81 → 4.57 с, 43.8 → 32.3 с), ур. 9 `30% → 45%` (8.27 → 4.29 с), ур. 10 `30% → 65%` (7.89 → 4.01 с). skill 1: 80/85/90 → 95/100/95%; skill 2: 95/95/100 → 100/100/100%.
+- `npm run typecheck` 0 ошибок; `vitest run tests/arcade-sim-` 13 файлов / 117 тестов зелёные.
