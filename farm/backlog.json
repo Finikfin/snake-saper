@@ -4223,7 +4223,7 @@
       "id": "T-379",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1796946310711,
       "forbiddenPaths": [
@@ -4355,7 +4355,7 @@
       "id": "T-386",
       "owner": "ui-dev",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "forbiddenPaths": [
         "server/**"
@@ -4466,7 +4466,7 @@
       "id": "T-392",
       "owner": "playtester",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1796951135655,
       "forbiddenPaths": [
@@ -4485,7 +4485,7 @@
       "id": "T-393",
       "owner": "mechanic-writer",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1796951135657,
       "forbiddenPaths": [
@@ -4503,7 +4503,7 @@
       "id": "T-394",
       "owner": "archivist",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1796951136459,
       "forbiddenPaths": [
@@ -4522,18 +4522,19 @@
       "id": "T-395",
       "owner": "ui-dev",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Найдено в T-389 по геометрии DOM (кнопки на y=2496/3401/3453 при высоте экрана 640); скрин настроек не снят, проверь глазами. Скрыть dev-тюнинг от игрока или свернуть. Читай farm/CLIENT_DISLIKES.md. Только headless.",
+      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
       "title": "Мобильный UX: страница «Настройки» ~3500 px высотой (≈5,5 экранов 360×640), внизу тюнинг-кнопки «Механики по умолчанию», «Сбросить кеш уровней», «Значения по умолчанию» — игроку не нужны (360×640)",
       "allowedPaths": [
         "src/ui/**",
         "farm/runs/**"
       ],
-      "metricTarget": "скриншот 360×640 и 390×844 ДО→ПОСЛЕ"
+      "metricTarget": "скриншот 360×640 и 390×844 ДО→ПОСЛЕ",
+      "attempts": 1
     },
     {
       "id": "T-396",
@@ -4558,7 +4559,7 @@
       "id": "T-397",
       "owner": "mobile-qa",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1796974511642,
       "forbiddenPaths": [
@@ -4575,7 +4576,7 @@
     {
       "id": "T-398",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 1,
       "owner": "ui-designer",
       "dependsOn": [
@@ -4631,6 +4632,100 @@
       ],
       "metricTarget": "несколько кадров подряд доказывают движение фона; весь текст читается на 360×640 и 390×844",
       "note": "Заказчик 2026-12-11: «нет живого мира и анимации на фоне, нечитаемо, надписи и значки нейронные». Статичный фон = отклонить. Читай farm/CLIENT_DISLIKES.md. Только headless."
+    },
+    {
+      "id": "T-400",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1796975711531,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови.",
+      "title": "Дежурный плейтест: где новый игрок на уровнях 1–10 скучает или сдаётся; до 3 тикетов без дублей",
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "metricTarget": "цифры по уровням и тикеты"
+    },
+    {
+      "id": "T-401",
+      "owner": "mechanic-writer",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1796975711534,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови.",
+      "title": "R&D: взять одну идею удержания, изучить, как это решено в известных играх, взвесить за и против для нашей; без случайных идей",
+      "allowedPaths": [
+        "farm/proposals/**",
+        "farm/runs/**"
+      ],
+      "metricTarget": "разбор одной идеи с источниками, ценой и риском"
+    },
+    {
+      "id": "T-402",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 3,
+      "title": "Мобильный UX: в обучении новичка (360×640) кнопка «←» в шапке не ведёт назад в меню, а перезапускает уровень (полоска прогресса откатывается), в меню новичку не выйти (design/shots/t397/360-first.png → 360-afterback.png)",
+      "allowedPaths": [
+        "src/arcade/ui/**",
+        "src/arcade/arcade.css",
+        "src/ui/**",
+        "tests/**",
+        "design/shots/**"
+      ],
+      "forbiddenPaths": [
+        "server/**",
+        "src/core/**"
+      ],
+      "metricTarget": "тап по ← в обучении возвращает в меню (или иконка/подпись честно говорит «Заново»); скрин до/после",
+      "note": "Нашёл T-397. Читай farm/CLIENT_DISLIKES.md. Только headless."
+    },
+    {
+      "id": "T-403",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1796976312668,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови.",
+      "title": "Дежурный обход мобильного UX на 360×640 и 390×844; до 3 тикетов без дублей",
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json"
+      ],
+      "metricTarget": "скрины и тикеты"
+    },
+    {
+      "id": "T-404",
+      "owner": "archivist",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1796976312711,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови.",
+      "title": "Дежурный архив: сверить farm/CLIENT_DISLIKES.md и design/STYLE.md с отчётами и убрать противоречия",
+      "allowedPaths": [
+        "farm/CLIENT_DISLIKES.md",
+        "design/STYLE.md",
+        "farm/runs/**"
+      ],
+      "metricTarget": "список правок"
     }
   ]
 }
