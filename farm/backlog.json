@@ -4817,7 +4817,7 @@
       "id": "T-409",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1796978110914,
       "forbiddenPaths": [
@@ -4831,7 +4831,7 @@
         "design/shots/auto/**"
       ],
       "metricTarget": "скрины до и после",
-      "infra": 10
+      "infra": 11
     },
     {
       "id": "T-410",
@@ -5565,7 +5565,7 @@
       "priority": 2,
       "artifacts": [],
       "note": "Из T-035 (farm/runs/T-035.arcade60.playtest.json): ур. 1–60 дают flowScore=5.7, deadSegments=153, deadTimePct=85.7%. Ур. 43 (timeout 1209 с, 61 deadSegments), 47 (dead 238 с, 13 deadSegments), 51 (timeout 1182 с, longestDeadMs 1176875), 55 (timeout 1167 с, 59 deadSegments), 59 (dead 118 с, 7 deadSegments) — все останавливаются на opened=16.",
-      "infra": 2
+      "infra": 3
     },
     {
       "id": "T-443",
@@ -5833,10 +5833,11 @@
         "server/**"
       ],
       "metricTarget": "На 360×640 и 390×844 экран «Настройки» имеет нижний отступ и/или визуальный индикатор прокрутки, последний элемент не режется вплотную к краю вьюпорта; скриншоты",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 3,
       "artifacts": [],
-      "note": "Из обхода T-036 (farm/runs/t036/390-settings.png, 360-settings.png): на 390×844 чекбокс на y=830 обрезан нижней границей экрана, на 360×640 список упирается в y=640 без подсказки прокрутки."
+      "note": "Из обхода T-036 (farm/runs/t036/390-settings.png, 360-settings.png): на 390×844 чекбокс на y=830 обрезан нижней границей экрана, на 360×640 список упирается в y=640 без подсказки прокрутки.",
+      "infra": 1
     },
     {
       "id": "T-454",
@@ -5912,7 +5913,7 @@
       "id": "T-457",
       "owner": "playtester",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1796991315397,
       "forbiddenPaths": [
@@ -5925,7 +5926,8 @@
         "farm/backlog.json",
         "farm/experiments.md"
       ],
-      "metricTarget": "цифры по уровням и тикеты"
+      "metricTarget": "цифры по уровням и тикеты",
+      "infra": 1
     },
     {
       "id": "T-458",
