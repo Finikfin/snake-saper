@@ -2,6 +2,22 @@
 
 Гипотеза → метрика ДО/ПОСЛЕ → GIF и скрины → merge или reject. Новое — сверху.
 
+### `T-436` — Дежурный плейтест уровней 1–10 (удержание и играбельность нового игрока)
+
+- Гипотеза: прогнать `alt` (1–10 и 1–50 против `farm/baseline.playtest.json`) и `arcade` (`--perLevel --from 1 --to 10 --levels 20` на ботах навыка 0/1/2), сверить с живыми забегами `server/data/runs.json` и завести до 3 тикетов без дублей.
+- Метрика (аудит симуляцией без правок кода игры):
+  - `alt` 1–50 (`farm/runs/T-436.after.json` vs `farm/baseline.playtest.json`): `flowScore 26.1 → 82.5`, `avgTimeSec 37.9 → 12.3`, `avgCascades 4.5 → 4.4`, `deadSegments 303 → 3`, `deadTimePct 68.9 → 1.8`, `solvablePct = 100%`, `botWinPct = 84%`.
+  - `alt` 1–10 (`farm/runs/T-436.playtest.json`): `flowScore = 90`, `solvablePct = 100%`, `botWinPct = 90%`, `avgTimeSec = 8.1`, `avgCascades = 2.6`, `deadSegments = 0`, `guessMoves = 0`. L4 `bot-boxed` — слабость бота; быстрые L3/L9 уже в `T-354`.
+  - `arcade` `farm:playtest --mode arcade` 1–10 (`farm/runs/T-436.arcade.playtest.json`): `flowScore = 76.5`, `solvablePct = 100%`, `botWinPct = 80%`, `deadSegments = 1` (L5: `4000 мс`).
+  - `arcade` поуровнево 1–10, 20 сидов (`farm/runs/T-436.arcade-1-10.json`):
+    - L1–L2: `skill 0` 85% / 70%, `skill 1` 100% / 100%, `skill 2` 100% / 100%.
+    - L3: обрыв новичка (`skill 0` 70% → **25%**, `13/20` таймаутов, `avgSeconds = 46.99 с`, хуже L4 с `35%`) из-за одновременного ввода охотника и скачка мин `0.02 → 0.05` (выше L4 `0.04`) → тикет `T-438`.
+    - L4–L7: `skill 0` 35% / 20% / 25% / 25%, `skill 1` 100% / 80% / 85% / 80% (после `T-430`).
+    - L8–L9: падение новичка до `15%` и **`10%`** (`9` смертей + `9` таймаутов на L9 при `EARLY_MINES[8]=0.10` и `FEEL_SHIFT[9]` `-40 мс` тика + усилении охотников) → тикет `T-439`. (L10 `15%` уже в работе по `T-431`.)
+  - Живые забеги `server/data/runs.json`: 8 записей, ни одного забега на ур. 1–10 аркады (зафиксирован только `campaign` `w1-1..w1-4` и `startLevel: 11`).
+- GIF / скриншоты: — (headless-аудит симуляцией).
+- Решение: заведены `T-438` и `T-439` (`status: "todo"`, `owner: "core-balance"`).
+
 ### `T-033` — Новый обход: скучные и непроходимые места (108 уровней `alt`)
 
 - Гипотеза: прогнать плейтест всех уровней `alt` (1–108), сравнить 1–50 с `farm/baseline.playtest.json` и найти новые скучные/затянутые/непроходимые места без дублей существующих тикетов.

@@ -5324,7 +5324,7 @@
       "id": "T-433",
       "owner": "juice-audio",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1796985957113,
       "forbiddenPaths": [
@@ -5389,7 +5389,7 @@
       "id": "T-436",
       "owner": "playtester",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1796986531918,
       "forbiddenPaths": [
@@ -5443,6 +5443,66 @@
       ],
       "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
       "status": "todo",
+      "artifacts": []
+    },
+    {
+      "id": "T-437",
+      "owner": "mechanic-writer",
+      "floor": "floor-1",
+      "status": "in_progress",
+      "priority": 4,
+      "duty": 1796987117133,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "R&D: взять одну идею удержания, изучить, как это решено в известных играх, взвесить за и против для нашей; без случайных идей",
+      "allowedPaths": [
+        "farm/proposals/**",
+        "farm/runs/**"
+      ],
+      "metricTarget": "разбор одной идеи с источниками, ценой и риском"
+    },
+    {
+      "id": "T-438",
+      "title": "Аркада ур. 3: сгладить обрыв побед новичка с 70% (ур. 2) до 25% (65% таймаутов, avgSeconds 47.0 с) при вводе охотника и скачке мин 0.02 → 0.05",
+      "owner": "core-balance",
+      "engine": "claude",
+      "floor": "floor-1",
+      "branch": "exp/T-438",
+      "allowedPaths": [
+        "src/arcade/sim/levels.ts",
+        "farm/experiments.md",
+        "farm/runs/**"
+      ],
+      "forbiddenPaths": [
+        "server/**",
+        "src/core/**"
+      ],
+      "metricTarget": "В scripts/arcade-playtest.ts --perLevel --from 1 --to 10 --levels 20 на ур. 3 у skill 0 winPct ≥50% (таймауты ≤40%), без регрессии ур. 1–2 и 4; npm run typecheck и tests/arcade-sim-*.test.ts — 0 ошибок",
+      "status": "todo",
+      "priority": 2,
+      "artifacts": []
+    },
+    {
+      "id": "T-439",
+      "title": "Аркада ур. 8–9: поднять выживаемость новичка (сейчас skill 0 — 15% и 10% побед, 90% провалов на ур. 9 при резком ускорении tickMs и охотниках)",
+      "owner": "core-balance",
+      "engine": "claude",
+      "floor": "floor-1",
+      "branch": "exp/T-439",
+      "allowedPaths": [
+        "src/arcade/sim/levels.ts",
+        "farm/experiments.md",
+        "farm/runs/**"
+      ],
+      "forbiddenPaths": [
+        "server/**",
+        "src/core/**"
+      ],
+      "metricTarget": "В scripts/arcade-playtest.ts --perLevel --from 8 --to 9 --levels 20 у skill 0 winPct ≥25% на ур. 8 и ≥20% на ур. 9, без регрессии skill 1 (≥75%); npm run typecheck и tests/arcade-sim-*.test.ts — 0 ошибок",
+      "status": "todo",
+      "priority": 3,
       "artifacts": []
     }
   ]
