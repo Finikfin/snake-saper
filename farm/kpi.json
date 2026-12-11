@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-10T23:58:24.921Z",
+  "updated": "2026-12-11T00:13:43.097Z",
   "definitions": {
     "firstTryApprovalRate": "% принятых задач без единого возврата",
     "avgTokensPerTask": "оценка токенов собранного контекста на задачу (не биллинг)",
@@ -10,14 +10,14 @@
   },
   "sprintStart": null,
   "office": {
-    "approved": 132,
-    "firstTryApprovalRate": 84.85,
-    "avgTokensPerTask": 4944.99,
-    "contextBytesPerRun": 9892.27,
-    "avgGateDurationMs": 467285.89,
+    "approved": 135,
+    "firstTryApprovalRate": 85.19,
+    "avgTokensPerTask": 4914.57,
+    "contextBytesPerRun": 9888.03,
+    "avgGateDurationMs": 469354.21,
     "reworkLoops": 55,
-    "totalTokens": 17820979,
-    "avgTokensPerRun": 54665.58
+    "totalTokens": 18035086,
+    "avgTokensPerRun": 54651.78
   },
   "floors": {
     "floor-0": {
@@ -31,20 +31,20 @@
       "avgTokensPerRun": 86192.54
     },
     "floor-1": {
-      "approved": 129,
-      "firstTryApprovalRate": 85.27,
-      "avgTokensPerTask": 4827.25,
-      "contextBytesPerRun": 9565.33,
-      "avgGateDurationMs": 458622.6,
+      "approved": 132,
+      "firstTryApprovalRate": 85.61,
+      "avgTokensPerTask": 4795.64,
+      "contextBytesPerRun": 9562.78,
+      "avgGateDurationMs": 460962.65,
       "reworkLoops": 50,
-      "totalTokens": 15752358,
-      "avgTokensPerRun": 52160.13
+      "totalTokens": 15966465,
+      "avgTokensPerRun": 52177.99
     }
   },
   "selfImprovementDelta": 3,
   "floor0Budget": {
     "limitPct": 20.0,
-    "usedPctOfFloor1": 13.13,
+    "usedPctOfFloor1": 12.96,
     "overLimit": false
   },
   "brokenEventLines": 0,
@@ -114,12 +114,12 @@
     "juice-audio": {
       "approved": 6,
       "firstTryApprovalRate": 66.67,
-      "avgTokensPerTask": 7724.5,
-      "contextBytesPerRun": 9193.41,
+      "avgTokensPerTask": 7116.11,
+      "contextBytesPerRun": 9187.0,
       "avgGateDurationMs": 553345.86,
       "reworkLoops": 8,
-      "totalTokens": 757473,
-      "avgTokensPerRun": 29133.58,
+      "totalTokens": 807545,
+      "avgTokensPerRun": 29909.07,
       "floor": "floor-1",
       "streak": 4
     },
@@ -130,8 +130,8 @@
       "contextBytesPerRun": 11065.52,
       "avgGateDurationMs": 573310.55,
       "reworkLoops": 3,
-      "totalTokens": 829507,
-      "avgTokensPerRun": 29625.25,
+      "totalTokens": 902559,
+      "avgTokensPerRun": 31122.72,
       "floor": "floor-1",
       "streak": 11
     },
@@ -148,8 +148,8 @@
       "streak": 8
     },
     "playtester": {
-      "approved": 14,
-      "firstTryApprovalRate": 92.86,
+      "approved": 15,
+      "firstTryApprovalRate": 93.33,
       "avgTokensPerTask": 4644.44,
       "contextBytesPerRun": 9582.89,
       "avgGateDurationMs": null,
@@ -157,19 +157,19 @@
       "totalTokens": 2371488,
       "avgTokensPerRun": 67756.8,
       "floor": "floor-1",
-      "streak": 13
+      "streak": 14
     },
     "mobile-qa": {
-      "approved": 10,
+      "approved": 11,
       "firstTryApprovalRate": 100.0,
       "avgTokensPerTask": 3443.2,
       "contextBytesPerRun": 9867.33,
       "avgGateDurationMs": null,
       "reworkLoops": 0,
-      "totalTokens": 1370367,
-      "avgTokensPerRun": 72124.58,
+      "totalTokens": 1424528,
+      "avgTokensPerRun": 71226.4,
       "floor": "floor-1",
-      "streak": 13
+      "streak": 14
     },
     "archivist": {
       "approved": 9,
@@ -256,16 +256,16 @@
       "streak": 1
     },
     "ui-dev": {
-      "approved": 22,
-      "firstTryApprovalRate": 81.82,
-      "avgTokensPerTask": 5208.21,
-      "contextBytesPerRun": 10092.87,
-      "avgGateDurationMs": 622962.29,
+      "approved": 23,
+      "firstTryApprovalRate": 82.61,
+      "avgTokensPerTask": 5111.83,
+      "contextBytesPerRun": 10079.7,
+      "avgGateDurationMs": 626010.07,
       "reworkLoops": 7,
-      "totalTokens": 2746108,
-      "avgTokensPerRun": 49929.24,
+      "totalTokens": 2782930,
+      "avgTokensPerRun": 49695.18,
       "floor": "floor-1",
-      "streak": 8
+      "streak": 9
     },
     "mechanic-writer": {
       "approved": 13,

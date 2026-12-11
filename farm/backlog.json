@@ -4260,7 +4260,7 @@
       "id": "T-381",
       "owner": "mobile-qa",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1796946910978,
       "forbiddenPaths": [
@@ -4335,7 +4335,7 @@
       "id": "T-385",
       "owner": "ui-dev",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "forbiddenPaths": [
         "server/**"
