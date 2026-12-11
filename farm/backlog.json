@@ -4734,7 +4734,7 @@
     {
       "id": "T-405",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "allowedPaths": [
         "src/arcade/ui/**",
         "src/arcade/arcade.css",
@@ -5050,7 +5050,7 @@
       "id": "T-421",
       "owner": "mobile-qa",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1796980512298,
       "forbiddenPaths": [
@@ -5083,6 +5083,109 @@
         "farm/runs/**"
       ],
       "metricTarget": "список правок"
+    },
+    {
+      "id": "T-423",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 2,
+      "allowedPaths": [
+        "src/**",
+        "index.html"
+      ],
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "title": "Telegram Mini App: не вызывается WebApp.disableVerticalSwipes() на старте (регрессия T-006)",
+      "metricTarget": "При наличии window.Telegram.WebApp вызывается disableVerticalSwipes() (isVerticalSwipesEnabled === false) на всех экранах; проверено в headless 360×640 и 390×844 (farm/runs/t421/audit-summary.json)"
+    },
+    {
+      "id": "T-424",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 2,
+      "allowedPaths": [
+        "src/**"
+      ],
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "title": "Мобильный UX: на главном экране (после паузы/выхода) плашка «Копай тёмную траву» под «Эпоха 1» нечитаема — тёмный текст на тёмно-фиолетовом фоне (360×640 и 390×844; farm/runs/t421/360-home.png)",
+      "metricTarget": "Текст цели/подсказки в верхней карточке главного экрана имеет контраст ≥4.5:1 и читается без напряжения на 360×640 и 390×844"
+    },
+    {
+      "id": "T-425",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 3,
+      "allowedPaths": [
+        "src/**"
+      ],
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "title": "Мобильный UX: в «Настройках» тумблеры 48×28 px и ползунок громкости 160×16 px меньше зоны нажатия 44×44 px (360×640 и 390×844; farm/runs/t421/360-settings.png)",
+      "metricTarget": "На 360×640 и 390×844 все переключатели, ползунок громкости и выпадающие списки в «Настройках» имеют кликабельную зону высотой ≥44 px"
+    },
+    {
+      "id": "T-426",
+      "owner": "juice-audio",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1796981711103,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный обход отклика: найти игровое событие без внятного звука или вибрации и сделать его",
+      "allowedPaths": [
+        "src/audio/**",
+        "src/alt/juice.ts",
+        "src/ui/haptic.ts",
+        "tests/**"
+      ],
+      "metricTarget": "названо событие и новый отклик; fps не упал"
+    },
+    {
+      "id": "T-427",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1796981711103,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный плейтест: где новый игрок на уровнях 1–10 скучает или сдаётся; до 3 тикетов без дублей",
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "metricTarget": "цифры по уровням и тикеты"
+    },
+    {
+      "id": "T-428",
+      "owner": "mechanic-writer",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1796981711106,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "R&D: взять одну идею удержания, изучить, как это решено в известных играх, взвесить за и против для нашей; без случайных идей",
+      "allowedPaths": [
+        "farm/proposals/**",
+        "farm/runs/**"
+      ],
+      "metricTarget": "разбор одной идеи с источниками, ценой и риском"
     }
   ]
 }
