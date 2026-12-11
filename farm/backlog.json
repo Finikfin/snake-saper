@@ -6303,7 +6303,7 @@
       "id": "T-477",
       "owner": "juice-audio",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1796996711194,
       "forbiddenPaths": [
@@ -6323,7 +6323,7 @@
       "id": "T-478",
       "owner": "archivist",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1796996711198,
       "forbiddenPaths": [
