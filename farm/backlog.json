@@ -4360,26 +4360,27 @@
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Скрины: design/shots/t381-*. Читай farm/CLIENT_DISLIKES.md. Только headless.",
+      "note": "Ворота отклонили, исправь:\n- вне allowedPaths: tests/arcade-field-mask.test.ts",
       "title": "Обучение 360×640 и 390×844: вокруг поля видны полупрозрачные копии поля с дубликатами змеи сверху и снизу — новичок видит 3 змеи и не понимает, какую вести (design/shots/t381-390-home.png)",
       "allowedPaths": [
         "src/render/**",
         "src/arcade/**",
         "farm/runs/**"
       ],
-      "metricTarget": "скриншот 360×640 и 390×844 ДО→ПОСЛЕ"
+      "metricTarget": "скриншот 360×640 и 390×844 ДО→ПОСЛЕ",
+      "attempts": 1
     },
     {
       "id": "T-387",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "blocked",
       "priority": 4,
       "duty": 1796949310918,
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови.",
+      "note": "Конфликт слияния с main: ",
       "title": "Дежурный обход играбельности: найти самое скучное или непроходимое место ботами и исправить одно",
       "allowedPaths": [
         "src/arcade/sim/**",
