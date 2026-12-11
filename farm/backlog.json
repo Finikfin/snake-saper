@@ -4817,7 +4817,7 @@
       "id": "T-409",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "todo",
       "priority": 4,
       "duty": 1796978110914,
       "forbiddenPaths": [
@@ -4831,7 +4831,7 @@
         "design/shots/auto/**"
       ],
       "metricTarget": "скрины до и после",
-      "infra": 11
+      "infra": 12
     },
     {
       "id": "T-410",
@@ -5587,7 +5587,7 @@
         "tests/**"
       ],
       "metricTarget": "В npm run farm:playtest -- --mode arcade --from 1 --levels 30: deadSegments = 0 (сейчас 5: L5 4000 мс, L15 3900 мс, L16 5175 мс, L24 3400 мс, L28 3375 мс), solvablePct = 100%",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 3,
       "artifacts": [],
       "note": "Из T-035 (farm/runs/T-035.arcade.playtest.json, T-035.arcade60.playtest.json): также на ур. 32 (3750 мс), 40 (4875 мс), 52 (3925 мс) есть мёртвые отрезки >3 с."
@@ -5994,7 +5994,7 @@
       "id": "T-461",
       "owner": "mobile-qa",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1796991910495,
       "forbiddenPaths": [
