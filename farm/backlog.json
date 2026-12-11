@@ -6543,7 +6543,7 @@
         "tests/**"
       ],
       "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
-      "status": "in_progress",
+      "status": "done",
       "artifacts": [],
       "infra": 1
     },
@@ -6592,7 +6592,7 @@
       "id": "T-490",
       "owner": "archivist",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797000910583,
       "forbiddenPaths": [
@@ -6624,7 +6624,7 @@
         "server/**"
       ],
       "metricTarget": "На уровне 34 (alt) 0 таймаутов и longestDeadMs <= 3000 мс (сейчас 1212150 мс); flowScore 1–50 в farm:playtest >= 75 без регрессии остальных уровней",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 2,
       "source": "T-039",
       "artifacts": [],
