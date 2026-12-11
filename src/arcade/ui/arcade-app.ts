@@ -273,7 +273,7 @@ export class ArcadeApp {
     const sig = `${this.numsStamp}|${o.x.toFixed(1)},${o.y.toFixed(1)}|${cell.toFixed(1)}|${cv.getBoundingClientRect().width}x${cv.getBoundingClientRect().height}`;
     if (sig === this.numsDrawn) return;
     this.numsDrawn = sig;
-    drawFieldNumbers($(this.root, '#arc-nums') as HTMLCanvasElement, this.numsList, (x, y) => this.view.toScreen(x, y), cell);
+    drawFieldNumbers($(this.root, '#arc-nums') as HTMLCanvasElement, this.numsList, (x, y) => this.view.toScreen(x, y), cell, { w: this.rules.width, h: this.rules.height });
   }
   private numsStamp = '';
   private numsArena: Arena | null = null;
