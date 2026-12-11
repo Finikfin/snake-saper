@@ -6650,12 +6650,12 @@
         "server/**"
       ],
       "metricTarget": "В farm:playtest --mode arcade --from 31 --levels 30: deadSegments <= 1 (сейчас 7: ур. 34 4125 мс, ур. 36 3700 мс/46.0 с, ур. 48 3975 мс, ур. 52 4725 мс, ур. 60 4225 мс/44.5 с), deadTimePct <= 2% (сейчас 5.8%), flowScore >= 60",
-      "status": "in_progress",
+      "status": "todo",
       "priority": 3,
       "source": "T-039",
       "artifacts": [],
       "note": "Из T-039 (farm/runs/T-039.arcade31-60.playtest.json): после T-443 аркада 1–30 чистая (deadSegments=0, flowScore=70), а в 31–60 остались 7 мёртвых отрезков на ур. 34, 36, 48, 52, 60 и долгие прохождения 46.0 с (ур. 36) и 44.5 с (ур. 60).",
-      "infra": 1
+      "infra": 2
     },
     {
       "id": "T-493",
@@ -6697,10 +6697,11 @@
         "server/**"
       ],
       "metricTarget": "На 360×640 на вкладке «Режимы» между нижней границей карточки режимов и панелью вкладок есть зазор ≥8 px, жёлтый индикатор активной вкладки «Режимы» полностью виден и не перекрывается карточкой (farm/runs/T-040/360-hub-Режимы.png)",
-      "status": "in_progress",
+      "status": "todo",
       "priority": 3,
       "source": "T-040",
-      "artifacts": []
+      "artifacts": [],
+      "infra": 2
     },
     {
       "id": "T-495",
@@ -6909,7 +6910,8 @@
         "src/arcade/arcade.css",
         "design/shots/auto/**"
       ],
-      "metricTarget": "скрины до и после"
+      "metricTarget": "скрины до и после",
+      "infra": 2
     },
     {
       "id": "T-505",
@@ -6928,7 +6930,8 @@
         "design/STYLE.md",
         "farm/runs/**"
       ],
-      "metricTarget": "список правок"
+      "metricTarget": "список правок",
+      "infra": 2
     }
   ]
 }
