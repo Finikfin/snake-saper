@@ -24,6 +24,7 @@ const VIBRO: Record<string, number | number[]> = {
   rollback: [24, 32, 16],
   nearMiss: [8, 20, 8],
   dodge: 12,
+  melt: [14, 24, 10],
   pickup: [10, 30, 16],
   loss: [60, 40, 90],
   light: 12,
@@ -232,6 +233,21 @@ export const haptic = {
       const h = tg();
       if (h) h.impactOccurred('soft');
       else navigator.vibrate?.(VIBRO.dodge);
+    } catch {
+      /* нет вибрации */
+    }
+  },
+
+  /** Потеря сегмента от голода/таяния (melt): короткий спадающий двойной толчок, троттлинг и уважение reduceMotion. */
+  melt(): void {
+    if (!this.enabled || this.reducedMotion) return;
+    const now = performance.now();
+    if (now - last < 80) return;
+    last = now;
+    try {
+      const h = tg();
+      if (h) h.impactOccurred('light');
+      else navigator.vibrate?.(VIBRO.melt);
     } catch {
       /* нет вибрации */
     }

@@ -208,8 +208,12 @@ export class Sound {
     this.tone(220, 0.25, { type: 'sine', gain: 0.15, to: 170 });
   }
 
+  /** Потеря сегмента от таяния (melt): шипение + нисходящий спад (< 100 мс атака) и вибро. */
   melt(): void {
-    this.tone(600, 0.12, { type: 'sine', gain: 0.12, to: 300 });
+    this.noise(0.08, { gain: 0.22, freq: 1600, type: 'bandpass', q: 2.4 });
+    this.tone(580, 0.11, { type: 'triangle', gain: 0.15, to: 220 });
+    this.tone(240, 0.09, { type: 'sine', gain: 0.13, to: 110, delay: 0.045 });
+    haptic.melt();
   }
 
   reverse(): void {
