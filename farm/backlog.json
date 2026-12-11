@@ -4910,7 +4910,7 @@
     {
       "id": "T-414",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "allowedPaths": [
         "src/arcade/ui/**",
         "src/arcade/arcade.css",
