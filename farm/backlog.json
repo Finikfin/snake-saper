@@ -7096,7 +7096,9 @@
       "priority": 4,
       "source": "T-041",
       "artifacts": [],
-      "note": "Из T-041 (farm/runs/T-041.all.playtest.json): ур. 73 (цель clear) тянется 34.7 с (107 открытых клеток, 11 каскадов, bot-boxed, guessMoves=0). Дублей нет (T-444 для L72/L94, T-455 для L60)."
+      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
+      "infra": 1,
+      "attempts": 1
     },
     {
       "id": "T-512",
@@ -7371,6 +7373,25 @@
       ],
       "metricTarget": "На 360×640 и 390×844 при открытой #nick-modal тап по другой вкладке в #tabbar переключает вкладку после закрытия модалки (farm/runs/T-522/360x640-tab-rating.png, 360x640-tab-profile.png)",
       "artifacts": []
+    },
+    {
+      "id": "T-526",
+      "owner": "archivist",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797009310780,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный архив: сверить farm/CLIENT_DISLIKES.md и design/STYLE.md с отчётами и убрать противоречия",
+      "allowedPaths": [
+        "farm/CLIENT_DISLIKES.md",
+        "design/STYLE.md",
+        "farm/runs/**"
+      ],
+      "metricTarget": "список правок"
     }
   ]
 }
