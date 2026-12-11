@@ -4317,7 +4317,7 @@
       "id": "T-384",
       "owner": "juice-audio",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1796947511274,
       "forbiddenPaths": [
@@ -4695,7 +4695,7 @@
       "id": "T-403",
       "owner": "mobile-qa",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1796976312668,
       "forbiddenPaths": [
@@ -4767,6 +4767,26 @@
       "priority": 4,
       "title": "Мобильный UX: кнопка «Настройки» в шапке нарисована той же улиткой, что и вкладка «Профиль» внизу — два одинаковых значка ведут в разные места, шестерёнки/подсказки нет (360×640, 390×844; design/shots/t403/360-m0.png)",
       "metricTarget": "значок настроек в шапке отличим от вкладки «Профиль» (другая иконка в стиле амёб, не кодовый рисунок); скрин до/после"
+    },
+    {
+      "id": "T-407",
+      "owner": "juice-audio",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1796977510971,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови.",
+      "title": "Дежурный обход отклика: найти игровое событие без внятного звука или вибрации и сделать его",
+      "allowedPaths": [
+        "src/audio/**",
+        "src/alt/juice.ts",
+        "src/ui/haptic.ts",
+        "tests/**"
+      ],
+      "metricTarget": "названо событие и новый отклик; fps не упал"
     }
   ]
 }
