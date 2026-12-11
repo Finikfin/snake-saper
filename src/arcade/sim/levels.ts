@@ -20,9 +20,10 @@ export function xpNeedFor(level: number): number {
  */
 const GOAL_TABLE = [11, 12, 12, 12, 12, 12, 12, 12, 12, 12];
 /**
- * Лестница ур.1–10 (T-320, T-430). На ур. 5 вместе со створками плотность мин сглажена (0.05 → 0.06 на ур. 6).
+ * Лестница ур.1–10 (T-320, T-430, T-438). На ур. 3 сглажен скачок мин 0.02 → 0.05 (до 0.03),
+ * на ур. 5 вместе со створками плотность мин сглажена (0.05 → 0.06 на ур. 6).
  */
-const EARLY_MINES = [0, 0.02, 0.05, 0.04, 0.05, 0.06, 0.08, 0.09, 0.1, 0.11];
+const EARLY_MINES = [0, 0.02, 0.025, 0.04, 0.05, 0.06, 0.08, 0.09, 0.1, 0.11];
 export function goalTarget(n: number): number {
   if (n <= GOAL_TABLE.length) return GOAL_TABLE[n - 1];
   return n <= 14 ? 12 : 13; // T-420: после смены эпохи (поле больше) цель 13 не достигается за 60 с, 11–14 держат 12
@@ -35,6 +36,7 @@ export function goalTarget(n: number): number {
  * Угроза/мин: hatchSec, hatchGapSec, hunterLifeSec, mineDensity, regrowMineChance; темп: tickMs, regrowIntervalSec; мягкость: mineGraceSec, hunterBerryDrop.
  */
 const FEEL_SHIFT: Readonly<Record<number, (r: ArenaRules) => Partial<ArenaRules>>> = {
+  3: () => ({ regrowMineChance: 0.05, hunterLifeSec: 7, hunterBerryDrop: 3, mineGraceSec: 12, hatchSec: 35 }), // T-438: первый охотник мягче (меньше минных наростов, короче погоня, щедрее дроп)
   7: () => ({ regrowIntervalSec: 2.0, mineGraceSec: 6 }), // мятный: трава дышит быстрее, пощада короче
   8: (r) => ({ hatchSec: r.hatchSec - 6, hunterBerryDrop: 3, tickMs: r.tickMs - 20 }), // метеор: охотники раньше, но щедрее
   9: (r) => ({ hatchSec: r.hatchSec - 10, hatchGapSec: 4, hunterLifeSec: 14, tickMs: r.tickMs - 40 }), // волна: охотники идут чаще и гонятся дольше
