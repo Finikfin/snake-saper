@@ -400,3 +400,6 @@ problems: только ур.4 bot-boxed (слабость бота, не обв�
 - `farm:playtest --levels 10 --from 1` (`farm/runs/T-467.playtest.json`): `flowScore 90`, `solvablePct 100`, `botWinPct 90`, `avgTimeSec 8.1`, `deadSegments 0`, `guessMoves 0`; `problems` — только ур. 4 (`bot-boxed`, слабость бота).
 - `arcade --perLevel 1–10` (`farm/runs/T-467.arcade.json`), skill 0: 85/70/65/35/20/25/25/30/30/30%; `longestQuietSec` ≤ 2.1 (мёртвых отрезков нет). Ур. 4–7 покрыты `T-449`, `T-460`.
 - Новый тикет: `T-470` (`core-balance`, `todo`) — ур. 8–10, новичок 30%, 1-й бонус 7.9–8.8 с.
+
+## T-456
+Аркада ур. 15–19: goalTarget 13→12 (ур. ≤19), ур. 19 прилив мягче (hatchSec −18→−10, hatchGapSec 3→4, mineDensity −0.025→−0.04). Выживаемость skill0/1/2: L15 5/50/85 → 15/55/100; L19 5/40/75 → 25/75/90. Таймауты сократились за счёт цели 12 (skill 0 тянул ~10 из 13). Файлы: farm/runs/T-456.before.txt, .after.txt.

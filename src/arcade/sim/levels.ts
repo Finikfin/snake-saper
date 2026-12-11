@@ -26,7 +26,7 @@ const GOAL_TABLE = [11, 12, 12, 12, 12, 12, 12, 12, 12, 12];
 const EARLY_MINES = [0, 0.02, 0.025, 0.04, 0.05, 0.06, 0.08, 0.09, 0.1, 0.11];
 export function goalTarget(n: number): number {
   if (n <= GOAL_TABLE.length) return GOAL_TABLE[n - 1];
-  return n <= 14 ? 12 : 13; // T-420: после смены эпохи (поле больше) цель 13 не достигается за 60 с, 11–14 держат 12
+  return n <= 19 ? 12 : 13; // T-420: после смены эпохи цель 13 не достигается за 60 с; T-456: ур. 15–19 тоже 12 (skill 0 тянул 10 из 13 → таймауты)
 }
 
 /**
@@ -44,7 +44,7 @@ const FEEL_SHIFT: Readonly<Record<number, (r: ArenaRules) => Partial<ArenaRules>
   16: (r) => ({ mineDensity: r.mineDensity + 0.015 }), // бур: мин больше — есть что бурить
   17: (r) => ({ tickMs: r.tickMs + 14, regrowIntervalSec: 2.0 }), // коралловый: ход спокойнее, трава быстрее
   18: () => ({ regrowMineChance: 0.3 }), // молния: зарастающие клетки чаще с миной
-  19: (r) => ({ hatchSec: r.hatchSec - 18, hatchGapSec: 3, hunterLifeSec: 7, mineDensity: r.mineDensity - 0.025 }), // прилив: охотники часто, но недолго
+  19: (r) => ({ hatchSec: r.hatchSec - 10, hatchGapSec: 4, hunterLifeSec: 7, mineDensity: r.mineDensity - 0.04 }), // прилив: охотники часто, но недолго
   20: (r) => ({ tickMs: r.tickMs - 30, regrowIntervalSec: 3.2, hunterBerryDrop: 3 }), // фиолетовый: ход быстрее, охотник щедрее
   23: (r) => ({ regrowMineChance: 0.14, mineGraceSec: 10, mineDensity: r.mineDensity - 0.02, tickMs: r.tickMs + 18, regrowIntervalSec: 2.4 }), // золотой бонус: безопаснее зарастание
   24: (r) => ({ hatchSec: r.hatchSec - 6, hatchGapSec: 4 }), // королева: охотники раньше и гуще
