@@ -6845,7 +6845,7 @@
         "server/**"
       ],
       "metricTarget": "На 360×640 и 390×844 каждый тумблер и ползунок в секции «Механики» (#screen-settings) выровнен в аккуратную строку без склейки подписей («стен+1 к хвосту») и с читаемым контрастом текста; доказано скриншотом farm/runs/T-500/360-settings-bottom.png → после правки",
-      "status": "in_progress",
+      "status": "done",
       "priority": 3,
       "artifacts": [
         "farm/runs/T-500/360-settings-bottom.png",
@@ -7418,7 +7418,7 @@
       "id": "T-528",
       "owner": "mechanic-writer",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797009910553,
       "forbiddenPaths": [
