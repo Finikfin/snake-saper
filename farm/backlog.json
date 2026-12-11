@@ -6188,7 +6188,7 @@
       "id": "T-471",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1796994910251,
       "forbiddenPaths": [
