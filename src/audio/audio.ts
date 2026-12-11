@@ -342,8 +342,12 @@ export class Sound {
   bubble(): void {
     this.tone(400, 0.15, { type: 'sine', gain: 0.15, to: 900 });
   }
+  /** Лопнул защитный пузырь (bubblePop): упругий тональный «чпок» вверх + хлёсткий воздушный щелчок (< 100 мс) и вибро. */
   bubblePop(): void {
-    this.noise(0.08, { gain: 0.35, freq: 2500, type: 'bandpass', q: 4 });
+    this.tone(420, 0.065, { type: 'sine', gain: 0.22, to: 1180 });
+    this.noise(0.07, { gain: 0.3, freq: 2600, type: 'bandpass', q: 4, delay: 0.015 });
+    this.tone(920, 0.08, { type: 'triangle', gain: 0.12, to: 620, delay: 0.03 });
+    haptic.bubblePop();
   }
   zap(): void {
     for (let k = 0; k < 4; k++) this.noise(0.05, { gain: 0.3, freq: 4000, type: 'highpass', delay: k * 0.05 });
