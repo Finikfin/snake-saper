@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-11T16:25:56.473Z",
+  "updated": "2026-12-11T16:31:44.822Z",
   "definitions": {
     "firstTryApprovalRate": "% принятых задач без единого возврата",
     "avgTokensPerTask": "оценка токенов собранного контекста на задачу (не биллинг)",
@@ -10,14 +10,14 @@
   },
   "sprintStart": null,
   "office": {
-    "approved": 249,
-    "firstTryApprovalRate": 89.56,
-    "avgTokensPerTask": 4503.49,
-    "contextBytesPerRun": 9682.64,
+    "approved": 251,
+    "firstTryApprovalRate": 89.64,
+    "avgTokensPerTask": 4483.52,
+    "contextBytesPerRun": 9681.04,
     "avgGateDurationMs": 469729.76,
     "reworkLoops": 70,
-    "totalTokens": 31879722,
-    "avgTokensPerRun": 58710.35
+    "totalTokens": 32241278,
+    "avgTokensPerRun": 58942.01
   },
   "floors": {
     "floor-0": {
@@ -31,20 +31,20 @@
       "avgTokensPerRun": 86192.54
     },
     "floor-1": {
-      "approved": 246,
-      "firstTryApprovalRate": 89.84,
-      "avgTokensPerTask": 4417.91,
-      "contextBytesPerRun": 9479.49,
+      "approved": 248,
+      "firstTryApprovalRate": 89.92,
+      "avgTokensPerTask": 4398.16,
+      "contextBytesPerRun": 9479.66,
       "avgGateDurationMs": 464451.79,
       "reworkLoops": 65,
-      "totalTokens": 29811101,
-      "avgTokensPerRun": 57439.5
+      "totalTokens": 30172657,
+      "avgTokensPerRun": 57691.5
     }
   },
   "selfImprovementDelta": 3,
   "floor0Budget": {
     "limitPct": 20.0,
-    "usedPctOfFloor1": 6.94,
+    "usedPctOfFloor1": 6.86,
     "overLimit": false
   },
   "brokenEventLines": 0,
@@ -114,12 +114,12 @@
     "core-balance": {
       "approved": 43,
       "firstTryApprovalRate": 81.4,
-      "avgTokensPerTask": 4700.66,
-      "contextBytesPerRun": 9054.08,
+      "avgTokensPerTask": 4697.45,
+      "contextBytesPerRun": 9053.86,
       "avgGateDurationMs": 369892.32,
       "reworkLoops": 26,
       "totalTokens": 6098607,
-      "avgTokensPerRun": 51683.11,
+      "avgTokensPerRun": 51248.8,
       "floor": "floor-1",
       "streak": 14
     },
@@ -138,8 +138,8 @@
     "judge": {
       "approved": 16,
       "firstTryApprovalRate": 75.0,
-      "avgTokensPerTask": 8794.83,
-      "contextBytesPerRun": 11535.78,
+      "avgTokensPerTask": 8489.95,
+      "contextBytesPerRun": 11544.64,
       "avgGateDurationMs": 517191.67,
       "reworkLoops": 6,
       "totalTokens": 2445698,
@@ -160,22 +160,22 @@
       "streak": 8
     },
     "playtester": {
-      "approved": 34,
-      "firstTryApprovalRate": 97.06,
-      "avgTokensPerTask": 4101.41,
-      "contextBytesPerRun": 9083.22,
+      "approved": 35,
+      "firstTryApprovalRate": 97.14,
+      "avgTokensPerTask": 4050.92,
+      "contextBytesPerRun": 9078.32,
       "avgGateDurationMs": null,
       "reworkLoops": 1,
-      "totalTokens": 3961664,
-      "avgTokensPerRun": 60025.21,
+      "totalTokens": 4071728,
+      "avgTokensPerRun": 60772.06,
       "floor": "floor-1",
-      "streak": 33
+      "streak": 34
     },
     "mobile-qa": {
       "approved": 27,
       "firstTryApprovalRate": 96.3,
-      "avgTokensPerTask": 3276.42,
-      "contextBytesPerRun": 9051.16,
+      "avgTokensPerTask": 3241.31,
+      "contextBytesPerRun": 9041.98,
       "avgGateDurationMs": null,
       "reworkLoops": 1,
       "totalTokens": 3417687,
@@ -274,22 +274,22 @@
       "contextBytesPerRun": 9768.79,
       "avgGateDurationMs": 603420.44,
       "reworkLoops": 12,
-      "totalTokens": 5452728,
-      "avgTokensPerRun": 55078.06,
+      "totalTokens": 5546213,
+      "avgTokensPerRun": 55462.13,
       "floor": "floor-1",
       "streak": 10
     },
     "mechanic-writer": {
-      "approved": 29,
+      "approved": 30,
       "firstTryApprovalRate": 100.0,
       "avgTokensPerTask": 3378.9,
       "contextBytesPerRun": 9334.47,
       "avgGateDurationMs": null,
       "reworkLoops": 0,
-      "totalTokens": 2591437,
-      "avgTokensPerRun": 63205.78,
+      "totalTokens": 2749444,
+      "avgTokensPerRun": 65462.95,
       "floor": "floor-1",
-      "streak": 30
+      "streak": 31
     },
     "ui-designer": {
       "approved": 6,

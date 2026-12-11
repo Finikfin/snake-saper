@@ -6781,11 +6781,12 @@
         "server/**"
       ],
       "metricTarget": "В farm:playtest --mode arcade --from 1 --levels 10 ур. 3 и 6: timeMs 6000–12000 мс (сейчас 2700 и 3125 мс), opened >= 10 (сейчас 4 и 5), cascades >= 1 (сейчас 0), deadSegments = 0, solvablePct = 100%; npm run typecheck и tests/camp.test.ts — 0 ошибок",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 3,
       "source": "T-496",
       "artifacts": [],
-      "note": "Из T-496 (farm/runs/T-496.arcade.playtest.json): в camp-режиме ур. 3 (exit, 2.7 с, opened 4, cascades 0) и ур. 6 (exit, 3.125 с, opened 5, cascades 0) пролетаются мгновенно без единого каскада. В отличие от T-354 (alt ур. 3 и 9), здесь речь о src/camp/levels.ts."
+      "note": "Из T-496 (farm/runs/T-496.arcade.playtest.json): в camp-режиме ур. 3 (exit, 2.7 с, opened 4, cascades 0) и ур. 6 (exit, 3.125 с, opened 5, cascades 0) пролетаются мгновенно без единого каскада. В отличие от T-354 (alt ур. 3 и 9), здесь речь о src/camp/levels.ts.",
+      "infra": 1
     },
     {
       "id": "T-499",
@@ -6843,13 +6844,13 @@
         "server/**"
       ],
       "metricTarget": "На 360×640 и 390×844 каждый тумблер и ползунок в секции «Механики» (#screen-settings) выровнен в аккуратную строку без склейки подписей («стен+1 к хвосту») и с читаемым контрастом текста; доказано скриншотом farm/runs/T-500/360-settings-bottom.png → после правки",
-      "status": "in_progress",
+      "status": "todo",
       "priority": 3,
       "artifacts": [
         "farm/runs/T-500/360-settings-bottom.png",
         "farm/runs/T-500/390x844-settings.png"
       ],
-      "infra": 1
+      "infra": 2
     },
     {
       "id": "T-502",
@@ -7059,7 +7060,7 @@
       "id": "T-510",
       "owner": "mechanic-writer",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797005712205,
       "forbiddenPaths": [
@@ -7119,7 +7120,7 @@
       "id": "T-513",
       "owner": "playtester",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797006310586,
       "forbiddenPaths": [
@@ -7138,7 +7139,7 @@
       "id": "T-514",
       "owner": "mobile-qa",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797006310586,
       "forbiddenPaths": [

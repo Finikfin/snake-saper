@@ -1,6 +1,24 @@
 # Журнал экспериментов
 
 Гипотеза → метрика ДО/ПОСЛЕ → GIF и скрины → merge или reject. Новое — сверху.
+### `T-513` — Дежурный плейтест уровней 1–10 (удержание и играбельность нового игрока)
+
+- Гипотеза: прогнать `alt` (1–10 и 1–50 против `farm/baseline.playtest.json`), `arcade` (`farm:playtest --mode arcade` 1–10) и `scripts/arcade-playtest.ts --perLevel --from 1 --to 10 --levels 20` (навыки 0/1/2), сверить с живыми забегами `server/data/runs.json` и проверить наличие новых проблем без дублей в `farm/backlog.json`.
+- Метрика (аудит симуляцией без правок кода игры):
+  - `alt` 1–50 (`farm/runs/T-513.after.json` vs `farm/baseline.playtest.json`): `flowScore 26.1 → 28.3`, `avgTimeSec 37.9 → 37`, `avgCascades 4.5 → 4.3`, `deadSegments 303 → 1`, `deadTimePct 68.9 → 65.4`, `solvablePct = 100%`, `botWinPct 84 → 82` (регрессия ур. 34 уже в `T-491`).
+  - `alt` 1–10 (`farm/runs/T-513.playtest.json`): `flowScore = 90`, `solvablePct = 100%`, `botWinPct = 90%`, `avgTimeSec = 8.1`, `avgCascades = 2.6`, `deadSegments = 0`, `guessMoves = 0` (L4 `bot-boxed` — слабость бота; быстрые выходы L3 `2.7 с` / L9 `3.1 с` уже в `T-354`).
+  - `arcade` (`farm:playtest --mode arcade` 1–10, `farm/runs/T-513.arcade.playtest.json`): `flowScore = 80`, `solvablePct = 100%`, `botWinPct = 80%`, `avgTimeSec = 8.8`, `avgCascades = 1.5`, `deadSegments = 0` (L4/L8 `bot-boxed` — слабость бота; быстрые выходы без каскадов L3 `2.7 с` / L6 `3.125 с` уже в работе по `T-498`).
+  - `arcade` поуровнево 1–10, 20 сидов (`farm/runs/T-513.arcade-1-10.json`):
+    - L1: `skill 0` 85% (`18.23 с`), `skill 1` 100% (`7.62 с`), `skill 2` 100% (`7.58 с`).
+    - L2: `skill 0` 70% (`14 won, 5 timeout (25%), 1 dead`, `avgSeconds = 26.62 с`, `lengthDamage = 7`, `hits = 2.2`) — уже в `T-499`.
+    - L3: `skill 0` 65% (`29.66 с`), `skill 1/2` 100%.
+    - L4–L5: `skill 0` 35% / 20% (`40.34 с`, `threatsPerMin = 10.33`, `timeToFirstBonusSec = 9.19 с`), `skill 1` 100% / 80% — уже в `T-449`.
+    - L6–L7: `skill 0` 25% / 25%, `skill 1` 85% / 80%, `skill 2` 85% / 95% (`threatsPerMin = 14.24` на L7) — уже в `T-460`.
+    - L8–L10: `skill 0` 45% / 45% / 65%, `skill 1` 95% / 100% / 95%, `skill 2` 100% / 100% / 100% (после `T-470`).
+  - Живые забеги `server/data/runs.json`: 8 записей, новых забегов на ур. 1–10 аркады нет.
+- GIF / скриншоты: — (headless-аудит симуляцией, код игры не менялся).
+- Решение: 0 новых тикетов (все найденные проблемы ур. 1–10 уже покрыты `T-354`, `T-449`, `T-460`, `T-498`, `T-499`).
+
 ### `T-493` — Аркада-симулятор ур. 23–24: провал выживаемости и волна таймаутов
 
 - Гипотеза: на ур. 23–24 высокая плотность мин (`0.168`/`0.192`), частый минный нарост (`0.14`/`0.20`), `xpNeed = 5` (первый бонус через 8.1–9.3 с), скромный дроп с охотников (`2` ягоды) и резкий скачок на ур. 24 (`hatchSec 30→24`, `hatchGapSec 6→4`, `mineGraceSec 10→8`) вызывают серию таймаутов и провал выживаемости. Точечная правка `FEEL_SHIFT[23]` и `FEEL_SHIFT[24]` (мягче мины и нарост, `mineGraceSec: 12`, `hunterBerryDrop: 3`, `xpNeed: 3`, короче погоня `hunterLifeSec: 8/7`, умеренный сдвиг охотников королевы `hatchSec - 4, hatchGapSec: 5`) снимет таймауты и выровняет кривую побед.
