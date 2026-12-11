@@ -5513,7 +5513,7 @@
       "id": "T-440",
       "owner": "ui-dev",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 2,
       "allowedPaths": [
         "src/**"
@@ -5692,7 +5692,7 @@
         "tests/**"
       ],
       "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
-      "status": "todo",
+      "status": "in_progress",
       "artifacts": []
     },
     {
@@ -5712,7 +5712,7 @@
         "tests/**"
       ],
       "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
-      "status": "todo",
+      "status": "in_progress",
       "artifacts": []
     },
     {
@@ -5779,7 +5779,7 @@
       "id": "T-451",
       "owner": "archivist",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1796990117533,
       "forbiddenPaths": [

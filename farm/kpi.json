@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-11T12:00:38.553Z",
+  "updated": "2026-12-11T12:08:20.159Z",
   "definitions": {
     "firstTryApprovalRate": "% принятых задач без единого возврата",
     "avgTokensPerTask": "оценка токенов собранного контекста на задачу (не биллинг)",
@@ -10,14 +10,14 @@
   },
   "sprintStart": null,
   "office": {
-    "approved": 192,
-    "firstTryApprovalRate": 87.5,
-    "avgTokensPerTask": 4742.7,
-    "contextBytesPerRun": 9777.6,
-    "avgGateDurationMs": 470814.19,
+    "approved": 195,
+    "firstTryApprovalRate": 87.69,
+    "avgTokensPerTask": 4709.95,
+    "contextBytesPerRun": 9768.65,
+    "avgGateDurationMs": 470061.16,
     "reworkLoops": 64,
-    "totalTokens": 24635623,
-    "avgTokensPerRun": 56117.59
+    "totalTokens": 24988639,
+    "avgTokensPerRun": 56535.38
   },
   "floors": {
     "floor-0": {
@@ -31,20 +31,20 @@
       "avgTokensPerRun": 86192.54
     },
     "floor-1": {
-      "approved": 189,
-      "firstTryApprovalRate": 87.83,
-      "avgTokensPerTask": 4647.33,
-      "contextBytesPerRun": 9532.93,
-      "avgGateDurationMs": 464444.99,
+      "approved": 192,
+      "firstTryApprovalRate": 88.02,
+      "avgTokensPerTask": 4613.83,
+      "contextBytesPerRun": 9525.13,
+      "avgGateDurationMs": 463683.72,
       "reworkLoops": 59,
-      "totalTokens": 22567002,
-      "avgTokensPerRun": 54378.32
+      "totalTokens": 22920018,
+      "avgTokensPerRun": 54832.58
     }
   },
   "selfImprovementDelta": 3,
   "floor0Budget": {
     "limitPct": 20.0,
-    "usedPctOfFloor1": 9.17,
+    "usedPctOfFloor1": 9.03,
     "overLimit": false
   },
   "brokenEventLines": 0,
@@ -118,8 +118,8 @@
       "contextBytesPerRun": 9205.41,
       "avgGateDurationMs": 440442.92,
       "reworkLoops": 10,
-      "totalTokens": 1395774,
-      "avgTokensPerRun": 37723.62,
+      "totalTokens": 1497677,
+      "avgTokensPerRun": 39412.55,
       "floor": "floor-1",
       "streak": 9
     },
@@ -150,8 +150,8 @@
     "playtester": {
       "approved": 25,
       "firstTryApprovalRate": 96.0,
-      "avgTokensPerTask": 4282.07,
-      "contextBytesPerRun": 9248.06,
+      "avgTokensPerTask": 4205.24,
+      "contextBytesPerRun": 9228.87,
       "avgGateDurationMs": null,
       "reworkLoops": 1,
       "totalTokens": 3218775,
@@ -162,8 +162,8 @@
     "mobile-qa": {
       "approved": 18,
       "firstTryApprovalRate": 100.0,
-      "avgTokensPerTask": 3559.82,
-      "contextBytesPerRun": 9238.53,
+      "avgTokensPerTask": 3492.96,
+      "contextBytesPerRun": 9206.11,
       "avgGateDurationMs": null,
       "reworkLoops": 0,
       "totalTokens": 2242408,
@@ -172,16 +172,16 @@
       "streak": 21
     },
     "archivist": {
-      "approved": 17,
+      "approved": 18,
       "firstTryApprovalRate": 100.0,
-      "avgTokensPerTask": 2409.17,
-      "contextBytesPerRun": 8278.67,
+      "avgTokensPerTask": 2397.84,
+      "contextBytesPerRun": 8302.05,
       "avgGateDurationMs": null,
       "reworkLoops": 0,
-      "totalTokens": 668810,
-      "avgTokensPerRun": 35200.53,
+      "totalTokens": 724846,
+      "avgTokensPerRun": 36242.3,
       "floor": "floor-1",
-      "streak": 18
+      "streak": 19
     },
     "marketer": {
       "approved": 0,
@@ -256,19 +256,19 @@
       "streak": 1
     },
     "ui-dev": {
-      "approved": 33,
-      "firstTryApprovalRate": 81.82,
+      "approved": 34,
+      "firstTryApprovalRate": 82.35,
       "avgTokensPerTask": 4973.19,
       "contextBytesPerRun": 9855.02,
-      "avgGateDurationMs": 633431.88,
+      "avgGateDurationMs": 627151.75,
       "reworkLoops": 11,
-      "totalTokens": 4178059,
-      "avgTokensPerRun": 51580.98,
+      "totalTokens": 4373136,
+      "avgTokensPerRun": 53330.93,
       "floor": "floor-1",
-      "streak": 7
+      "streak": 8
     },
     "mechanic-writer": {
-      "approved": 21,
+      "approved": 22,
       "firstTryApprovalRate": 100.0,
       "avgTokensPerTask": 3581.87,
       "contextBytesPerRun": 9177.61,
@@ -277,7 +277,7 @@
       "totalTokens": 1950514,
       "avgTokensPerRun": 59106.48,
       "floor": "floor-1",
-      "streak": 22
+      "streak": 23
     },
     "ui-designer": {
       "approved": 6,
