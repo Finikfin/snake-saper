@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-11T00:39:50.706Z",
+  "updated": "2026-12-11T07:31:18.416Z",
   "definitions": {
     "firstTryApprovalRate": "% принятых задач без единого возврата",
     "avgTokensPerTask": "оценка токенов собранного контекста на задачу (не биллинг)",
@@ -10,14 +10,14 @@
   },
   "sprintStart": null,
   "office": {
-    "approved": 137,
-    "firstTryApprovalRate": 85.4,
-    "avgTokensPerTask": 4824.21,
-    "contextBytesPerRun": 9869.21,
-    "avgGateDurationMs": 472358.15,
-    "reworkLoops": 55,
-    "totalTokens": 18168885,
-    "avgTokensPerRun": 54397.86
+    "approved": 139,
+    "firstTryApprovalRate": 85.61,
+    "avgTokensPerTask": 4785.62,
+    "contextBytesPerRun": 9869.04,
+    "avgGateDurationMs": 473387.22,
+    "reworkLoops": 56,
+    "totalTokens": 18408253,
+    "avgTokensPerRun": 54786.47
   },
   "floors": {
     "floor-0": {
@@ -31,20 +31,20 @@
       "avgTokensPerRun": 86192.54
     },
     "floor-1": {
-      "approved": 134,
-      "firstTryApprovalRate": 85.82,
-      "avgTokensPerTask": 4701.98,
-      "contextBytesPerRun": 9548.45,
-      "avgGateDurationMs": 464464.01,
-      "reworkLoops": 50,
-      "totalTokens": 16100264,
-      "avgTokensPerRun": 51936.34
+      "approved": 136,
+      "firstTryApprovalRate": 86.03,
+      "avgTokensPerTask": 4662.37,
+      "contextBytesPerRun": 9551.16,
+      "avgGateDurationMs": 465655.45,
+      "reworkLoops": 51,
+      "totalTokens": 16339632,
+      "avgTokensPerRun": 52370.62
     }
   },
   "selfImprovementDelta": 3,
   "floor0Budget": {
     "limitPct": 20.0,
-    "usedPctOfFloor1": 12.85,
+    "usedPctOfFloor1": 12.66,
     "overLimit": false
   },
   "brokenEventLines": 0,
@@ -106,8 +106,8 @@
       "contextBytesPerRun": 9097.91,
       "avgGateDurationMs": 362529.42,
       "reworkLoops": 24,
-      "totalTokens": 3495821,
-      "avgTokensPerRun": 41616.92,
+      "totalTokens": 3588722,
+      "avgTokensPerRun": 42220.26,
       "floor": "floor-1",
       "streak": 3
     },
@@ -126,10 +126,10 @@
     "judge": {
       "approved": 11,
       "firstTryApprovalRate": 81.82,
-      "avgTokensPerTask": 7131.83,
-      "contextBytesPerRun": 11065.52,
+      "avgTokensPerTask": 6804.92,
+      "contextBytesPerRun": 11080.59,
       "avgGateDurationMs": 573310.55,
-      "reworkLoops": 3,
+      "reworkLoops": 4,
       "totalTokens": 902559,
       "avgTokensPerRun": 31122.72,
       "floor": "floor-1",
@@ -148,16 +148,16 @@
       "streak": 8
     },
     "playtester": {
-      "approved": 15,
-      "firstTryApprovalRate": 93.33,
-      "avgTokensPerTask": 4512.16,
-      "contextBytesPerRun": 9553.97,
+      "approved": 16,
+      "firstTryApprovalRate": 93.75,
+      "avgTokensPerTask": 4393.1,
+      "contextBytesPerRun": 9526.62,
       "avgGateDurationMs": null,
       "reworkLoops": 1,
       "totalTokens": 2390888,
       "avgTokensPerRun": 66413.56,
       "floor": "floor-1",
-      "streak": 14
+      "streak": 15
     },
     "mobile-qa": {
       "approved": 11,
@@ -166,8 +166,8 @@
       "contextBytesPerRun": 9795.23,
       "avgGateDurationMs": null,
       "reworkLoops": 0,
-      "totalTokens": 1424528,
-      "avgTokensPerRun": 71226.4,
+      "totalTokens": 1570995,
+      "avgTokensPerRun": 74809.29,
       "floor": "floor-1",
       "streak": 14
     },
@@ -270,8 +270,8 @@
     "mechanic-writer": {
       "approved": 14,
       "firstTryApprovalRate": 100.0,
-      "avgTokensPerTask": 3725.93,
-      "contextBytesPerRun": 8966.72,
+      "avgTokensPerTask": 3640.5,
+      "contextBytesPerRun": 8985.62,
       "avgGateDurationMs": null,
       "reworkLoops": 0,
       "totalTokens": 1079834,
@@ -280,11 +280,11 @@
       "streak": 15
     },
     "ui-designer": {
-      "approved": 4,
-      "firstTryApprovalRate": 75.0,
+      "approved": 5,
+      "firstTryApprovalRate": 80.0,
       "avgTokensPerTask": 3227.0,
       "contextBytesPerRun": 10780.5,
-      "avgGateDurationMs": 484911.6,
+      "avgGateDurationMs": 503743.83,
       "reworkLoops": 1,
       "totalTokens": 586950,
       "avgTokensPerRun": 117390.0,

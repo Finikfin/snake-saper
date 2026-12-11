@@ -4197,7 +4197,7 @@
     {
       "id": "T-378",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 1,
       "owner": "judge",
       "dependsOn": [
@@ -4222,20 +4222,21 @@
       "id": "T-379",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "todo",
       "priority": 4,
       "duty": 1796946310711,
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови.",
+      "note": "Ворота отклонили, исправь:\nwarning: in the working copy of 'src/arcade/arcade.css', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'src/arcade/arcade.css', LF will be replaced by CRLF the next time Git touches it\n\nGATE TIMEOUT: ворота сняты через 60 мин",
       "title": "Дежурный обход судьи: живая игра на 360×640 и 390×844, исправить всё некрасивое, пустое и сломанное",
       "allowedPaths": [
         "src/ui/**",
         "src/arcade/arcade.css",
         "design/shots/auto/**"
       ],
-      "metricTarget": "скрины до и после"
+      "metricTarget": "скрины до и после",
+      "attempts": 1
     },
     {
       "id": "T-380",
@@ -4409,7 +4410,7 @@
       "id": "T-389",
       "owner": "mobile-qa",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1796949310919,
       "forbiddenPaths": [
@@ -4459,6 +4460,98 @@
         "farm/runs/**"
       ],
       "metricTarget": "список правок"
+    },
+    {
+      "id": "T-392",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "status": "in_progress",
+      "priority": 4,
+      "duty": 1796951135655,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови.",
+      "title": "Дежурный плейтест: где новый игрок на уровнях 1–10 скучает или сдаётся; до 3 тикетов без дублей",
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "metricTarget": "цифры по уровням и тикеты"
+    },
+    {
+      "id": "T-393",
+      "owner": "mechanic-writer",
+      "floor": "floor-1",
+      "status": "in_progress",
+      "priority": 4,
+      "duty": 1796951135657,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови.",
+      "title": "R&D: взять одну идею удержания, изучить, как это решено в известных играх, взвесить за и против для нашей; без случайных идей",
+      "allowedPaths": [
+        "farm/proposals/**",
+        "farm/runs/**"
+      ],
+      "metricTarget": "разбор одной идеи с источниками, ценой и риском"
+    },
+    {
+      "id": "T-394",
+      "owner": "archivist",
+      "floor": "floor-1",
+      "status": "in_progress",
+      "priority": 4,
+      "duty": 1796951136459,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови.",
+      "title": "Дежурный архив: сверить farm/CLIENT_DISLIKES.md и design/STYLE.md с отчётами и убрать противоречия",
+      "allowedPaths": [
+        "farm/CLIENT_DISLIKES.md",
+        "design/STYLE.md",
+        "farm/runs/**"
+      ],
+      "metricTarget": "список правок"
+    },
+    {
+      "id": "T-395",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Найдено в T-389 по геометрии DOM (кнопки на y=2496/3401/3453 при высоте экрана 640); скрин настроек не снят, проверь глазами. Скрыть dev-тюнинг от игрока или свернуть. Читай farm/CLIENT_DISLIKES.md. Только headless.",
+      "title": "Мобильный UX: страница «Настройки» ~3500 px высотой (≈5,5 экранов 360×640), внизу тюнинг-кнопки «Механики по умолчанию», «Сбросить кеш уровней», «Значения по умолчанию» — игроку не нужны (360×640)",
+      "allowedPaths": [
+        "src/ui/**",
+        "farm/runs/**"
+      ],
+      "metricTarget": "скриншот 360×640 и 390×844 ДО→ПОСЛЕ"
+    },
+    {
+      "id": "T-396",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Найдено в T-389: на чистом профиле Chrome 5 из ~8 прогонов (dev-сервер vite) показали неоформленную страницу; в index.html синхронный <script src=\"https://telegram.org/js/telegram-web-app.js\"> в head (в замере 1,9–2,8 с) задерживает запуск модуля main.ts. Причина не доказана: проверь на собранном dist, при необходимости async/defer + запасной экран загрузки. Не ломать Telegram.WebApp.ready/expand. Читай farm/CLIENT_DISLIKES.md.",
+      "title": "Мобильный UX: при холодной загрузке игра иногда остаётся голым HTML без стилей (360×640): страница 2672 px, кнопки 21 px, JS не стартует 8–14 с",
+      "allowedPaths": [
+        "index.html",
+        "src/ui/**",
+        "src/main.ts",
+        "farm/runs/**"
+      ],
+      "metricTarget": "скриншот 360×640 и 390×844 ДО→ПОСЛЕ"
     }
   ]
 }
