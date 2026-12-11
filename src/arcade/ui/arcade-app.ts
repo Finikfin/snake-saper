@@ -104,7 +104,8 @@ export class ArcadeApp {
     h.innerHTML = homeHtml(loadLevel());
     hydrateCreatures(h);
     // Подсказка, кольцо и карточка уровня не должны просвечивать сквозь плашку главного экрана.
-    for (const id of ['#arc-hint', '#arc-ring', '#arc-card']) $(this.root, id).hidden = true;
+    this.hideHints();
+    $(this.root, '#arc-card').hidden = true;
     h.hidden = false;
     h.querySelector('[data-a="play"]')?.addEventListener('click', () => this.play(undefined, undefined, loadLevel()));
     h.querySelector('[data-a="exit"]')?.addEventListener('click', () => this.exit());
@@ -172,6 +173,7 @@ export class ArcadeApp {
     this.closeModal();
     this.afterCard = null;
     this.hideCard();
+    this.hideHints();
     this.strip();
     this.view.resize();
     this.view.snapCamera(arena.run);
@@ -420,6 +422,10 @@ export class ArcadeApp {
     im.src = creatureSnapshot(s.nextForm) ?? formSrc(s.nextForm);
   }
 
+  private hideHints(): void {
+    for (const id of ['#arc-hint', '#arc-ring']) $(this.root, id).hidden = true;
+  }
+
   private hideCard(): void {
     window.clearTimeout(this.cardTimer);
     $(this.root, '#arc-card').hidden = true;
@@ -489,6 +495,7 @@ export class ArcadeApp {
     this.closeModal();
     this.afterCard = null;
     this.hideCard();
+    this.hideHints();
     this.arena = null;
     this.hideHome();
     this.tutorial = null;
