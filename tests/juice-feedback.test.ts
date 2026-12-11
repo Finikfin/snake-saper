@@ -65,3 +65,30 @@ describe('отклик T-332', () => {
     vi.unstubAllGlobals();
   });
 });
+
+describe('отклик комбо T-384', () => {
+  it('нота комбо растёт по ступеням, потолок ограничен, выключенный звук молчит', () => {
+    const f = (m: number) => { const r = rig(); r.s.combo(m); return r.osc[0]; };
+    expect(f(2)).toBeGreaterThan(f(1));
+    expect(f(5)).toBeGreaterThan(f(3));
+    expect(f(99)).toBe(f(9));
+    const off = rig(); off.s.enabled = false; off.s.combo(3);
+    expect(off.osc.length).toBe(0);
+  });
+
+  it('вибро комбо растёт с множителем и уважает выключатель', () => {
+    const calls: unknown[] = [];
+    vi.stubGlobal('window', {});
+    vi.stubGlobal('navigator', { vibrate: (p: unknown) => calls.push(p) });
+    vi.spyOn(performance, 'now').mockReturnValueOnce(1e6).mockReturnValueOnce(2e6);
+    haptic.enabled = true;
+    haptic.combo(1);
+    haptic.combo(6);
+    expect(calls).toEqual([10, 20]);
+    haptic.enabled = false;
+    haptic.combo(3);
+    expect(calls.length).toBe(2);
+    haptic.enabled = true;
+    vi.restoreAllMocks();
+  });
+});

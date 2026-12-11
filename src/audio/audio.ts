@@ -1,5 +1,6 @@
 /** Короткие синтезированные звуки на Web Audio, без внешних файлов. */
 import { buildArcadeSfxRecipe, type ArcadeSfxEvent } from './arcade-sfx';
+import { haptic } from '../ui/haptic';
 
 export class Sound {
   private ctx: AudioContext | null = null;
@@ -173,8 +174,17 @@ export class Sound {
     this.tone(660, 0.08, { type: 'square', gain: 0.12, delay: 0.08 });
   }
 
+  /**
+   * Рост множителя комбо: нота по пентатонике (до 8 ступеней, потолок — без какофонии) плюс квинта сверху;
+   * чем выше множитель, тем выше и бодрее. Вибро — короткий тик, растущий вместе с множителем.
+   */
   combo(mult: number): void {
-    this.tone(500 + mult * 220, 0.06, { type: 'triangle', gain: 0.12 });
+    const steps = [0, 2, 4, 7, 9, 12, 14, 16];
+    const k = Math.max(0, Math.min(7, Math.floor(mult) - 1));
+    const r = Math.pow(2, steps[k] / 12);
+    this.tone(523 * r, 0.07, { type: 'triangle', gain: 0.14 });
+    this.tone(784 * r, 0.09, { type: 'sine', gain: 0.1, delay: 0.045 });
+    haptic.combo(mult);
   }
 
   /**
