@@ -6842,12 +6842,13 @@
         "server/**"
       ],
       "metricTarget": "На 360×640 и 390×844 каждый тумблер и ползунок в секции «Механики» (#screen-settings) выровнен в аккуратную строку без склейки подписей («стен+1 к хвосту») и с читаемым контрастом текста; доказано скриншотом farm/runs/T-500/360-settings-bottom.png → после правки",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 3,
       "artifacts": [
         "farm/runs/T-500/360-settings-bottom.png",
         "farm/runs/T-500/390x844-settings.png"
-      ]
+      ],
+      "infra": 1
     },
     {
       "id": "T-502",
@@ -6950,9 +6951,9 @@
         "tests/**"
       ],
       "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
-      "status": "todo",
+      "status": "in_progress",
       "artifacts": [],
-      "infra": 3
+      "infra": 4
     },
     {
       "id": "T-042",
@@ -6971,7 +6972,7 @@
         "tests/**"
       ],
       "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
-      "status": "todo",
+      "status": "in_progress",
       "artifacts": []
     },
     {
@@ -7016,7 +7017,7 @@
       "id": "T-508",
       "owner": "archivist",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1797004561600,
       "forbiddenPaths": [
@@ -7029,7 +7030,8 @@
         "design/STYLE.md",
         "farm/runs/**"
       ],
-      "metricTarget": "список правок"
+      "metricTarget": "список правок",
+      "infra": 1
     }
   ]
 }
