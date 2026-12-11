@@ -4608,7 +4608,7 @@
     {
       "id": "T-399",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 1,
       "owner": "judge",
       "dependsOn": [
