@@ -5483,7 +5483,7 @@
         "src/core/**"
       ],
       "metricTarget": "В scripts/arcade-playtest.ts --perLevel --from 1 --to 10 --levels 20 на ур. 3 у skill 0 winPct ≥50% (таймауты ≤40%), без регрессии ур. 1–2 и 4; npm run typecheck и tests/arcade-sim-*.test.ts — 0 ошибок",
-      "status": "in_progress",
+      "status": "done",
       "priority": 2,
       "artifacts": [],
       "infra": 2
@@ -5658,7 +5658,7 @@
       "id": "T-447",
       "owner": "playtester",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1796988913191,
       "forbiddenPaths": [
@@ -5718,7 +5718,7 @@
       "id": "T-448",
       "owner": "mechanic-writer",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1796989511153,
       "forbiddenPaths": [
@@ -5731,6 +5731,110 @@
         "farm/runs/**"
       ],
       "metricTarget": "разбор одной идеи с источниками, ценой и риском"
+    },
+    {
+      "id": "T-449",
+      "title": "Аркада ур. 4–5: сгладить обрыв побед новичка с 65% (ур. 3) до 35% (ур. 4) и 20% (ур. 5) при скачке угроз до 10.33/мин и задержке первого бонуса 9.19 с",
+      "owner": "core-balance",
+      "engine": "claude",
+      "floor": "floor-1",
+      "branch": "exp/T-449",
+      "allowedPaths": [
+        "src/arcade/sim/levels.ts",
+        "farm/experiments.md",
+        "farm/runs/**"
+      ],
+      "forbiddenPaths": [
+        "server/**",
+        "src/core/**"
+      ],
+      "metricTarget": "В scripts/arcade-playtest.ts --perLevel --from 4 --to 5 --levels 20 у skill 0 winPct >= 45% на ур. 4 и >= 35% на ур. 5 (timeToFirstBonusSec <= 7.5 с), без регрессии ур. 1–3 и 6–10; npm run typecheck и tests/arcade-sim-*.test.ts — 0 ошибок",
+      "status": "todo",
+      "priority": 3,
+      "artifacts": [],
+      "note": "Из T-447 (arcade-playtest.ts --perLevel --from 1 --to 10 --levels 20): после T-438 (ур. 3 skill 0 = 65%) на ур. 4 (35%: 7 won, 7 timeout, 6 mine; threatsPerMin=5.07, timeToFirstBonusSec=7.0 с) и особенно ур. 5 (20%: 4 won, 9 timeout, 7 mine; threatsPerMin=10.33, timeToFirstBonusSec=9.19 с, avgSeconds=40.34 с) новичок массово проигрывает или затягивается в таймаут."
+    },
+    {
+      "id": "T-450",
+      "owner": "juice-audio",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1796990117532,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный обход отклика: найти игровое событие без внятного звука или вибрации и сделать его",
+      "allowedPaths": [
+        "src/audio/**",
+        "src/alt/juice.ts",
+        "src/ui/haptic.ts",
+        "tests/**"
+      ],
+      "metricTarget": "названо событие и новый отклик; fps не упал"
+    },
+    {
+      "id": "T-451",
+      "owner": "archivist",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1796990117533,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный архив: сверить farm/CLIENT_DISLIKES.md и design/STYLE.md с отчётами и убрать противоречия",
+      "allowedPaths": [
+        "farm/CLIENT_DISLIKES.md",
+        "design/STYLE.md",
+        "farm/runs/**"
+      ],
+      "metricTarget": "список правок"
+    },
+    {
+      "id": "T-452",
+      "title": "Telegram Mini App: новый игровой HUD аркады не применяет --tg-top (кнопки паузы/выхода остаются на y=8 px под шапкой Telegram)",
+      "owner": "ui-dev",
+      "engine": "claude",
+      "floor": "floor-1",
+      "branch": "exp/T-452",
+      "allowedPaths": [
+        "src/ui/v2.css",
+        "src/ui/style.css",
+        "src/main.ts"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**"
+      ],
+      "metricTarget": "При Telegram.WebApp safeAreaInset.top=24 и contentSafeAreaInset.top=44 (--tg-top: 68px) верхний HUD аркады и кнопки паузы/выхода сдвинуты ниже шапки Telegram на 360×640 и 390×844; скриншоты",
+      "status": "todo",
+      "priority": 3,
+      "artifacts": [],
+      "note": "Из обхода T-036 (farm/runs/t036/360tg-hud-inset.png): --tg-top вычисляется (68px) и disableVerticalSwipes() вызывается (isVerticalSwipesEnabled=false), но верхний HUD аркады всё равно рисуется у верхнего края."
+    },
+    {
+      "id": "T-453",
+      "title": "Мобильный UX: на экране «Настройки» нижняя секция «Механики» и чекбоксы обрезаются краем экрана без отступа и индикатора прокрутки (360×640 и 390×844)",
+      "owner": "ui-dev",
+      "engine": "claude",
+      "floor": "floor-1",
+      "branch": "exp/T-453",
+      "allowedPaths": [
+        "src/ui/v2.css",
+        "src/ui/style.css"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**"
+      ],
+      "metricTarget": "На 360×640 и 390×844 экран «Настройки» имеет нижний отступ и/или визуальный индикатор прокрутки, последний элемент не режется вплотную к краю вьюпорта; скриншоты",
+      "status": "todo",
+      "priority": 3,
+      "artifacts": [],
+      "note": "Из обхода T-036 (farm/runs/t036/390-settings.png, 360-settings.png): на 390×844 чекбокс на y=830 обрезан нижней границей экрана, на 360×640 список упирается в y=640 без подсказки прокрутки."
     }
   ]
 }

@@ -2,6 +2,34 @@
 
 Гипотеза → метрика ДО/ПОСЛЕ → GIF и скрины → merge или reject. Новое — сверху.
 
+### `T-447` — Дежурный плейтест уровней 1–10 (удержание и играбельность нового игрока)
+
+- Гипотеза: прогнать `alt` (1–10 и 1–50 против `farm/baseline.playtest.json`), `arcade` (`farm:playtest --mode arcade` 1–10) и `scripts/arcade-playtest.ts --perLevel --from 1 --to 10 --levels 20` (навыки 0/1/2), сверить с живыми забегами `server/data/runs.json` и завести до 3 тикетов без дублей.
+- Метрика (аудит симуляцией без правок кода игры):
+  - `alt` 1–50 (`farm/runs/T-447.after.json` vs `farm/baseline.playtest.json`): `flowScore 26.1 → 82.5`, `avgTimeSec 37.9 → 12.3`, `avgCascades 4.5 → 4.4`, `deadSegments 303 → 3`, `deadTimePct 68.9 → 1.8`, `solvablePct = 100%`, `botWinPct = 84%`.
+  - `alt` 1–10 (`farm/runs/T-447.playtest.json`): `flowScore = 90`, `solvablePct = 100%`, `botWinPct = 90%`, `avgTimeSec = 8.1`, `avgCascades = 2.6`, `deadSegments = 0`, `guessMoves = 0` (L4 `bot-boxed` — слабость бота; быстрые L3 2.7 с / L9 3.1 с уже в `T-354`).
+  - `arcade` `farm:playtest --mode arcade` 1–10 (`farm/runs/T-447.arcade.playtest.json`): `flowScore = 76.5`, `solvablePct = 100%`, `botWinPct = 80%`, `avgTimeSec = 9.1`, `deadSegments = 1` (L5: `4000 мс` уже в `T-443`; L4/L8 `bot-boxed`).
+  - `arcade` поуровнево 1–10, 20 сидов (`scripts/arcade-playtest.ts`):
+    - L1–L3 (`skill 0` / `1` / `2`): L1 `85%/100%/100%`, L2 `70%/100%/100%`, L3 `65%/100%/100%` (после `T-438`).
+    - L4–L5: обрыв новичка `skill 0` с `65%` (L3) → `35%` (L4: `7 won, 7 timeout, 6 mine`, `threatsPerMin=5.07`, `timeToFirstBonusSec=7.0 с`) → **`20%`** (L5: `4 won, 9 timeout, 7 mine`, `avgSeconds=40.34 с`, `threatsPerMin=10.33`, `timeToFirstBonusSec=9.19 с`) → тикет `T-449`.
+    - L6–L7: `skill 0` `25%/25%`, `skill 1` `85%/80%`.
+    - L8–L9: `skill 0` `15%/10%` (уже в `T-439`). L10: `skill 0` `30%`, `skill 1` `90%`.
+  - Живые забеги `server/data/runs.json`: 8 записей, новых забегов на ур. 1–10 аркады нет (только `campaign` `w1-1..w1-4` и `startLevel: 11`).
+- GIF / скриншоты: — (headless-аудит симуляцией).
+- Решение: заведён 1 новый тикет `T-449` (`status: "todo"`, `owner: "core-balance"`).
+
+### `T-036` — Новый обход мобильного UX (`360×640` и `390×844`)
+
+- Гипотеза: проверить актуальную сборку на `360×640` и `390×844` через CDP (эмуляция `mobile: true`, `deviceScaleFactor: 2`, touch-события) и в режиме Telegram Mini App (`safeAreaInset.top=24`, `contentSafeAreaInset.top=44`, `disableVerticalSwipes`): геймплей, свайпы, читаемость цифр, пауза, главный экран, хаб («Кампания», «Режимы», «Рейтинг», модалка «Эпохи»), «Настройки».
+- Метрика ДО → ПОСЛЕ: аудит без правок кода игры (`0` consoleErrors, `0` pageErrors, Vite на `:5197`, т.к. `:5199` занят чужим процессом).
+  - Общее: `overflowX: false`, `overflowY: false`, `scrollY: 0` до и после свайпов, `overscrollBehavior: "none"`, `Telegram.WebApp.disableVerticalSwipes()` вызывается (`isVerticalSwipesEnabled: false`, `--tg-top: 68px`). Свайпы двигают змейку и открывают поле с контрастными цифрами (`360-02-digits.png`), пауза (`Заново`/`Меню` с плашками) чистая.
+  - Найдены 2 новых дефекта без дублей:
+    1. В режиме Telegram Mini App при `--tg-top: 68px` новый игровой HUD аркады и кнопки паузы/выхода остаются у верхнего края экрана под системной шапкой (`T-452`).
+    2. На экране «Настройки» нижняя секция «Механики» и чекбоксы обрезаются краем экрана без нижнего отступа и индикатора прокрутки (`y=830` на `390×844`, `y=640` на `360×640` → `T-453`).
+  - Известное (дубли не заведены): «Как вас назвать?» («Позже» без плашки — `T-440`), «Эпохи»/«Облик» `155×40 px` (`T-012`/`T-024`), «Настройки» — `T-425`/`T-395`.
+- GIF / скриншоты: `farm/runs/t036/360-01-first.png`, `farm/runs/t036/360-02-digits.png`, `farm/runs/t036/360-03-pause.png`, `farm/runs/t036/360-04-home.png`, `farm/runs/t036/360-hub-Кампания.png`, `farm/runs/t036/360-hub-Режимы.png`, `farm/runs/t036/360-hub-Рейтинг.png`, `farm/runs/t036/360-epochs.png`, `farm/runs/t036/360-settings.png`, `farm/runs/t036/390-01-first.png`, `farm/runs/t036/390-hub-Режимы.png`, `farm/runs/t036/390-hub-Профиль.png`, `farm/runs/t036/390-settings.png`, `farm/runs/t036/360tg-hud-inset.png`, сводка `farm/runs/t036/audit-summary.json`.
+- Решение: заведены тикеты `T-452` и `T-453` в `farm/backlog.json` (`status: "todo"`, `owner: "ui-dev"`).
+
 ### `T-438` — Аркада ур. 3: сгладить обрыв побед новичка при вводе охотника
 
 - Гипотеза: на ур. 3 одновременно вводится охотник (`hatchSec = 30`, `hunterLifeSec = 10`, `regrowMineChance = 0.2`) и происходит скачок плотности мин `0.02 → 0.05` (выше ур. 4 с `0.04`). Сгладить `EARLY_MINES[2]` (`0.05 → 0.025`) и добавить `FEEL_SHIFT[3]` (`regrowMineChance: 0.05`, `hunterLifeSec: 7`, `hunterBerryDrop: 3`, `mineGraceSec: 12`, `hatchSec: 35`).
