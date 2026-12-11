@@ -4608,7 +4608,7 @@
     {
       "id": "T-399",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "todo",
       "priority": 1,
       "owner": "judge",
       "dependsOn": [
@@ -4634,7 +4634,7 @@
       ],
       "metricTarget": "несколько кадров подряд доказывают движение фона; весь текст читается на 360×640 и 390×844",
       "note": "Ворота отклонили, исправь:\n- вне allowedPaths: design/shots/ui9/arc-360-0.png\n- вне allowedPaths: design/shots/ui9/arc-360-1.png\n- вне allowedPaths: design/shots/ui9/arc-360-2.png\n- вне allowedPaths: design/shots/ui9/arc-390-0.png\n- вне allowedPaths: design/shots/ui9/arc-390-1.png\n- вне allowedPaths: design/shots/ui9/arc-390-2.png\n- вне allowedPaths: design/shots/ui9/home-360-0.png\n- вне allowedPaths: design/shots/ui9/home-360-1.png\n- вне allowedPaths: design/shots/ui9/home-360-2.png\n- вне allowedPaths: design/shots/ui9/home-360-3.png\n- вне allowedPaths: design/shots/ui9/home-360-4.png\n- вне allowedPaths: design/shots/ui9/home-360-strip.png\n- вне allowedPaths: design/shots/ui9/home-390-0.png\n- вне allowedPaths: design/shots/ui9/home-390-1.png\n- вне allowedPaths: design/shots/ui9/home-390-2.png\n- вне allowedPaths: design/shots/ui9/home-390-3.png\n- вне allowedPaths: design/shots/ui9/home-390-4.png\n- вне allowedPaths",
-      "infra": 1,
+      "infra": 2,
       "attempts": 1
     },
     {
@@ -5099,7 +5099,8 @@
         "server/**"
       ],
       "title": "Telegram Mini App: не вызывается WebApp.disableVerticalSwipes() на старте (регрессия T-006)",
-      "metricTarget": "При наличии window.Telegram.WebApp вызывается disableVerticalSwipes() (isVerticalSwipesEnabled === false) на всех экранах; проверено в headless 360×640 и 390×844 (farm/runs/t421/audit-summary.json)"
+      "metricTarget": "При наличии window.Telegram.WebApp вызывается disableVerticalSwipes() (isVerticalSwipesEnabled === false) на всех экранах; проверено в headless 360×640 и 390×844 (farm/runs/t421/audit-summary.json)",
+      "infra": 1
     },
     {
       "id": "T-424",
@@ -5150,7 +5151,7 @@
         "tests/**"
       ],
       "metricTarget": "названо событие и новый отклик; fps не упал",
-      "infra": 1
+      "infra": 2
     },
     {
       "id": "T-427",
@@ -5170,7 +5171,7 @@
         "farm/experiments.md"
       ],
       "metricTarget": "цифры по уровням и тикеты",
-      "infra": 1
+      "infra": 2
     },
     {
       "id": "T-428",
@@ -5189,7 +5190,66 @@
         "farm/runs/**"
       ],
       "metricTarget": "разбор одной идеи с источниками, ценой и риском",
-      "infra": 1
+      "infra": 2
+    },
+    {
+      "id": "T-033",
+      "title": "Новый обход: скучные и непроходимые места",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
+      "status": "todo",
+      "artifacts": []
+    },
+    {
+      "id": "T-034",
+      "title": "Новый обход мобильного UX",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
+      "status": "todo",
+      "artifacts": []
+    },
+    {
+      "id": "T-429",
+      "owner": "archivist",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1796984111017,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный архив: сверить farm/CLIENT_DISLIKES.md и design/STYLE.md с отчётами и убрать противоречия",
+      "allowedPaths": [
+        "farm/CLIENT_DISLIKES.md",
+        "design/STYLE.md",
+        "farm/runs/**"
+      ],
+      "metricTarget": "список правок"
     }
   ]
 }
