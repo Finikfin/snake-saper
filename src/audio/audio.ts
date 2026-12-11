@@ -307,8 +307,11 @@ export class Sound {
     this.tone(160, 0.25, { type: 'sawtooth', gain: 0.18, to: 90 });
     this.noise(0.2, { gain: 0.4, freq: 600 });
   }
+  /** Откат после упирания в стену или хвост (bump): упругий нисходящий толчок (< 100 мс атака) и вибро. */
   rollback(): void {
-    this.tone(900, 0.28, { type: 'sine', gain: 0.12, to: 300 });
+    this.tone(680, 0.16, { type: 'triangle', gain: 0.16, to: 220 });
+    this.tone(150, 0.08, { type: 'sine', gain: 0.18, to: 85 });
+    haptic.rollback();
   }
   /** Обвивание: до-ми-соль-до. */
   wrapNote(k: number): void {
