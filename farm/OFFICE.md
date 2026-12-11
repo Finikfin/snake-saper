@@ -7,7 +7,7 @@
 <!-- board:start -->
 | Агент | Движок (Claude/Gemini) | Статус | Стрик (с 1-й попытки) | Всего APPROVED | Последний разбор от Начальника |
 | --- | --- | --- | --- | --- | --- |
-| core-balance | Claude (Claude Code, sonnet) | в работе, T-431/T-435/T-438 | 5 | 36 | . Изменений нет. |
+| core-balance | Claude (Claude Code, sonnet) | в работе, T-435 | 6 | 37 | . Изменений нет. |
 | juice-audio | Claude (Claude Code, sonnet) | свободен | 8 | 10 | .** Код отклика готов и проверен, но в игре он не звучит: подключить его можно т |
 | designer | Gemini (agy, joann) | свободен | 8 | 8 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
 | judge | Claude (Claude Code, sonnet) | в работе, T-409 | 0 | 14 | - вне allowedPaths: design/shots/ui9/arc-360-0.png |

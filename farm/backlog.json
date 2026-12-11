@@ -5297,7 +5297,7 @@
         "src/core/**"
       ],
       "metricTarget": "На 10 раскладках аркады ур. 10: skill 0 ≥ 20% побед (смертей < 60%), skill 1 ≥ 65% побед, без регрессии ур. 11+",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "artifacts": [],
       "note": "Из T-427 (farm/runs/T-427.arcade-sim.json): на ур.10 (mineDensity 0.11, FEEL_SHIFT tickMs -20) skill 0 имеет 0% побед (60% mine, 10% hunter, 30% time), skill 1 — 50% побед и 50% time."
