@@ -4817,7 +4817,7 @@
       "id": "T-409",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "todo",
       "priority": 4,
       "duty": 1796978110914,
       "forbiddenPaths": [
@@ -4831,7 +4831,7 @@
         "design/shots/auto/**"
       ],
       "metricTarget": "скрины до и после",
-      "infra": 6
+      "infra": 8
     },
     {
       "id": "T-410",
@@ -4932,7 +4932,7 @@
     {
       "id": "T-415",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "todo",
       "allowedPaths": [
         "src/arcade/ui/**",
         "src/arcade/arcade.css",
@@ -4948,7 +4948,8 @@
       "priority": 4,
       "title": "Мобильный UX: в первом уровне в шапке крупное «5» в полоске без подписи, а подсказка «Копай тёмную траву» не совпадает с цветом подсвеченной клетки (светло-голубая); новичок не понимает цель (360×640, design/shots/t412/360-b0.png)",
       "metricTarget": "у числа в шапке есть подпись/значок, подсказка называет то, что видно на поле; скрин до/после",
-      "owner": "ui-dev"
+      "owner": "ui-dev",
+      "infra": 1
     },
     {
       "id": "T-416",
@@ -5445,7 +5446,7 @@
       "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
       "status": "todo",
       "artifacts": [],
-      "infra": 1
+      "infra": 2
     },
     {
       "id": "T-437",
@@ -5616,7 +5617,7 @@
       "id": "T-445",
       "owner": "juice-audio",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1796988311103,
       "forbiddenPaths": [
@@ -5636,7 +5637,7 @@
       "id": "T-446",
       "owner": "archivist",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1796988311103,
       "forbiddenPaths": [
@@ -5650,6 +5651,25 @@
         "farm/runs/**"
       ],
       "metricTarget": "список правок"
+    },
+    {
+      "id": "T-447",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1796988913191,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный плейтест: где новый игрок на уровнях 1–10 скучает или сдаётся; до 3 тикетов без дублей",
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "metricTarget": "цифры по уровням и тикеты"
     }
   ]
 }
