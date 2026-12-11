@@ -119,6 +119,17 @@ function createMockAudioContext() {
 }
 
 describe('arcade-sfx', () => {
+  it('nearMiss и dodge стартуют быстрее 100 мс, короче 300 мс; серия уклонений поднимает высоту', () => {
+    for (const ev of ['nearMiss', 'dodge'] as const) {
+      const r = buildArcadeSfxRecipe(ev);
+      expect(r.attackMs).toBeLessThan(100);
+      expect(r.durationMs).toBeLessThan(300);
+    }
+    const lo = buildArcadeSfxRecipe('dodge', { combo: 0 }).layers[0];
+    const hi = buildArcadeSfxRecipe('dodge', { combo: 9 }).layers[0];
+    expect(hi.kind === 'tone' && lo.kind === 'tone' && hi.freq > lo.freq).toBe(true);
+  });
+
   it('у каждого обязательного события аркады есть звуковой рецепт и длительность в пределах', () => {
     expect(ARCADE_SFX_EVENTS).toEqual([
       'lengthLoss',
@@ -127,6 +138,8 @@ describe('arcade-sfx', () => {
       'wrap',
       'berry',
       'unlock',
+      'nearMiss',
+      'dodge',
     ]);
 
     for (const event of ARCADE_SFX_EVENTS) {

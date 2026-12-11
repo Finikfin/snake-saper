@@ -22,6 +22,8 @@ const VIBRO: Record<string, number | number[]> = {
   emptyDefuse: [10, 24, 14],
   bite: [18, 28, 26],
   rollback: [24, 32, 16],
+  nearMiss: [8, 20, 8],
+  dodge: 12,
   pickup: [10, 30, 16],
   loss: [60, 40, 90],
   light: 12,
@@ -200,6 +202,36 @@ export const haptic = {
       const h = tg();
       if (h) h.impactOccurred('light');
       else navigator.vibrate?.(VIBRO.emptyDefuse);
+    } catch {
+      /* нет вибрации */
+    }
+  },
+
+  /** «На волосок» (near_miss): сухой двойной тик, троттлинг и уважение reduceMotion. */
+  nearMiss(): void {
+    if (!this.enabled || this.reducedMotion) return;
+    const now = performance.now();
+    if (now - last < 70) return;
+    last = now;
+    try {
+      const h = tg();
+      if (h) h.impactOccurred('rigid');
+      else navigator.vibrate?.(VIBRO.nearMiss);
+    } catch {
+      /* нет вибрации */
+    }
+  },
+
+  /** Угроза прошла мимо (dodge): едва заметный мягкий толчок. */
+  dodge(): void {
+    if (!this.enabled || this.reducedMotion) return;
+    const now = performance.now();
+    if (now - last < 70) return;
+    last = now;
+    try {
+      const h = tg();
+      if (h) h.impactOccurred('soft');
+      else navigator.vibrate?.(VIBRO.dodge);
     } catch {
       /* нет вибрации */
     }
