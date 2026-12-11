@@ -73,3 +73,8 @@
 #camp-hub .camp-hub { min-height: 100%; justify-content: center; gap: 14px; padding-top: 56px; box-sizing: border-box; }
 #camp-hub .camp-hub-hero { width: min(100%, 380px); }
 @media (max-height: 700px) { #camp-hub .camp-hub { gap: 8px; padding-top: 18px; } }
+
+/* T-471: обучающее поле — квадрат 8×8, а холст рисует тёмную плиту на всю высоту (на 390×844 по ~280 px глухой пустоты сверху и снизу).
+   Обрезаем холсты по полю (сторона = 8/8.7 ширины рамки), вокруг виден живой мир; облачко-подсказка плавает на нём. */
+.arcade-screen:has(#arc-epoch[hidden]) .arc-box { container-type: size; background: transparent; }
+.arcade-screen:has(#arc-epoch[hidden]) .arc-box canvas { clip-path: inset(calc(50% - 46cqw) 0 round 16px); }
