@@ -4608,7 +4608,7 @@
     {
       "id": "T-399",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 1,
       "owner": "judge",
       "dependsOn": [
@@ -4756,7 +4756,7 @@
     {
       "id": "T-406",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "allowedPaths": [
         "src/arcade/ui/**",
         "src/arcade/arcade.css",
@@ -4817,7 +4817,7 @@
       "id": "T-409",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1796978110914,
       "forbiddenPaths": [
@@ -4831,7 +4831,7 @@
         "design/shots/auto/**"
       ],
       "metricTarget": "скрины до и после",
-      "infra": 3
+      "infra": 4
     },
     {
       "id": "T-410",
@@ -5089,7 +5089,7 @@
       "id": "T-423",
       "owner": "ui-dev",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 2,
       "allowedPaths": [
         "src/**",
@@ -5136,7 +5136,7 @@
       "id": "T-426",
       "owner": "juice-audio",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1796981711103,
       "forbiddenPaths": [
@@ -5157,7 +5157,7 @@
       "id": "T-427",
       "owner": "playtester",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1796981711103,
       "forbiddenPaths": [
@@ -5177,7 +5177,7 @@
       "id": "T-428",
       "owner": "mechanic-writer",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1796981711106,
       "forbiddenPaths": [
@@ -5236,7 +5236,7 @@
       "id": "T-429",
       "owner": "archivist",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1796984111017,
       "forbiddenPaths": [
