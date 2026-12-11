@@ -6674,7 +6674,7 @@
         "server/**"
       ],
       "metricTarget": "В scripts/arcade-playtest.ts --perLevel --from 23 --to 24 --levels 20: skill 2 >= 90% (сейчас 95%/80%), skill 1 >= 55% (сейчас 45%/35%), skill 0 >= 25% (сейчас 10%/10%), таймауты на ур. 24 <= 40% у skill 1 и <= 10% у skill 2",
-      "status": "in_progress",
+      "status": "done",
       "priority": 3,
       "source": "T-039",
       "artifacts": [],
@@ -6844,7 +6844,7 @@
         "server/**"
       ],
       "metricTarget": "На 360×640 и 390×844 каждый тумблер и ползунок в секции «Механики» (#screen-settings) выровнен в аккуратную строку без склейки подписей («стен+1 к хвосту») и с читаемым контрастом текста; доказано скриншотом farm/runs/T-500/360-settings-bottom.png → после правки",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 3,
       "artifacts": [
         "farm/runs/T-500/360-settings-bottom.png",
@@ -7139,7 +7139,7 @@
       "id": "T-514",
       "owner": "mobile-qa",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797006310586,
       "forbiddenPaths": [
@@ -7157,7 +7157,7 @@
       "id": "T-515",
       "owner": "archivist",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1797006941815,
       "forbiddenPaths": [
@@ -7172,6 +7172,81 @@
       ],
       "metricTarget": "список правок",
       "infra": 1
+    },
+    {
+      "id": "T-516",
+      "title": "Мобильный UX: в модалке «Эпохи» (#camp-pop) кнопка закрытия .camp-pop-x (41.5×41.5 px) и строки .camp-ep (41.7–41.9 px) меньше 44 px, список обрезается снизу (360×640 и 390×844)",
+      "owner": "ui-dev",
+      "engine": "claude",
+      "floor": "floor-1",
+      "priority": 4,
+      "status": "todo",
+      "allowedPaths": [
+        "src/camp/**"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**"
+      ],
+      "metricTarget": "В модалке «Эпохи» .camp-pop-x и все .camp-ep имеют hit-target >= 44×44 px, заголовок эпохи не переносится на 2 строки, нижние строки не обрезаются (скрин: farm/runs/T-514/360x640-deep-epochs.png)",
+      "artifacts": []
+    },
+    {
+      "id": "T-517",
+      "title": "Мобильный UX: игровой <canvas> имеет touch-action: auto вместо none в #screen-camp и #screen-arcade (360×640 и 390×844)",
+      "owner": "ui-dev",
+      "engine": "claude",
+      "floor": "floor-1",
+      "priority": 4,
+      "status": "todo",
+      "allowedPaths": [
+        "src/ui/**",
+        "src/camp/**"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**"
+      ],
+      "metricTarget": "getComputedStyle(canvas).touchAction === \"none\" на игровых экранах #screen-camp и #screen-arcade (аудит: farm/runs/T-514/audit2.json)",
+      "artifacts": []
+    },
+    {
+      "id": "T-518",
+      "owner": "juice-audio",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797007519581,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный обход отклика: найти игровое событие без внятного звука или вибрации и сделать его",
+      "allowedPaths": [
+        "src/audio/**",
+        "src/alt/juice.ts",
+        "src/ui/haptic.ts",
+        "tests/**"
+      ],
+      "metricTarget": "названо событие и новый отклик; fps не упал"
+    },
+    {
+      "id": "T-519",
+      "owner": "mechanic-writer",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797007519582,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "R&D: взять одну идею удержания, изучить, как это решено в известных играх, взвесить за и против для нашей; без случайных идей",
+      "allowedPaths": [
+        "farm/proposals/**",
+        "farm/runs/**"
+      ],
+      "metricTarget": "разбор одной идеи с источниками, ценой и риском"
     }
   ]
 }
