@@ -1,6 +1,20 @@
 # Журнал экспериментов
 
 Гипотеза → метрика ДО/ПОСЛЕ → GIF и скрины → merge или reject. Новое — сверху.
+### `T-498` — Аркада ур. 3 и 6 (camp): уровни-выходы проходятся за 2.7–3.1 с без каскадов
+
+- Гипотеза: на 7×7-полях ур. 3 и 6 охранное кольцо `keep` (5×5) оставляло стороны у портала открытыми, а вход выбирался случайно, поэтому бот доходил до выхода за 4–5 клеток без каскадов. Минимальный размер `8×8` для уровней с `exit` при `portalWalled`, выбор дальней от старта стороны входа на ранних уровнях (`n <= 6`) и пропуск первых неудачных раскладок (`LAYOUT_SKIP`: `3: 5, 6: 5`) заставят обходить мины и вызывать каскады.
+- Правка (`src/camp/levels.ts`): в `levelParams` `size = Math.max(8, size)` при `T.portalWalled` и цели `exit`; в `skeleton` при `levelNumber(epoch, i) <= 6` проход к порталу выбирается с самой дальней от старта стороны; в `LAYOUT_SKIP` добавлены `3: 5, 6: 5`; обновлён суффикс кеша `:alt3` → `:alt4`, `:live2` → `:live3`.
+- Метрика ДО → ПОСЛЕ:
+  - `npm run farm:playtest -- --mode arcade --from 1 --levels 10` (`farm/runs/T-498.before.json` → `farm/runs/T-498.arcade.after.json`):
+    - Ур. 3 (`exit`): `timeMs` `2700 → 9875` (`6000–12000`), `opened` `4 → 26` (`>= 10`), `cascades` `0 → 4` (`>= 1`), `deadSegments = 0`, `solvable = true`, `won`.
+    - Ур. 6 (`exit`): `timeMs` `3125 → 8900` (`6000–12000`), `opened` `5 → 19` (`>= 10`), `cascades` `0 → 1` (`>= 1`), `deadSegments = 0`, `solvable = true`, `won`.
+    - Итог 1–10: `flowScore = 80`, `solvablePct = 100%`, `botWinPct = 80%`, `avgTimeSec` `8.8 → 10`, `avgCascades` `1.5 → 2`, `deadSegments = 0`.
+  - `npm run farm:playtest -- --baseline farm/baseline.playtest.json --out farm/runs/T-498.after.json` (`alt` 1–50): `flowScore 26.1 → 28.3`, `avgTimeSec 37.9 → 37`, `avgCascades 4.5 → 4.3`, `deadSegments 303 → 1`, `deadTimePct 68.9 → 65.5`, `solvablePct = 100%`, `botWinPct 84 → 82` (без регрессий относительно `T-513`).
+- Проверки: `npm run typecheck` — 0 ошибок; `npx vitest run tests/camp.test.ts` — 137/137 passed.
+- GIF / скриншоты: — (баланс генератора уровней, графика не менялась).
+- Решение: готово к ревью (`src/camp/levels.ts`).
+
 ### `T-513` — Дежурный плейтест уровней 1–10 (удержание и играбельность нового игрока)
 
 - Гипотеза: прогнать `alt` (1–10 и 1–50 против `farm/baseline.playtest.json`), `arcade` (`farm:playtest --mode arcade` 1–10) и `scripts/arcade-playtest.ts --perLevel --from 1 --to 10 --levels 20` (навыки 0/1/2), сверить с живыми забегами `server/data/runs.json` и проверить наличие новых проблем без дублей в `farm/backlog.json`.
