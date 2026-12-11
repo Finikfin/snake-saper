@@ -6674,11 +6674,12 @@
         "server/**"
       ],
       "metricTarget": "В scripts/arcade-playtest.ts --perLevel --from 23 --to 24 --levels 20: skill 2 >= 90% (сейчас 95%/80%), skill 1 >= 55% (сейчас 45%/35%), skill 0 >= 25% (сейчас 10%/10%), таймауты на ур. 24 <= 40% у skill 1 и <= 10% у skill 2",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 3,
       "source": "T-039",
       "artifacts": [],
-      "note": "Из T-039 (farm/runs/T-039.arcade-sim-11-30.json): на ур. 23 skill 0 = 10% (52.3 с, 14 таймаутов, threats/min 25.2); на ур. 24 skill 0 = 10% (46.6 с, 11 таймаутов, thr 28.0), skill 1 = 35% (43.6 с, 13 таймаутов, thr 29.8), skill 2 = 80% (22.5 с, 4 таймаута, thr 21.6). Ур. 15 и 19 уже в T-456, не дублируем."
+      "note": "Из T-039 (farm/runs/T-039.arcade-sim-11-30.json): на ур. 23 skill 0 = 10% (52.3 с, 14 таймаутов, threats/min 25.2); на ур. 24 skill 0 = 10% (46.6 с, 11 таймаутов, thr 28.0), skill 1 = 35% (43.6 с, 13 таймаутов, thr 29.8), skill 2 = 80% (22.5 с, 4 таймаута, thr 21.6). Ур. 15 и 19 уже в T-456, не дублируем.",
+      "infra": 1
     },
     {
       "id": "T-494",
@@ -7032,6 +7033,44 @@
       ],
       "metricTarget": "список правок",
       "infra": 1
+    },
+    {
+      "id": "T-509",
+      "owner": "juice-audio",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797005712204,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный обход отклика: найти игровое событие без внятного звука или вибрации и сделать его",
+      "allowedPaths": [
+        "src/audio/**",
+        "src/alt/juice.ts",
+        "src/ui/haptic.ts",
+        "tests/**"
+      ],
+      "metricTarget": "названо событие и новый отклик; fps не упал"
+    },
+    {
+      "id": "T-510",
+      "owner": "mechanic-writer",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797005712205,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "R&D: взять одну идею удержания, изучить, как это решено в известных играх, взвесить за и против для нашей; без случайных идей",
+      "allowedPaths": [
+        "farm/proposals/**",
+        "farm/runs/**"
+      ],
+      "metricTarget": "разбор одной идеи с источниками, ценой и риском"
     }
   ]
 }
