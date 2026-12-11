@@ -2,6 +2,19 @@
 
 Гипотеза → метрика ДО/ПОСЛЕ → GIF и скрины → merge или reject. Новое — сверху.
 
+### `T-037` — Новый обход: скучные и непроходимые места (`alt` 1–108 и `arcade`)
+
+- Гипотеза: прогнать плейтест всех уровней `alt` (1–20, 1–50 против `farm/baseline.playtest.json`, 1–108), `arcade` через `farm:playtest --mode arcade` (1–30 и 31–60) и `scripts/arcade-playtest.ts --perLevel --from 11 --to 20 --levels 20`, найти новые скучные, затянутые или непроходимые места без дублей.
+- Метрика (аудит симуляцией без правок кода игры):
+  - `alt` 1–50 (`farm/runs/T-037.after.json` vs `farm/baseline.playtest.json`): `flowScore 26.1 → 82.5`, `avgTimeSec 37.9 → 12.3`, `avgCascades 4.5 → 4.4`, `deadSegments 303 → 3`, `deadTimePct 68.9 → 1.8`, `solvablePct = 100%`, `botWinPct = 84%`.
+  - `alt` 1–20 (`farm/runs/T-037.playtest.json`): `flowScore = 80`, `solvablePct = 100%`, `botWinPct = 80%`, `avgTimeSec = 10.1`, `avgCascades = 3.2`, `deadSegments = 0`, `guessMoves = 0`.
+  - `alt` 1–108 (`farm/runs/T-037.all.playtest.json`): `flowScore = 51.2`, `solvablePct = 100%`, `botWinPct = 81.5%`, `avgTimeSec = 25.3`, `avgCascades = 6.5`, `deadSegments = 237`, `deadTimePct = 37.2%`, `guessMoves = 5` (L71 `2` в `T-017`, новый L83 `3` + `38.3 с` → `T-454`). Новый затянутый уровень без мёртвых отрезков: L60 (`39.2 с`, `109` кл., `10` каскадов → `T-455`). Известное не дублировано (`T-016`, `T-017`, `T-018`, `T-354`, `T-444`).
+  - `arcade` (`farm:playtest --mode arcade`): 1–30 (`farm/runs/T-037.arcade.playtest.json`) `flowScore = 56.2`, `botWinPct = 60%`, `deadSegments = 5`; 31–60 (`farm/runs/T-037.arcade31-60.playtest.json`) `flowScore = 1.7`, `botWinPct = 20%`, `deadSegments = 148`, `deadTimePct = 91.6%` (провалы на ур. 43, 47, 51, 55, 59 уже в `T-442`, мёртвые отрезки в `T-443`).
+  - `arcade` симулятор ур. 11–20 (`scripts/arcade-playtest.ts --perLevel --from 11 --to 20 --levels 20`): обрывы на ур. 15 (`skill 0` 5%, `14` таймаутов, `51.67 с`; `skill 2` 85%) и ур. 19 (`skill 0` 5%, `49.15 с`; `skill 1` 40%; `skill 2` 75%, `threatsPerMin = 19.38`) → `T-456`.
+  - Живые забеги `server/data/runs.json`: 8 записей, без новых забегов.
+- GIF / скриншоты: — (аудит симуляцией, код игры не менялся).
+- Решение: заведены 3 новых тикета `T-454`, `T-455`, `T-456` в `farm/backlog.json` (`status: "todo"`, `owner: "core-balance"`).
+
 ### `T-447` — Дежурный плейтест уровней 1–10 (удержание и играбельность нового игрока)
 
 - Гипотеза: прогнать `alt` (1–10 и 1–50 против `farm/baseline.playtest.json`), `arcade` (`farm:playtest --mode arcade` 1–10) и `scripts/arcade-playtest.ts --perLevel --from 1 --to 10 --levels 20` (навыки 0/1/2), сверить с живыми забегами `server/data/runs.json` и завести до 3 тикетов без дублей.

@@ -4817,7 +4817,7 @@
       "id": "T-409",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "todo",
       "priority": 4,
       "duty": 1796978110914,
       "forbiddenPaths": [
@@ -4831,7 +4831,7 @@
         "design/shots/auto/**"
       ],
       "metricTarget": "скрины до и после",
-      "infra": 9
+      "infra": 10
     },
     {
       "id": "T-410",
@@ -5561,11 +5561,11 @@
         "tests/**"
       ],
       "metricTarget": "В npm run farm:playtest -- --mode arcade --from 1 --levels 60: 0 таймаутов и 0 застреваний на opened=16 на ур. 43, 47, 51, 55, 59; solvablePct = 100%, flowScore >= 60",
-      "status": "in_progress",
+      "status": "todo",
       "priority": 2,
       "artifacts": [],
       "note": "Из T-035 (farm/runs/T-035.arcade60.playtest.json): ур. 1–60 дают flowScore=5.7, deadSegments=153, deadTimePct=85.7%. Ур. 43 (timeout 1209 с, 61 deadSegments), 47 (dead 238 с, 13 deadSegments), 51 (timeout 1182 с, longestDeadMs 1176875), 55 (timeout 1167 с, 59 deadSegments), 59 (dead 118 с, 7 deadSegments) — все останавливаются на opened=16.",
-      "infra": 1
+      "infra": 2
     },
     {
       "id": "T-443",
@@ -5692,7 +5692,7 @@
         "tests/**"
       ],
       "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
-      "status": "in_progress",
+      "status": "done",
       "artifacts": []
     },
     {
@@ -5759,7 +5759,7 @@
       "id": "T-450",
       "owner": "juice-audio",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1796990117532,
       "forbiddenPaths": [
@@ -5811,7 +5811,7 @@
         "server/**"
       ],
       "metricTarget": "При Telegram.WebApp safeAreaInset.top=24 и contentSafeAreaInset.top=44 (--tg-top: 68px) верхний HUD аркады и кнопки паузы/выхода сдвинуты ниже шапки Telegram на 360×640 и 390×844; скриншоты",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 3,
       "artifacts": [],
       "note": "Из обхода T-036 (farm/runs/t036/360tg-hud-inset.png): --tg-top вычисляется (68px) и disableVerticalSwipes() вызывается (isVerticalSwipesEnabled=false), но верхний HUD аркады всё равно рисуется у верхнего края.",
@@ -5837,6 +5837,113 @@
       "priority": 3,
       "artifacts": [],
       "note": "Из обхода T-036 (farm/runs/t036/390-settings.png, 360-settings.png): на 390×844 чекбокс на y=830 обрезан нижней границей экрана, на 360×640 список упирается в y=640 без подсказки прокрутки."
+    },
+    {
+      "id": "T-454",
+      "title": "Уровень 83 (alt): убрать 3 хода угадывания (bot-guessed:3) и сократить затянутость (38.3 с)",
+      "owner": "core-balance",
+      "engine": "claude",
+      "floor": "floor-1",
+      "branch": "exp/T-454",
+      "allowedPaths": [
+        "src/camp/levels.ts",
+        "src/camp/tune.ts",
+        "farm/runs/**",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "На уровне 83 (alt) oracleMoves = 0, solvable = true, timeSec <= 32 с при deadSegments = 0",
+      "status": "todo",
+      "priority": 3,
+      "artifacts": [],
+      "note": "Из T-037 (farm/runs/T-037.all.playtest.json): на L83 (alt, goal=clear) бот сделал 3 угадывания (oracleMoves=3, timeMs=38325, opened=113, cascades=15, deadSegments=0). Не покрыт T-017 (там только L71 и L79)."
+    },
+    {
+      "id": "T-455",
+      "title": "Уровень 60 (alt): сократить затянутость с 39.2 с до <= 32 с при deadSegments = 0",
+      "owner": "core-balance",
+      "engine": "claude",
+      "floor": "floor-1",
+      "branch": "exp/T-455",
+      "allowedPaths": [
+        "src/camp/levels.ts",
+        "src/camp/tune.ts",
+        "farm/runs/**",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "На уровне 60 (alt) timeSec <= 32 с при solvable = true, oracleMoves = 0 и deadSegments = 0",
+      "status": "todo",
+      "priority": 4,
+      "artifacts": [],
+      "note": "Из T-037 (farm/runs/T-037.all.playtest.json): на L60 (alt, goals=[clear, chests]) время 39.2 с (109 кл., 10 каскадов) при deadSegments=0. Не покрыт T-018 и T-444."
+    },
+    {
+      "id": "T-456",
+      "title": "Аркада ур. 15 и 19: поднять выживаемость с 5% (skill 0) и 75% (skill 2 на ур. 19) без таймаутов >25%",
+      "owner": "core-balance",
+      "engine": "claude",
+      "floor": "floor-1",
+      "branch": "exp/T-456",
+      "allowedPaths": [
+        "src/arcade/sim/levels.ts",
+        "farm/experiments.md",
+        "farm/runs/**"
+      ],
+      "forbiddenPaths": [
+        "server/**",
+        "src/core/**"
+      ],
+      "metricTarget": "В scripts/arcade-playtest.ts --perLevel --from 15 --to 19 --levels 20 на ур. 15 и 19 у skill 0 winPct >= 15%, у skill 1 winPct >= 55%, у skill 2 winPct >= 90%; npm run typecheck и tests/arcade-sim-*.test.ts — 0 ошибок",
+      "status": "todo",
+      "priority": 3,
+      "artifacts": [],
+      "note": "Из T-037 (scripts/arcade-playtest.ts --perLevel --from 11 --to 20 --levels 20): L15 (skill 0: 5% — 1 won, 14 timeout, 5 dead, avgSeconds=51.67 с; skill 2: 85%, 3 timeout) и L19 (skill 0: 5% — 1 won, 11 timeout, 8 dead, avgSeconds=49.15 с; skill 1: 40%, 10 timeout; skill 2: 75%, 5 timeout, threatsPerMin=19.38)."
+    },
+    {
+      "id": "T-457",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1796991315397,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный плейтест: где новый игрок на уровнях 1–10 скучает или сдаётся; до 3 тикетов без дублей",
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "metricTarget": "цифры по уровням и тикеты"
+    },
+    {
+      "id": "T-458",
+      "owner": "mechanic-writer",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1796991315397,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "R&D: взять одну идею удержания, изучить, как это решено в известных играх, взвесить за и против для нашей; без случайных идей",
+      "allowedPaths": [
+        "farm/proposals/**",
+        "farm/runs/**"
+      ],
+      "metricTarget": "разбор одной идеи с источниками, ценой и риском"
     }
   ]
 }
