@@ -4540,12 +4540,12 @@
       "id": "T-396",
       "owner": "ui-dev",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Найдено в T-389: на чистом профиле Chrome 5 из ~8 прогонов (dev-сервер vite) показали неоформленную страницу; в index.html синхронный <script src=\"https://telegram.org/js/telegram-web-app.js\"> в head (в замере 1,9–2,8 с) задерживает запуск модуля main.ts. Причина не доказана: проверь на собранном dist, при необходимости async/defer + запасной экран загрузки. Не ломать Telegram.WebApp.ready/expand. Читай farm/CLIENT_DISLIKES.md.",
+      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
       "title": "Мобильный UX: при холодной загрузке игра иногда остаётся голым HTML без стилей (360×640): страница 2672 px, кнопки 21 px, JS не стартует 8–14 с",
       "allowedPaths": [
         "index.html",
@@ -4553,7 +4553,8 @@
         "src/main.ts",
         "farm/runs/**"
       ],
-      "metricTarget": "скриншот 360×640 и 390×844 ДО→ПОСЛЕ"
+      "metricTarget": "скриншот 360×640 и 390×844 ДО→ПОСЛЕ",
+      "attempts": 1
     },
     {
       "id": "T-397",
@@ -4694,7 +4695,7 @@
       "id": "T-403",
       "owner": "mobile-qa",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1796976312668,
       "forbiddenPaths": [
@@ -4712,7 +4713,7 @@
       "id": "T-404",
       "owner": "archivist",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1796976312711,
       "forbiddenPaths": [
