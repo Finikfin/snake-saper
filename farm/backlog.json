@@ -5505,7 +5505,7 @@
         "src/core/**"
       ],
       "metricTarget": "В scripts/arcade-playtest.ts --perLevel --from 8 --to 9 --levels 20 у skill 0 winPct ≥25% на ур. 8 и ≥20% на ур. 9, без регрессии skill 1 (≥75%); npm run typecheck и tests/arcade-sim-*.test.ts — 0 ошибок",
-      "status": "in_progress",
+      "status": "done",
       "priority": 3,
       "artifacts": []
     },
