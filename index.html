@@ -6,7 +6,9 @@
     <meta name="theme-color" content="#14161A" />
     <title>Змейка-сапёр</title>
     <link rel="stylesheet" href="./fonts/fonts.css" />
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>html,body{background:#14161A;color:#E6E8EC;margin:0}</style>
+    <!-- async: медленный telegram.org не должен задерживать запуск игры; main.ts вызывает ready/expand по событию load -->
+    <script id="tg-sdk" async src="https://telegram.org/js/telegram-web-app.js"></script>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2314161A'/%3E%3Cpath d='M3 12V5h5v6h5V4' stroke='%234CC38A' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='13' cy='4' r='2' fill='%237CF2B4'/%3E%3C/svg%3E" />
   </head>
   <body>
