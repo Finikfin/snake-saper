@@ -405,3 +405,8 @@ problems: только ур.4 bot-boxed (слабость бота, не обв�
 - `farm:playtest --levels 10 --from 1` (`farm/runs/T-474.playtest.json`): `flowScore 90`, `solvablePct 100`, `botWinPct 90`, `avgTimeSec 8.1`, `deadSegments 0`, `guessMoves 0`; `problems` — только ур. 4 (`bot-boxed`, слабость бота, не уровня).
 - `arcade --perLevel 1–10` (`farm/runs/T-474.arcade.json`), skill 0: 85/70/65/35/20/25/25/30/30/30% — цифры идентичны `T-467`; skill 1–2 ≥ 80% везде.
 - Все просадки уже в открытых тикетах: ур. 4–5 → `T-449` (in_progress), ур. 6–7 → `T-460`, ур. 8–10 → `T-470`. Новых тикетов нет (дубли не заводились).
+
+## T-460 — аркада ур. 6–7: меньше скачок угроз и таймаутов новичка
+Что: `src/arcade/sim/levels.ts` — GOAL_TABLE ур. 6–7 = 10; FEEL_SHIFT[6] и [7]: xpNeed 4 (бонус раньше), мины 0.05/0.06, regrowMineChance 0.06, mineGraceSec 12, охотник мягче (life 7, drop 3, hatch 36), створки cycleSec 14; ур. 7 regrowIntervalSec 2.6.
+Метрики (arcade-playtest --perLevel, 20 прогонов), skill 0/1/2: ур. 6 25/85/85 → 55/100/100 %, ур. 7 25/80/95 → 45/95/100 %; 1stBonus 8.91/9.0 → 7.18/7.11 с; threats/min ур. 7 14.24 → 4.45 (skill 0). Ур. 1–5 и 8–10 не изменились (farm/runs/T-460.before.json → T-460.after.json).
+Замечание: угроз/мин на ур. 6–7 теперь ниже ур. 5 и 8 (провал вместо пика); если нужна плавность, поднять створки/мины на ур. 7.
