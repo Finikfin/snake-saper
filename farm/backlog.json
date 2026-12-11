@@ -5612,7 +5612,7 @@
         "tests/**"
       ],
       "metricTarget": "На уровнях 72 и 94 (alt) timeSec <= 32 с без потери решаемости (solvablePct = 100%) и при deadSegments = 0",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "artifacts": [],
       "note": "Из T-035 (farm/runs/T-035.all.playtest.json): L72 (41.5 с, 122 кл., 11 каскадов) и L94 (41.1 с, 153 кл., 15 каскадов) при deadSegments=0 (не покрыты T-018 и T-435)."
@@ -6433,6 +6433,25 @@
         "farm/runs/**"
       ],
       "metricTarget": "список правок"
+    },
+    {
+      "id": "T-484",
+      "owner": "judge",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1796999122934,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный обход судьи: живая игра на 360×640 и 390×844, исправить всё некрасивое, пустое и сломанное",
+      "allowedPaths": [
+        "src/ui/**",
+        "src/arcade/arcade.css",
+        "design/shots/auto/**"
+      ],
+      "metricTarget": "скрины до и после"
     }
   ]
 }
