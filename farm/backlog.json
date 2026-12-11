@@ -5131,7 +5131,8 @@
         "server/**"
       ],
       "title": "Мобильный UX: в «Настройках» тумблеры 48×28 px и ползунок громкости 160×16 px меньше зоны нажатия 44×44 px (360×640 и 390×844; farm/runs/t421/360-settings.png)",
-      "metricTarget": "На 360×640 и 390×844 все переключатели, ползунок громкости и выпадающие списки в «Настройках» имеют кликабельную зону высотой ≥44 px"
+      "metricTarget": "На 360×640 и 390×844 все переключатели, ползунок громкости и выпадающие списки в «Настройках» имеют кликабельную зону высотой ≥44 px",
+      "infra": 1
     },
     {
       "id": "T-426",
@@ -5305,7 +5306,7 @@
       "id": "T-432",
       "owner": "mechanic-writer",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1796985311031,
       "forbiddenPaths": [
@@ -5323,7 +5324,7 @@
       "id": "T-433",
       "owner": "juice-audio",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1796985957113,
       "forbiddenPaths": [
@@ -5337,13 +5338,14 @@
         "src/ui/haptic.ts",
         "tests/**"
       ],
-      "metricTarget": "названо событие и новый отклик; fps не упал"
+      "metricTarget": "названо событие и новый отклик; fps не упал",
+      "infra": 1
     },
     {
       "id": "T-434",
       "owner": "archivist",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1796985957185,
       "forbiddenPaths": [

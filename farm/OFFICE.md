@@ -8,7 +8,7 @@
 | Агент | Движок (Claude/Gemini) | Статус | Стрик (с 1-й попытки) | Всего APPROVED | Последний разбор от Начальника |
 | --- | --- | --- | --- | --- | --- |
 | core-balance | Claude (Claude Code, sonnet) | в работе, T-430 | 4 | 35 | . Изменений нет. |
-| juice-audio | Claude (Claude Code, sonnet) | свободен | 7 | 9 | .** Код отклика готов и проверен, но в игре он не звучит: подключить его можно т |
+| juice-audio | Claude (Claude Code, sonnet) | в работе, T-433 | 7 | 9 | .** Код отклика готов и проверен, но в игре он не звучит: подключить его можно т |
 | designer | Gemini (agy, joann) | свободен | 8 | 8 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
 | judge | Claude (Claude Code, sonnet) | в работе, T-409 | 0 | 14 | - вне allowedPaths: design/shots/ui9/arc-360-0.png |
 | playtester | Gemini (agy, joann) | свободен | 21 | 25 | этой части.** |
@@ -21,7 +21,7 @@
 | office-product | Gemini (agy, joann) | свободен · floor-0 | 2 | 2 | — |
 | office-designer | Gemini (agy, joann) | свободен · floor-0 | 1 | 1 | — |
 | ui-dev | Claude (Claude Code, sonnet) | в работе, T-424 | 4 | 32 | - typecheck: |
-| mechanic-writer | Gemini (agy, joann) | в работе, T-432 | 20 | 20 | — |
+| mechanic-writer | Gemini (agy, joann) | свободен | 21 | 21 | — |
 <!-- board:end -->
 
 ## Сотрудник смены
