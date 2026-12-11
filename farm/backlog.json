@@ -5858,7 +5858,7 @@
         "tests/**"
       ],
       "metricTarget": "На уровне 83 (alt) oracleMoves = 0, solvable = true, timeSec <= 32 с при deadSegments = 0",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 3,
       "artifacts": [],
       "note": "Из T-037 (farm/runs/T-037.all.playtest.json): на L83 (alt, goal=clear) бот сделал 3 угадывания (oracleMoves=3, timeMs=38325, opened=113, cascades=15, deadSegments=0). Не покрыт T-017 (там только L71 и L79)."
