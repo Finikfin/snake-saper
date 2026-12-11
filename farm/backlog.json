@@ -7398,7 +7398,7 @@
       "id": "T-527",
       "owner": "juice-audio",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797009910553,
       "forbiddenPaths": [
@@ -7418,7 +7418,7 @@
       "id": "T-528",
       "owner": "mechanic-writer",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797009910553,
       "forbiddenPaths": [
