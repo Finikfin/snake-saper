@@ -6805,11 +6805,12 @@
         "server/**"
       ],
       "metricTarget": "В scripts/arcade-playtest.ts --perLevel --from 1 --to 3 --levels 20 на L2 у skill 0: survival >= 80% (сейчас 70%), timeout <= 3/20 (сейчас 5/20), avgSeconds <= 21 с (сейчас 26.62 с), без регрессии L1 и L3; npm run typecheck и tests/arcade-sim-*.test.ts — 0 ошибок",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 3,
       "source": "T-496",
       "artifacts": [],
-      "note": "Из T-496 (farm/runs/T-496.arcade-1-10.txt): уже на 2-м уровне аркады (до появления охотников) новичок skill 0 упирается в 25% таймаутов (5/20, +1 смерть от мины) и тратит 26.62 с против 18.23 с на L1."
+      "note": "Из T-496 (farm/runs/T-496.arcade-1-10.txt): уже на 2-м уровне аркады (до появления охотников) новичок skill 0 упирается в 25% таймаутов (5/20, +1 смерть от мины) и тратит 26.62 с против 18.23 с на L1.",
+      "infra": 1
     },
     {
       "id": "T-500",
@@ -7234,7 +7235,7 @@
       "id": "T-519",
       "owner": "mechanic-writer",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797007519582,
       "forbiddenPaths": [
@@ -7247,6 +7248,62 @@
         "farm/runs/**"
       ],
       "metricTarget": "разбор одной идеи с источниками, ценой и риском"
+    },
+    {
+      "id": "T-520",
+      "owner": "judge",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797008111561,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный обход судьи: живая игра на 360×640 и 390×844, исправить всё некрасивое, пустое и сломанное",
+      "allowedPaths": [
+        "src/ui/**",
+        "src/arcade/arcade.css",
+        "design/shots/auto/**"
+      ],
+      "metricTarget": "скрины до и после"
+    },
+    {
+      "id": "T-521",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797008111562,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный плейтест: где новый игрок на уровнях 1–10 скучает или сдаётся; до 3 тикетов без дублей",
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "metricTarget": "цифры по уровням и тикеты"
+    },
+    {
+      "id": "T-522",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797008111562,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный обход мобильного UX на 360×640 и 390×844; до 3 тикетов без дублей",
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json"
+      ],
+      "metricTarget": "скрины и тикеты"
     }
   ]
 }

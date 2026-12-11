@@ -21,7 +21,7 @@
 | office-product | Gemini (agy, joann) | свободен · floor-0 | 2 | 2 | — |
 | office-designer | Gemini (agy, joann) | свободен · floor-0 | 1 | 1 | — |
 | ui-dev | Claude (Claude Code, sonnet) | в работе, T-501 | 10 | 44 | .** Я не нашёл дефект, который можно было бы исправить с доказательством. Кода я |
-| mechanic-writer | Gemini (agy, joann) | в работе, T-519 | 31 | 31 | — |
+| mechanic-writer | Gemini (agy, joann) | свободен | 32 | 32 | — |
 <!-- board:end -->
 
 ## Сотрудник смены
