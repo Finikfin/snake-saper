@@ -320,7 +320,7 @@ function tick() {
     if (!t) break;
     start(t);
   }
-  if (running.size === 0 && !tasks().some((t) => t.status === 'todo' && t.floor !== 'floor-0' && engineFor(t))) refill();
+  if (running.size === 0 && !tasks().some((t) => t.status === 'todo' && t.floor !== 'floor-0' && roster().roles[t.owner] && engineFor(t))) refill();
 }
 function loop() {
   try {

@@ -8,7 +8,7 @@ const farm = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'farm');
 const file = join(farm, 'backlog.json');
 const EVERY = 30 * 60_000; // не чаще раза в полчаса на роль
 
-const COMMON = ' Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови.';
+const COMMON = ' Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.';
 const DUTY = {
   'core-balance': {
     title: 'Дежурный обход играбельности: найти самое скучное или непроходимое место ботами и исправить одно',
