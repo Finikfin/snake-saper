@@ -4197,7 +4197,7 @@
     {
       "id": "T-378",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 1,
       "owner": "judge",
       "dependsOn": [
@@ -4216,7 +4216,8 @@
         "design/shots/ui7/**"
       ],
       "metricTarget": "скрины живой игры 360×640 и 390×844",
-      "note": "Читай farm/CLIENT_DISLIKES.md. Только headless."
+      "note": "Снята Начальником: фон v3.1 отклонён заказчиком, заменяется UI v4 (T-398).",
+      "attempts": 1
     },
     {
       "id": "T-379",
@@ -4316,7 +4317,7 @@
       "id": "T-384",
       "owner": "juice-audio",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1796947511274,
       "forbiddenPaths": [
@@ -4336,7 +4337,7 @@
       "id": "T-385",
       "owner": "ui-dev",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "forbiddenPaths": [
         "server/**"
@@ -4372,7 +4373,7 @@
       "id": "T-387",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1796949310918,
       "forbiddenPaths": [
@@ -4465,7 +4466,7 @@
       "id": "T-392",
       "owner": "playtester",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1796951135655,
       "forbiddenPaths": [
