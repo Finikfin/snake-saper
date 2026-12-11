@@ -182,12 +182,12 @@ body.menu-live .arcade-screen .arc-top, body.menu-live .arcade-screen .arc-epoch
 .camp-hub-plate .camp-hub-prog { color: var(--gold); text-shadow: none; }
 .camp-hub-plate .camp-hub-bar { width: 220px; margin: 2px 0 0; }
 .camp-hub .camp-mode, .camp-hub .seg { background: rgba(42, 29, 54, .94); }
-/* Будущие шаги — не пустые полоски: пока не пройдены, места на плашке не рисуются (длину пути даёт «n / 10») */
-.epoch-path .ep-bar i:not(.dug):not(.on) { background: transparent; box-shadow: none; }
+/* Будущие шаги — тусклые плитки-стены (не пустые рамки и не пропажа): без них один квадрат на шаге 1 читается как мусор, а длина пути (10 шагов) не видна */
+.epoch-path .ep-bar i:not(.dug):not(.on) { background: var(--tile); opacity: .32; box-shadow: none; }
 /* Герой кампании — маленькая плашка: большую часть экрана занимает живой мир */
 .camp-hub-hero-wrap { max-width: 190px; padding: 6px; border-radius: 22px; box-shadow: inset 0 0 0 4px var(--kerb), 0 0 0 3px var(--seam); }
 .camp-hub { gap: 10px; }
 /* Вкладки с текстом: вся страница — одна плотная плашка, ни одна надпись не лежит на узоре; мир виден по краям и под короткими страницами */
 #tab-modes .page, #tab-rating .page, #tab-profile .page { background: rgba(42, 29, 54, .95); border-radius: 22px; box-shadow: inset 0 0 0 3px var(--kerb), 0 0 0 3px var(--seam); margin: 12px 14px; padding: 16px 16px 20px; box-sizing: border-box; max-width: none; }
 #tab-modes .page .tab-title, #tab-rating .page .tab-title, #tab-profile .page .tab-title, #tab-profile p, #tab-profile .muted, #tab-modes .mw-title, #tab-modes .mw-rn b, #tab-modes .mw-stat b, #tab-modes .mw-rn small, #tab-modes .mw-blurb, #tab-modes .mw-next, #tab-modes .mw-stat span, #tab-modes .mw-streak span { text-shadow: none; }
-.mw-pips i:not(.on) { background: transparent; box-shadow: none; }
+.mw-pips i:not(.on) { background: var(--tile); opacity: .32; box-shadow: none; }
