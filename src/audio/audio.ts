@@ -92,6 +92,8 @@ export class Sound {
    * Рецепт строится при rate=1, а tone()/noise() сами применяют this.rate. Старт сразу (без задержки).
    */
   arcade(event: ArcadeSfxEvent, combo = 0): void {
+    // вибрация идёт и при выключенном звуке; для bonusBreak combo = число разрушенных клеток
+    if (event === 'bonusBreak') haptic.bonusBreak(combo);
     if (!this.ready()) return;
     const recipe = buildArcadeSfxRecipe(event, { combo });
     for (const l of recipe.layers) {
