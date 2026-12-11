@@ -39,7 +39,8 @@ kbd {
 
 #app { position: fixed; inset: 0; }
 /* Mini App: отступы Telegram сверху/снизу (в браузере переменные не заданы, = 0) */
-body.in-telegram #app { top: var(--tg-top, 0px); bottom: var(--tg-bottom, 0px); }
+body.in-telegram #app,
+body.in-telegram .arcade-screen { top: var(--tg-top, 0px); bottom: var(--tg-bottom, 0px); }
 .screen { position: absolute; inset: 0; display: none; overflow-y: auto; }
 .screen.active { display: block; }
 .game-screen.active { display: flex; flex-direction: column; overflow: hidden; }
