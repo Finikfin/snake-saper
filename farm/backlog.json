@@ -4355,7 +4355,7 @@
       "id": "T-386",
       "owner": "ui-dev",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "forbiddenPaths": [
         "server/**"
@@ -4870,7 +4870,7 @@
       "id": "T-412",
       "owner": "mobile-qa",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1796978711058,
       "forbiddenPaths": [
@@ -4902,6 +4902,123 @@
         "farm/runs/**"
       ],
       "metricTarget": "список правок"
+    },
+    {
+      "id": "T-414",
+      "floor": "floor-1",
+      "status": "todo",
+      "allowedPaths": [
+        "src/arcade/ui/**",
+        "src/arcade/arcade.css",
+        "src/ui/**",
+        "tests/**",
+        "design/shots/**"
+      ],
+      "forbiddenPaths": [
+        "server/**",
+        "src/core/**"
+      ],
+      "note": "Нашёл T-412. Читай farm/CLIENT_DISLIKES.md. Только headless.",
+      "priority": 4,
+      "title": "Мобильный UX: экран «Пауза» снова с голым текстом «Заново»/«Меню» без плашек рядом с большой «Дальше» (повтор дефекта T-385, 360×640 и 390×844; design/shots/t412/390-s1.png)",
+      "metricTarget": "«Заново» и «Меню» — плашки ≥44 px, читаются как кнопки; скрин до/после на 360×640 и 390×844"
+    },
+    {
+      "id": "T-415",
+      "floor": "floor-1",
+      "status": "todo",
+      "allowedPaths": [
+        "src/arcade/ui/**",
+        "src/arcade/arcade.css",
+        "src/ui/**",
+        "tests/**",
+        "design/shots/**"
+      ],
+      "forbiddenPaths": [
+        "server/**",
+        "src/core/**"
+      ],
+      "note": "Нашёл T-412. Читай farm/CLIENT_DISLIKES.md. Только headless.",
+      "priority": 4,
+      "title": "Мобильный UX: в первом уровне в шапке крупное «5» в полоске без подписи, а подсказка «Копай тёмную траву» не совпадает с цветом подсвеченной клетки (светло-голубая); новичок не понимает цель (360×640, design/shots/t412/360-b0.png)",
+      "metricTarget": "у числа в шапке есть подпись/значок, подсказка называет то, что видно на поле; скрин до/после"
+    },
+    {
+      "id": "T-416",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1796979910956,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови.",
+      "title": "Дежурный обход: пройти игру как игрок и исправить самый заметный дефект управления, интерфейса или fps",
+      "allowedPaths": [
+        "src/arcade/ui/**",
+        "src/alt/**",
+        "tests/**",
+        "design/shots/auto/**"
+      ],
+      "metricTarget": "скрины или замер fps до и после"
+    },
+    {
+      "id": "T-417",
+      "owner": "juice-audio",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1796979910956,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови.",
+      "title": "Дежурный обход отклика: найти игровое событие без внятного звука или вибрации и сделать его",
+      "allowedPaths": [
+        "src/audio/**",
+        "src/alt/juice.ts",
+        "src/ui/haptic.ts",
+        "tests/**"
+      ],
+      "metricTarget": "названо событие и новый отклик; fps не упал"
+    },
+    {
+      "id": "T-418",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1796979910956,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови.",
+      "title": "Дежурный плейтест: где новый игрок на уровнях 1–10 скучает или сдаётся; до 3 тикетов без дублей",
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "metricTarget": "цифры по уровням и тикеты"
+    },
+    {
+      "id": "T-419",
+      "owner": "mechanic-writer",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1796979910958,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови.",
+      "title": "R&D: взять одну идею удержания, изучить, как это решено в известных играх, взвесить за и против для нашей; без случайных идей",
+      "allowedPaths": [
+        "farm/proposals/**",
+        "farm/runs/**"
+      ],
+      "metricTarget": "разбор одной идеи с источниками, ценой и риском"
     }
   ]
 }
