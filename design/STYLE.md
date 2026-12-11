@@ -19,6 +19,8 @@ This is the single source of truth for the visual style. Keep it short. Update i
 - **Legendary epoch reward = «Рентген-червь»**: a translucent glowing worm with its skeleton visible inside, x-ray style. The face is friendly or sly and alive, NOT robotic or skull-like, in the catfish-family cartoon style.
 - **«Рентген-червь» (xray)** is liked but reads as an eel. A clearer skeleton variant (`xray2`) was requested for comparison.
 - **The field has no frames or borders.** Open edges show that the snake can pass through them (torus).
+- **Virus mob A** (APPROVED 2026-12-04; design/gen/mob-a.png → public/sprites/e0/mob-a-0..3.png): a round wine-red capsid with coral knob spikes, faceless, in the snake style (flat fill, thick soft outline, light rim). The client preferred it over B (hexagon) and C (horns).
+- **Risk walls, painted style A** (APPROVED 2026-12-03; public/sprites/e0/wall-a.png, wall-r4-a.png). All code-drawn walls are rejected (see Rejected).
 - **Layout at 360×640** (`shots/layout-360x640.png`) is liked.
 - **Layout.** The scene and score on top, the field low for the thumb, the die and event under the field (`refs/medieval-game-mock.png`).
 
@@ -41,13 +43,13 @@ This is the single source of truth for the visual style. Keep it short. Update i
 - Карта/лестница эпох на главном экране Эволюции.
 - Mob from a mine (alt mode, 2026-12-02): a mob built on the flat geometric mine sprite with a cartoon face and burrow added on top. It reads as "digital" first and cartoon later. A mob must be one style from the first frame to the burst.
 - Teeth or jaws on an amoeba bite (2026-12-02): an amoeba has no teeth. Every snake form eats in its own way.
-- Mob variants A/B/C and amoeba eating v1/v2 from design/lab/mob-variants.ts (2026-12-02): the client rejected all of them as crooked and badly drawn. Wobbly outlines, muddy small details, uneven proportions, and an effect that covers the cell do not pass. Bar: clean confident shapes, even line weight, a readable silhouette at 30 px, a polished look at 4x zoom, and quality equal to or above the snakes in the game.
+- Mob variants A/B/C and amoeba eating v1/v2 from design/lab/mob-variants.ts (2026-12-02): the client rejected all of them as crooked and badly drawn (these are the old code-drawn versions; the later generated sprite of mob A was APPROVED on 2026-12-04, see Approved). Wobbly outlines, muddy small details, uneven proportions, and an effect that covers the cell do not pass. Bar: clean confident shapes, even line weight, a readable silhouette at 30 px, a polished look at 4x zoom, and quality equal to or above the snakes in the game.
 - Risk clouds A/B/C from design/lab/risk-cloud.ts (2026-12-03): the client rejected all of them hard. A red gradient laid over the same tiles plus an eye in a crack reads as cheap and amateur. Procedural Canvas art keeps failing the quality bar; do not offer more variants of it without a new approach.
 - Risk sprites (2026-12-03): the client approved painted style A only (public/sprites/e0/wall-a.png, wall-r4-a.png: watercolour/gouache glassy tissue, the virus peeking from a torn slit). Everything else was rejected: style B, and the contagion clouds of both styles, which read as fire or explosions, are too heavy and cover the numbers. Next contagion must be painted in style A and must not look like fire or smoke.
 - Code mine variant B «bulb with fuse» (design/lab/mine-code.ts, 2026-12-03): the client said it reads as a watermelon, though "turned out not bad". Avoid striped round shapes for mines. The clean code finish is acceptable; the next try keeps that finish with a different silhouette.
 - All mine variants of 2026-12-03 rejected as garbage: code A/B (design/lab/mine-code.ts) and painted v1 blob, v2 urchin, v3 bubble cluster (design/gen/mine-v1..3.png). The urchin does not fit the amoeba world. Do not iterate further without a reference from the client.
 - Code walls of the patch (2026-12-03), rejected hard ("never show such bad design again"): merged closed cells with a noise-grain texture, the red boiling noise texture over risky cells, and before that the red bulge "pimples". All of them are off (mergeWalls/riskPulse = false); the old tile look is back. Do not bring back noise textures or bulges in code.
-- Gemini mines v4 parasite cell, v5 phage, v6 sporangium (design/gen, 2026-12-03): rejected like all the earlier ones ("as bad as a drawing can be"). Eleven mine variants in a row have missed. Without a reference image from the client, no new mine variants.
+- Gemini mines v4 parasite cell, v5 phage, v6 sporangium (design/gen, 2026-12-03): rejected like all the earlier ones ("as bad as a drawing can be"). Ten mine variants in a row have missed (code A/B, painted v1–v6, snake-style blob and virus). Without a reference image from the client, no new mine variants.
 - Snake-style code mines (src/alt/mine-blob.ts: the blob cell and the spiked virus, 2026-12-03): rejected ("even worse", "disgusting"). Not wired into the game.
 
 ## Colour language (gameplay)
@@ -72,8 +74,10 @@ These three are reserved: never use them for decoration or as a main skin colour
 - Rendering is Canvas 2D. Characters, creatures, tiles, walls and effects are GENERATED IMAGES: transparent PNG sprites in `public/sprites/<epoch>/<name>.png` (cells of at least 256 px), placed with `drawImage`. Code only places, scales, tweens, adds simple particles and draws UI chrome. The designer skill follows this same rule.
 - Cache heavy drawing as sprites; keep 60 fps on a phone.
 - Respect «Уменьшить анимации».
-- APPROVED 2026-12-04: virus mob A (design/gen/mob-a.png → public/sprites/e0/mob-a-0..3.png): a round wine-red capsid with coral knob spikes, faceless, in the snake style (flat fill, thick soft outline, light rim). The client preferred it over B (hexagon) and C (horns).
 
-## ��������� ���������� (2026-12-10)
-- ��������� ���������� ���� �� ������� ������ � ������ ���� �� ������ ������� (T-324) � ��������. ����� ������� ��� � ��� � ����, �� �����. UI T-324 �� ������ �������.
-- 2026-12-10: плоская тёмно-синяя заливка фона и шаблонные значки в меню — «нейрослоп». Фон и значки брать из мира уровня.
+## Отклонено клиентом (2026-12-10)
+- UI T-324 целиком: скетчевая мультяшная змея на главном экране и иконка змеи на экране режимов — «уебищно». Нужна графика как у амёб в игре, не «графика скетчей». UI T-324 не принят.
+- «Дизайн лучше, но всё ещё нейрослоп»: плоская тёмно-синяя заливка фона и шаблонные значки (кружки-эпохи, монетка-звезда, полоска из блоков) отклонены. Фон и значки брать из мира уровня.
+- Плоский бледный силуэт `evo-0.png` на главном экране (оценка лида, не заказчика; сверено с CLIENT_DISLIKES.md): нужен игровой рендер существа из уровня.
+
+- 2026-12-11: статичный узор из плиток за меню отклонён. Нужен живой анимированный мир игры за меню, текст только на плотных подложках; объёмные значки-спрайты и крупные шаблонные заголовки — «нейронные».

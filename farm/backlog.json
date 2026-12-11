@@ -4197,7 +4197,7 @@
     {
       "id": "T-378",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "todo",
       "priority": 1,
       "owner": "judge",
       "dependsOn": [
@@ -4316,7 +4316,7 @@
       "id": "T-384",
       "owner": "juice-audio",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "todo",
       "priority": 4,
       "duty": 1796947511274,
       "forbiddenPaths": [
@@ -4336,7 +4336,7 @@
       "id": "T-385",
       "owner": "ui-dev",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "todo",
       "priority": 4,
       "forbiddenPaths": [
         "server/**"
@@ -4354,7 +4354,7 @@
       "id": "T-386",
       "owner": "ui-dev",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "todo",
       "priority": 4,
       "forbiddenPaths": [
         "server/**"
@@ -4372,7 +4372,7 @@
       "id": "T-387",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "todo",
       "priority": 4,
       "duty": 1796949310918,
       "forbiddenPaths": [
@@ -4465,7 +4465,7 @@
       "id": "T-392",
       "owner": "playtester",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "todo",
       "priority": 4,
       "duty": 1796951135655,
       "forbiddenPaths": [
@@ -4484,7 +4484,7 @@
       "id": "T-393",
       "owner": "mechanic-writer",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "todo",
       "priority": 4,
       "duty": 1796951135657,
       "forbiddenPaths": [
@@ -4502,7 +4502,7 @@
       "id": "T-394",
       "owner": "archivist",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "todo",
       "priority": 4,
       "duty": 1796951136459,
       "forbiddenPaths": [
@@ -4552,6 +4552,84 @@
         "farm/runs/**"
       ],
       "metricTarget": "скриншот 360×640 и 390×844 ДО→ПОСЛЕ"
+    },
+    {
+      "id": "T-397",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1796974511642,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови.",
+      "title": "Дежурный обход мобильного UX на 360×640 и 390×844; до 3 тикетов без дублей",
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json"
+      ],
+      "metricTarget": "скрины и тикеты"
+    },
+    {
+      "id": "T-398",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 1,
+      "owner": "ui-designer",
+      "dependsOn": [
+        "T-378"
+      ],
+      "forbiddenPaths": [
+        "server/**",
+        "src/core/**"
+      ],
+      "title": "UI v4: за меню идёт ЖИВОЙ мир игры с анимацией; надписи читаются; значки и шрифт перестают быть нейронными",
+      "allowedPaths": [
+        "src/arcade/ui/**",
+        "src/arcade/arcade.css",
+        "src/ui/**",
+        "src/camp/camp-app.ts",
+        "src/camp/camp.css",
+        "src/alt/**",
+        "public/ui/**",
+        "public/fonts/**",
+        "tests/**",
+        "design/shots/ui8/**",
+        "design/ui-plan.md"
+      ],
+      "metricTarget": "GIF или 5 кадров подряд главного экрана: змейка ползёт, копает, ест, пузыри двигаются; весь текст на плотных подложках, контраст не ниже 4.5:1; ни одного значка из public/sprites в меню; fps меню не ниже 30 на программном GL",
+      "note": "Заказчик 2026-12-11: «нет живого мира и анимации на заднем фоне, из-за этого нечитаемо; надписи и смайлики нейронные; позор; но выглядит лучше чем было». Обязательно: (1) фон меню = тот же рендер, что в уровне (src/alt/alt-view, broth, creature), бот-змейка сама играет за меню: ползёт, копает, ест. Не рисовать свои квадраты и не заменять картинкой. Для fps: половинное разрешение, 30 кадров, пауза когда вкладка скрыта. (2) Читаемость: фон приглушить, любой текст только на плотной подложке, ничего не лежит на узоре. (3) Значки-спрайты (ключ, водоворот, ракушка, яйцо, ягоды) убрать: нарисовать кодом в той же плоской манере, что существо (плоский цвет, толстый контур, без бликов и объёма), или заменить словом, где значок не нужен. (4) Шрифт заголовков и подписи: меньше слов и крупных заголовков; убрать «Эпоха 0 · Молекулярный мир» в две строки, «★ 0», пустые полоски. Прежде чем сдать, открой свои скрины и сравни со скрином уровня."
+    },
+    {
+      "id": "T-399",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 1,
+      "owner": "judge",
+      "dependsOn": [
+        "T-398"
+      ],
+      "forbiddenPaths": [
+        "server/**",
+        "src/core/**"
+      ],
+      "title": "Судья: UI v4 — живой фон, читаемость, значки; исправить всё перед показом",
+      "allowedPaths": [
+        "src/arcade/ui/**",
+        "src/arcade/arcade.css",
+        "src/ui/**",
+        "src/camp/camp-app.ts",
+        "src/camp/camp.css",
+        "src/alt/**",
+        "public/ui/**",
+        "public/fonts/**",
+        "tests/**",
+        "design/shots/ui8/**",
+        "design/ui-plan.md"
+      ],
+      "metricTarget": "несколько кадров подряд доказывают движение фона; весь текст читается на 360×640 и 390×844",
+      "note": "Заказчик 2026-12-11: «нет живого мира и анимации на фоне, нечитаемо, надписи и значки нейронные». Статичный фон = отклонить. Читай farm/CLIENT_DISLIKES.md. Только headless."
     }
   ]
 }
