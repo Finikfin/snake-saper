@@ -35,9 +35,9 @@
 .arc-reason { font-size: 17px; font-weight: 600; color: var(--coral); }
 .arc-miss { font: 700 24px/1.15 var(--disp); color: var(--gold); }
 .arc-best { color: var(--haze); font-size: 14px; }
-.arc-modal .row { display: flex; flex-direction: column; align-items: stretch; gap: 6px; width: min(100%, 320px); margin-top: 20px; }
+.arc-modal .row { display: flex; flex-direction: column; align-items: stretch; gap: 12px; width: min(100%, 320px); margin-top: 20px; }
 .arc-modal button { min-height: 56px; border-radius: 28px; border: 0; font: 700 17px var(--disp); background: var(--teal); color: #0b1a22; cursor: pointer; }
-.arc-modal button.ghost { min-height: 48px; background: transparent; color: var(--haze); font-weight: 500; font-size: 15px; }
+.arc-modal button.ghost { min-height: 48px; border-radius: 18px; background: var(--mid); color: var(--foam); font-weight: 600; font-size: 15px; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .28), 0 0 0 2px rgba(127, 224, 224, .35); }
 .arc-modal button:active { transform: scale(.97); }
 .arc-menu-btn { position: absolute; z-index: 3; left: 50%; bottom: 10px; transform: translateX(-50%); width: min(320px, calc(100% - 32px)); min-height: 48px; }
 
