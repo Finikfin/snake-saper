@@ -4041,7 +4041,7 @@
     {
       "id": "T-370",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "blocked",
       "priority": 3,
       "title": "Мобильный UX: главный экран 360×640 — кнопки «Эпохи» и «Облик» 155×40 px, меньше 44 px по высоте",
       "allowedPaths": [
@@ -4052,7 +4052,7 @@
         "server/**"
       ],
       "metricTarget": "высота кнопок ≥44 px на 360×640 и 390×844, поле и нижняя навигация не перекрыты; скрин",
-      "note": "Источник T-032: farm/runs/T-032-360-menu.png (измерено getBoundingClientRect). Остальное меню читаемо, горизонтального переполнения нет.",
+      "note": "Конфликт слияния с main: ",
       "artifacts": [
         "farm/runs/T-032-360-menu.png"
       ],
