@@ -4371,7 +4371,7 @@
       "id": "T-387",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1796949310918,
       "forbiddenPaths": [
@@ -4390,7 +4390,7 @@
       "id": "T-388",
       "owner": "playtester",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1796949310919,
       "forbiddenPaths": [
@@ -4409,7 +4409,7 @@
       "id": "T-389",
       "owner": "mobile-qa",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1796949310919,
       "forbiddenPaths": [
@@ -4427,7 +4427,7 @@
       "id": "T-390",
       "owner": "mechanic-writer",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1796949310919,
       "forbiddenPaths": [
@@ -4445,7 +4445,7 @@
       "id": "T-391",
       "owner": "archivist",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1796949310923,
       "forbiddenPaths": [
