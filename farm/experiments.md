@@ -387,3 +387,8 @@ problems: только ур.4 bot-boxed (слабость бота, не обв�
 - Причина: на ур. 8–9 новичок (skill 0) брал 15% / 10% побед (ур. 8: 10 таймаутов, 7 смертей; ур. 9: 9 смертей, 9 таймаутов) из-за ускорения `tickMs` (−20 / −40) и долгих охотников (`hunterLifeSec 14`).
 - Правка `src/arcade/sim/levels.ts`: `FEEL_SHIFT[8]` — `hatchSec −3` (было −6), без ускорения хода, `hunterLifeSec 7`, `mineGraceSec 11`, `mineDensity −0.02`, `regrowMineChance 0.12`; `FEEL_SHIFT[9]` — `hatchSec −6` (было −10), `hatchGapSec 5`, `hunterLifeSec 9` (было 14), `hunterBerryDrop 3`, `mineGraceSec 11`, `mineDensity −0.025`, `regrowMineChance 0.12`, `tickMs −20` (было −40). Метрики: меньше смертей от мин/охотников, мягче погоня.
 - `arcade-playtest --perLevel --from 8 --to 9 --levels 20` (`farm/runs/T-439.before.json` → `T-439.after.json`), ДО → ПОСЛЕ: ур. 8 skill 0 `15% → 30%`, skill 1 `75% → 80%`, skill 2 `85% → 95%`; ур. 9 skill 0 `10% → 30%`, skill 1 `75% → 85%`, skill 2 `95% → 95%`.
+
+## T-467 — дежурный плейтест ур. 1–10 (2026-12-11)
+- `farm:playtest --levels 10 --from 1` (`farm/runs/T-467.playtest.json`): `flowScore 90`, `solvablePct 100`, `botWinPct 90`, `avgTimeSec 8.1`, `deadSegments 0`, `guessMoves 0`; `problems` — только ур. 4 (`bot-boxed`, слабость бота).
+- `arcade --perLevel 1–10` (`farm/runs/T-467.arcade.json`), skill 0: 85/70/65/35/20/25/25/30/30/30%; `longestQuietSec` ≤ 2.1 (мёртвых отрезков нет). Ур. 4–7 покрыты `T-449`, `T-460`.
+- Новый тикет: `T-470` (`core-balance`, `todo`) — ур. 8–10, новичок 30%, 1-й бонус 7.9–8.8 с.
