@@ -480,6 +480,8 @@ export class ArcadeApp {
   }
 
   private exit(): void {
+    // T-402: «←» из обучения ведёт на экран «Играть» аркады, а не на старую главную (новичок её не знает).
+    const fromTutorial = !!this.tutorial;
     this.active = false;
     cancelAnimationFrame(this.raf);
     this.closeModal();
@@ -487,7 +489,9 @@ export class ArcadeApp {
     this.hideCard();
     this.arena = null;
     this.hideHome();
-    this.hooks.toHome();
+    this.tutorial = null;
+    if (fromTutorial) this.home();
+    else this.hooks.toHome();
   }
 
   /** Для отладки и тестов. */
