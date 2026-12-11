@@ -713,13 +713,23 @@ export function resetLevelCache(): void {
   }
 }
 
+/**
+ * Сколько первых честных раскладок уровня пропустить: у них по плейтесту (farm:playtest, режим кампании)
+ * есть мёртвый отрезок дольше 3 с — голова идёт к последней клетке без единого открытия.
+ * Следующая раскладка той же генерации (тот же номер, тот же отбор) такого отрезка не даёт.
+ */
+export const LAYOUT_SKIP: Record<number, number> = { 5: 1, 15: 1, 16: 4, 24: 4, 27: 2, 28: 1 };
+
 /** Найти N честных раскладок уровня (детерминированно от номера). */
 export function findLayouts(n: number, c: CampConfig, count = c.layouts): LevelLayout[] {
   const { epoch, i } = levelPos(n);
   const out: LevelLayout[] = [];
+  let skip = LAYOUT_SKIP[n] ?? 0;
   for (let t = 0; t < 4000 && out.length < count; t++) {
     const L = generateLayout(epoch, i, c, (Math.imul(n, 0x9e3779b1) ^ Math.imul(t + 1, 0x85ebca6b)) | 0);
-    if (L) out.push(L);
+    if (!L) continue;
+    if (skip > 0) { skip--; continue; }
+    out.push(L);
   }
   return out;
 }
@@ -747,7 +757,7 @@ export function buildLevel(n: number, c: CampConfig = loadCampConfig(), mode: Ca
     goals = hand.goals;
   } else {
     goals = levelGoals(epoch, i);
-    const sig = mode === 'alt' ? `${configSig(c)}:alt3:${ALT.groupCap.join()}:${ALT.tries}:${tuneSig()}` : configSig(c);
+    const sig = mode === 'alt' ? `${configSig(c)}:alt3:${ALT.groupCap.join()}:${ALT.tries}:${tuneSig()}` : `${configSig(c)}:live1`;
     const cache = readCache(sig, mode);
     layouts = cache.levels[n] ?? [];
     if (!layouts.length) {
