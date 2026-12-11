@@ -4955,7 +4955,7 @@
       "id": "T-416",
       "owner": "ui-dev",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1796979910956,
       "forbiddenPaths": [
@@ -6284,7 +6284,7 @@
       "id": "T-476",
       "owner": "mechanic-writer",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1796995556903,
       "forbiddenPaths": [
