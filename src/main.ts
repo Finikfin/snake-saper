@@ -45,6 +45,10 @@ function setupTelegram(): void {
 }
 
 setupTelegram();
+// Скрипт Telegram грузится async: если он ещё не пришёл, настраиваем Mini App по его загрузке.
+if (!(window as unknown as { Telegram?: unknown }).Telegram) {
+  document.getElementById('tg-sdk')?.addEventListener('load', setupTelegram, { once: true });
+}
 
 // Лёгкая вибрация на любое нажатие кнопки (меню, окна, выбор облика).
 document.addEventListener('click', (e) => {
