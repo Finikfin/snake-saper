@@ -6072,7 +6072,7 @@
       "title": "Мобильный UX: на экране «Эволюция» (#screen-evo) кнопка #evo-zoom высотой 42 px (<44 px) и «Зоркость готово» перекрывается с «Генерация мира» (360×640 и 390×844; farm/runs/T-461/360x640-04-tab-evo.png)",
       "owner": "ui-dev",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 3,
       "allowedPaths": [
         "index.html",
