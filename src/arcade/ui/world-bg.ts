@@ -60,25 +60,70 @@ function bubbles(ctx: CanvasRenderingContext2D, w: number, h: number, n: number,
   }
 }
 
-/** Бесшовный тайл 2×2 плитки (темнее, как внешний ободок поля) с пузырями в швах. data-URL. */
-export function worldTileUrl(css = 64): string | null {
+/** Фон меню (T-377): один нерповторяющийся участок уровня 390×844 — бульон с глубиной, плитки разных оттенков и размеров,
+ * вскрытые поляны, два прорытых хода с кромкой, пузыри. Середина затемнена и приглушена, чтобы текст не лежал на швах. data-URL. */
+export function worldSceneUrl(): string | null {
   if (typeof document === 'undefined') return null;
   try {
-    const dpr = 2;
+    const W = 390, H = 844, k = 1.5;
     const cv = document.createElement('canvas');
-    cv.width = cv.height = css * 2 * dpr;
+    cv.width = Math.round(W * k); cv.height = Math.round(H * k);
     const ctx = cv.getContext('2d');
     if (!ctx) return null;
-    ctx.scale(dpr, dpr);
-    ctx.fillStyle = WORLD.seam;
-    ctx.fillRect(0, 0, css * 2, css * 2);
-    for (let j = 0; j < 2; j++) {
-      for (let i = 0; i < 2; i++) {
-        const t = hash(i, j, 5);
-        const shade = t < 0.5 ? '#3f2c4d' : '#47324f';
-        cell(ctx, i * css, j * css, css, shade, 0.04 + 0.015 * hash(i, j, 6), i * 2 + j);
+    ctx.scale(k, k);
+    // бульон: светлее у поверхности, глубже книзу
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#4b3a66'); g.addColorStop(0.45, '#3a2a47'); g.addColorStop(1, '#231a30');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // тёплое и холодное пятна бульона — фон не одноцветный
+    const glow = (x: number, y: number, r: number, c: string) => {
+      const q = ctx.createRadialGradient(x, y, 0, x, y, r);
+      q.addColorStop(0, c); q.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = q; ctx.fillRect(0, 0, W, H);
+    };
+    glow(40, 120, 260, 'rgba(90,120,150,.30)');
+    glow(360, 640, 300, 'rgba(150,90,80,.22)');
+    glow(300, 60, 200, 'rgba(110,80,160,.25)');
+    // плитки: полосы разной крупности (дальше — мельче), со сдвигом рядов и пропусками
+    const hues = ['#6f4c7e', '#5c4a82', '#7a5470', '#4f5a86', '#68507a', '#6a4a62', '#4d6a84'];
+    let y = -10, row = 0;
+    while (y < H) {
+      const s = 34 + Math.round(26 * (y / H)) + Math.round(8 * hash(row, 3, 21));
+      let x = -Math.round(s * hash(row, 4, 22));
+      let i = 0;
+      while (x < W) {
+        if (hash(i, row, 24) > 0.1) cell(ctx, x, y, s, hues[Math.floor(hash(i, row, 25) * hues.length)], 0.025 + 0.02 * hash(i, row, 26), i * 7 + row);
+        x += s; i++;
       }
+      y += s; row++;
     }
+    // вскрытые поляны: тёмный грунт без плиток, с крошкой
+    const clearing = (x: number, y: number, w: number, h: number, r: number) => {
+      ctx.fillStyle = '#2d2140'; rr(ctx, x, y, w, h, r); ctx.fill();
+      ctx.strokeStyle = 'rgba(185,189,224,.18)'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = 'rgba(185,189,224,.16)';
+      for (let n = 0; n < 14; n++) { ctx.beginPath(); ctx.arc(x + w * hash(n, 1, 31), y + h * hash(n, 2, 31), 1 + 1.6 * hash(n, 3, 31), 0, 6.283); ctx.fill(); }
+    };
+    clearing(-20, 150, 120, 96, 34); clearing(270, 330, 150, 80, 30); clearing(40, 560, 160, 110, 40); clearing(250, 740, 170, 120, 38);
+    // прорытые ходы: кромка, вода, пузыри
+    const tunnel = (pts: number[][], wd: number) => {
+      const path = () => { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length - 1; i++) { const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2; ctx.quadraticCurveTo(pts[i][0], pts[i][1], mx, my); } ctx.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]); };
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      path(); ctx.strokeStyle = '#1f1530'; ctx.lineWidth = wd + 12; ctx.stroke();
+      path(); ctx.strokeStyle = 'rgba(185,189,224,.42)'; ctx.lineWidth = wd + 6; ctx.stroke();
+      path(); ctx.strokeStyle = '#34336a'; ctx.lineWidth = wd; ctx.stroke();
+    };
+    tunnel([[-20, 70], [90, 40], [200, 100], [330, 60], [420, 120]], 20);
+    tunnel([[420, 500], [300, 540], [250, 640], [120, 700], [-20, 690]], 26);
+    tunnel([[110, 250], [140, 340], [90, 430], [150, 520]], 14);
+    bubbles(ctx, W, H, 26, 7);
+    // спокойная середина: тёмная вуаль под текстом, плитки по краям читаются, в центре — нет
+    const v = ctx.createLinearGradient(0, 0, 0, H);
+    v.addColorStop(0, 'rgba(28,18,40,.15)'); v.addColorStop(0.3, 'rgba(28,18,40,.5)'); v.addColorStop(0.7, 'rgba(28,18,40,.55)'); v.addColorStop(1, 'rgba(20,12,30,.55)');
+    ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+    const edge = ctx.createRadialGradient(W / 2, H / 2, W * 0.4, W / 2, H / 2, H * 0.75);
+    edge.addColorStop(0, 'rgba(0,0,0,0)'); edge.addColorStop(1, 'rgba(12,6,20,.45)');
+    ctx.fillStyle = edge; ctx.fillRect(0, 0, W, H);
     return cv.toDataURL('image/png');
   } catch {
     return null;
@@ -127,7 +172,7 @@ let installed = false;
 export function installWorld(): void {
   if (installed || typeof document === 'undefined') return;
   installed = true;
-  const url = worldTileUrl();
+  const url = worldSceneUrl();
   if (url) document.documentElement.style.setProperty('--world-tile', `url(${url})`);
 }
 installWorld();

@@ -515,7 +515,9 @@ export class App {
   }
 
   private refreshHome(): void {
-    $('star-total').textContent = String(campStars());
+    const starsNow = campStars();
+    $('star-total').textContent = String(starsNow);
+    ($('star-total').parentElement as HTMLElement).hidden = starsNow === 0;
     const nick = storage.profile().nick || 'Игрок';
     $('nick-label').textContent = nick;
     $('avatar').textContent = nick.slice(0, 1).toUpperCase();
