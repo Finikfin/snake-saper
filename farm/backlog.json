@@ -6012,7 +6012,7 @@
       "id": "T-462",
       "owner": "juice-audio",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1796992553153,
       "forbiddenPaths": [
@@ -6032,7 +6032,7 @@
       "id": "T-463",
       "owner": "archivist",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1796992553154,
       "forbiddenPaths": [
