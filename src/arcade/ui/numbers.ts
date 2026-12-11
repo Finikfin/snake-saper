@@ -41,6 +41,7 @@ export function drawFieldNumbers(
   nums: FieldNumber[],
   toScreen: (x: number, y: number) => { x: number; y: number },
   cell: number,
+  field?: { w: number; h: number },
 ): void {
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const r = canvas.getBoundingClientRect();
@@ -54,6 +55,7 @@ export function drawFieldNumbers(
   if (!ctx) return;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, r.width, r.height);
+  if (field) maskOutsideField(ctx, r.width, r.height, toScreen, cell, field);
   const fs = numberFontPx(cell);
   ctx.font = `800 ${fs}px "Unbounded", system-ui, sans-serif`;
   ctx.textAlign = 'center';
@@ -83,4 +85,30 @@ export function drawFieldNumbers(
       ctx.lineWidth = Math.max(3, fs * 0.16);
     }
   }
+}
+
+/** Цвет фона вокруг поля: сплошной, чтобы копии тора за краем не читались как вторая змейка. */
+export const OUTSIDE_FILL = '#2a1d36';
+
+/** Закрывает всё за пределами поля сплошным цветом (поле — прямоугольник клеток 0..w-1 × 0..h-1). */
+export function maskOutsideField(
+  ctx: CanvasRenderingContext2D,
+  W: number,
+  H: number,
+  toScreen: (x: number, y: number) => { x: number; y: number },
+  _cell: number,
+  field: { w: number; h: number },
+): void {
+  const a = toScreen(0, 0);
+  const cell = toScreen(1, 0).x - a.x;
+  const b = toScreen(field.w - 1, field.h - 1);
+  const x0 = Math.round(a.x - cell / 2);
+  const y0 = Math.round(a.y - cell / 2);
+  const x1 = Math.round(b.x + cell / 2);
+  const y1 = Math.round(b.y + cell / 2);
+  ctx.fillStyle = OUTSIDE_FILL;
+  ctx.fillRect(0, 0, W, Math.max(0, y0));
+  ctx.fillRect(0, y1, W, Math.max(0, H - y1));
+  ctx.fillRect(0, y0, Math.max(0, x0), y1 - y0);
+  ctx.fillRect(x1, y0, Math.max(0, W - x1), y1 - y0);
 }
