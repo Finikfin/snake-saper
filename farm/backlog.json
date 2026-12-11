@@ -4955,13 +4955,13 @@
       "id": "T-416",
       "owner": "ui-dev",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "todo",
       "priority": 4,
       "duty": 1796979910956,
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови.",
+      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
       "title": "Дежурный обход: пройти игру как игрок и исправить самый заметный дефект управления, интерфейса или fps",
       "allowedPaths": [
         "src/arcade/ui/**",
@@ -4969,7 +4969,8 @@
         "tests/**",
         "design/shots/auto/**"
       ],
-      "metricTarget": "скрины или замер fps до и после"
+      "metricTarget": "скрины или замер fps до и после",
+      "attempts": 1
     },
     {
       "id": "T-417",
@@ -5904,7 +5905,7 @@
         "src/core/**"
       ],
       "metricTarget": "В scripts/arcade-playtest.ts --perLevel --from 15 --to 19 --levels 20 на ур. 15 и 19 у skill 0 winPct >= 15%, у skill 1 winPct >= 55%, у skill 2 winPct >= 90%; npm run typecheck и tests/arcade-sim-*.test.ts — 0 ошибок",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 3,
       "artifacts": [],
       "note": "Из T-037 (scripts/arcade-playtest.ts --perLevel --from 11 --to 20 --levels 20): L15 (skill 0: 5% — 1 won, 14 timeout, 5 dead, avgSeconds=51.67 с; skill 2: 85%, 3 timeout) и L19 (skill 0: 5% — 1 won, 11 timeout, 8 dead, avgSeconds=49.15 с; skill 1: 40%, 10 timeout; skill 2: 75%, 5 timeout, threatsPerMin=19.38)."
@@ -6247,7 +6248,7 @@
       "id": "T-474",
       "owner": "playtester",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1796995556902,
       "forbiddenPaths": [
@@ -6266,7 +6267,7 @@
       "id": "T-475",
       "owner": "mobile-qa",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1796995556902,
       "forbiddenPaths": [

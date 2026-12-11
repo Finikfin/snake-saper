@@ -400,3 +400,8 @@ problems: только ур.4 bot-boxed (слабость бота, не обв�
 - `farm:playtest --levels 10 --from 1` (`farm/runs/T-467.playtest.json`): `flowScore 90`, `solvablePct 100`, `botWinPct 90`, `avgTimeSec 8.1`, `deadSegments 0`, `guessMoves 0`; `problems` — только ур. 4 (`bot-boxed`, слабость бота).
 - `arcade --perLevel 1–10` (`farm/runs/T-467.arcade.json`), skill 0: 85/70/65/35/20/25/25/30/30/30%; `longestQuietSec` ≤ 2.1 (мёртвых отрезков нет). Ур. 4–7 покрыты `T-449`, `T-460`.
 - Новый тикет: `T-470` (`core-balance`, `todo`) — ур. 8–10, новичок 30%, 1-й бонус 7.9–8.8 с.
+
+## T-474 — дежурный плейтест ур. 1–10 (2026-12-11)
+- `farm:playtest --levels 10 --from 1` (`farm/runs/T-474.playtest.json`): `flowScore 90`, `solvablePct 100`, `botWinPct 90`, `avgTimeSec 8.1`, `deadSegments 0`, `guessMoves 0`; `problems` — только ур. 4 (`bot-boxed`, слабость бота, не уровня).
+- `arcade --perLevel 1–10` (`farm/runs/T-474.arcade.json`), skill 0: 85/70/65/35/20/25/25/30/30/30% — цифры идентичны `T-467`; skill 1–2 ≥ 80% везде.
+- Все просадки уже в открытых тикетах: ур. 4–5 → `T-449` (in_progress), ур. 6–7 → `T-460`, ур. 8–10 → `T-470`. Новых тикетов нет (дубли не заводились).
