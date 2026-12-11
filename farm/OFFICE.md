@@ -10,7 +10,7 @@
 | core-balance | Claude (Claude Code, sonnet) | в работе, T-529 | 17 | 48 | **: целевой порог `timeMs <= 32000` на ур. 73 (`alt`) недостижим правками только |
 | juice-audio | Claude (Claude Code, sonnet) | в работе, T-527 | 16 | 18 | .** Отклик написан и проверен, но в игре он не зазвучит: его вызов лежит вне раз |
 | designer | Gemini (agy, joann) | свободен | 8 | 8 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
-| judge | Claude (Claude Code, sonnet) | в работе, T-520 | 4 | 18 | - вне allowedPaths: design/shots/ui9/arc-360-0.png |
+| judge | Claude (Claude Code, sonnet) | свободен | 5 | 19 | - вне allowedPaths: design/shots/ui9/arc-360-0.png |
 | playtester | Gemini (agy, joann) | свободен | 36 | 40 | этой части.** |
 | mobile-qa | Gemini (agy, joann) | свободен | 7 | 33 | .** Обход не удался. Страницу не удалось довести до стилизованного вида, поэтому |
 | archivist | Gemini (agy, joann) | свободен | 28 | 28 | — |
