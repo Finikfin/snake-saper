@@ -5529,7 +5529,7 @@
       "id": "T-441",
       "owner": "ui-dev",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 3,
       "allowedPaths": [
         "src/**"
@@ -5561,7 +5561,7 @@
         "tests/**"
       ],
       "metricTarget": "В npm run farm:playtest -- --mode arcade --from 1 --levels 60: 0 таймаутов и 0 застреваний на opened=16 на ур. 43, 47, 51, 55, 59; solvablePct = 100%, flowScore >= 60",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 2,
       "artifacts": [],
       "note": "Из T-035 (farm/runs/T-035.arcade60.playtest.json): ур. 1–60 дают flowScore=5.7, deadSegments=153, deadTimePct=85.7%. Ур. 43 (timeout 1209 с, 61 deadSegments), 47 (dead 238 с, 13 deadSegments), 51 (timeout 1182 с, longestDeadMs 1176875), 55 (timeout 1167 с, 59 deadSegments), 59 (dead 118 с, 7 deadSegments) — все останавливаются на opened=16.",
