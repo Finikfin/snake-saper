@@ -74,7 +74,7 @@ export class ArcadeApp {
   ) {
     root.innerHTML = `
       <header class="arc-top">
-        <div class="arc-bar" id="arc-bar"><div class="arc-fill" id="arc-fill"></div><div class="arc-num" id="arc-num"></div></div>
+        <div class="arc-bar" id="arc-bar" aria-label="Длина"><div class="arc-fill" id="arc-fill"></div><div class="arc-num" id="arc-num"><span class="arc-lbl">Длина</span><span class="arc-val" id="arc-val"></span></div></div>
         <div class="arc-time" id="arc-time" aria-label="Время"></div>
         <button class="arc-btn" id="arc-pause" aria-label="Пауза"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
         <button class="arc-btn" id="arc-exit" aria-label="В меню"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M10 19l-7-7 7-7v4.5h10v5H10V19Z"/></svg></button>
@@ -350,7 +350,7 @@ export class ArcadeApp {
     $(this.root, '#arc-fill').style.width = `${Math.round(b.fill * 100)}%`;
     // Обучение без давления: ни часов, ни красной полосы, ни «5 / 8» — просто длина.
     $(this.root, '#arc-bar').classList.toggle('danger', b.danger && !this.tutorial);
-    $(this.root, '#arc-num').textContent = b.target && !this.tutorial ? `${b.length} / ${b.target}` : String(b.length);
+    $(this.root, '#arc-val').textContent = b.target && !this.tutorial ? `${b.length} / ${b.target}` : String(b.length);
     const left = timeLeftSec(a);
     const tm = $(this.root, '#arc-time');
     tm.hidden = left === null;

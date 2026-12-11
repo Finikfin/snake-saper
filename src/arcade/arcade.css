@@ -9,7 +9,8 @@
 .arc-bar { position: relative; flex: 1; height: 40px; border-radius: 20px; background: var(--mid); overflow: hidden; }
 .arc-fill { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 20px; background: var(--teal); transition: width .18s ease-out; min-width: 40px; }
 .arc-bar.danger .arc-fill { background: var(--coral); animation: arc-pulse .5s infinite alternate; }
-.arc-num { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 16px; font: 700 17px/1 var(--disp); color: var(--foam); -webkit-text-stroke: 4px var(--deep); paint-order: stroke fill; }
+.arc-num { position: absolute; inset: 0; display: flex; align-items: center; gap: 8px; padding: 0 14px; font: 700 17px/1 var(--disp); color: var(--foam); -webkit-text-stroke: 4px var(--deep); paint-order: stroke fill; }
+.arc-lbl { font: 700 12px/1 'Segoe UI', system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: var(--foam); -webkit-text-stroke: 3px var(--deep); paint-order: stroke fill; }
 .arc-btn { width: 44px; height: 44px; border-radius: 22px; border: 0; background: var(--mid); color: var(--foam); display: grid; place-items: center; cursor: pointer; }
 .arc-btn:active { transform: scale(.94); }
 .arc-time { min-width: 48px; text-align: center; font: 700 18px/1 var(--disp); font-variant-numeric: tabular-nums; color: var(--foam); }
