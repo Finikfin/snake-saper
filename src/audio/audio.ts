@@ -231,8 +231,12 @@ export class Sound {
     this.tone(110, 1.2, { type: 'sine', gain: 0.25, to: 70 });
   }
 
+  /** Укус жука (bugBite): хруст + резкий нисходящий щелчок челюстей (< 100 мс атака) и вибро. */
   bite(): void {
-    this.noise(0.12, { gain: 0.35, freq: 900, type: 'bandpass', q: 3 });
+    this.noise(0.09, { gain: 0.36, freq: 1400, type: 'bandpass', q: 2.5 });
+    this.tone(340, 0.085, { type: 'sawtooth', gain: 0.16, to: 110 });
+    this.tone(190, 0.07, { type: 'triangle', gain: 0.12, to: 85, delay: 0.045 });
+    haptic.bite();
   }
 
   kill(): void {
