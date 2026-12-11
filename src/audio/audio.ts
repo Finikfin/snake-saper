@@ -204,8 +204,11 @@ export class Sound {
     this.tone(988 * r, 0.11, { type: 'triangle', gain: 0.15, delay: 0.05 });
   }
 
+  /** Предупреждение о голоде (hungry): низкое двойное «урчание» (< 100 мс атака) и вибро. */
   hungry(): void {
-    this.tone(220, 0.25, { type: 'sine', gain: 0.15, to: 170 });
+    this.tone(195, 0.09, { type: 'triangle', gain: 0.16, to: 140 });
+    this.tone(155, 0.13, { type: 'sine', gain: 0.15, to: 110, delay: 0.065 });
+    haptic.hungry();
   }
 
   /** Потеря сегмента от таяния (melt): шипение + нисходящий спад (< 100 мс атака) и вибро. */
