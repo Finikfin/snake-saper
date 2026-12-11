@@ -4932,7 +4932,7 @@
     {
       "id": "T-415",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "allowedPaths": [
         "src/arcade/ui/**",
         "src/arcade/arcade.css",
@@ -6362,7 +6362,7 @@
       "id": "T-480",
       "owner": "mobile-qa",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1796997910949,
       "forbiddenPaths": [
@@ -6397,11 +6397,11 @@
     },
     {
       "id": "T-482",
-      "title": "Мобильный UX: холодная загрузка dev-страницы на 360×640 и 390×844 повторно даёт голый HTML без стилей (кнопки 21 px, JS/CSS не подключаются за 9–12 с) даже после async-фикса T-396 и с заблокированным telegram.org; нужна причина (цепочка import в src/main.ts) (farm/runs/T-480/360x640-home.png, farm/runs/T-480/audit.json)",
+      "title": "Мобильный UX: холодный первый запрос dev-сервера (vite) отдаёт index.html ~9 с (повторный обход T-480: после прогрева страница стилизована, 20 с ожидания хватает); голый HTML виден, пока не готовы транзиты src/main.ts — снизить цепочку импортов или добавить критичный CSS в index.html (farm/runs/T-480/tour2.mjs)",
       "owner": "ui-dev",
       "floor": "floor-1",
       "status": "pending",
-      "priority": 2,
+      "priority": 4,
       "allowedPaths": [
         "index.html",
         "src/main.ts",
@@ -6452,6 +6452,24 @@
         "design/shots/auto/**"
       ],
       "metricTarget": "скрины до и после"
+    },
+    {
+      "id": "T-485",
+      "title": "Мобильный UX: вкладка «Режимы» — выбранная кнопка «Классика» тёмно-бирюзовая и плоская, а невыбранные «Бесконечный/Блиц/Поле дня» яркие фиолетовые и объёмные, поэтому выбранный режим выглядит отключённым (360×640 и 390×844; farm/runs/T-480/360x640-t-modes.png, 390x844-t-modes.png)",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "status": "pending",
+      "priority": 3,
+      "allowedPaths": [
+        "src/ui/**",
+        "index.html",
+        "tests/**"
+      ],
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "metricTarget": "выбранный режим ярче или заметнее невыбранных (контраст рамки/заливки), скрин 360×640 и 390×844",
+      "source": "T-480"
     }
   ]
 }
