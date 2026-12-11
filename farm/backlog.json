@@ -6891,11 +6891,12 @@
         "server/**"
       ],
       "metricTarget": "На 360×640 нижняя граница карточки в #tab-profile не перекрывает жёлтый индикатор активной вкладки (y < 575 px), а нижний ряд карточек коллекции имеет внутренний отступ прокрутки (farm/runs/T-500/360x640-tab-profile.png)",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "artifacts": [
         "farm/runs/T-500/360x640-tab-profile.png"
-      ]
+      ],
+      "infra": 1
     },
     {
       "id": "T-504",
@@ -7092,13 +7093,13 @@
         "server/**"
       ],
       "metricTarget": "На уровне 73 (alt) в farm:playtest --from 73 --levels 1: timeMs <= 32000 мс (сейчас 34700 мс), deadSegments = 0, solvable = true, guessMoves = 0; npm run typecheck и tests/alt.test.ts — 0 ошибок",
-      "status": "in_progress",
+      "status": "blocked",
       "priority": 4,
       "source": "T-041",
       "artifacts": [],
       "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
       "infra": 1,
-      "attempts": 1
+      "attempts": 2
     },
     {
       "id": "T-512",
@@ -7392,6 +7393,44 @@
         "farm/runs/**"
       ],
       "metricTarget": "список правок"
+    },
+    {
+      "id": "T-527",
+      "owner": "juice-audio",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797009910553,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный обход отклика: найти игровое событие без внятного звука или вибрации и сделать его",
+      "allowedPaths": [
+        "src/audio/**",
+        "src/alt/juice.ts",
+        "src/ui/haptic.ts",
+        "tests/**"
+      ],
+      "metricTarget": "названо событие и новый отклик; fps не упал"
+    },
+    {
+      "id": "T-528",
+      "owner": "mechanic-writer",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797009910553,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "R&D: взять одну идею удержания, изучить, как это решено в известных играх, взвесить за и против для нашей; без случайных идей",
+      "allowedPaths": [
+        "farm/proposals/**",
+        "farm/runs/**"
+      ],
+      "metricTarget": "разбор одной идеи с источниками, ценой и риском"
     }
   ]
 }
