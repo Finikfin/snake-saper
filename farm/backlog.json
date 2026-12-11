@@ -5561,7 +5561,7 @@
         "tests/**"
       ],
       "metricTarget": "В npm run farm:playtest -- --mode arcade --from 1 --levels 60: 0 таймаутов и 0 застреваний на opened=16 на ур. 43, 47, 51, 55, 59; solvablePct = 100%, flowScore >= 60",
-      "status": "in_progress",
+      "status": "done",
       "priority": 2,
       "artifacts": [],
       "note": "Из T-035 (farm/runs/T-035.arcade60.playtest.json): ур. 1–60 дают flowScore=5.7, deadSegments=153, deadTimePct=85.7%. Ур. 43 (timeout 1209 с, 61 deadSegments), 47 (dead 238 с, 13 deadSegments), 51 (timeout 1182 с, longestDeadMs 1176875), 55 (timeout 1167 с, 59 deadSegments), 59 (dead 118 с, 7 deadSegments) — все останавливаются на opened=16.",
@@ -6032,7 +6032,7 @@
       "id": "T-463",
       "owner": "archivist",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1796992553154,
       "forbiddenPaths": [
@@ -6046,6 +6046,66 @@
         "farm/runs/**"
       ],
       "metricTarget": "список правок"
+    },
+    {
+      "id": "T-464",
+      "title": "Мобильный UX: на вкладке «Профиль» карточки коллекции («Аксолотль», «Сом-тупица» и др.) обрезаются нижней границей и перекрываются нижней панелью навигации (360×640 и 390×844; farm/runs/T-461/360x640-v2-profile.png)",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 3,
+      "allowedPaths": [
+        "index.html",
+        "src/style.css",
+        "src/ui/**",
+        "src/main.ts",
+        "tests/**"
+      ],
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "metricTarget": "0 перекрытий и зоны нажатия >=44 px на 360x640 и 390x844",
+      "source": "T-461"
+    },
+    {
+      "id": "T-465",
+      "title": "Мобильный UX: на экране «Эволюция» (#screen-evo) кнопка #evo-zoom высотой 42 px (<44 px) и «Зоркость готово» перекрывается с «Генерация мира» (360×640 и 390×844; farm/runs/T-461/360x640-04-tab-evo.png)",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 3,
+      "allowedPaths": [
+        "index.html",
+        "src/style.css",
+        "src/ui/**",
+        "src/main.ts",
+        "tests/**"
+      ],
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "metricTarget": "0 перекрытий и зоны нажатия >=44 px на 360x640 и 390x844",
+      "source": "T-461"
+    },
+    {
+      "id": "T-466",
+      "title": "Мобильный UX: в модалке «Облик» (#camp-pop) кнопка закрытия #camp-pop-x размером 41.4×41.4 px (<44 px), а нижние карточки обрезаются без отступа прокрутки (360×640; farm/runs/T-461/360x640-v2-oblik.png)",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 3,
+      "allowedPaths": [
+        "index.html",
+        "src/style.css",
+        "src/ui/**",
+        "src/main.ts",
+        "tests/**"
+      ],
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "metricTarget": "0 перекрытий и зоны нажатия >=44 px на 360x640 и 390x844",
+      "source": "T-461"
     }
   ]
 }
