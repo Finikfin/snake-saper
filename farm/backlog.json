@@ -6053,7 +6053,7 @@
       "title": "Мобильный UX: на вкладке «Профиль» карточки коллекции («Аксолотль», «Сом-тупица» и др.) обрезаются нижней границей и перекрываются нижней панелью навигации (360×640 и 390×844; farm/runs/T-461/360x640-v2-profile.png)",
       "owner": "ui-dev",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 3,
       "allowedPaths": [
         "index.html",
