@@ -4831,7 +4831,7 @@
         "design/shots/auto/**"
       ],
       "metricTarget": "скрины до и после",
-      "infra": 5
+      "infra": 6
     },
     {
       "id": "T-410",
@@ -4927,7 +4927,7 @@
       "title": "Мобильный UX: экран «Пауза» снова с голым текстом «Заново»/«Меню» без плашек рядом с большой «Дальше» (повтор дефекта T-385, 360×640 и 390×844; design/shots/t412/390-s1.png)",
       "metricTarget": "«Заново» и «Меню» — плашки ≥44 px, читаются как кнопки; скрин до/после на 360×640 и 390×844",
       "owner": "ui-dev",
-      "infra": 2
+      "infra": 3
     },
     {
       "id": "T-415",
@@ -5232,9 +5232,9 @@
         "tests/**"
       ],
       "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
-      "status": "todo",
+      "status": "in_progress",
       "artifacts": [],
-      "infra": 1
+      "infra": 2
     },
     {
       "id": "T-429",
@@ -5379,16 +5379,17 @@
         "tests/**"
       ],
       "metricTarget": "На уровне 84 (alt) timeSec ≤ 35 с без потери решаемости (solvablePct = 100%) и без мёртвых отрезков >3 с",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "artifacts": [],
-      "note": "Из T-033 (farm/runs/T-033.all.playtest.json): L84 идёт 57.8 с (177 открытых клеток, 17 каскадов, deadSegments=0 — не покрыто T-018). Среднее по 108 уровням — 27.4 с."
+      "note": "Из T-033 (farm/runs/T-033.all.playtest.json): L84 идёт 57.8 с (177 открытых клеток, 17 каскадов, deadSegments=0 — не покрыто T-018). Среднее по 108 уровням — 27.4 с.",
+      "infra": 1
     },
     {
       "id": "T-436",
       "owner": "playtester",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1796986531918,
       "forbiddenPaths": [
@@ -5401,7 +5402,8 @@
         "farm/backlog.json",
         "farm/experiments.md"
       ],
-      "metricTarget": "цифры по уровням и тикеты"
+      "metricTarget": "цифры по уровням и тикеты",
+      "infra": 1
     },
     {
       "id": "T-035",
