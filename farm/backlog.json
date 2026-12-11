@@ -4816,7 +4816,7 @@
       "id": "T-409",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1796978110914,
       "forbiddenPaths": [
@@ -5030,7 +5030,7 @@
       "id": "T-420",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1796980512293,
       "forbiddenPaths": [
@@ -5049,7 +5049,7 @@
       "id": "T-421",
       "owner": "mobile-qa",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1796980512298,
       "forbiddenPaths": [
@@ -5067,7 +5067,7 @@
       "id": "T-422",
       "owner": "archivist",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1796980512298,
       "forbiddenPaths": [
