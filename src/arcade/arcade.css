@@ -66,3 +66,10 @@
 .arcade-screen .epoch-path .ep-bar i { background: #1f4452; }
 .arcade-screen .epoch-path .ep-bar i.on { background: var(--teal); }
 .arcade-screen .epoch-path .ep-link { background: #2a5666; }
+
+/* T-379: заголовок эпохи на узком экране не должен оставлять «сироту» («мир» отдельной строкой): балансируем перенос. */
+#camp-hub .camp-hub-ep { text-wrap: balance; font-size: clamp(16px, 5vw, 19px); text-align: center; }
+/* T-379: на высоком экране (390×844) блок эпохи прилипал к верху, и между «Эпохи/Облик» и «Играть» зияла пустота: центрируем по высоте. */
+#camp-hub .camp-hub { min-height: 100%; justify-content: center; gap: 14px; padding-top: 56px; box-sizing: border-box; }
+#camp-hub .camp-hub-hero { width: min(100%, 380px); }
+@media (max-height: 700px) { #camp-hub .camp-hub { gap: 8px; padding-top: 18px; } }
