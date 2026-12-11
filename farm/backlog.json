@@ -6012,7 +6012,7 @@
       "id": "T-462",
       "owner": "juice-audio",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1796992553153,
       "forbiddenPaths": [
