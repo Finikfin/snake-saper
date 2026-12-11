@@ -6629,7 +6629,8 @@
       "source": "T-039",
       "artifacts": [],
       "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
-      "attempts": 1
+      "attempts": 1,
+      "infra": 1
     },
     {
       "id": "T-492",
@@ -6703,7 +6704,7 @@
       "id": "T-495",
       "owner": "juice-audio",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797001543105,
       "forbiddenPaths": [
@@ -6717,13 +6718,14 @@
         "src/ui/haptic.ts",
         "tests/**"
       ],
-      "metricTarget": "названо событие и новый отклик; fps не упал"
+      "metricTarget": "названо событие и новый отклик; fps не упал",
+      "infra": 1
     },
     {
       "id": "T-496",
       "owner": "playtester",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797001543105,
       "forbiddenPaths": [
@@ -6736,13 +6738,14 @@
         "farm/backlog.json",
         "farm/experiments.md"
       ],
-      "metricTarget": "цифры по уровням и тикеты"
+      "metricTarget": "цифры по уровням и тикеты",
+      "infra": 1
     },
     {
       "id": "T-497",
       "owner": "mechanic-writer",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797001543105,
       "forbiddenPaths": [
@@ -6754,7 +6757,8 @@
         "farm/proposals/**",
         "farm/runs/**"
       ],
-      "metricTarget": "разбор одной идеи с источниками, ценой и риском"
+      "metricTarget": "разбор одной идеи с источниками, ценой и риском",
+      "infra": 1
     }
   ]
 }
