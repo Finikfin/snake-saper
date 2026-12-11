@@ -49,9 +49,9 @@
 .arc-modal button:not(.ghost)::before, .arc-home button.ep-play::before, .mw-play::before { content: ''; position: absolute; left: 22px; top: 10px; width: 36%; height: 9px; border-radius: 5px; background: rgba(255, 255, 255, .42); }
 .arc-modal button.ghost, .arc-home button.ghost { color: var(--haze); }
 .arc-modal button.ghost, .arc-home button.ghost { text-shadow: 0 2px 0 var(--seam); }
-/* Вторичные кнопки паузы/итога — тёмная плашка-плитка, читаются как нажимаемые */
-.arc-modal .row { gap: 14px; }
-.arc-modal button.ghost { background: var(--tile); color: var(--foam); border-radius: 18px; min-height: 48px; font-weight: 600; box-shadow: inset 0 -5px 0 var(--tile-lo), 0 0 0 3px var(--seam); }
+/* Вторичные кнопки паузы/итога — тёмная плашка-плитка, читаются как нажимаемые (выше специфичность, чем в arcade.css) */
+.arcade-screen .arc-modal .row { gap: 14px; }
+.arcade-screen .arc-modal button.ghost { background: var(--tile); color: var(--foam); border-radius: 18px; min-height: 48px; font-weight: 600; box-shadow: inset 0 -5px 0 var(--tile-lo), 0 0 0 3px var(--seam); }
 .mw-play { background: var(--teal) !important; width: 100%; }
 .arc-home button.ep-play { background: var(--teal) !important; }
 
