@@ -1045,3 +1045,25 @@ body.reduce-motion .isl-map-ocean * { animation: none !important; }
   background: rgba(20, 12, 30, 0.45);
   border-radius: 14px;
 }
+
+/* T-566: шрифт и краски мира амёбы: заголовки и текст — display-шрифт, демо-плитки — палитра мира */
+#screen-howto {
+  --bg: #2a1d36;
+  --closed: #8e5f98;
+  --open: #14303a;
+  --body: #7fe0e0;
+  --head: #ffc978;
+  --muted: #cdbfdc;
+  font-family: var(--font-display);
+}
+#screen-howto .page-head h2 { font: 700 24px/1.1 var(--font-display); color: #eaf6f2; }
+#screen-howto .howto-card h3 { font: 700 17px/1.25 var(--font-display); color: #eaf6f2; }
+#screen-howto .howto-card p { font: 500 14px/1.5 var(--font-display); }
+#screen-howto .howto-keys { font-family: var(--font-display); }
+#screen-howto .howto-card kbd { font-family: var(--font-display); }
+#screen-howto .demo { background: #2a1d36; border-radius: 14px; }
+#screen-howto .demo i { border-radius: 6px; box-shadow: inset 0 -3px 0 rgba(20, 12, 30, 0.35); }
+#screen-howto .demo i.o { box-shadow: none; }
+#screen-howto .demo i.n { color: #7fe0e0; }
+#screen-howto .die { background: #eaf6f2; border-radius: 12px; }
+#screen-howto .die span { background: #3b3a72; }
