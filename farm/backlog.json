@@ -6572,7 +6572,7 @@
       "id": "T-489",
       "owner": "ui-dev",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797000910582,
       "forbiddenPaths": [
@@ -6870,7 +6870,7 @@
         "server/**"
       ],
       "metricTarget": "На 360×640 и 390×844 кнопки «Эпохи» и «Облик» (.btn.ghost в #tab-campaign) имеют высоту >=44 px (сейчас 155×40 px; farm/runs/T-500/audit.json)",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "artifacts": [
         "farm/runs/T-500/360x640-tab-campaign.png",
@@ -7438,7 +7438,7 @@
       "id": "T-529",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797010510699,
       "forbiddenPaths": [
@@ -7495,7 +7495,7 @@
       "id": "T-532",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797011207749,
       "forbiddenPaths": [
@@ -7569,6 +7569,43 @@
       "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
       "status": "todo",
       "artifacts": []
+    },
+    {
+      "id": "T-534",
+      "owner": "mechanic-writer",
+      "floor": "floor-1",
+      "status": "in_progress",
+      "priority": 4,
+      "duty": 1797059710474,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "R&D: взять одну идею удержания, изучить, как это решено в известных играх, взвесить за и против для нашей; без случайных идей",
+      "allowedPaths": [
+        "farm/proposals/**",
+        "farm/runs/**"
+      ],
+      "metricTarget": "разбор одной идеи с источниками, ценой и риском"
+    },
+    {
+      "id": "T-535",
+      "owner": "archivist",
+      "floor": "floor-1",
+      "status": "in_progress",
+      "priority": 4,
+      "duty": 1797059710475,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный архив: сверить farm/CLIENT_DISLIKES.md и design/STYLE.md с отчётами и убрать противоречия",
+      "allowedPaths": [
+        "farm/CLIENT_DISLIKES.md",
+        "design/STYLE.md",
+        "farm/runs/**"
+      ],
+      "metricTarget": "список правок"
     }
   ]
 }

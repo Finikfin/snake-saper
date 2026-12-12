@@ -7,10 +7,10 @@
 <!-- board:start -->
 | Агент | Движок (Claude/Gemini) | Статус | Стрик (с 1-й попытки) | Всего APPROVED | Последний разбор от Начальника |
 | --- | --- | --- | --- | --- | --- |
-| core-balance | Claude (Claude Code, sonnet) | в работе, T-529 | 17 | 48 | **: целевой порог `timeMs <= 32000` на ур. 73 (`alt`) недостижим правками только |
+| core-balance | Claude (Claude Code, sonnet) | свободен | 17 | 48 | **: целевой порог `timeMs <= 32000` на ур. 73 (`alt`) недостижим правками только |
 | juice-audio | Claude (Claude Code, sonnet) | в работе, T-527 | 16 | 18 | .** Отклик написан и проверен, но в игре он не зазвучит: его вызов лежит вне раз |
 | designer | Gemini (agy, joann) | свободен | 8 | 8 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
-| judge | Claude (Claude Code, sonnet) | в работе, T-532 | 5 | 19 | - вне allowedPaths: design/shots/ui9/arc-360-0.png |
+| judge | Claude (Claude Code, sonnet) | свободен | 5 | 19 | - вне allowedPaths: design/shots/ui9/arc-360-0.png |
 | playtester | Gemini (agy, joann) | свободен | 36 | 40 | этой части.** |
 | mobile-qa | Gemini (agy, joann) | свободен | 7 | 33 | .** Обход не удался. Страницу не удалось довести до стилизованного вида, поэтому |
 | archivist | Gemini (agy, joann) | свободен | 29 | 29 | — |
@@ -20,7 +20,7 @@
 | office-hr | Claude (Claude Code, sonnet) | свободен · floor-0 | 2 | 2 | — |
 | office-product | Gemini (agy, joann) | свободен · floor-0 | 2 | 2 | — |
 | office-designer | Gemini (agy, joann) | свободен · floor-0 | 1 | 1 | — |
-| ui-dev | Claude (Claude Code, sonnet) | в работе, T-502/T-503/T-516/T-517/T-523/T-524 | 11 | 45 | GATE TIMEOUT: ворота сняты через 60 мин |
+| ui-dev | Claude (Claude Code, sonnet) | в работе, T-503/T-516/T-517/T-523 | 12 | 46 | GATE TIMEOUT: ворота сняты через 60 мин |
 | mechanic-writer | Gemini (agy, joann) | свободен | 33 | 33 | — |
 <!-- board:end -->
 
