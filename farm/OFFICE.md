@@ -7,21 +7,21 @@
 <!-- board:start -->
 | Агент | Движок (Claude/Gemini) | Статус | Стрик (с 1-й попытки) | Всего APPROVED | Последний разбор от Начальника |
 | --- | --- | --- | --- | --- | --- |
-| core-balance | Claude (Claude Code, sonnet) | в работе, T-529 | 17 | 48 | агент не сдал: блокер |
+| core-balance | Claude (Claude Code, sonnet) | в работе, T-529/T-540 | 17 | 48 | агент не сдал: блокер |
 | juice-audio | Claude (Claude Code, sonnet) | в работе, T-536 | 17 | 19 | .** Отклик написан и проверен, но в игре он не зазвучит: его вызов лежит вне раз |
 | designer | Gemini (agy, joann) | свободен | 8 | 8 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
 | judge | Claude (Claude Code, sonnet) | в работе, T-532 | 5 | 19 | агент не сдал: блокер |
 | playtester | Gemini (agy, joann) | свободен | 38 | 42 | этой части.** |
-| mobile-qa | Gemini (agy, joann) | в работе, T-044 | 7 | 33 | .** Обход не удался. Страницу не удалось довести до стилизованного вида, поэтому |
-| archivist | Gemini (agy, joann) | свободен | 1 | 31 | агент не сдал: блокер |
+| mobile-qa | Gemini (agy, joann) | свободен | 9 | 35 | .** Обход не удался. Страницу не удалось довести до стилизованного вида, поэтому |
+| archivist | Gemini (agy, joann) | свободен | 2 | 32 | агент не сдал: блокер |
 | marketer | Gemini (agy, finik) | Phase 2 — в отпуске | 0 | 0 | — |
 | office-systems | Claude (Claude Code, sonnet) | свободен · floor-0 | 4 | 4 | .** Код готов, но я не смог выполнить пункты 1–2 доказательств из §3 (полный `np |
 | office-rust-optimizer | Claude (Claude Code, sonnet) | свободен · floor-0 | 3 | 3 | — |
 | office-hr | Claude (Claude Code, sonnet) | свободен · floor-0 | 2 | 2 | — |
 | office-product | Gemini (agy, joann) | свободен · floor-0 | 2 | 2 | — |
 | office-designer | Gemini (agy, joann) | свободен · floor-0 | 1 | 1 | — |
-| ui-dev | Claude (Claude Code, sonnet) | в работе, T-503/T-516 | 12 | 46 | агент не сдал: блокер |
-| mechanic-writer | Gemini (agy, joann) | в работе, T-537 | 0 | 34 | агент не сдал: блокер |
+| ui-dev | Claude (Claude Code, sonnet) | в работе, T-516/T-517/T-523 | 12 | 46 | - вне allowedPaths: tests/profile-tab-mobile-css.test.ts |
+| mechanic-writer | Gemini (agy, joann) | свободен | 2 | 36 | агент не сдал: блокер |
 <!-- board:end -->
 
 ## Сотрудник смены
