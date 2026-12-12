@@ -8203,13 +8203,13 @@
       "id": "T-562",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "blocked",
       "priority": 4,
       "duty": 1797076511181,
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Ворота отклонили, исправь:\nwarning: in the working copy of 'farm/experiments.md', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'src/arcade/sim/rules.ts', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'src/arcade/sim/rules.ts', LF will be replaced by CRLF the next time Git touches it\n\nGATE TIMEOUT: ворота сняты через 60 мин",
+      "note": "Конфликт слияния с main: ",
       "title": "Дежурный обход играбельности: найти самое скучное или непроходимое место ботами и исправить одно",
       "allowedPaths": [
         "src/arcade/sim/**",
@@ -8838,7 +8838,7 @@
       "id": "T-589",
       "owner": "ui-dev",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797107156536,
       "forbiddenPaths": [
@@ -8853,13 +8853,13 @@
         "design/shots/auto/**"
       ],
       "metricTarget": "скрины или замер fps до и после",
-      "infra": 2
+      "infra": 5
     },
     {
       "id": "T-590",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797107156536,
       "forbiddenPaths": [
@@ -8873,13 +8873,13 @@
         "design/shots/auto/**"
       ],
       "metricTarget": "скрины до и после",
-      "infra": 1
+      "infra": 4
     },
     {
       "id": "T-591",
       "owner": "juice-audio",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797107156545,
       "forbiddenPaths": [
@@ -8900,7 +8900,7 @@
       "id": "T-592",
       "owner": "playtester",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1797107156546,
       "forbiddenPaths": [
@@ -8914,13 +8914,13 @@
         "farm/experiments.md"
       ],
       "metricTarget": "цифры по уровням и тикеты",
-      "infra": 2
+      "infra": 5
     },
     {
       "id": "T-593",
       "owner": "mobile-qa",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797107156546,
       "forbiddenPaths": [
@@ -8932,13 +8932,14 @@
         "farm/runs/**",
         "farm/backlog.json"
       ],
-      "metricTarget": "скрины и тикеты"
+      "metricTarget": "скрины и тикеты",
+      "infra": 3
     },
     {
       "id": "T-594",
       "owner": "mechanic-writer",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1797107156547,
       "forbiddenPaths": [
@@ -8950,13 +8951,14 @@
         "farm/proposals/**",
         "farm/runs/**"
       ],
-      "metricTarget": "разбор одной идеи с источниками, ценой и риском"
+      "metricTarget": "разбор одной идеи с источниками, ценой и риском",
+      "infra": 2
     },
     {
       "id": "T-595",
       "owner": "archivist",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797107156582,
       "forbiddenPaths": [
@@ -9010,6 +9012,25 @@
       "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
       "status": "todo",
       "artifacts": []
+    },
+    {
+      "id": "T-596",
+      "owner": "core-balance",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797108312186,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный обход играбельности: найти самое скучное или непроходимое место ботами и исправить одно",
+      "allowedPaths": [
+        "src/arcade/sim/**",
+        "farm/experiments.md",
+        "farm/runs/**"
+      ],
+      "metricTarget": "цифры ботов до и после по исправленному месту"
     }
   ]
 }
