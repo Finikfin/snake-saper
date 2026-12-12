@@ -28,6 +28,7 @@ const VIBRO: Record<string, number | number[]> = {
   hungry: [12, 36, 18],
   bubblePop: [14, 22, 10],
   fruit: [12, 24, 18],
+  eclipse: [28, 40, 18],
   pickup: [10, 30, 16],
   loss: [60, 40, 90],
   light: 12,
@@ -296,6 +297,21 @@ export const haptic = {
       const h = tg();
       if (h) h.impactOccurred('medium');
       else navigator.vibrate?.(VIBRO.fruit);
+    } catch {
+      /* нет вибрации */
+    }
+  },
+
+  /** Затмение (eclipse): плотный угасающий двойной импульс, троттлинг и уважение reduceMotion. */
+  eclipse(): void {
+    if (!this.enabled || this.reducedMotion) return;
+    const now = performance.now();
+    if (now - last < 90) return;
+    last = now;
+    try {
+      const h = tg();
+      if (h) h.notificationOccurred('warning');
+      else navigator.vibrate?.(VIBRO.eclipse);
     } catch {
       /* нет вибрации */
     }
