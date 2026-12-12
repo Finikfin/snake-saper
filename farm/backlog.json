@@ -8203,20 +8203,21 @@
       "id": "T-562",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "todo",
       "priority": 4,
       "duty": 1797076511181,
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "note": "Ворота отклонили, исправь:\nwarning: in the working copy of 'farm/experiments.md', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'src/arcade/sim/rules.ts', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'src/arcade/sim/rules.ts', LF will be replaced by CRLF the next time Git touches it\n\nGATE TIMEOUT: ворота сняты через 60 мин",
       "title": "Дежурный обход играбельности: найти самое скучное или непроходимое место ботами и исправить одно",
       "allowedPaths": [
         "src/arcade/sim/**",
         "farm/experiments.md",
         "farm/runs/**"
       ],
-      "metricTarget": "цифры ботов до и после по исправленному месту"
+      "metricTarget": "цифры ботов до и после по исправленному месту",
+      "attempts": 1
     },
     {
       "id": "T-563",
@@ -8706,26 +8707,27 @@
       "id": "T-582",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797089113625,
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
       "title": "Дежурный обход судьи: живая игра на 360×640 и 390×844, исправить всё некрасивое, пустое и сломанное",
       "allowedPaths": [
         "src/ui/**",
         "src/arcade/arcade.css",
         "design/shots/auto/**"
       ],
-      "metricTarget": "скрины до и после"
+      "metricTarget": "скрины до и после",
+      "attempts": 1
     },
     {
       "id": "T-583",
       "owner": "playtester",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1797089113655,
       "forbiddenPaths": [
@@ -8744,7 +8746,7 @@
       "id": "T-584",
       "owner": "mobile-qa",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1797089113656,
       "forbiddenPaths": [
@@ -8762,7 +8764,7 @@
       "id": "T-585",
       "owner": "mechanic-writer",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1797089113656,
       "forbiddenPaths": [
@@ -8780,9 +8782,46 @@
       "id": "T-586",
       "owner": "archivist",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1797089113686,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный архив: сверить farm/CLIENT_DISLIKES.md и design/STYLE.md с отчётами и убрать противоречия",
+      "allowedPaths": [
+        "farm/CLIENT_DISLIKES.md",
+        "design/STYLE.md",
+        "farm/runs/**"
+      ],
+      "metricTarget": "список правок"
+    },
+    {
+      "id": "T-587",
+      "owner": "mechanic-writer",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797091613032,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "R&D: взять одну идею удержания, изучить, как это решено в известных играх, взвесить за и против для нашей; без случайных идей",
+      "allowedPaths": [
+        "farm/proposals/**",
+        "farm/runs/**"
+      ],
+      "metricTarget": "разбор одной идеи с источниками, ценой и риском"
+    },
+    {
+      "id": "T-588",
+      "owner": "archivist",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797091613060,
       "forbiddenPaths": [
         "server/**"
       ],
