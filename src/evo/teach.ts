@@ -515,6 +515,33 @@ export class EvoTeach {
           if (covers(y) && Number.isFinite(q.until)) q.until = Math.min(q.until, now + 150);
         }
       }
+      // T-568: не закрывать цифры сапёра соседних клеток — ищем ближайшую по вертикали свободную от цифр позицию.
+      const w = this.run?.world;
+      if (w) {
+        const nums: { x: number; y: number }[] = [];
+        const rx = Math.ceil(bw / c / 2) + 2;
+        for (let dy = -6; dy <= 6; dy++) {
+          for (let dx = -rx; dx <= rx; dx++) {
+            const gx = q.x + dx;
+            const gy = q.y + dy;
+            if (w.isOpen(gx, gy) && !w.isWall(gx, gy) && w.number(gx, gy) > 0) nums.push({ x: cellX(gx), y: cellY(gy) });
+          }
+        }
+        const clash = (py: number) => nums.some((n) => Math.abs(n.x - x) < bw / 2 + c * 0.3 && Math.abs(n.y - py) < bh / 2 + c * 0.3);
+        if (clash(y)) {
+          const head = this.run?.head;
+          const lo = bh / 2 + 6;
+          const hi = H - bh / 2 - 6;
+          const ok = (py: number) => py >= lo && py <= hi && !clash(py) && !(head && Math.abs(x - cellX(head.x)) < bw / 2 + c * 0.4 && Math.abs(py - cellY(head.y)) < bh / 2 + c * 0.4);
+          for (let s = 1; s <= 24; s++) {
+            const off = Math.ceil(s / 2) * c * 0.5 * (s % 2 ? -1 : 1);
+            if (ok(y + off)) {
+              y += off;
+              break;
+            }
+          }
+        }
+      }
       // Не налезать на уже нарисованные облачка: сдвигаем вверх.
       for (let guard = 0; guard < 6; guard++) {
         const hit = placed.find((r) => Math.abs(r.x - x) < (r.w + bw) / 2 + 4 && Math.abs(r.y - y) < (r.h + bh) / 2 + 3);
