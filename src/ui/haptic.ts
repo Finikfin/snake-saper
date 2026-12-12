@@ -37,6 +37,9 @@ const VIBRO: Record<string, number | number[]> = {
   meteorWarn: [14, 70, 14, 70, 14],
   pickup: [10, 30, 16],
   quake: [40, 30, 24, 30, 16, 30, 10],
+  faceBuff: [12, 24, 22],
+  faceDebuff: [26, 36, 18],
+  faceNeutral: 10,
   loss: [60, 40, 90],
   light: 12,
   medium: 22,
@@ -387,6 +390,25 @@ export const haptic = {
   /** Землетрясение (face quake): резкий толчок и затухающая дрожь, до 200 мс; троттлинг и reduceMotion. */
   quake(): void {
     this.tick('heavy', VIBRO.quake);
+  },
+
+  /** Выпавшая грань кубика (diceFace): бодрый двойной импульс на бафф, плотный спад на дебафф, мягкий тик на нейтраль. */
+  face(good: boolean | null): void {
+    if (!this.enabled || this.reducedMotion) return;
+    const now = performance.now();
+    if (now - last < 80) return;
+    last = now;
+    try {
+      const h = tg();
+      if (h) {
+        if (good === null) h.impactOccurred('light');
+        else h.notificationOccurred(good ? 'success' : 'warning');
+      } else {
+        navigator.vibrate?.(good === null ? VIBRO.faceNeutral : good ? VIBRO.faceBuff : VIBRO.faceDebuff);
+      }
+    } catch {
+      /* нет вибрации */
+    }
   },
 
   tick(impact: Impact, pattern: number | number[]): void {

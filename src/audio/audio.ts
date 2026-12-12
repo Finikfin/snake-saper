@@ -124,12 +124,20 @@ export class Sound {
   dice(): void {
     for (let k = 0; k < 6; k++) this.noise(0.04, { gain: 0.25, freq: 2500, type: 'bandpass', q: 3, delay: k * 0.15 + Math.random() * 0.04 });
   }
+  /** Выпавшая грань кубика (diceFace): яркий восходящий перелив на бафф, чёткий удар-спад на дебафф, короткий тик на нейтраль (< 100 мс) и вибро. */
   face(good: boolean | null): void {
-    if (good === null) this.tone(330, 0.15, { type: 'triangle', gain: 0.12 });
-    else if (good) {
-      this.tone(523, 0.12, { type: 'triangle', gain: 0.15 });
-      this.tone(784, 0.18, { type: 'triangle', gain: 0.15, delay: 0.1 });
-    } else this.tone(196, 0.3, { type: 'sawtooth', gain: 0.1, to: 150 });
+    if (good === null) {
+      this.tone(392, 0.09, { type: 'triangle', gain: 0.13, to: 330 });
+    } else if (good) {
+      this.tone(523, 0.1, { type: 'triangle', gain: 0.16 });
+      this.tone(784, 0.14, { type: 'triangle', gain: 0.15, delay: 0.055 });
+      this.tone(1046, 0.16, { type: 'sine', gain: 0.1, delay: 0.1 });
+    } else {
+      this.noise(0.06, { gain: 0.18, freq: 1100, type: 'bandpass', q: 2 });
+      this.tone(310, 0.14, { type: 'triangle', gain: 0.16, to: 165 });
+      this.tone(196, 0.24, { type: 'sawtooth', gain: 0.1, to: 130, delay: 0.03 });
+    }
+    haptic.face(good);
   }
   meteorWhistle(): void {
     this.tone(1800, 1.8, { type: 'sine', gain: 0.06, to: 300 });
