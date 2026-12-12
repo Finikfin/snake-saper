@@ -7732,7 +7732,7 @@
         "server/**"
       ],
       "metricTarget": "Текст «Стрелки и WASD» в select «Клавиши» помещается полностью без обрезки букв на 360×640 и 390×844 (farm/runs/T-044/360x640-settings.png, 390x844-settings.png)",
-      "status": "in_progress",
+      "status": "done",
       "artifacts": [],
       "floor": "floor-1",
       "attempts": 1,
