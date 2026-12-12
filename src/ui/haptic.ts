@@ -36,6 +36,7 @@ const VIBRO: Record<string, number | number[]> = {
   shield: [10, 18, 22],
   meteorWarn: [14, 70, 14, 70, 14],
   pickup: [10, 30, 16],
+  quake: [40, 30, 24, 30, 16, 30, 10],
   loss: [60, 40, 90],
   light: 12,
   medium: 22,
@@ -381,6 +382,11 @@ export const haptic = {
   /** Свист метеорита (meteorTargets): три ровных предупреждающих тика за ~1,8 с до удара; троттлинг и reduceMotion. */
   meteorWarn(): void {
     this.tick('light', VIBRO.meteorWarn);
+  },
+
+  /** Землетрясение (face quake): резкий толчок и затухающая дрожь, до 200 мс; троттлинг и reduceMotion. */
+  quake(): void {
+    this.tick('heavy', VIBRO.quake);
   },
 
   tick(impact: Impact, pattern: number | number[]): void {
