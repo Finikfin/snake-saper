@@ -11,17 +11,17 @@
 | juice-audio | Claude (Claude Code, sonnet) | в работе, T-552 | 18 | 20 | .** Отклик написан и проверен, но в игре он не зазвучит: его вызов лежит вне раз |
 | designer | Gemini (agy, joann) | свободен | 8 | 8 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
 | judge | Claude (Claude Code, sonnet) | в работе, T-547 | 0 | 20 | агент не сдал: блокер |
-| playtester | Gemini (agy, joann) | свободен | 47 | 51 | этой части.** |
-| mobile-qa | Gemini (agy, joann) | в работе, T-050 | 1 | 39 | **. Повторять запуск не буду, пока вы не ответите на вопрос выше. Сервер на 5199 |
-| archivist | Gemini (agy, joann) | свободен | 9 | 39 | агент не сдал: блокер |
+| playtester | Gemini (agy, joann) | свободен | 49 | 53 | этой части.** |
+| mobile-qa | Gemini (agy, joann) | свободен | 5 | 43 | **. Повторять запуск не буду, пока вы не ответите на вопрос выше. Сервер на 5199 |
+| archivist | Gemini (agy, joann) | свободен | 11 | 41 | агент не сдал: блокер |
 | marketer | Gemini (agy, finik) | Phase 2 — в отпуске | 0 | 0 | — |
 | office-systems | Claude (Claude Code, sonnet) | свободен · floor-0 | 4 | 4 | .** Код готов, но я не смог выполнить пункты 1–2 доказательств из §3 (полный `np |
 | office-rust-optimizer | Claude (Claude Code, sonnet) | свободен · floor-0 | 3 | 3 | — |
 | office-hr | Claude (Claude Code, sonnet) | свободен · floor-0 | 2 | 2 | — |
 | office-product | Gemini (agy, joann) | свободен · floor-0 | 2 | 2 | — |
 | office-designer | Gemini (agy, joann) | свободен · floor-0 | 1 | 1 | — |
-| ui-dev | Claude (Claude Code, sonnet) | в работе, T-525/T-541/T-542/T-566/T-568 | 1 | 48 | GATE TIMEOUT: ворота сняты через 60 мин |
-| mechanic-writer | Gemini (agy, joann) | свободен | 8 | 42 | агент не сдал: блокер |
+| ui-dev | Claude (Claude Code, sonnet) | в работе, T-541/T-542/T-566/T-568 | 2 | 49 | GATE TIMEOUT: ворота сняты через 60 мин |
+| mechanic-writer | Gemini (agy, joann) | свободен | 10 | 44 | агент не сдал: блокер |
 <!-- board:end -->
 
 ## Сотрудник смены

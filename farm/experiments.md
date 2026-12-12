@@ -1,6 +1,28 @@
 # Журнал экспериментов
 
 Гипотеза → метрика ДО/ПОСЛЕ → GIF и скрины → merge или reject. Новое — сверху.
+### `T-574` — Дежурный плейтест уровней 1–10 (удержание и играбельность нового игрока)
+
+- Гипотеза: прогнать `alt` (1–10 и 1–50 против `farm/baseline.playtest.json`), `arcade` (`farm:playtest --mode arcade` 1–10) и `scripts/arcade-playtest.ts --perLevel --from 1 --to 10 --levels 20` (навыки 0/1/2), сверить с `farm/backlog.json` и завести до 3 новых тикетов без дублей на места, где новый игрок скучает или сдаётся.
+- Метрика (headless-аудит без правок кода игры):
+  - `alt` 1–50 (`farm/runs/T-574.after.json` vs `farm/baseline.playtest.json`): `flowScore 26.1 → 28.3`, `botWinPct 84 → 82`, `avgTimeSec 37.9 → 37`, `avgCascades 4.5 → 4.3`, `deadSegments 303 → 1`, `deadTimePct 68.9 → 65.5`, `solvablePct = 100%`, `guessMoves = 0` (регрессия ур. 34 уже в `T-491`).
+  - `alt` 1–10 (`farm/runs/T-574.playtest.json`): `flowScore = 90`, `solvablePct = 100%`, `botWinPct = 90%`, `avgTimeSec = 8.1`, `avgCascades = 2.7`, `deadSegments = 0`, `guessMoves = 0` (`L4 bot-boxed` — слабость бота; быстрые выходы `L3 3.6 с` / `L9 3.1 с` уже в `T-354`).
+  - `arcade` (`farm:playtest --mode arcade` 1–10, `farm/runs/T-574.arcade.playtest.json`): `flowScore = 80`, `solvablePct = 100%`, `botWinPct = 80%`, `avgTimeSec = 10.1`, `avgCascades = 2`, `deadSegments = 0` (`L4`/`L8 bot-boxed` — слабость бота).
+  - `arcade-sim` поуровнево 1–10, 20 сидов (`farm/runs/T-574.arcade-1-10.json`):
+    - `L1`: `s0` 85% (`18.23 с`), `s1/s2` 100% (`7.62 с` / `7.58 с`).
+    - `L2` (после `T-499`): `s0` 85% (`20.76 с`, 3 timeout), `s1/s2` 100% (`8.96 с` / `7.61 с`).
+    - `L3`: `s0` 65% (`29.66 с`, 6 timeout / 30%, 1 dead, `timeToFirstBonusSec = 4.8 с`), `s1/s2` 100% (`9.76 с` / `10.26 с`) — уже в `T-540`.
+    - `L4–L5`: `s0` 35% / 20% (`T-449`), `L6–L7`: `s0` 25% / 25% (`T-460`), `L8–L10`: `s0` 45% / 45% / 65% (`s1` 95–100%, `s2` 100%, после `T-470`).
+- Проверки: `npm run typecheck` — 0 ошибок.
+- GIF / скриншоты: — (headless-аудит, код игры и UI не менялись).
+- Решение: 0 новых тикетов (все найденные проблемы ур. 1–10 уже покрыты `T-354`, `T-449`, `T-460`, `T-540`).
+
+### `T-051` — Новый обход: скучные и непроходимые места (ур. 1–20, alt)
+
+- Метрика (`farm/runs/T-051.playtest.json`): `flowScore = 80`, `solvablePct = 100%`, `botWinPct = 80%`, `avgTimeSec = 10.1`, `avgCascades = 3.3`, `deadSegments = 0`, `deadTimePct = 0`, `guessMoves = 0`.
+- `problems`: L4/L12/L16/L18 `bot-boxed` — слабость бота (не умеет «обвить мину»), раскладка решаема (`solvablePct = 100%`, `guessMoves = 0`). Мёртвых отрезков и затянутых уровней нет.
+- Вывод: новых проблем нет, тикеты не заводились (0 из максимума 3), дублей нет. Код игры не менялся.
+
 ### `T-539` — Дежурный плейтест уровней 1–10 (удержание и играбельность нового игрока)
 
 - Гипотеза: прогнать `alt` (1–10 и 1–50 против `farm/baseline.playtest.json`), `arcade` (`farm:playtest --mode arcade` 1–10) и `scripts/arcade-playtest.ts --perLevel --from 1 --to 10 --levels 20` (навыки 0/1/2), сверить с `farm/backlog.json` и завести до 3 новых тикетов без дублей на места, где новый игрок скучает или сдаётся.
@@ -673,3 +695,15 @@ problems: только ур.4 bot-boxed (слабость бота, не обв�
 ## T-569 — дежурный плейтест уровней 1–10 (playtester)
 - `farm:playtest --levels 10 --from 1` (alt): flowScore 90, solvable 100%, botWin 90%, avgTime 8.1 с, каскады 2.7, мёртвых отрезков 0, угадываний 0 — идентично T-567/T-563/T-558. Отчёт: `farm/runs/T-569.playtest.json`.
 - Единственная проблема: ур. 4 `bot-boxed` (слабость бота, `solvable: true`). Новых тикетов: 0 (дублей не плодил).
+
+### `T-050` — Новый обход мобильного UX (mobile-qa, ГОТОВО)
+- Стенд: существующий vite на порту 5199 (PID 25548, не убивал); headless Chrome с эмуляцией `360×640` и `390×844` (`dpr 2`, `mobile: true`, touch), скрипты `farm/runs/T-050/audit.mjs` и `farm/runs/T-050/audit3.mjs`, отчёт `farm/runs/T-050/audit3.json`.
+- Проверено на обоих разрешениях: живая игра (`screen-arcade`), свайпы (змейка двигается и копает, `scrollY: 0`, `touch-action: none`, `overscroll-behavior: none`), читаемость цифр сапёра, HUD (не перекрывает поле, кнопки ≥44 px, `smallBtns: []`, `overflowX: []`), экран эволюции, меню (Кампания, Режимы, Рейтинг, Профиль), Настройки, Как играть.
+- Не проверено: реальный Telegram-клиент (safe-area и вертикальный свайп в нативном WebView).
+- Дефекты: новых дефектов нет; видимые проблемы уже заведены ранее — T-541 (обрезан select «Клавиши»), T-542 (фильтры «Рейтинг»), T-566 (стиль «Как играть»), T-503 (карточка в «Профиль»). Новых тикетов: 0 (дублей не плодил). Скриншоты: `farm/runs/T-050/360x640-v3-*.png`, `390x844-v3-*.png`, `360x640-06-settings.png`, `360x640-07-howto.png`, `360x640-v2-tab-profile.png`.
+
+## T-052 — обход мобильного UX (mobile-qa)
+- Окружение: существующий vite на 5199 (не мой, не убивал); headless Chrome + эмуляция 360×640 и 390×844 (dpr 2, mobile, touch); скрипт `farm/runs/T-052/audit.mjs`, отчёт `audit3.json`.
+- Результат на обоих размерах: `smallBtns: []`, `overflowX: []`, canvas `touch-action: none` в игре, свайп меняет канву, `scrollY: 0`, жёсткой перекрытия HUD нет. На вкладке «Рейтинг» canvas отсутствует/`auto` — это не игровое поле.
+- Не проверено: реальный Telegram WebView (safe-area, вертикальный свайп).
+- Новых дефектов нет, тикетов 0 (открытые T-541, T-542, T-566, T-568, T-482, T-485 не дублирую). Скриншоты: `farm/runs/T-052/{360x640,390x844}-v3-*.png`.
