@@ -1081,6 +1081,9 @@ export class App {
   // ---------------- рейтинг ----------------
 
   private bindRating(): void {
+    // Фильтры совпадают с окном «Режимов»: Марафон/Хаос/Охота больше не запускаются из интерфейса.
+    // Классика и бесконечный идут в одну таблицу сервера (campaign); Блиц в рейтинг не идёт.
+    $('rate-mode').innerHTML = '<button data-m="daily" class="on">Поле дня</button><button data-m="campaign">Классика</button>';
     $('rate-mode').querySelectorAll<HTMLButtonElement>('button').forEach((b) =>
       b.addEventListener('click', () => {
         this.rateMode = b.dataset.m as BoardMode;
