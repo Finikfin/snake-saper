@@ -8879,7 +8879,7 @@
       "id": "T-591",
       "owner": "juice-audio",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797107156545,
       "forbiddenPaths": [
