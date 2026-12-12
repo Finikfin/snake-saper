@@ -870,6 +870,7 @@ body.reduce-motion .isl-map-ocean * { animation: none !important; }
 #screen-settings .camp-set input, #screen-settings .camp-set select {
   background: var(--mid); border: 2px solid rgba(127, 224, 224, 0.18);
   border-radius: 14px; padding: 9px 12px; color: var(--foam);
+  min-height: 44px; box-sizing: border-box;
 }
 #screen-settings .camp-set-btns .btn.ghost {
   min-height: 44px; border-radius: 22px; border: 0; padding: 0 16px;
