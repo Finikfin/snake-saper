@@ -222,6 +222,7 @@ export class Sound {
   reverse(): void {
     this.noise(0.35, { gain: 0.25, freq: 1800, type: 'bandpass', q: 2 });
     this.tone(300, 0.3, { type: 'sawtooth', gain: 0.08, to: 900 });
+    haptic.reverse();
   }
 
   /** Золотой плод / фрукт (goldenEat, fruitSpawn): яркий сочный перелив (< 100 мс атака) и вибро. */
@@ -360,10 +361,12 @@ export class Sound {
   zap(): void {
     for (let k = 0; k < 4; k++) this.noise(0.05, { gain: 0.3, freq: 4000, type: 'highpass', delay: k * 0.05 });
     this.tone(120, 0.3, { type: 'square', gain: 0.1 });
+    haptic.zap();
   }
   slurp(): void {
     this.tone(200, 0.35, { type: 'sawtooth', gain: 0.12, to: 80 });
     this.noise(0.3, { gain: 0.3, freq: 400 });
+    haptic.slurp();
   }
   swish(): void {
     this.noise(0.25, { gain: 0.2, freq: 1800, type: 'bandpass', q: 1 });
