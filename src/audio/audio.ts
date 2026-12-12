@@ -244,8 +244,12 @@ export class Sound {
     [523, 659, 784, 1047].forEach((f, k) => this.tone(f, 0.3, { type: 'triangle', gain: 0.18, delay: k * 0.09 }));
   }
 
+  /** Затмение (eclipse): мгновенная «тень» (шум + нисходящий треугольник для динамика телефона) + низкий гул и вибро. */
   eclipse(): void {
-    this.tone(110, 1.2, { type: 'sine', gain: 0.25, to: 70 });
+    this.noise(0.14, { gain: 0.22, freq: 1100, type: 'bandpass', q: 1.8 });
+    this.tone(440, 0.28, { type: 'triangle', gain: 0.16, to: 185 });
+    this.tone(150, 0.65, { type: 'sine', gain: 0.22, to: 70, delay: 0.03 });
+    haptic.eclipse();
   }
 
   /** Укус жука (bugBite): хруст + резкий нисходящий щелчок челюстей (< 100 мс атака) и вибро. */
