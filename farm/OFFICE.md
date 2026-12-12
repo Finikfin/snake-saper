@@ -8,7 +8,7 @@
 | Агент | Движок (Claude/Gemini) | Статус | Стрик (с 1-й попытки) | Всего APPROVED | Последний разбор от Начальника |
 | --- | --- | --- | --- | --- | --- |
 | core-balance | Claude (Claude Code, sonnet) | свободен | 0 | 49 | warning: in the working copy of 'farm/experiments.md', LF will be replaced by CR |
-| juice-audio | Claude (Claude Code, sonnet) | в работе, T-581 | 19 | 21 | .** Отклик написан и проверен, но в игре он не зазвучит: его вызов лежит вне раз |
+| juice-audio | Claude (Claude Code, sonnet) | свободен | 20 | 22 | .** Отклик написан и проверен, но в игре он не зазвучит: его вызов лежит вне раз |
 | designer | Gemini (agy, joann) | свободен | 8 | 8 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
 | judge | Claude (Claude Code, sonnet) | в работе, T-582 | 1 | 21 | :** T-582 не выполнена. Скриншотов нет, файлы репозитория не изменены. |
 | playtester | Gemini (agy, joann) | свободен | 52 | 56 | этой части.** |
