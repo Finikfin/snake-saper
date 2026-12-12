@@ -29,6 +29,9 @@ const VIBRO: Record<string, number | number[]> = {
   bubblePop: [14, 22, 10],
   fruit: [12, 24, 18],
   eclipse: [28, 40, 18],
+  reverse: [12, 24, 12, 24, 24],
+  zap: [8, 14, 8, 14, 8, 14, 22],
+  slurp: [34, 30, 20],
   pickup: [10, 30, 16],
   loss: [60, 40, 90],
   light: 12,
@@ -312,6 +315,51 @@ export const haptic = {
       const h = tg();
       if (h) h.notificationOccurred('warning');
       else navigator.vibrate?.(VIBRO.eclipse);
+    } catch {
+      /* нет вибрации */
+    }
+  },
+
+  /** Разворот управления (reversed): нарастающая «пружина» из трёх толчков; троттлинг и уважение reduceMotion. */
+  reverse(): void {
+    if (!this.enabled || this.reducedMotion) return;
+    const now = performance.now();
+    if (now - last < 90) return;
+    last = now;
+    try {
+      const h = tg();
+      if (h) h.notificationOccurred('warning');
+      else navigator.vibrate?.(VIBRO.reverse);
+    } catch {
+      /* нет вибрации */
+    }
+  },
+
+  /** Удар угря (eelStrike): частая «электрическая» дробь; троттлинг и уважение reduceMotion. */
+  zap(): void {
+    if (!this.enabled || this.reducedMotion) return;
+    const now = performance.now();
+    if (now - last < 90) return;
+    last = now;
+    try {
+      const h = tg();
+      if (h) h.impactOccurred('rigid');
+      else navigator.vibrate?.(VIBRO.zap);
+    } catch {
+      /* нет вибрации */
+    }
+  },
+
+  /** Щупальце схватило (tentacleStrike): тяжёлый «присос» и затухающий хвост; троттлинг и уважение reduceMotion. */
+  slurp(): void {
+    if (!this.enabled || this.reducedMotion) return;
+    const now = performance.now();
+    if (now - last < 90) return;
+    last = now;
+    try {
+      const h = tg();
+      if (h) h.impactOccurred('heavy');
+      else navigator.vibrate?.(VIBRO.slurp);
     } catch {
       /* нет вибрации */
     }
