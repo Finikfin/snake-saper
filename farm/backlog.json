@@ -7750,7 +7750,7 @@
         "server/**"
       ],
       "metricTarget": "Фильтры режимов на вкладке «Рейтинг» соответствуют актуальным режимам игры (farm/runs/T-044/360x640-rating-list.png, 390x844-rating-list.png)",
-      "status": "todo",
+      "status": "in_progress",
       "artifacts": [],
       "floor": "floor-1"
     },
