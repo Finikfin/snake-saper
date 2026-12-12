@@ -721,3 +721,7 @@ problems: только ур.4 bot-boxed (слабость бота, не обв�
 - `farm:playtest --levels 40 --from 1` (alt): flowScore 23.2 (из-за ур. 34), solvable 100%, botWin 80%, avgTime 42.7 с, каскады 4.1, угадываний 0 — идентично T-049. Отчёт: `farm/runs/T-053.playtest.json`.
 - Ур. 34: bot-timeout, мёртвый отрезок 1212 с — уже есть T-491, дубль не заводил. `bot-boxed` на ур. 4, 12, 16, 18, 23, 24, 32 — `solvable: true`, слабость бота.
 - Новых тикетов: 0.
+
+## T-592 — дежурный плейтест уровней 1–10 (playtester)
+- `farm:playtest --levels 10 --from 1` (alt): flowScore 90, solvable 100%, botWin 90%, avgTime 8.1 с, каскады 2.7, мёртвых отрезков 0, угадываний 0 — идентично T-580/T-569. Отчёт: `farm/runs/T-592.playtest.json`.
+- Единственная проблема: ур. 4 `bot-boxed` (слабость бота, `solvable: true`). Новых тикетов: 0 (дублей не плодил).
