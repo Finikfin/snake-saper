@@ -953,7 +953,7 @@ body.reduce-motion .isl-map-ocean * { animation: none !important; }
 }
 
 /* Модалка ника */
-#nick-modal.modal { background: rgba(11, 26, 34, 0.86); backdrop-filter: blur(6px); }
+#nick-modal.modal { background: rgba(11, 26, 34, 0.86); backdrop-filter: blur(6px); bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); }
 #nick-modal .panel {
   background: #14303a; border: 2px solid rgba(127, 224, 224, 0.26);
   border-radius: 28px; padding: 26px 22px 22px; gap: 12px;
