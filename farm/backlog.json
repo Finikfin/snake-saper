@@ -7713,10 +7713,10 @@
         "tests/**"
       ],
       "metricTarget": "На ур. 3 (arcade-playtest --perLevel --from 1 --to 3 --levels 20) для skill 0: survival >= 80%, timeout <= 3/20 (<= 15%), avgSeconds <= 22 с, timeToFirstBonusSec <= 3.5 с; без регрессии L1–L2 и L4+",
-      "status": "in_progress",
+      "status": "blocked",
       "artifacts": [],
       "priority": 2,
-      "note": "Найдено в T-539 (farm/runs/T-539.arcade-1-10.json): на L3 s0 survival падает с 85% (L1–L2) до 65% (13 won, 6 timeout, 1 dead), lengthDamage 4.7 → 8.55, 1stBon 2.72 → 4.8 с."
+      "note": "Конфликт слияния с main: "
     },
     {
       "id": "T-541",
@@ -8135,7 +8135,7 @@
         "tests/**"
       ],
       "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
-      "status": "todo",
+      "status": "in_progress",
       "artifacts": []
     },
     {
@@ -8180,7 +8180,7 @@
       "id": "T-561",
       "owner": "archivist",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797076218997,
       "forbiddenPaths": [
@@ -8194,6 +8194,25 @@
         "farm/runs/**"
       ],
       "metricTarget": "список правок"
+    },
+    {
+      "id": "T-562",
+      "owner": "core-balance",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797076511181,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный обход играбельности: найти самое скучное или непроходимое место ботами и исправить одно",
+      "allowedPaths": [
+        "src/arcade/sim/**",
+        "farm/experiments.md",
+        "farm/runs/**"
+      ],
+      "metricTarget": "цифры ботов до и после по исправленному месту"
     }
   ]
 }
