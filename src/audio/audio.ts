@@ -139,9 +139,13 @@ export class Sound {
     this.noise(0.5, { gain: 0.7, freq: 400 });
     this.tone(90, 0.4, { type: 'sine', gain: 0.4, to: 40 });
   }
+  /** Землетрясение: мгновенный «удар» (слышен и на динамике телефона, < 100 мс) + долгий низкий гул и дрожь-вибро. */
   quake(): void {
-    this.noise(2.2, { gain: 0.35, freq: 120 });
-    this.tone(45, 2, { type: 'sawtooth', gain: 0.08, to: 35 });
+    this.noise(0.1, { gain: 0.3, freq: 700, type: 'bandpass', q: 1.2 });
+    this.tone(220, 0.12, { type: 'triangle', gain: 0.16, to: 80 });
+    this.noise(2.2, { gain: 0.35, freq: 120, delay: 0.03 });
+    this.tone(45, 2, { type: 'sawtooth', gain: 0.08, to: 35, delay: 0.03 });
+    haptic.quake();
   }
   shield(): void {
     this.tone(1046, 0.5, { type: 'sine', gain: 0.15 });
