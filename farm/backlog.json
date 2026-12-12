@@ -6572,13 +6572,13 @@
       "id": "T-489",
       "owner": "ui-dev",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "blocked",
       "priority": 4,
       "duty": 1797000910582,
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Ворота отклонили, исправь:\n\nGATE TIMEOUT: ворота сняты через 60 мин",
+      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
       "title": "Дежурный обход: пройти игру как игрок и исправить самый заметный дефект управления, интерфейса или fps",
       "allowedPaths": [
         "src/arcade/ui/**",
@@ -6588,7 +6588,7 @@
       ],
       "metricTarget": "скрины или замер fps до и после",
       "infra": 2,
-      "attempts": 1
+      "attempts": 2
     },
     {
       "id": "T-490",
@@ -6897,7 +6897,9 @@
       "artifacts": [
         "farm/runs/T-500/360x640-tab-profile.png"
       ],
-      "infra": 1
+      "infra": 1,
+      "attempts": 1,
+      "note": "Ворота отклонили, исправь:\n"
     },
     {
       "id": "T-504",
@@ -7185,7 +7187,7 @@
       "engine": "claude",
       "floor": "floor-1",
       "priority": 4,
-      "status": "in_progress",
+      "status": "todo",
       "allowedPaths": [
         "src/camp/**"
       ],
@@ -7194,7 +7196,9 @@
         "server/**"
       ],
       "metricTarget": "В модалке «Эпохи» .camp-pop-x и все .camp-ep имеют hit-target >= 44×44 px, заголовок эпохи не переносится на 2 строки, нижние строки не обрезаются (скрин: farm/runs/T-514/360x640-deep-epochs.png)",
-      "artifacts": []
+      "artifacts": [],
+      "attempts": 1,
+      "note": "Ворота отклонили, исправь:\n"
     },
     {
       "id": "T-517",
@@ -7203,7 +7207,7 @@
       "engine": "claude",
       "floor": "floor-1",
       "priority": 4,
-      "status": "in_progress",
+      "status": "todo",
       "allowedPaths": [
         "src/ui/**",
         "src/camp/**"
@@ -7213,7 +7217,9 @@
         "server/**"
       ],
       "metricTarget": "getComputedStyle(canvas).touchAction === \"none\" на игровых экранах #screen-camp и #screen-arcade (аудит: farm/runs/T-514/audit2.json)",
-      "artifacts": []
+      "artifacts": [],
+      "attempts": 1,
+      "note": "Ворота отклонили, исправь:\n"
     },
     {
       "id": "T-518",
@@ -7324,7 +7330,7 @@
       "owner": "ui-dev",
       "floor": "floor-1",
       "priority": 4,
-      "status": "in_progress",
+      "status": "todo",
       "source": "T-522",
       "allowedPaths": [
         "src/arcade/**",
@@ -7335,7 +7341,9 @@
         "server/**"
       ],
       "metricTarget": "На 360×640 и 390×844 в #screen-arcade цифра сапёра на клетке с ягодой не перекрывает спрайт ягоды (farm/runs/T-522/360x640-03-hub.png, farm/runs/T-522/390x844-02-gameplay.png)",
-      "artifacts": []
+      "artifacts": [],
+      "attempts": 1,
+      "note": "Ворота отклонили, исправь:\n"
     },
     {
       "id": "T-524",
@@ -7400,7 +7408,7 @@
       "id": "T-527",
       "owner": "juice-audio",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797009910553,
       "forbiddenPaths": [
@@ -7444,7 +7452,7 @@
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
       "title": "Дежурный обход играбельности: найти самое скучное или непроходимое место ботами и исправить одно",
       "allowedPaths": [
         "src/arcade/sim/**",
@@ -7452,7 +7460,8 @@
         "farm/runs/**"
       ],
       "metricTarget": "цифры ботов до и после по исправленному месту",
-      "infra": 2
+      "infra": 2,
+      "attempts": 1
     },
     {
       "id": "T-530",
@@ -7501,7 +7510,7 @@
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
       "title": "Дежурный обход судьи: живая игра на 360×640 и 390×844, исправить всё некрасивое, пустое и сломанное",
       "allowedPaths": [
         "src/ui/**",
@@ -7509,7 +7518,8 @@
         "design/shots/auto/**"
       ],
       "metricTarget": "скрины до и после",
-      "infra": 2
+      "infra": 2,
+      "attempts": 1
     },
     {
       "id": "T-533",
@@ -7574,38 +7584,60 @@
       "id": "T-534",
       "owner": "mechanic-writer",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797059710474,
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
       "title": "R&D: взять одну идею удержания, изучить, как это решено в известных играх, взвесить за и против для нашей; без случайных идей",
       "allowedPaths": [
         "farm/proposals/**",
         "farm/runs/**"
       ],
-      "metricTarget": "разбор одной идеи с источниками, ценой и риском"
+      "metricTarget": "разбор одной идеи с источниками, ценой и риском",
+      "attempts": 1
     },
     {
       "id": "T-535",
       "owner": "archivist",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797059710475,
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
       "title": "Дежурный архив: сверить farm/CLIENT_DISLIKES.md и design/STYLE.md с отчётами и убрать противоречия",
       "allowedPaths": [
         "farm/CLIENT_DISLIKES.md",
         "design/STYLE.md",
         "farm/runs/**"
       ],
-      "metricTarget": "список правок"
+      "metricTarget": "список правок",
+      "attempts": 1
+    },
+    {
+      "id": "T-536",
+      "owner": "juice-audio",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797060912202,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный обход отклика: найти игровое событие без внятного звука или вибрации и сделать его",
+      "allowedPaths": [
+        "src/audio/**",
+        "src/alt/juice.ts",
+        "src/ui/haptic.ts",
+        "tests/**"
+      ],
+      "metricTarget": "названо событие и новый отклик; fps не упал"
     }
   ]
 }
