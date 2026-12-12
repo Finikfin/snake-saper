@@ -879,7 +879,7 @@ body.reduce-motion .isl-map-ocean * { animation: none !important; }
   #screen-settings .page { padding: 16px 14px max(68px, calc(52px + env(safe-area-inset-bottom))); }
   #screen-settings .page-head { margin-bottom: 12px; }
   #screen-settings .set-row { padding: 9px 14px; }
-  #screen-settings .set-row select { width: 170px; }
+  #screen-settings .set-row select { width: 196px; padding: 8px 6px 8px 10px; font-size: 15px; text-overflow: clip; }
   #screen-settings .tune-group { padding: 10px 14px; }
   #screen-settings .tune-row { gap: 10px; }
   #screen-settings .tune-row input[type='range'] { width: 124px; }
