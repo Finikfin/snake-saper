@@ -7832,7 +7832,7 @@
       "id": "T-547",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797066910618,
       "forbiddenPaths": [
@@ -7845,13 +7845,14 @@
         "src/arcade/arcade.css",
         "design/shots/auto/**"
       ],
-      "metricTarget": "скрины до и после"
+      "metricTarget": "скрины до и после",
+      "infra": 1
     },
     {
       "id": "T-548",
       "owner": "mobile-qa",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1797066910619,
       "forbiddenPaths": [
@@ -7869,7 +7870,7 @@
       "id": "T-549",
       "owner": "mechanic-writer",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1797066910621,
       "forbiddenPaths": [
@@ -7887,7 +7888,7 @@
       "id": "T-550",
       "owner": "archivist",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1797066910627,
       "forbiddenPaths": [
@@ -7901,6 +7902,25 @@
         "farm/runs/**"
       ],
       "metricTarget": "список правок"
+    },
+    {
+      "id": "T-551",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797067633647,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный плейтест: где новый игрок на уровнях 1–10 скучает или сдаётся; до 3 тикетов без дублей",
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "metricTarget": "цифры по уровням и тикеты"
     }
   ]
 }
