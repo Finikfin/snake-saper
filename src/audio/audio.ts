@@ -133,6 +133,7 @@ export class Sound {
   }
   meteorWhistle(): void {
     this.tone(1800, 1.8, { type: 'sine', gain: 0.06, to: 300 });
+    haptic.meteorWarn();
   }
   meteorBoom(): void {
     this.noise(0.5, { gain: 0.7, freq: 400 });
@@ -145,6 +146,7 @@ export class Sound {
   shield(): void {
     this.tone(1046, 0.5, { type: 'sine', gain: 0.15 });
     this.tone(1568, 0.5, { type: 'sine', gain: 0.1, delay: 0.05 });
+    haptic.shield();
   }
   shieldBreak(): void {
     this.noise(0.3, { gain: 0.4, freq: 3000, type: 'highpass' });
@@ -235,6 +237,7 @@ export class Sound {
 
   slow(): void {
     this.tone(700, 0.6, { type: 'sine', gain: 0.18, to: 250 });
+    haptic.slow();
   }
 
   star(): void {
