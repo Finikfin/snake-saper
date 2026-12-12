@@ -32,6 +32,9 @@ const VIBRO: Record<string, number | number[]> = {
   reverse: [12, 24, 12, 24, 24],
   zap: [8, 14, 8, 14, 8, 14, 22],
   slurp: [34, 30, 20],
+  slow: [30, 50, 18, 90, 10],
+  shield: [10, 18, 22],
+  meteorWarn: [14, 70, 14, 70, 14],
   pickup: [10, 30, 16],
   loss: [60, 40, 90],
   light: 12,
@@ -360,6 +363,35 @@ export const haptic = {
       const h = tg();
       if (h) h.impactOccurred('heavy');
       else navigator.vibrate?.(VIBRO.slurp);
+    } catch {
+      /* нет вибрации */
+    }
+  },
+
+  /** Съеден фрукт-замедление (fruitEaten): тяжёлый удар и затухающий «вязкий» хвост; троттлинг и reduceMotion. */
+  slow(): void {
+    this.tick('medium', VIBRO.slow);
+  },
+
+  /** Щит получен (shieldGained): короткий твёрдый «щелчок-щелчок»; троттлинг и reduceMotion. */
+  shield(): void {
+    this.tick('rigid', VIBRO.shield);
+  },
+
+  /** Свист метеорита (meteorTargets): три ровных предупреждающих тика за ~1,8 с до удара; троттлинг и reduceMotion. */
+  meteorWarn(): void {
+    this.tick('light', VIBRO.meteorWarn);
+  },
+
+  tick(impact: Impact, pattern: number | number[]): void {
+    if (!this.enabled || this.reducedMotion) return;
+    const now = performance.now();
+    if (now - last < 90) return;
+    last = now;
+    try {
+      const h = tg();
+      if (h) h.impactOccurred(impact);
+      else navigator.vibrate?.(pattern);
     } catch {
       /* нет вибрации */
     }
