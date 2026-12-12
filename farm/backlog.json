@@ -7447,7 +7447,7 @@
       "id": "T-529",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797010510699,
       "forbiddenPaths": [
