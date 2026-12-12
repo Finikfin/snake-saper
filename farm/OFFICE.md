@@ -10,7 +10,7 @@
 | core-balance | Claude (Claude Code, sonnet) | в работе, T-540 | 0 | 49 | агент не сдал: блокер |
 | juice-audio | Claude (Claude Code, sonnet) | в работе, T-536 | 17 | 19 | .** Отклик написан и проверен, но в игре он не зазвучит: его вызов лежит вне раз |
 | designer | Gemini (agy, joann) | свободен | 8 | 8 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
-| judge | Claude (Claude Code, sonnet) | в работе, T-532 | 5 | 19 | агент не сдал: блокер |
+| judge | Claude (Claude Code, sonnet) | свободен | 0 | 20 | агент не сдал: блокер |
 | playtester | Gemini (agy, joann) | свободен | 39 | 43 | этой части.** |
 | mobile-qa | Gemini (agy, joann) | свободен | 9 | 35 | .** Обход не удался. Страницу не удалось довести до стилизованного вида, поэтому |
 | archivist | Gemini (agy, joann) | свободен | 2 | 32 | агент не сдал: блокер |
@@ -20,7 +20,7 @@
 | office-hr | Claude (Claude Code, sonnet) | свободен · floor-0 | 2 | 2 | — |
 | office-product | Gemini (agy, joann) | свободен · floor-0 | 2 | 2 | — |
 | office-designer | Gemini (agy, joann) | свободен · floor-0 | 1 | 1 | — |
-| ui-dev | Claude (Claude Code, sonnet) | в работе, T-516/T-517/T-523/T-524/T-525 | 12 | 46 | - вне allowedPaths: tests/profile-tab-mobile-css.test.ts |
+| ui-dev | Claude (Claude Code, sonnet) | в работе, T-516/T-517/T-523/T-524/T-525/T-541/T-542 | 12 | 46 | - вне allowedPaths: tests/profile-tab-mobile-css.test.ts |
 | mechanic-writer | Gemini (agy, joann) | свободен | 2 | 36 | агент не сдал: блокер |
 <!-- board:end -->
 
