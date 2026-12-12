@@ -8838,7 +8838,7 @@
       "id": "T-589",
       "owner": "ui-dev",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797107156536,
       "forbiddenPaths": [
