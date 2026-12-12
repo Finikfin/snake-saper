@@ -7331,7 +7331,7 @@
       "owner": "ui-dev",
       "floor": "floor-1",
       "priority": 4,
-      "status": "in_progress",
+      "status": "blocked",
       "source": "T-522",
       "allowedPaths": [
         "src/arcade/**",
@@ -7343,8 +7343,8 @@
       ],
       "metricTarget": "На 360×640 и 390×844 в #screen-arcade цифра сапёра на клетке с ягодой не перекрывает спрайт ягоды (farm/runs/T-522/360x640-03-hub.png, farm/runs/T-522/390x844-02-gameplay.png)",
       "artifacts": [],
-      "attempts": 1,
-      "note": "Ворота отклонили, исправь:\n"
+      "attempts": 2,
+      "note": "Ворота отклонили, исправь:\n\nGATE TIMEOUT: ворота сняты через 60 мин"
     },
     {
       "id": "T-524",
@@ -8037,7 +8037,7 @@
         "tests/**"
       ],
       "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
-      "status": "in_progress",
+      "status": "done",
       "artifacts": [],
       "infra": 1,
       "attempts": 1,
@@ -8157,7 +8157,7 @@
         "tests/**"
       ],
       "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
-      "status": "todo",
+      "status": "done",
       "artifacts": []
     },
     {
@@ -8289,10 +8289,50 @@
         "server/**"
       ],
       "metricTarget": "Заголовки и текст карточек «Как играть» тем же шрифтом, что «Настройки»; демо-плитки в палитре мира, а не #18181c; скриншоты 360×640 и 390×844 (см. farm/runs/T-046/e-360-howto-bottom.png)",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 3,
       "artifacts": [],
-      "note": "Найдено T-046. Кнопка «← Назад» там — T-459, не дублировать."
+      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
+      "attempts": 1
+    },
+    {
+      "id": "T-567",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797079512240,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный плейтест: где новый игрок на уровнях 1–10 скучает или сдаётся; до 3 тикетов без дублей",
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "metricTarget": "цифры по уровням и тикеты"
+    },
+    {
+      "id": "T-568",
+      "title": "Мобильный UX: подсказка-пузырь «Копай смело» на поле аркады перекрывает цифры сапёра соседних клеток (390×844; farm/runs/T-048/390x844-g1.png)",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "priority": 4,
+      "status": "todo",
+      "source": "T-048",
+      "allowedPaths": [
+        "src/arcade/**",
+        "src/evo/**"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**"
+      ],
+      "metricTarget": "На 360×640 и 390×844 пузырь подсказки не закрывает цифры сапёра (показ над полем или в свободной зоне)",
+      "artifacts": [],
+      "attempts": 0
     }
   ]
 }
