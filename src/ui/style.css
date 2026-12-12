@@ -417,3 +417,6 @@ body.reduce-motion .ready-hint, body.reduce-motion .dice-ring.pulse, body.reduce
 .evo-screen .evo-hub-new, .evo-screen .evo-hub-mini, .evo-screen .evo-hub-cta { min-height: 44px; }
 .evo-screen .evo-bottom { min-height: 60px; }
 .evo-screen .evo-hub-sec { gap: 6px; }
+
+/* T-517: touch-action не наследуется — canvas игровых экранов лагеря и аркады сам гасит жесты браузера. */
+#screen-camp canvas, #screen-arcade canvas { touch-action: none; }
