@@ -7373,7 +7373,7 @@
       "owner": "ui-dev",
       "floor": "floor-1",
       "priority": 4,
-      "status": "todo",
+      "status": "in_progress",
       "source": "T-522",
       "allowedPaths": [
         "src/ui/**",
@@ -7813,7 +7813,7 @@
       "id": "T-546",
       "owner": "playtester",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797065343102,
       "forbiddenPaths": [
