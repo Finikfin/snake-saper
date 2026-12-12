@@ -8320,7 +8320,7 @@
       "owner": "ui-dev",
       "floor": "floor-1",
       "priority": 4,
-      "status": "todo",
+      "status": "in_progress",
       "source": "T-048",
       "allowedPaths": [
         "src/arcade/**",
@@ -8333,6 +8333,46 @@
       "metricTarget": "На 360×640 и 390×844 пузырь подсказки не закрывает цифры сапёра (показ над полем или в свободной зоне)",
       "artifacts": [],
       "attempts": 0
+    },
+    {
+      "id": "T-049",
+      "title": "Новый обход: скучные и непроходимые места",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
+      "status": "in_progress",
+      "artifacts": []
+    },
+    {
+      "id": "T-050",
+      "title": "Новый обход мобильного UX",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
+      "status": "in_progress",
+      "artifacts": []
     }
   ]
 }
