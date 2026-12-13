@@ -143,7 +143,7 @@ export class ArenaBot {
       }
       const idx = body.get(ny * w + nx);
       // Хвост на этом тике уйдёт, остальное тело — укус (режет хвост).
-      if (idx !== undefined && idx !== tailIdx) score += this.skill >= 2 ? 100 : this.skill === 1 ? 6 : 0;
+      if (idx !== undefined && idx !== tailIdx) score += this.skill >= 2 ? 100 : this.skill === 1 ? 30 : 0; // T-630: у «обычного» было 6 — кусал себя ради ягоды (ур.11: 4 укуса, длина 8→3)
       const p = risk(nx, ny);
       const loss = Math.max(1, Math.floor(run.snake.length / 2));
       score += p * (this.skill >= 2 ? 40 : 14) * (loss / 2 + 1);
