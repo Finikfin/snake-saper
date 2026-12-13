@@ -43,6 +43,7 @@ const FEEL_SHIFT: Readonly<Record<number, (r: ArenaRules) => Partial<ArenaRules>
   8: (r) => ({ hatchSec: r.hatchSec - 3, hunterBerryDrop: 3, hunterLifeSec: 7, mineGraceSec: 11, mineDensity: r.mineDensity - 0.02, regrowMineChance: 0.12 }), // метеор: охотники чуть раньше и щедрее, мины и погоня мягче (T-439)
   9: (r) => ({ hatchSec: r.hatchSec - 6, hatchGapSec: 5, hunterLifeSec: 9, hunterBerryDrop: 3, mineGraceSec: 11, mineDensity: r.mineDensity - 0.025, regrowMineChance: 0.12, tickMs: r.tickMs - 20 }), // волна: охотники идут чаще, но мины и погоня мягче (T-439)
   10: (r) => ({ tickMs: r.tickMs - 40, mineGraceSec: 11, mineDensity: 0.08, regrowMineChance: 0.12 }), // янтарный: бодрый темп, мягче мины и пощада в финале эпохи
+  15: (r) => ({ nest: r.nest && { ...r.nest, spawnSec: 30, berryReward: 4 }, mineDensity: r.mineDensity - 0.03, mineGraceSec: 12, hunterLifeSec: 8, hunterBerryDrop: 3, regrowMineChance: 0.1 }), // T-622: гнездо вводится мягко — новичок выживал 5% (skill 1 — 50%): реже выводки, щедрее награда, мягче мины
   16: (r) => ({ mineDensity: r.mineDensity + 0.015 }), // бур: мин больше — есть что бурить
   17: (r) => ({ tickMs: r.tickMs + 14, regrowIntervalSec: 2.0 }), // коралловый: ход спокойнее, трава быстрее
   18: () => ({ regrowMineChance: 0.3 }), // молния: зарастающие клетки чаще с миной
