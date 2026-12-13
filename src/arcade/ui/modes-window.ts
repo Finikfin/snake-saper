@@ -1,6 +1,5 @@
 // Окно «Режимы» (II.0): 4 вкладки (Классика, Бесконечный, Блиц 90 с, Испытание дня) и инфографика меты из meta.ts.
 // Модуль чистый: модель вкладки + HTML; запуск режима делает вызывающий (app.ts → ArcadeApp.play).
-import { creatureSnapshot } from './creature';
 import { ARENA_PRESETS, type ArenaModeId } from '../sim/rules';
 import {
   MASTERY_MAX, RANK_POINTS, currentStreak, dailyDone, rankOf, rewardFor, type MetaState, type Reward,
@@ -104,19 +103,6 @@ export function modeBlurb(mode: ArenaModeId): string {
   return 'Дорасти до цели';
 }
 
-/** Иконки режимов из кита (public/sprites/ui). */
-const MODE_ICON: Record<ArenaModeId, string> = {
-  classic: 'sprites/ui/evo-0.png',
-  endless: 'sprites/e0/item-whirl.png',
-  blitz: 'sprites/e0/item-current.png',
-  daily: 'sprites/e0/item-egg.png',
-};
-
-/** Значок награды: вещи из игры. Бонус — магнит, скин — капля. */
-function rewardIcon(r: Reward): string {
-  return `<img class="mw-ic" src="sprites/e0/${r.kind === 'skin' ? 'item-vinegar' : 'item-magnet'}.png" alt="" draggable="false">`;
-}
-
 /** Что даёт следующий ранг: подпись у полосы. */
 export function rewardName(r: Reward): string {
   return r.kind === 'skin' ? 'Скин' : 'Бонус';
@@ -134,18 +120,16 @@ function rankHtml(m: TabModel): string {
   const r = m.rank;
   const pips = Array.from({ length: MASTERY_MAX }, (_, i) => `<i class="${i < r.rank ? 'on' : ''}"></i>`).join('');
   const bar = r.next
-    ? `<div class="mw-bar" role="img" aria-label="До ранга ${r.rank + 1}: ${r.into} из ${r.need}"><div style="width:${Math.round(r.fill * 100)}%"></div></div><div class="mw-next"><span class="mw-nl">${rewardIcon(r.next)}${rewardName(r.next)} за ранг ${r.rank + 1}</span><span class="mw-pts">${r.into} / ${r.need}</span></div>`
+    ? `<div class="mw-bar" role="img" aria-label="До ранга ${r.rank + 1}: ${r.into} из ${r.need}"><div style="width:${Math.round(r.fill * 100)}%"></div></div><div class="mw-next"><span class="mw-nl">${rewardName(r.next)} за ранг ${r.rank + 1}</span><span class="mw-pts">${r.into} / ${r.need}</span></div>`
     : '<div class="mw-bar full"><div style="width:100%"></div></div><div class="mw-next"><span>Максимальный ранг</span></div>';
   return `<div class="mw-rank"><div class="mw-rn"><small>Ранг</small><b>${r.rank}</b></div><div class="mw-rr"><div class="mw-pips">${pips}</div>${bar}</div></div>`;
 }
-
-const FLAME = '<img class="mw-flame" src="sprites/e0/item-egg.png" alt="" draggable="false">';
 
 function dailyHtml(d: NonNullable<TabModel['daily']>): string {
   const cells = d.days
     .map((c) => `<i class="${c.done ? 'on' : ''}${c.today ? ' today' : ''}" title="${c.date}"></i>`)
     .join('');
-  return `<div class="mw-daily"><div class="mw-streak"><b>${FLAME}${d.streak}</b><span>дней подряд, рекорд ${d.bestStreak}</span></div><div class="mw-days" aria-label="Последние 7 дней">${cells}</div></div>`;
+  return `<div class="mw-daily"><div class="mw-streak"><b>${d.streak}</b><span>дней подряд, рекорд ${d.bestStreak}</span></div><div class="mw-days" aria-label="Последние 7 дней">${cells}</div></div>`;
 }
 
 /** Подпись кнопки: попытка Испытания дня в зачёт одна, дальше — тренировка. */
@@ -156,7 +140,7 @@ export function playLabel(m: TabModel): string {
 /** HTML окна: ряд иконок-режимов + панель активного режима. Название режима — заголовок панели, у иконок только aria-label. */
 export function modesHtml(meta: MetaState, active: ArenaModeId, today: string): string {
   const tabs = MODE_TABS.map(
-    (t) => `<button role="tab" class="mw-tab${t.id === active ? ' on' : ''}" data-mw-tab="${t.id}" aria-selected="${t.id === active}" aria-label="${esc(t.title)}"><img src="${t.id === 'classic' ? (creatureSnapshot(0) ?? MODE_ICON.classic) : MODE_ICON[t.id]}" alt="" draggable="false"><span class="mw-tab-l">${esc(t.label)}</span></button>`,
+    (t) => `<button role="tab" class="mw-tab${t.id === active ? ' on' : ''}" data-mw-tab="${t.id}" aria-selected="${t.id === active}" aria-label="${esc(t.title)}"><span class="mw-tab-l">${esc(t.label)}</span></button>`,
   ).join('');
   const m = tabModel(meta, active, today);
   const body = `<div class="mw-panel" role="tabpanel"><h3 class="mw-title">${esc(m.title)}</h3><p class="mw-blurb">${esc(modeBlurb(active))}</p>${rankHtml(m)}${statsHtml(m)}${m.daily ? dailyHtml(m.daily) : ''}<button class="btn btn-primary mw-play" data-mw-play="${active}">${playLabel(m)}</button></div>`;

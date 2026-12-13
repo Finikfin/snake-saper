@@ -4,12 +4,12 @@ import './ui/v2.css';
 import { App } from './ui/app';
 
 interface TelegramWebApp {
-  ready(): void;
-  expand(): void;
+  ready?: () => void;
+  expand?: () => void;
   disableVerticalSwipes?: () => void;
   setHeaderColor?: (c: string) => void;
   setBackgroundColor?: (c: string) => void;
-  initData: string;
+  initData?: string;
   isVerticalSwipesEnabled?: boolean;
   safeAreaInset?: Inset;
   contentSafeAreaInset?: Inset;
@@ -28,10 +28,10 @@ function applyInsets(tg: TelegramWebApp): void {
 /** Внутри Telegram Mini App: на весь экран, без закрытия свайпом вниз, тёмные цвета. */
 function setupTelegram(): void {
   const tg = (window as unknown as { Telegram?: { WebApp?: TelegramWebApp } }).Telegram?.WebApp;
-  if (!tg || !tg.initData) return;
+  if (!tg) return;
   try {
-    tg.ready();
-    tg.expand();
+    tg.ready?.();
+    tg.expand?.();
     tg.disableVerticalSwipes?.();
     tg.setHeaderColor?.('#14161A');
     tg.setBackgroundColor?.('#14161A');
@@ -45,6 +45,8 @@ function setupTelegram(): void {
 }
 
 setupTelegram();
+// Скрипт Telegram грузится async: вызываем setupTelegram и после его загрузки (на случай если он пришёл позже или заменил WebApp).
+document.getElementById('tg-sdk')?.addEventListener('load', setupTelegram, { once: true });
 
 // Лёгкая вибрация на любое нажатие кнопки (меню, окна, выбор облика).
 document.addEventListener('click', (e) => {

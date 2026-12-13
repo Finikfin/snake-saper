@@ -143,8 +143,8 @@ export class ArenaBot {
       }
       const idx = body.get(ny * w + nx);
       // Хвост на этом тике уйдёт, остальное тело — укус (режет хвост). T-408: если змейка растёт (ягода, раскопка),
-      // хвост остаётся на месте — шаг в него тоже укус (раньше мастер кусал себя в хвост сразу после ягоды).
-      if (idx !== undefined && (idx !== tailIdx || run.pendingGrow > 0)) score += this.skill >= 2 ? 100 : this.skill === 1 ? 6 : 0;
+      // хвост остаётся на месте — шаг в него тоже укус. T-630: у «обычного» штраф 30 (при 6 кусал себя ради ягоды).
+      if (idx !== undefined && (idx !== tailIdx || run.pendingGrow > 0)) score += this.skill >= 2 ? 100 : this.skill === 1 ? 30 : 0;
       const p = risk(nx, ny);
       const loss = Math.max(1, Math.floor(run.snake.length / 2));
       score += p * (this.skill >= 2 ? 40 : 14) * (loss / 2 + 1);

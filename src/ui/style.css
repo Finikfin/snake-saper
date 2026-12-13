@@ -39,7 +39,8 @@ kbd {
 
 #app { position: fixed; inset: 0; }
 /* Mini App: отступы Telegram сверху/снизу (в браузере переменные не заданы, = 0) */
-body.in-telegram #app { top: var(--tg-top, 0px); bottom: var(--tg-bottom, 0px); }
+body.in-telegram #app,
+body.in-telegram .arcade-screen { top: var(--tg-top, 0px); bottom: var(--tg-bottom, 0px); }
 .screen { position: absolute; inset: 0; display: none; overflow-y: auto; }
 .screen.active { display: block; }
 .game-screen.active { display: flex; flex-direction: column; overflow: hidden; }
@@ -409,3 +410,13 @@ body.reduce-motion .ready-hint, body.reduce-motion .dice-ring.pulse, body.reduce
 .mode-btn.on .ic-swipe { display: none; }
 .mode-btn.on circle { fill: currentColor; }
 @media (max-width: 600px), (orientation: portrait) { .mode-btn span { display: none; } .mode-btn { padding: 0; width: 30px; justify-content: center; } }
+
+/* T-465: экран «Эволюция» — зоны нажатия >=44px, без перекрытий (360x640, 390x844) */
+.evo-screen .evo-zoom-btn { min-height: 44px; min-width: 44px; }
+.evo-screen .evo-zoom-btn .evo-zoom-ico { width: 44px; height: 44px; }
+.evo-screen .evo-hub-new, .evo-screen .evo-hub-mini, .evo-screen .evo-hub-cta { min-height: 44px; }
+.evo-screen .evo-bottom { min-height: 60px; }
+.evo-screen .evo-hub-sec { gap: 6px; }
+
+/* T-517: touch-action не наследуется — canvas игровых экранов лагеря и аркады сам гасит жесты браузера. */
+#screen-camp canvas, #screen-arcade canvas { touch-action: none; }

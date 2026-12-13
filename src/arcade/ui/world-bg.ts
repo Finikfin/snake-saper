@@ -6,6 +6,7 @@ import './tutorial.css';
 import './screens.css';
 import './modes.css';
 import './world.css';
+import { mountMenuWorld } from './menu-world';
 
 /** Цвета уровня (сняты со скрина живого уровня). */
 export const WORLD = {
@@ -174,5 +175,7 @@ export function installWorld(): void {
   installed = true;
   const url = worldSceneUrl();
   if (url) document.documentElement.style.setProperty('--world-tile', `url(${url})`);
+  // T-398: за меню — живой мир (запасная картинка остаётся, если мир не завёлся).
+  mountMenuWorld();
 }
 installWorld();

@@ -38,3 +38,22 @@ describe('аркада: отклик на «на волосок» и увёрн�
     }).not.toThrow();
   });
 });
+
+describe('аркада: отклик на разрушение стен бонусом', () => {
+  it('bonusBreak: хруст стартует сразу, звон растёт вверх, всё короче 300 мс', () => {
+    for (const n of [1, 3, 99, NaN]) {
+      const { s, tone, noise } = spied();
+      s.bonusBreak(n);
+      expect(noise).toHaveBeenCalledTimes(1);
+      expect(noise.mock.calls[0][1].delay ?? 0).toBe(0);
+      expect(tone).toHaveBeenCalledTimes(2);
+      for (const c of tone.mock.calls) expect(c[2].to).toBeGreaterThan(c[0]);
+      const end = Math.max(...tone.mock.calls.map((c) => c[1] + (c[2].delay ?? 0)));
+      expect(end).toBeLessThan(0.3);
+    }
+  });
+
+  it('bonusBreak без звука не падает', () => {
+    expect(() => new Sound().bonusBreak(2)).not.toThrow();
+  });
+});

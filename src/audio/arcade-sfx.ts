@@ -9,7 +9,10 @@ export type ArcadeSfxEvent =
   | 'hatch'
   | 'wrap'
   | 'berry'
-  | 'unlock';
+  | 'unlock'
+  | 'nearMiss'
+  | 'dodge'
+  | 'bonusBreak';
 
 export const ARCADE_SFX_EVENTS: readonly ArcadeSfxEvent[] = [
   'lengthLoss',
@@ -18,6 +21,9 @@ export const ARCADE_SFX_EVENTS: readonly ArcadeSfxEvent[] = [
   'wrap',
   'berry',
   'unlock',
+  'nearMiss',
+  'dodge',
+  'bonusBreak',
 ] as const;
 
 export interface ArcadeSfxOptions {
@@ -339,6 +345,40 @@ export function buildArcadeSfxRecipe(
           ),
         ),
       );
+
+    case 'nearMiss':
+      // «на волосок»: короткий свист мимо уха и высокий пинг; старт сразу
+      return finalizeRecipe(
+        event,
+        scaleLayers([
+          { kind: 'noise', dur: 0.1, attack: 0.004, gain: 0.22, freq: 2600, q: 4, filterType: 'bandpass', delay: 0 },
+          { kind: 'tone', freq: 1320, to: 1760, dur: 0.08, attack: 0.005, gain: 0.13, type: 'triangle', delay: 0.03 },
+        ]),
+      );
+
+    case 'dodge': {
+      // угроза прошла мимо: мягкое нисходящее «уф», тем выше, чем длиннее серия уклонений (до 5 полутонов)
+      const pitch = semitoneRatio(Math.min(5, combo));
+      return finalizeRecipe(
+        event,
+        scaleLayers([
+          { kind: 'tone', freq: 784 * pitch, dur: 0.08, attack: 0.006, gain: 0.13, type: 'sine', delay: 0 },
+          { kind: 'tone', freq: 587.33 * pitch, dur: 0.12, attack: 0.006, gain: 0.12, type: 'sine', delay: 0.06 },
+        ]),
+      );
+    }
+    case 'bonusBreak': {
+      // бонус разрушил стены: низкий хруст сразу + восходящий звон; combo здесь = число клеток (1..6), всё < 300 мс
+      const k = Math.max(1, Math.min(6, combo));
+      return finalizeRecipe(
+        event,
+        scaleLayers([
+          { kind: 'noise', dur: 0.09 + k * 0.01, attack: 0.004, gain: 0.28, freq: 900 - k * 60, q: 1.5, filterType: 'lowpass', delay: 0 },
+          { kind: 'tone', freq: 392, to: 587, dur: 0.08, attack: 0.006, gain: 0.15, type: 'triangle', delay: 0.02 },
+          { kind: 'tone', freq: 784, to: 1175, dur: 0.1 + k * 0.01, attack: 0.006, gain: 0.13, type: 'triangle', delay: 0.07 },
+        ]),
+      );
+    }
   }
 }
 
@@ -435,6 +475,17 @@ export class ArcadeSfx {
 
   unlock(opts?: ArcadeSfxOptions): ArcadeSfxRecipe | null {
     return this.play('unlock', opts);
+  }
+
+  nearMiss(opts?: ArcadeSfxOptions): ArcadeSfxRecipe | null {
+    return this.play('nearMiss', opts);
+  }
+
+  dodge(opts?: ArcadeSfxOptions): ArcadeSfxRecipe | null {
+    return this.play('dodge', opts);
+  }
+  bonusBreak(opts?: ArcadeSfxOptions): ArcadeSfxRecipe | null {
+    return this.play('bonusBreak', opts);
   }
 
   private scheduleTone(

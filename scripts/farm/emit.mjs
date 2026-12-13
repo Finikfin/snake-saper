@@ -17,7 +17,7 @@ export function emit({ agent, type, zone, engine, targetAgent = null, taskId = n
   if (exe) {
     const flags = { agent, type, zone, engine, target: targetAgent, task: taskId, bubble: String(bubble), 'duration-ms': extra.durationMs, 'context-bytes': extra.contextBytes, 'context-tokens': extra.contextTokens, tokens: extra.tokens };
     const argv = Object.entries(flags).flatMap(([k, v]) => (v === undefined || v === null ? [] : [`--${k}`, String(v)]));
-    return JSON.parse(execFileSync(exe, ['--root', ROOT, 'emit', ...argv], { encoding: 'utf8' }));
+    return JSON.parse(execFileSync(exe, ['--root', ROOT, 'emit', ...argv], { encoding: 'utf8', windowsHide: true }));
   }
   const role = roster().roles[agent];
   if (!role) throw new Error(`Неизвестный агент «${agent}». Есть: ${Object.keys(roster().roles).join(', ')}`);

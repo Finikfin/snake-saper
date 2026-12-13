@@ -148,16 +148,13 @@ export class CampApp {
     const { epoch } = levelPos(n);
     const ep = EPOCHS[epoch];
     const passed = epochPassed(p, epoch);
-    const stars = epochStars(p, epoch);
     host.innerHTML = `
       <div class="camp-hub" style="--hub-accent:${ep.pal.head};--hub-body:${ep.pal.body}">
         ${features.classic ? `<div class="seg camp-mode" role="group" aria-label="Режим">
           <button data-mode="camp" class="${this.mode === 'camp' ? 'on' : ''}">Классика</button>
           <button data-mode="alt" class="${this.mode === 'alt' ? 'on' : ''}">Альтернативный</button>
         </div>` : ''}
-        <div class="camp-hub-ep">Эпоха ${epoch} · ${ep.name}</div>
-        ${stars > 0 ? `<div class="camp-hub-prog">★ ${stars}</div>` : ''}
-        <div class="camp-hub-bar"><i style="width:${(passed / LEVELS_PER_EPOCH) * 100}%"></i></div>
+        <div class="camp-hub-plate"><div class="camp-hub-ep">${ep.name}</div>${passed > 0 ? `<div class="camp-hub-prog">${passed} из ${LEVELS_PER_EPOCH}</div><div class="camp-hub-bar"><i style="width:${(passed / LEVELS_PER_EPOCH) * 100}%"></i></div>` : ''}</div>
         <div class="camp-hub-hero-wrap"><canvas class="camp-hub-hero" id="camp-hub-hero" width="560" height="360"></canvas></div>
         <button class="btn btn-primary camp-big" data-a="play">Уровень ${n}</button>
         <div class="camp-hub-row">

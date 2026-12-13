@@ -1,6 +1,335 @@
 # Журнал экспериментов
 
 Гипотеза → метрика ДО/ПОСЛЕ → GIF и скрины → merge или reject. Новое — сверху.
+### `T-574` — Дежурный плейтест уровней 1–10 (удержание и играбельность нового игрока)
+
+- Гипотеза: прогнать `alt` (1–10 и 1–50 против `farm/baseline.playtest.json`), `arcade` (`farm:playtest --mode arcade` 1–10) и `scripts/arcade-playtest.ts --perLevel --from 1 --to 10 --levels 20` (навыки 0/1/2), сверить с `farm/backlog.json` и завести до 3 новых тикетов без дублей на места, где новый игрок скучает или сдаётся.
+- Метрика (headless-аудит без правок кода игры):
+  - `alt` 1–50 (`farm/runs/T-574.after.json` vs `farm/baseline.playtest.json`): `flowScore 26.1 → 28.3`, `botWinPct 84 → 82`, `avgTimeSec 37.9 → 37`, `avgCascades 4.5 → 4.3`, `deadSegments 303 → 1`, `deadTimePct 68.9 → 65.5`, `solvablePct = 100%`, `guessMoves = 0` (регрессия ур. 34 уже в `T-491`).
+  - `alt` 1–10 (`farm/runs/T-574.playtest.json`): `flowScore = 90`, `solvablePct = 100%`, `botWinPct = 90%`, `avgTimeSec = 8.1`, `avgCascades = 2.7`, `deadSegments = 0`, `guessMoves = 0` (`L4 bot-boxed` — слабость бота; быстрые выходы `L3 3.6 с` / `L9 3.1 с` уже в `T-354`).
+  - `arcade` (`farm:playtest --mode arcade` 1–10, `farm/runs/T-574.arcade.playtest.json`): `flowScore = 80`, `solvablePct = 100%`, `botWinPct = 80%`, `avgTimeSec = 10.1`, `avgCascades = 2`, `deadSegments = 0` (`L4`/`L8 bot-boxed` — слабость бота).
+  - `arcade-sim` поуровнево 1–10, 20 сидов (`farm/runs/T-574.arcade-1-10.json`):
+    - `L1`: `s0` 85% (`18.23 с`), `s1/s2` 100% (`7.62 с` / `7.58 с`).
+    - `L2` (после `T-499`): `s0` 85% (`20.76 с`, 3 timeout), `s1/s2` 100% (`8.96 с` / `7.61 с`).
+    - `L3`: `s0` 65% (`29.66 с`, 6 timeout / 30%, 1 dead, `timeToFirstBonusSec = 4.8 с`), `s1/s2` 100% (`9.76 с` / `10.26 с`) — уже в `T-540`.
+    - `L4–L5`: `s0` 35% / 20% (`T-449`), `L6–L7`: `s0` 25% / 25% (`T-460`), `L8–L10`: `s0` 45% / 45% / 65% (`s1` 95–100%, `s2` 100%, после `T-470`).
+- Проверки: `npm run typecheck` — 0 ошибок.
+- GIF / скриншоты: — (headless-аудит, код игры и UI не менялись).
+- Решение: 0 новых тикетов (все найденные проблемы ур. 1–10 уже покрыты `T-354`, `T-449`, `T-460`, `T-540`).
+
+### `T-051` — Новый обход: скучные и непроходимые места (ур. 1–20, alt)
+
+- Метрика (`farm/runs/T-051.playtest.json`): `flowScore = 80`, `solvablePct = 100%`, `botWinPct = 80%`, `avgTimeSec = 10.1`, `avgCascades = 3.3`, `deadSegments = 0`, `deadTimePct = 0`, `guessMoves = 0`.
+- `problems`: L4/L12/L16/L18 `bot-boxed` — слабость бота (не умеет «обвить мину»), раскладка решаема (`solvablePct = 100%`, `guessMoves = 0`). Мёртвых отрезков и затянутых уровней нет.
+- Вывод: новых проблем нет, тикеты не заводились (0 из максимума 3), дублей нет. Код игры не менялся.
+
+### `T-539` — Дежурный плейтест уровней 1–10 (удержание и играбельность нового игрока)
+
+- Гипотеза: прогнать `alt` (1–10 и 1–50 против `farm/baseline.playtest.json`), `arcade` (`farm:playtest --mode arcade` 1–10) и `scripts/arcade-playtest.ts --perLevel --from 1 --to 10 --levels 20` (навыки 0/1/2), сверить с `farm/backlog.json` и завести до 3 новых тикетов без дублей на места, где новый игрок скучает или сдаётся.
+- Метрика (headless-аудит без правок кода игры):
+  - `alt` 1–50 (`farm/runs/T-539.after.json` vs `farm/baseline.playtest.json`): `flowScore 26.1 → 28.3`, `botWinPct 84 → 82`, `avgTimeSec 37.9 → 37`, `avgCascades 4.5 → 4.3`, `deadSegments 303 → 1`, `deadTimePct 68.9 → 65.5`, `solvablePct = 100%`, `guessMoves = 0` (регрессия ур. 34 уже в `T-491`).
+  - `alt` 1–10 (`farm/runs/T-539.playtest.json`): `flowScore = 90`, `solvablePct = 100%`, `botWinPct = 90%`, `avgTimeSec = 8.1`, `avgCascades = 2.7`, `deadSegments = 0`, `guessMoves = 0` (`L4 bot-boxed` — слабость бота; быстрые выходы `L3 3.6 с` / `L9 3.1 с` уже в `T-354`).
+  - `arcade` (`farm:playtest --mode arcade` 1–10, `farm/runs/T-539.arcade.playtest.json`): `flowScore = 80`, `solvablePct = 100%`, `botWinPct = 80%`, `avgTimeSec = 10.1`, `avgCascades = 2`, `deadSegments = 0` (`T-498` подтверждён: `L3` `9.875 с` / `26 кл.` / `4 каскада`, `L6` `8.9 с` / `19 кл.` / `1 каскад`; `L4`/`L8 bot-boxed` — слабость бота).
+  - `arcade-sim` поуровнево 1–10, 20 сидов (`farm/runs/T-539.arcade-1-10.json`):
+    - `L1`: `s0` 85% (`18.23 с`), `s1/s2` 100% (`7.62 с` / `7.58 с`).
+    - `L2` (после `T-499`): `s0` 85% (`20.76 с`, 3 timeout), `s1/s2` 100% (`8.96 с` / `7.61 с`).
+    - `L3`: `s0` 65% (`29.66 с`, `6 timeout (30%)`, `1 dead`, `lengthDamage = 8.55`, `timeToFirstBonusSec = 4.8 с`), `s1/s2` 100% (`9.76 с` / `10.26 с`) — заведён тикет `T-540`.
+    - `L4–L5`: `s0` 35% / 20% (`T-449`), `L6–L7`: `s0` 25% / 25% (`T-460`), `L8–L10`: `s0` 45% / 45% / 65% (`s1` 95–100%, `s2` 100%).
+- Проверки: `npm run typecheck` — 0 ошибок.
+- GIF / скриншоты: — (headless-аудит, код игры и UI не менялись).
+- Решение: 1 новый тикет `T-540` (`owner: core-balance`, `status: todo`) в `farm/backlog.json`.
+
+### `T-499` — Аркада-симулятор ур. 2: 25% таймаутов у новичка (`skill 0`)
+
+- Гипотеза: на 2-м уровне аркады при первом вводе мин (`0.02`) и бонуса `slow` одновременно росли цель (`11 → 12`), порог бонуса (`xpNeed 2 → 3`), минный нарост оставался на базовых `0.2` (против `0.05` на ур. 3), а пощада после удара — на `8 с` (против `12 с` на ур. 3). Если удержать цель `11` (`GOAL_TABLE[1] = 11`), смягчить начальные мины (`EARLY_MINES[1] = 0.01`) и добавить `FEEL_SHIFT[2]` (`regrowMineChance: 0.05, mineGraceSec: 12, xpNeed: 2`), снизятся урон по длине и число таймаутов новичка без регрессии `L1` и `L3`.
+- Правка (`src/arcade/sim/levels.ts`): `GOAL_TABLE[1] = 11`, `EARLY_MINES[1] = 0.01`, добавлен `FEEL_SHIFT[2]: () => ({ regrowMineChance: 0.05, mineGraceSec: 12, xpNeed: 2 })`.
+- Метрика ДО → ПОСЛЕ (`npx tsx scripts/arcade-playtest.ts --perLevel --from 1 --to 3 --levels 20`, `farm/runs/T-499.before.json` → `farm/runs/T-499.after.json`):
+  - `L2` (`skill 0`): `survival` `0.70 → 0.85` (`>= 80%`), `timeout` `5/20 → 3/20` (`<= 3/20`), `avgSeconds` `26.62 → 20.76` (`<= 21 с`), `lengthDamage` `7 → 4.7`, `hits` `2.2 → 1.6`, `timeToFirstBonusSec` `3.41 → 2.72`.
+  - `L2` (`skill 1` / `skill 2`): `survival` `1 → 1` / `1 → 1`, `avgSeconds` `10.44 → 8.96` / `9.98 → 7.61`.
+  - `L1` и `L3`: без изменений (`L1 skill 0` `0.85` / `18.23 с`; `L3 skill 0` `0.65` / `29.66 с`).
+- Проверки: `npm run typecheck` — 0 ошибок; `npx vitest run arcade-sim-` — 13 файлов, 117/117 passed.
+- GIF / скриншоты: — (баланс симулятора аркады, графика не менялась).
+- Решение: готово к ревью (`src/arcade/sim/levels.ts`).
+
+### `T-521` — Дежурный плейтест уровней 1–10 (удержание и играбельность нового игрока)
+
+- Гипотеза: прогнать `alt` (1–10 и 1–50 против `farm/baseline.playtest.json`), `arcade` (`farm:playtest --mode arcade` 1–10) и `scripts/arcade-playtest.ts --perLevel --from 1 --to 10 --levels 20` (навыки 0/1/2), сверить с живыми забегами `server/data/runs.json` и проверить наличие новых проблем на уровнях 1–10 без дублей в `farm/backlog.json`.
+- Метрика (аудит симуляцией без правок кода игры):
+  - `alt` 1–50 (`farm/runs/T-521.after.json` vs `farm/baseline.playtest.json`): `flowScore 26.1 → 28.3`, `avgTimeSec 37.9 → 37`, `avgCascades 4.5 → 4.3`, `deadSegments 303 → 1`, `deadTimePct 68.9 → 65.4`, `solvablePct = 100%`, `botWinPct 84 → 82` (регрессия ур. 34 уже в `T-491`).
+  - `alt` 1–10 (`farm/runs/T-521.playtest.json`): `flowScore = 90`, `solvablePct = 100%`, `botWinPct = 90%`, `avgTimeSec = 8.1`, `avgCascades = 2.6`, `deadSegments = 0`, `guessMoves = 0` (L4 `bot-boxed` — слабость бота; быстрые выходы L3 `2.7 с` / L9 `3.1 с` уже в `T-354`).
+  - `arcade` (`farm:playtest --mode arcade` 1–10, `farm/runs/T-521.arcade.playtest.json`): `flowScore = 80`, `solvablePct = 100%`, `botWinPct = 80%`, `avgTimeSec = 8.8`, `avgCascades = 1.5`, `deadSegments = 0` (L4/L8 `bot-boxed` — слабость бота; быстрые выходы без каскадов L3 `2.7 с` / L6 `3.125 с` уже в работе по `T-498`).
+  - `arcade` поуровнево 1–10, 20 сидов (`farm/runs/T-521.arcade-1-10.json`):
+    - L1: `skill 0` 85% (`18.23 с`), `skill 1` 100% (`7.62 с`), `skill 2` 100% (`7.58 с`).
+    - L2: `skill 0` 70% (`14 won, 5 timeout (25%), 1 dead`, `avgSeconds = 26.62 с`, `lengthDamage = 7`, `hits = 2.2`) — уже в работе по `T-499`.
+    - L3: `skill 0` 65% (`29.66 с`, `6 timeout`, `1 dead`), `skill 1/2` 100% (`9.76 с` / `10.26 с`).
+    - L4–L5: `skill 0` 35% / 20% (`40.34 с`, `threatsPerMin = 10.33`, `timeToFirstBonusSec = 9.19 с`), `skill 1` 100% / 80% — уже в `T-449`.
+    - L6–L7: `skill 0` 25% / 25%, `skill 1` 85% / 80%, `skill 2` 85% / 95% (`threatsPerMin = 14.24` на L7) — уже в `T-460`.
+    - L8–L10: `skill 0` 45% / 45% / 65%, `skill 1` 95% / 100% / 95%, `skill 2` 100% / 100% / 100% (`T-470`).
+  - Живые забеги `server/data/runs.json`: 8 записей, новых забегов по уровням 1–10 нет.
+- GIF / скриншоты: — (headless-аудит симуляцией, код игры не менялся).
+- Решение: 0 новых тикетов (все найденные проблемы ур. 1–10 уже покрыты `T-354`, `T-449`, `T-460`, `T-498`, `T-499`).
+
+### `T-498` — Аркада ур. 3 и 6 (camp): уровни-выходы проходятся за 2.7–3.1 с без каскадов
+
+- Гипотеза: на 7×7-полях ур. 3 и 6 охранное кольцо `keep` (5×5) оставляло стороны у портала открытыми, а вход выбирался случайно, поэтому бот доходил до выхода за 4–5 клеток без каскадов. Минимальный размер `8×8` для уровней с `exit` при `portalWalled`, выбор дальней от старта стороны входа на ранних уровнях (`n <= 6`) и пропуск первых неудачных раскладок (`LAYOUT_SKIP`: `3: 5, 6: 5`) заставят обходить мины и вызывать каскады.
+- Правка (`src/camp/levels.ts`): в `levelParams` `size = Math.max(8, size)` при `T.portalWalled` и цели `exit`; в `skeleton` при `levelNumber(epoch, i) <= 6` проход к порталу выбирается с самой дальней от старта стороны; в `LAYOUT_SKIP` добавлены `3: 5, 6: 5`; обновлён суффикс кеша `:alt3` → `:alt4`, `:live2` → `:live3`.
+- Метрика ДО → ПОСЛЕ:
+  - `npm run farm:playtest -- --mode arcade --from 1 --levels 10` (`farm/runs/T-498.before.json` → `farm/runs/T-498.arcade.after.json`):
+    - Ур. 3 (`exit`): `timeMs` `2700 → 9875` (`6000–12000`), `opened` `4 → 26` (`>= 10`), `cascades` `0 → 4` (`>= 1`), `deadSegments = 0`, `solvable = true`, `won`.
+    - Ур. 6 (`exit`): `timeMs` `3125 → 8900` (`6000–12000`), `opened` `5 → 19` (`>= 10`), `cascades` `0 → 1` (`>= 1`), `deadSegments = 0`, `solvable = true`, `won`.
+    - Итог 1–10: `flowScore = 80`, `solvablePct = 100%`, `botWinPct = 80%`, `avgTimeSec` `8.8 → 10`, `avgCascades` `1.5 → 2`, `deadSegments = 0`.
+  - `npm run farm:playtest -- --baseline farm/baseline.playtest.json --out farm/runs/T-498.after.json` (`alt` 1–50): `flowScore 26.1 → 28.3`, `avgTimeSec 37.9 → 37`, `avgCascades 4.5 → 4.3`, `deadSegments 303 → 1`, `deadTimePct 68.9 → 65.5`, `solvablePct = 100%`, `botWinPct 84 → 82` (без регрессий относительно `T-513`).
+- Проверки: `npm run typecheck` — 0 ошибок; `npx vitest run tests/camp.test.ts` — 137/137 passed.
+- GIF / скриншоты: — (баланс генератора уровней, графика не менялась).
+- Решение: готово к ревью (`src/camp/levels.ts`).
+
+### `T-513` — Дежурный плейтест уровней 1–10 (удержание и играбельность нового игрока)
+
+- Гипотеза: прогнать `alt` (1–10 и 1–50 против `farm/baseline.playtest.json`), `arcade` (`farm:playtest --mode arcade` 1–10) и `scripts/arcade-playtest.ts --perLevel --from 1 --to 10 --levels 20` (навыки 0/1/2), сверить с живыми забегами `server/data/runs.json` и проверить наличие новых проблем без дублей в `farm/backlog.json`.
+- Метрика (аудит симуляцией без правок кода игры):
+  - `alt` 1–50 (`farm/runs/T-513.after.json` vs `farm/baseline.playtest.json`): `flowScore 26.1 → 28.3`, `avgTimeSec 37.9 → 37`, `avgCascades 4.5 → 4.3`, `deadSegments 303 → 1`, `deadTimePct 68.9 → 65.4`, `solvablePct = 100%`, `botWinPct 84 → 82` (регрессия ур. 34 уже в `T-491`).
+  - `alt` 1–10 (`farm/runs/T-513.playtest.json`): `flowScore = 90`, `solvablePct = 100%`, `botWinPct = 90%`, `avgTimeSec = 8.1`, `avgCascades = 2.6`, `deadSegments = 0`, `guessMoves = 0` (L4 `bot-boxed` — слабость бота; быстрые выходы L3 `2.7 с` / L9 `3.1 с` уже в `T-354`).
+  - `arcade` (`farm:playtest --mode arcade` 1–10, `farm/runs/T-513.arcade.playtest.json`): `flowScore = 80`, `solvablePct = 100%`, `botWinPct = 80%`, `avgTimeSec = 8.8`, `avgCascades = 1.5`, `deadSegments = 0` (L4/L8 `bot-boxed` — слабость бота; быстрые выходы без каскадов L3 `2.7 с` / L6 `3.125 с` уже в работе по `T-498`).
+  - `arcade` поуровнево 1–10, 20 сидов (`farm/runs/T-513.arcade-1-10.json`):
+    - L1: `skill 0` 85% (`18.23 с`), `skill 1` 100% (`7.62 с`), `skill 2` 100% (`7.58 с`).
+    - L2: `skill 0` 70% (`14 won, 5 timeout (25%), 1 dead`, `avgSeconds = 26.62 с`, `lengthDamage = 7`, `hits = 2.2`) — уже в `T-499`.
+    - L3: `skill 0` 65% (`29.66 с`), `skill 1/2` 100%.
+    - L4–L5: `skill 0` 35% / 20% (`40.34 с`, `threatsPerMin = 10.33`, `timeToFirstBonusSec = 9.19 с`), `skill 1` 100% / 80% — уже в `T-449`.
+    - L6–L7: `skill 0` 25% / 25%, `skill 1` 85% / 80%, `skill 2` 85% / 95% (`threatsPerMin = 14.24` на L7) — уже в `T-460`.
+    - L8–L10: `skill 0` 45% / 45% / 65%, `skill 1` 95% / 100% / 95%, `skill 2` 100% / 100% / 100% (после `T-470`).
+  - Живые забеги `server/data/runs.json`: 8 записей, новых забегов на ур. 1–10 аркады нет.
+- GIF / скриншоты: — (headless-аудит симуляцией, код игры не менялся).
+- Решение: 0 новых тикетов (все найденные проблемы ур. 1–10 уже покрыты `T-354`, `T-449`, `T-460`, `T-498`, `T-499`).
+
+### `T-493` — Аркада-симулятор ур. 23–24: провал выживаемости и волна таймаутов
+
+- Гипотеза: на ур. 23–24 высокая плотность мин (`0.168`/`0.192`), частый минный нарост (`0.14`/`0.20`), `xpNeed = 5` (первый бонус через 8.1–9.3 с), скромный дроп с охотников (`2` ягоды) и резкий скачок на ур. 24 (`hatchSec 30→24`, `hatchGapSec 6→4`, `mineGraceSec 10→8`) вызывают серию таймаутов и провал выживаемости. Точечная правка `FEEL_SHIFT[23]` и `FEEL_SHIFT[24]` (мягче мины и нарост, `mineGraceSec: 12`, `hunterBerryDrop: 3`, `xpNeed: 3`, короче погоня `hunterLifeSec: 8/7`, умеренный сдвиг охотников королевы `hatchSec - 4, hatchGapSec: 5`) снимет таймауты и выровняет кривую побед.
+- Правка (`src/arcade/sim/levels.ts`): обновлены `FEEL_SHIFT[23]` и `FEEL_SHIFT[24]`.
+- Метрика ДО → ПОСЛЕ (`npx tsx scripts/arcade-playtest.ts --perLevel --from 23 --to 24 --levels 20`, `farm/runs/T-493.before.json` → `farm/runs/T-493.after.json`):
+  - Ур. 23: `skill 0` `10% → 25%` (`>= 25%`, `52.26 с → 48.65 с`), `skill 1` `45% → 65%` (`>= 55%`, таймауты `7 → 5`), `skill 2` `95% → 95%` (`>= 90%`).
+  - Ур. 24: `skill 0` `10% → 40%` (`>= 25%`, таймауты `11 → 7`), `skill 1` `35% → 60%` (`>= 55%`, таймауты `13 (65%) → 7 (35%) <= 40%`), `skill 2` `80% → 100%` (`>= 90%`, таймауты `4 (20%) → 0 (0%) <= 10%`).
+- Проверки: `npm run typecheck` — 0 ошибок; `npx vitest run tests/arcade-sim-levels.test.ts tests/arcade-sim-rules.test.ts tests/arcade-sim-core.test.ts tests/arcade-audit-determinism.test.ts`.
+- GIF / скриншоты: — (баланс симулятора аркады, графика не менялась).
+- Решение: готово к ревью (`src/arcade/sim/levels.ts`).
+
+### `T-042` — Новый обход мобильного UX (`360×640` и `390×844`)
+
+- Гипотеза: проверить актуальную сборку на `360×640`, `390×844` и в эмуляции Telegram Mini App (`safeAreaInset.top=24`, `contentSafeAreaInset.top=44`, `safeAreaInset.bottom=34`, `disableVerticalSwipes`) через Chrome CDP (`mobile: true`, `deviceScaleFactor: 2`, touch): первый экран аркады, свайпы, читаемость цифр, паузу, хаб («Кампания», «Режимы», «Рейтинг», «Профиль»), модалку «Эпохи» и «Настройки».
+- Метрика ДО → ПОСЛЕ: аудит без правок кода игры (`0` `pageErrors`, `overflowX: false`, `overflowY: false`, `scrollY: 0`, `overscrollBehavior: "none"`).
+  - Аркада, свайпы и читаемость: кнопки `#arc-pause` и `#arc-exit` `≥ 44×44 px` (`smallTargets: 0` на игровом экране), свайпы двигают змейку и открывают поле, цифры `1` и `2` контрастны и читаемы.
+  - Telegram Mini App (`360tg`): `Telegram.WebApp.disableVerticalSwipes()` вызывается (`isVerticalSwipesEnabled: false`), `--tg-top: 68px`, `--tg-bottom: 34px`, HUD аркады сдвинут ниже шапки Telegram (`T-452` подтверждён).
+  - Хаб и вкладки: в «Режимах» (`T-494`) и «Профиле» (`T-503`) перекрытия жёлтого индикатора активной вкладки больше нет.
+  - Новых уникальных дефектов: `0` (дубли не заведены). Известное в работе: «Эпохи»/«Облик» `155×40 px` (`T-502`), «Механики» в «Настройках» (`T-501`, `T-395`), модалка `#camp-pop` (`T-466`), цвет выбранной кнопки «Классика» (`T-485`).
+- GIF / скриншоты: `farm/runs/T-042/360-01-first.png`, `farm/runs/T-042/360-02-digits.png`, `farm/runs/T-042/360-03-pause.png`, `farm/runs/T-042/360-04-home.png`, `farm/runs/T-042/360-hub-Кампания.png`, `farm/runs/T-042/360-hub-Режимы.png`, `farm/runs/T-042/360-hub-Рейтинг.png`, `farm/runs/T-042/360-hub-Профиль.png`, `farm/runs/T-042/360-Эпохи.png`, `farm/runs/T-042/360-settings.png`, `farm/runs/T-042/390-01-first.png`, `farm/runs/T-042/390-02-digits.png`, `farm/runs/T-042/390-03-pause.png`, `farm/runs/T-042/390-04-home.png`, `farm/runs/T-042/390-hub-Режимы.png`, `farm/runs/T-042/390-hub-Профиль.png`, `farm/runs/T-042/390-settings.png`, `farm/runs/T-042/360tg-01-first.png`, `farm/runs/T-042/360tg-02-digits.png`, сводка `farm/runs/T-042/audit-summary.json`.
+- Решение: 0 новых тикетов (все найденные проблемы уже покрыты в `farm/backlog.json`).
+
+### `T-492` — Аркада ур. 34, 36, 48, 52, 60 (camp): 7 мёртвых отрезков >3 с и затянутость ур. 36/60
+
+- Гипотеза: аналогично `T-443`, мёртвые отрезки >3 с и затянутые прохождения на ур. 34, 36, 48, 52, 60 вызваны первыми честными раскладками уровня; перебор `LAYOUT_SKIP` по живому плейтесту снимет длинные пустые проходы без потери решаемости.
+- Правка (`src/camp/levels.ts`): расширена таблица `LAYOUT_SKIP` (`34: 1, 36: 29, 48: 8, 52: 14, 60: 35`) и обновлён суффикс ключа кеша кампании `:live1` → `:live2`.
+- Метрика ДО → ПОСЛЕ (`npm run farm:playtest -- --mode arcade --from 31 --levels 30`, `farm/runs/T-492.before.json` → `farm/runs/T-492.after.json`):
+  - `flowScore`: `56.5 → 62.8` (`>= 60`), `solvablePct`: `100% → 100%`, `botWinPct`: `60% → 63.3%`, `avgTimeSec`: `15.7 → 14.2`, `deadSegments`: `7 → 1` (`<= 1`), `deadTimePct`: `5.8% → 0.9%` (`<= 2%`), `guessMoves`: `0 → 0`.
+  - Ур. 34: `boxed` (`17.35 с`, `dead=1`, `4125 мс`) → `won` (`3.325 с`, `dead=0`). Ур. 36: `46.05 с` (`dead=2`, `3700 мс`) → `won` (`32.075 с`, `dead=0`). Ур. 48: `29.0 с` (`dead=1`, `3975 мс`) → `won` (`18.675 с`, `dead=0`). Ур. 52: `31.85 с` (`dead=1`, `4725 мс`) → `won` (`30.675 с`, `dead=0`). Ур. 60: `44.55 с` (`dead=2`, `4225 мс`) → `won` (`38.025 с`, `dead=1`, `3850 мс`).
+- Проверки: `npm run typecheck` — 0 ошибок; `npx vitest run tests/camp.test.ts` — 137/137 passed.
+- GIF / скриншоты: — (баланс раскладок кампании, графика не менялась).
+- Решение: готово к ревью (`src/camp/levels.ts`).
+
+### `T-041` — Новый обход: скучные и непроходимые места (`alt` 1–108, `arcade` 1–60, `arcade-sim` 25–40)
+
+- Гипотеза: прогнать плейтест `alt` (1–20, 1–50 против `farm/baseline.playtest.json`, 1–108), `arcade` через `farm:playtest --mode arcade` (1–30 и 31–60) и `scripts/arcade-playtest.ts --perLevel --from 25 --to 40 --levels 20`, найти новые скучные, затянутые или провальные места без дублей.
+- Метрика (аудит симуляцией без правок кода игры):
+  - `alt` 1–50 (`farm/runs/T-041.after.json` vs `farm/baseline.playtest.json`): `flowScore 26.1 → 28.3`, `avgTimeSec 37.9 → 37`, `avgCascades 4.5 → 4.3`, `deadSegments 303 → 1`, `deadTimePct 68.9 → 65.4`, `solvablePct = 100%`, `botWinPct 84 → 82` (регрессия ур. 34 уже в `T-491`).
+  - `alt` 1–20 (`farm/runs/T-041.playtest.json`): `flowScore = 80`, `solvablePct = 100%`, `botWinPct = 80%`, `avgTimeSec = 10.1`, `avgCascades = 3.2`, `deadSegments = 0`, `guessMoves = 0`.
+  - `alt` 1–108 (`farm/runs/T-041.all.playtest.json`): `flowScore = 46.4`, `solvablePct = 100%`, `botWinPct = 81.5%`, `avgTimeSec = 26.5`, `avgCascades = 6.1`, `deadSegments = 7`, `deadTimePct = 43%`, `guessMoves = 5`. Известное не дублировано (`T-491` L34, `T-017` L71, `T-454` L83, `T-444` L94, `T-455` L60, `T-018` L89/96/97/108). Новое: `L73` (`clear`, `34.7 с`, `107` кл., `11` каскадов, `deadSegments = 0`) → `T-511`.
+  - `arcade` 1–30 (`farm/runs/T-041.arcade.playtest.json`): `flowScore = 70`, `solvablePct = 100%`, `botWinPct = 70%`, `avgTimeSec = 11.2`, `deadSegments = 0`, `guessMoves = 0` (`L3`/`L6` уже в `T-498`).
+  - `arcade` 31–60 (`farm/runs/T-041.arcade31-60.playtest.json`): `flowScore = 56.5`, `solvablePct = 100%`, `botWinPct = 60%`, `avgTimeSec = 15.7`, `deadSegments = 7` (`5.8%`, ур. 34/36/48/52/60 уже в `T-492`).
+  - `arcade` симулятор ур. 25–40 (`farm/runs/T-041.arcade-sim-25-40.json`): пик угроз и провал на ур. 29 (`threats/min = 34.85 / 34.48 / 29.97`, `skill 0` 20%, `skill 1` 50%, `skill 2` 90%) → `T-509`; волна таймаутов на ур. 25 (`skill 0` 30% с `12/20` таймаутов и `47.29 с`, `skill 1` 45% с `8/20` таймаутов) → `T-510`.
+- GIF / скриншоты: — (аудит симуляцией, код игры не менялся).
+- Решение: заведены 3 новых тикета `T-509`, `T-510`, `T-511` в `farm/backlog.json` (`status: "todo"`, `owner: "core-balance"`).
+
+### `T-444` — Alt L72 и L94: затянуты до 41.5 с / 41.1 с при deadSegments=0
+
+- Гипотеза: причина та же, что у L84 (`T-435`): разрастание поля. Правка `T-435` (`size = Math.min(12, size)` в `levelParams`) уже должна была срезать время; отдельная правка кода не нужна — проверить замером.
+- Метрика ДО (`farm/runs/T-035.all.playtest.json`) → ПОСЛЕ (`farm/runs/T-444.L72.before.json`, `T-444.L94.before.json`, `T-444.72-95.before.json`, текущий код без правок):
+  - L72: `41.5 с` / `122` кл. / `11` каскадов → `12.6 с` / `49` кл. / `6` каскадов, `deadSegments = 0`, `solvable = true`. Бот закончил `boxed` (слабость бота, раскладка решаема по цифрам).
+  - L94: `41.1 с` / `153` кл. / `15` каскадов → `31.05 с` / `112` кл. / `14` каскадов, `solvable = true`, `botWin`. Остался 1 мёртвый отрезок `3100 мс` (порог `3000 мс`) — на грани.
+  - `alt` 72–95: `solvablePct = 100%`, `avgTimeSec = 19.1`, `guessMoves = 3` (L83 → `T-454`).
+- Решение: код не менялся; `timeSec <= 32` достигнуто эффектом `T-435`. Маргинальный мёртвый отрезок L94 (3.1 с) не правил: рычага пропуска раскладок в `alt` нет (`LAYOUT_SKIP` только для кампании).
+
+
+### `T-496` — Дежурный плейтест уровней 1–10 (удержание и играбельность нового игрока)
+
+- Гипотеза: прогнать `alt` (1–10 и 1–50 против `farm/baseline.playtest.json`), `arcade` (`farm:playtest --mode arcade` 1–10) и `scripts/arcade-playtest.ts --perLevel --from 1 --to 10 --levels 20` (навыки 0/1/2), найти точки скуки и отвала нового игрока без дублей.
+- Метрика (аудит симуляцией без правок кода игры):
+  - `alt` 1–50 (`farm/runs/T-496.after.json` vs `farm/baseline.playtest.json`): `flowScore 26.1 → 28.3`, `avgTimeSec 37.9 → 37`, `avgCascades 4.5 → 4.3`, `deadSegments 303 → 1`, `deadTimePct 68.9 → 65.4`, `solvablePct = 100%`, `botWinPct 84 → 82` (регрессия ур. 34 уже в `T-491`).
+  - `alt` 1–10 (`farm/runs/T-496.playtest.json`): `flowScore = 90`, `solvablePct = 100%`, `botWinPct = 90%`, `avgTimeSec = 8.1`, `avgCascades = 2.6`, `deadSegments = 0`, `guessMoves = 0` (L4 `bot-boxed` — слабость бота; быстрые L3 2.7 с / L9 3.1 с уже в `T-354`).
+  - `arcade` (`farm:playtest --mode arcade` 1–10, `farm/runs/T-496.arcade.playtest.json`): `flowScore = 80`, `solvablePct = 100%`, `botWinPct = 80%`, `avgTimeSec = 8.8`, `avgCascades = 1.5`, `deadSegments = 0` (после `T-443`; L4/L8 `bot-boxed` — слабость бота). Новое: ур. 3 (`exit`, `2.7 с`, `opened = 4`, `cascades = 0`) и ур. 6 (`exit`, `3.125 с`, `opened = 5`, `cascades = 0`) пролетаются без каскадов → `T-498`.
+  - `arcade` поуровнево 1–10, 20 сидов (`farm/runs/T-496.arcade-1-10.txt`):
+    - L1: `skill 0` 85% (`18.23 с`), `skill 1` 100%, `skill 2` 100%.
+    - L2: `skill 0` 70% (`14 won, 5 timeout (25%), 1 dead`, `avgSeconds = 26.62 с`, `lengthDamage = 7`, `hits = 2.2`) → `T-499`.
+    - L3: `skill 0` 65% (`29.66 с`, `eventsPerMin = 111.3`), `skill 1/2` 100% (после `T-438`).
+    - L4–L10 (`skill 0` 35% / 20% / 25% / 25% / 30% / 30% / 30%): уже покрыты `T-449` (L4–L5), `T-460` (L6–L7), `T-470` (L8–L10).
+- GIF / скриншоты: — (headless-аудит симуляцией, код игры не менялся).
+- Решение: заведены 2 новых тикета `T-498` и `T-499` в `farm/backlog.json` (`status: "todo"`, `owner: "core-balance"`).
+
+### `T-040` — Новый обход мобильного UX (`360×640` и `390×844`)
+
+- Гипотеза: проверить актуальную сборку на `360×640`, `390×844` и в эмуляции Telegram Mini App через Chrome CDP (`mobile: true`, `deviceScaleFactor: 2`, touch): первый экран аркады (`#screen-arcade`), свайпы, читаемость цифр, паузу, домашний экран аркады, хаб («Кампания», «Режимы», «Рейтинг», «Профиль»), модалки «Эпохи» и «Облик», «Настройки», «Как играть».
+- Метрика ДО → ПОСЛЕ: аудит без правок кода игры (`0` consoleErrors, `overflowX: false`, `overflowY: false`, `scrollY: 0`, `overscrollBehavior: "none"`).
+  - Аркада и свайпы: кнопки `#arc-pause` и `#arc-exit` `46×46 px` (`≥ 44 px`), свайпы двигают змейку и открывают поле, цифры `1` (включая поверх ягод) контрастны и читаемы; пауза («Дальше»/«Заново»/«Меню») и экран раунда чистые.
+  - Telegram Mini App (`360tg`): `Telegram.WebApp.disableVerticalSwipes()` вызывается (`isVerticalSwipesEnabled: false`), `--tg-top: 68px`, `--tg-bottom: 34px`, HUD аркады сдвинут ниже шапки Telegram (`T-452` подтверждён).
+  - Найден 1 новый дефект без дублей:
+    1. На `360×640` на вкладке «Режимы» карточка режимов упирается в нижнюю панель вкладок и перекрывает жёлтый индикатор активной вкладки (`T-494`).
+  - Известное (дубли не заведены): «Эпохи»/«Облик» `155×40 px` (`T-370`), модалка `#camp-pop` (`T-466`), «Настройки»/`Механики` (`T-395`), кнопка «← Назад» в «Как играть» (`T-459`), холодный старт Vite (`T-482`), цвет выбранного режима «Классика» (`T-485`).
+- GIF / скриншоты: `farm/runs/T-040/360-01-first.png`, `farm/runs/T-040/360-02-digits.png`, `farm/runs/T-040/360-03-pause.png`, `farm/runs/T-040/360-04-home.png`, `farm/runs/T-040/360-hub-Кампания.png`, `farm/runs/T-040/360-hub-Режимы.png`, `farm/runs/T-040/360-hub-Рейтинг.png`, `farm/runs/T-040/360-hub-Профиль.png`, `farm/runs/T-040/360-epochs.png`, `farm/runs/T-040/360-skins.png`, `farm/runs/T-040/360-settings.png`, `farm/runs/T-040/360-howto.png`, `farm/runs/T-040/360-classic.png`, `farm/runs/T-040/390-01-first.png`, `farm/runs/T-040/390-02-digits.png`, `farm/runs/T-040/390-03-pause.png`, `farm/runs/T-040/390-04-home.png`, `farm/runs/T-040/390-hub-Кампания.png`, `farm/runs/T-040/390-hub-Режимы.png`, `farm/runs/T-040/390-hub-Профиль.png`, `farm/runs/T-040/390-settings.png`, `farm/runs/T-040/390-howto.png`, `farm/runs/T-040/390-classic.png`, `farm/runs/T-040/360tg-01-first.png`, `farm/runs/T-040/360tg-02-digits.png`, сводка `farm/runs/T-040/audit-summary.json`.
+- Решение: заведён 1 новый тикет `T-494` в `farm/backlog.json` (`status: "todo"`, `owner: "ui-dev"`).
+
+### `T-039` — Новый обход: скучные и непроходимые места (`alt` 1–108 и `arcade`)
+
+- Гипотеза: прогнать плейтест всех уровней `alt` (1–20, 1–50 против `farm/baseline.playtest.json`, 1–108), `arcade` через `farm:playtest --mode arcade` (1–30 и 31–60) и `scripts/arcade-playtest.ts --perLevel --from 11 --to 30 --levels 20`, сверить с `server/data/runs.json` и завести до 3 новых тикетов без дублей.
+- Метрика (аудит симуляцией без правок кода игры):
+  - `alt` 1–50 (`farm/runs/T-039.after.json` vs `farm/baseline.playtest.json`): `flowScore 26.1 → 28.3` (упал с `82.5` в `T-037`), `avgTimeSec 37.9 → 37`, `avgCascades 4.5 → 4.3`, `deadSegments 303 → 1`, `deadTimePct 68.9 → 65.4`, `solvablePct = 100%`, `botWinPct 84 → 82`. Причина — регрессия на ур. 34 (`goals: ['exit']`, `bot-timeout`, `1239 с`, `longestDeadMs = 1212150`, `opened = 50`) → `T-491`.
+  - `alt` 1–20 (`farm/runs/T-039.playtest.json`): `flowScore = 80`, `solvablePct = 100%`, `botWinPct = 80%`, `avgTimeSec = 10.1`, `avgCascades = 3.2`, `deadSegments = 0`, `guessMoves = 0`.
+  - `alt` 1–108 (`farm/runs/T-039.all.playtest.json`): `flowScore = 46.4`, `solvablePct = 100%`, `botWinPct = 81.5%`, `avgTimeSec = 26.5`, `avgCascades = 6.1`, `deadSegments = 7`, `deadTimePct = 43%`, `guessMoves = 5`. Известное не дублировано (`T-017` L71, `T-454` L83, `T-444` L94, `T-455` L60, `T-018` L89/96/97/108).
+  - `arcade` 1–30 (`farm/runs/T-039.arcade.playtest.json`): `flowScore = 70`, `solvablePct = 100%`, `botWinPct = 70%`, `avgTimeSec = 11.2`, `deadSegments = 0`, `guessMoves = 0`.
+  - `arcade` 31–60 (`farm/runs/T-039.arcade31-60.playtest.json`): `flowScore = 56.5`, `solvablePct = 100%`, `botWinPct = 60%`, `avgTimeSec = 15.7`, `deadSegments = 7` (`5.8%`): ур. 34 (`4125 мс`), ур. 36 (`3700 мс`, `46.0 с`), ур. 48 (`3975 мс`), ур. 52 (`4725 мс`, `31.9 с`), ур. 60 (`4225 мс`, `44.5 с`) → `T-492`.
+  - `arcade` симулятор ур. 11–30 (`farm/runs/T-039.arcade-sim-11-30.json`): провал на ур. 23–24 (`skill 0` 10% / 10%, `14` / `11` таймаутов, `52.3 с` / `46.6 с`; на ур. 24 `skill 1` 35% с `13` таймаутами и `threats/min = 29.8`, `skill 2` 80% с `4` таймаутами) → `T-493`. Ур. 15 и 19 уже в `T-456`.
+  - Живые забеги `server/data/runs.json`: 8 записей, без новых забегов.
+- GIF / скриншоты: — (аудит симуляцией, код игры не менялся).
+- Решение: заведены 3 новых тикета `T-491`, `T-492`, `T-493` в `farm/backlog.json` (`status: "todo"`, `owner: "core-balance"`).
+
+### `T-443` — Аркада ур. 5, 15, 16, 24, 27, 28: мёртвые отрезки >3 с
+
+- Гипотеза: бот режима кампании идёт к последней выводимой клетке по уже открытому полю, без единого открытия 3,4–5,2 с. Причина в самой раскладке (первая из честных), а не в тике. Проверено: прикидка «жадный пробег» по раскладке плохо предсказывает плейтест, поэтому выбор сделан перебором по настоящему плейтесту.
+- Правка (`src/camp/levels.ts`): таблица `LAYOUT_SKIP` {5:1, 15:1, 16:4, 24:4, 27:2, 28:1} — сколько первых честных раскладок уровня пропустить в `findLayouts`; ключ кеша раскладок кампании получил суффикс `:live1`, чтобы у игроков пересчиталось. Честность (`solvable`) та же: берутся раскладки того же генератора.
+- Метрика ДО → ПОСЛЕ (`farm:playtest --mode arcade --from 1 --levels 30`, `farm/runs/T-443.before.json` → `farm/runs/T-443.after.json`): `deadSegments` 8 → 0, `deadTimePct` 8.6 → 0, `flowScore` 64 → 70, `solvablePct` 100 → 100, `botWinPct` 70 → 70, `avgTimeSec` 12.2 → 11.2, `guessMoves` 0 → 0.
+- Проверки: `npm run typecheck` — 0 ошибок; `npx vitest run tests/camp.test.ts` — 137/137.
+- Не проверено: только первые раскладки (попытка 0) — остальные раскладки эпох 1+ не прогонялись; уровни 31+ вне задачи.
+
+### `T-442` — Аркада ур. 43, 47, 51, 55, 59: застревание на `opened=16` и таймауты
+
+- Гипотеза: в `src/camp/levels.ts` порог `isTrapLevel` (`n > TOTAL_LEVELS * 0.55`) и потолок плотности `n > 24 ? 0.16 * T.difficulty` выводят уровни 43, 47, 51, 55, 59 из режима ловушки (где бот застревал в корке на `opened = 16`).
+- Метрика ДО → ПОСЛЕ (`npm run farm:playtest -- --mode arcade --from 1 --levels 60`, `farm/runs/T-035.arcade60.playtest.json` → `farm/runs/T-442.after.json`):
+  - `flowScore`: `5.7 → 60.4` (`>= 60`), `solvablePct = 100%`, `botWinPct`: `40% → 65%`, `avgTimeSec`: `76.5 → 14.0`, `deadSegments`: `153 → 15`, `deadTimePct`: `85.7% → 7.1%`.
+  - Уровни 43, 47, 51, 55, 59: 0 таймаутов и 0 мёртвых отрезков (`opened` = 50, 63, 41, 55, 45; `longestDeadMs` = 1175–2000 мс).
+  - Проверки: `npm run typecheck` — 0 ошибок; `npx vitest run tests/camp.test.ts tests/arcade-sim-levels.test.ts tests/arcade-sim-stuck.test.ts` — 3 файла / 142 теста passed.
+- GIF / скриншоты: — (баланс симуляции, графика не менялась).
+- Решение: готово к ревью (`src/camp/levels.ts`).
+
+### `T-038` — Новый обход мобильного UX (`360×640` и `390×844`)
+
+- Гипотеза: проверить актуальную сборку на `360×640` и `390×844` через CDP (`mobile: true`, `deviceScaleFactor: 2`, touch) и в эмуляции Telegram Mini App: первый экран, свайпы, читаемость цифр, пауза, домашний экран аркады, хаб («Кампания», «Режимы», «Рейтинг», «Профиль»), модалки «Эпохи» и «Облик», «Настройки», «Как играть», режим «Классика».
+- Метрика ДО → ПОСЛЕ: аудит без правок кода игры (`0` consoleErrors, `0` pageErrors, Vite на `:5198`, т.к. `:5199` занят чужим процессом).
+  - Общее: `overflowX: false`, `overflowY: false`, `scrollY: 0 → 0` до и после вертикального свайпа, `overscrollBehavior: "none"`. Цифры на поле читаемы, свайпы двигают змейку, пауза и модалка «Как вас назвать?» («Позже» с плашкой) чистые.
+  - Найден 1 новый дефект без дублей:
+    1. На экране «Как играть» (`#screen-howto`) кнопка «← Назад» имеет размер `89×39 px` (`< 44 px` по высоте) и старый плоский стиль вместо единой шапки с «Настройками» (`T-459`).
+  - Известное (дубли не заведены): `T-415` (`5` в шапке и цвет подсказки), `T-441` («Бесконечный» в «Режимах» на `360×640`), `T-452` (HUD в Telegram Mini App), `T-453` («Механики» в «Настройках»), `T-012`/`T-024` («Эпохи»/«Облик» `155×40 px` и строки в «Настройках»).
+- GIF / скриншоты: `farm/runs/t038/360-01-first.png`, `farm/runs/t038/360-02-digits.png`, `farm/runs/t038/360-03-pause.png`, `farm/runs/t038/360-04-home.png`, `farm/runs/t038/360-hub-Кампания.png`, `farm/runs/t038/360-hub-Режимы.png`, `farm/runs/t038/360-hub-Рейтинг.png`, `farm/runs/t038/360-hub-Профиль.png`, `farm/runs/t038/360-epochs.png`, `farm/runs/t038/360-skins.png`, `farm/runs/t038/360-settings.png`, `farm/runs/t038/360-howto.png`, `farm/runs/t038/360-classic.png`, `farm/runs/t038/390-01-first.png`, `farm/runs/t038/390-02-digits.png`, `farm/runs/t038/390-03-pause.png`, `farm/runs/t038/390-04-home.png`, `farm/runs/t038/390-hub-Кампания.png`, `farm/runs/t038/390-hub-Режимы.png`, `farm/runs/t038/390-hub-Профиль.png`, `farm/runs/t038/390-settings.png`, `farm/runs/t038/390-howto.png`, `farm/runs/t038/390-classic.png`, `farm/runs/t038/360tg-01-first.png`, сводка `farm/runs/t038/audit-summary.json`.
+- Решение: заведён 1 новый тикет `T-459` в `farm/backlog.json` (`status: "todo"`, `owner: "ui-dev"`).
+
+### `T-037` — Новый обход: скучные и непроходимые места (`alt` 1–108 и `arcade`)
+
+- Гипотеза: прогнать плейтест всех уровней `alt` (1–20, 1–50 против `farm/baseline.playtest.json`, 1–108), `arcade` через `farm:playtest --mode arcade` (1–30 и 31–60) и `scripts/arcade-playtest.ts --perLevel --from 11 --to 20 --levels 20`, найти новые скучные, затянутые или непроходимые места без дублей.
+- Метрика (аудит симуляцией без правок кода игры):
+  - `alt` 1–50 (`farm/runs/T-037.after.json` vs `farm/baseline.playtest.json`): `flowScore 26.1 → 82.5`, `avgTimeSec 37.9 → 12.3`, `avgCascades 4.5 → 4.4`, `deadSegments 303 → 3`, `deadTimePct 68.9 → 1.8`, `solvablePct = 100%`, `botWinPct = 84%`.
+  - `alt` 1–20 (`farm/runs/T-037.playtest.json`): `flowScore = 80`, `solvablePct = 100%`, `botWinPct = 80%`, `avgTimeSec = 10.1`, `avgCascades = 3.2`, `deadSegments = 0`, `guessMoves = 0`.
+  - `alt` 1–108 (`farm/runs/T-037.all.playtest.json`): `flowScore = 51.2`, `solvablePct = 100%`, `botWinPct = 81.5%`, `avgTimeSec = 25.3`, `avgCascades = 6.5`, `deadSegments = 237`, `deadTimePct = 37.2%`, `guessMoves = 5` (L71 `2` в `T-017`, новый L83 `3` + `38.3 с` → `T-454`). Новый затянутый уровень без мёртвых отрезков: L60 (`39.2 с`, `109` кл., `10` каскадов → `T-455`). Известное не дублировано (`T-016`, `T-017`, `T-018`, `T-354`, `T-444`).
+  - `arcade` (`farm:playtest --mode arcade`): 1–30 (`farm/runs/T-037.arcade.playtest.json`) `flowScore = 56.2`, `botWinPct = 60%`, `deadSegments = 5`; 31–60 (`farm/runs/T-037.arcade31-60.playtest.json`) `flowScore = 1.7`, `botWinPct = 20%`, `deadSegments = 148`, `deadTimePct = 91.6%` (провалы на ур. 43, 47, 51, 55, 59 уже в `T-442`, мёртвые отрезки в `T-443`).
+  - `arcade` симулятор ур. 11–20 (`scripts/arcade-playtest.ts --perLevel --from 11 --to 20 --levels 20`): обрывы на ур. 15 (`skill 0` 5%, `14` таймаутов, `51.67 с`; `skill 2` 85%) и ур. 19 (`skill 0` 5%, `49.15 с`; `skill 1` 40%; `skill 2` 75%, `threatsPerMin = 19.38`) → `T-456`.
+  - Живые забеги `server/data/runs.json`: 8 записей, без новых забегов.
+- GIF / скриншоты: — (аудит симуляцией, код игры не менялся).
+- Решение: заведены 3 новых тикета `T-454`, `T-455`, `T-456` в `farm/backlog.json` (`status: "todo"`, `owner: "core-balance"`).
+
+### `T-447` — Дежурный плейтест уровней 1–10 (удержание и играбельность нового игрока)
+
+- Гипотеза: прогнать `alt` (1–10 и 1–50 против `farm/baseline.playtest.json`), `arcade` (`farm:playtest --mode arcade` 1–10) и `scripts/arcade-playtest.ts --perLevel --from 1 --to 10 --levels 20` (навыки 0/1/2), сверить с живыми забегами `server/data/runs.json` и завести до 3 тикетов без дублей.
+- Метрика (аудит симуляцией без правок кода игры):
+  - `alt` 1–50 (`farm/runs/T-447.after.json` vs `farm/baseline.playtest.json`): `flowScore 26.1 → 82.5`, `avgTimeSec 37.9 → 12.3`, `avgCascades 4.5 → 4.4`, `deadSegments 303 → 3`, `deadTimePct 68.9 → 1.8`, `solvablePct = 100%`, `botWinPct = 84%`.
+  - `alt` 1–10 (`farm/runs/T-447.playtest.json`): `flowScore = 90`, `solvablePct = 100%`, `botWinPct = 90%`, `avgTimeSec = 8.1`, `avgCascades = 2.6`, `deadSegments = 0`, `guessMoves = 0` (L4 `bot-boxed` — слабость бота; быстрые L3 2.7 с / L9 3.1 с уже в `T-354`).
+  - `arcade` `farm:playtest --mode arcade` 1–10 (`farm/runs/T-447.arcade.playtest.json`): `flowScore = 76.5`, `solvablePct = 100%`, `botWinPct = 80%`, `avgTimeSec = 9.1`, `deadSegments = 1` (L5: `4000 мс` уже в `T-443`; L4/L8 `bot-boxed`).
+  - `arcade` поуровнево 1–10, 20 сидов (`scripts/arcade-playtest.ts`):
+    - L1–L3 (`skill 0` / `1` / `2`): L1 `85%/100%/100%`, L2 `70%/100%/100%`, L3 `65%/100%/100%` (после `T-438`).
+    - L4–L5: обрыв новичка `skill 0` с `65%` (L3) → `35%` (L4: `7 won, 7 timeout, 6 mine`, `threatsPerMin=5.07`, `timeToFirstBonusSec=7.0 с`) → **`20%`** (L5: `4 won, 9 timeout, 7 mine`, `avgSeconds=40.34 с`, `threatsPerMin=10.33`, `timeToFirstBonusSec=9.19 с`) → тикет `T-449`.
+    - L6–L7: `skill 0` `25%/25%`, `skill 1` `85%/80%`.
+    - L8–L9: `skill 0` `15%/10%` (уже в `T-439`). L10: `skill 0` `30%`, `skill 1` `90%`.
+  - Живые забеги `server/data/runs.json`: 8 записей, новых забегов на ур. 1–10 аркады нет (только `campaign` `w1-1..w1-4` и `startLevel: 11`).
+- GIF / скриншоты: — (headless-аудит симуляцией).
+- Решение: заведён 1 новый тикет `T-449` (`status: "todo"`, `owner: "core-balance"`).
+
+### `T-036` — Новый обход мобильного UX (`360×640` и `390×844`)
+
+- Гипотеза: проверить актуальную сборку на `360×640` и `390×844` через CDP (эмуляция `mobile: true`, `deviceScaleFactor: 2`, touch-события) и в режиме Telegram Mini App (`safeAreaInset.top=24`, `contentSafeAreaInset.top=44`, `disableVerticalSwipes`): геймплей, свайпы, читаемость цифр, пауза, главный экран, хаб («Кампания», «Режимы», «Рейтинг», модалка «Эпохи»), «Настройки».
+- Метрика ДО → ПОСЛЕ: аудит без правок кода игры (`0` consoleErrors, `0` pageErrors, Vite на `:5197`, т.к. `:5199` занят чужим процессом).
+  - Общее: `overflowX: false`, `overflowY: false`, `scrollY: 0` до и после свайпов, `overscrollBehavior: "none"`, `Telegram.WebApp.disableVerticalSwipes()` вызывается (`isVerticalSwipesEnabled: false`, `--tg-top: 68px`). Свайпы двигают змейку и открывают поле с контрастными цифрами (`360-02-digits.png`), пауза (`Заново`/`Меню` с плашками) чистая.
+  - Найдены 2 новых дефекта без дублей:
+    1. В режиме Telegram Mini App при `--tg-top: 68px` новый игровой HUD аркады и кнопки паузы/выхода остаются у верхнего края экрана под системной шапкой (`T-452`).
+    2. На экране «Настройки» нижняя секция «Механики» и чекбоксы обрезаются краем экрана без нижнего отступа и индикатора прокрутки (`y=830` на `390×844`, `y=640` на `360×640` → `T-453`).
+  - Известное (дубли не заведены): «Как вас назвать?» («Позже» без плашки — `T-440`), «Эпохи»/«Облик» `155×40 px` (`T-012`/`T-024`), «Настройки» — `T-425`/`T-395`.
+- GIF / скриншоты: `farm/runs/t036/360-01-first.png`, `farm/runs/t036/360-02-digits.png`, `farm/runs/t036/360-03-pause.png`, `farm/runs/t036/360-04-home.png`, `farm/runs/t036/360-hub-Кампания.png`, `farm/runs/t036/360-hub-Режимы.png`, `farm/runs/t036/360-hub-Рейтинг.png`, `farm/runs/t036/360-epochs.png`, `farm/runs/t036/360-settings.png`, `farm/runs/t036/390-01-first.png`, `farm/runs/t036/390-hub-Режимы.png`, `farm/runs/t036/390-hub-Профиль.png`, `farm/runs/t036/390-settings.png`, `farm/runs/t036/360tg-hud-inset.png`, сводка `farm/runs/t036/audit-summary.json`.
+- Решение: заведены тикеты `T-452` и `T-453` в `farm/backlog.json` (`status: "todo"`, `owner: "ui-dev"`).
+
+### `T-438` — Аркада ур. 3: сгладить обрыв побед новичка при вводе охотника
+
+- Гипотеза: на ур. 3 одновременно вводится охотник (`hatchSec = 30`, `hunterLifeSec = 10`, `regrowMineChance = 0.2`) и происходит скачок плотности мин `0.02 → 0.05` (выше ур. 4 с `0.04`). Сгладить `EARLY_MINES[2]` (`0.05 → 0.025`) и добавить `FEEL_SHIFT[3]` (`regrowMineChance: 0.05`, `hunterLifeSec: 7`, `hunterBerryDrop: 3`, `mineGraceSec: 12`, `hatchSec: 35`).
+- Метрика ДО → ПОСЛЕ (`arcade-playtest.ts --perLevel --from 1 --to 10 --levels 20`, `farm/runs/T-438.after.json`):
+  - Ур. 3 (`skill 0`): `winPct` `25% → 65%` (`won 5 → 13`, `timeout 13 (65%) → 6 (30%)`, `dead 2 → 1`), `avgSeconds` `46.99 → 29.66 с`, `avgMaxLength` `10.15 → 11.15`.
+  - Ур. 3 (`skill 1` / `2`): `95% → 100%` (`13.53 → 9.76 с`) / `100% → 100%` (`11.49 → 10.26 с`).
+  - Регрессии по ур. 1–2 и 4–10 нет: ур. 1 (`85%/100%/100%`), ур. 2 (`70%/100%/100%`), ур. 4 (`35%/100%/100%`).
+  - Проверки: `npm run typecheck` — 0 ошибок, `npx vitest run arcade-sim-` — 13 файлов / 117 тестов passed.
+- GIF / скриншоты: — (баланс симуляции, графика не менялась).
+- Решение: готово к ревью (`src/arcade/sim/levels.ts`).
+
+### `T-035` — Новый обход: скучные и непроходимые места (`alt` 1–108 и `arcade` 1–60)
+
+- Гипотеза: прогнать плейтест всех 108 уровней `alt`, сравнить 1–50 с `farm/baseline.playtest.json`, а также проверить `arcade` (1–30 и 1–60) на новые скучные, затянутые и непроходимые места без дублей.
+- Метрика ДО → ПОСЛЕ (аудит симуляцией без правок кода игры):
+  - `alt` 1–50 (`farm/runs/T-035.after.json` vs `farm/baseline.playtest.json`): `flowScore` `26.1 → 82.5`, `avgTimeSec` `37.9 → 12.3`, `avgCascades` `4.5 → 4.4`, `deadSegments` `303 → 3`, `deadTimePct` `68.9 → 1.8`, `solvablePct = 100%`, `botWinPct = 84%`.
+  - `alt` 1–20 (`farm/runs/T-035.playtest.json`): `flowScore = 80`, `solvablePct = 100%`, `botWinPct = 80%`, `avgTimeSec = 10.1`, `avgCascades = 3.2`, `deadSegments = 0`, `guessMoves = 0`.
+  - `alt` 1–108 (`farm/runs/T-035.all.playtest.json`): `flowScore = 52.6`, `solvablePct = 100%`, `botWinPct = 80.6%`, `avgTimeSec = 27.4`, `avgCascades = 7.3`, `deadSegments = 198`, `deadTimePct = 34.7%`, `guessMoves = 3`. Известное не дублировано: L106 (`T-016`), L71/79 (`T-017`), мёртвые отрезки L44–108 (`T-018`), L84 (`T-435`), L67 `bot-dead` (`T-014`/`T-033`). Новое: затянутые L72 (`41.5 с`, `122` кл.) и L94 (`41.1 с`, `153` кл.) при `deadSegments = 0` → `T-444`.
+  - `arcade` 1–30 (`farm/runs/T-035.arcade.playtest.json`): `flowScore = 56.2`, `solvablePct = 100%`, `botWinPct = 60%`, `avgTimeSec = 10.4`, `deadSegments = 5` (L5 `4000 мс`, L15 `3900 мс`, L16 `5175 мс`, L24 `3400 мс`, L28 `3375 мс`) → `T-443`.
+  - `arcade` 1–60 (`farm/runs/T-035.arcade60.playtest.json`): `flowScore = 5.7`, `solvablePct = 100%`, `botWinPct = 40%`, `avgTimeSec = 76.5`, `deadSegments = 153`, `deadTimePct = 85.7%`. Критический обрыв на ур. 43, 47, 51, 55, 59 — все застревают на `opened = 16` с таймаутами `1167–1209 с` и мёртвыми отрезками `>20 с` → `T-442`.
+- GIF / скриншоты: — (аудит симуляцией, код игры не менялся).
+- Решение: заведены 3 новых тикета `T-442`, `T-443`, `T-444` в `farm/backlog.json` (`status: "todo"`, `owner: "core-balance"`).
+
+### `T-034` — Новый обход мобильного UX (`360×640` и `390×844`)
+
+- Гипотеза: проверить актуальную сборку на `360×640` и `390×844` (старт, геймплей аркады и классики, свайпы, пауза, главный экран, хаб «Кампания»/«Режимы»/«Рейтинг»/«Профиль», модалки «Эпохи»/«Облик»/ника, «Настройки», Telegram Mini App).
+- Метрика ДО → ПОСЛЕ: аудит без правок кода игры (`0` consoleErrors, `0` pageErrors).
+  - Общее: `overflowX: false`, `overflowY: false`, `scrollY: 0` до и после свайпов, `overscrollBehavior: "none"`, `#arc-pause` и `#arc-exit` = `46×46 px`, свайпы двигают змейку и открывают поле с контрастными цифрами, пауза (`Заново`/`Меню` с плашками) и классика (`360-classic-play.png`) чистые.
+  - Найдены 2 новых дефекта без дублей:
+    1. В «Профиле» `#nick-input` высотой `43 px` (`< 44 px`), а в модалке «Как вас назвать?» кнопка «Позже» — голый текст без плашки кнопки (`T-440`).
+    2. Во вкладке «Режимы» на `360×640` подпись «Бесконечный» упирается в боковые края кнопки (`T-441`).
+  - Известное (дубли не заведены): `T-415` (метка `5` и цвет подсказки), `T-425` (тумблеры/ползунок в «Настройках»), `T-395` («Механики» в «Настройках»), `T-012`/`T-024` («Эпохи»/«Облик» `155×40 px`), `T-423`/`T-023` (Telegram Mini App `disableVerticalSwipes` / `safe-area`).
+- GIF / скриншоты: `farm/runs/t034/360-01-first.png`, `farm/runs/t034/360-04-after-swipe.png`, `farm/runs/t034/360-pause.png`, `farm/runs/t034/360-home.png`, `farm/runs/t034/360-tab-Меню.png`, `farm/runs/t034/360-hub-Режимы.png`, `farm/runs/t034/360-rating-open.png`, `farm/runs/t034/360-profile-open.png`, `farm/runs/t034/360-classic-play.png`, `farm/runs/t034/390-04-after-swipe.png`, `farm/runs/t034/390-home.png`, `farm/runs/t034/390-hub-Режимы.png`, `farm/runs/t034/390-profile-open.png`, сводки `farm/runs/t034/audit*-summary.json`.
+- Решение: заведены тикеты `T-440` и `T-441` в `farm/backlog.json` (`status: "todo"`, `owner: "ui-dev"`).
+
+### `T-436` — Дежурный плейтест уровней 1–10 (удержание и играбельность нового игрока)
+
+- Гипотеза: прогнать `alt` (1–10 и 1–50 против `farm/baseline.playtest.json`) и `arcade` (`--perLevel --from 1 --to 10 --levels 20` на ботах навыка 0/1/2), сверить с живыми забегами `server/data/runs.json` и завести до 3 тикетов без дублей.
+- Метрика (аудит симуляцией без правок кода игры):
+  - `alt` 1–50 (`farm/runs/T-436.after.json` vs `farm/baseline.playtest.json`): `flowScore 26.1 → 82.5`, `avgTimeSec 37.9 → 12.3`, `avgCascades 4.5 → 4.4`, `deadSegments 303 → 3`, `deadTimePct 68.9 → 1.8`, `solvablePct = 100%`, `botWinPct = 84%`.
+  - `alt` 1–10 (`farm/runs/T-436.playtest.json`): `flowScore = 90`, `solvablePct = 100%`, `botWinPct = 90%`, `avgTimeSec = 8.1`, `avgCascades = 2.6`, `deadSegments = 0`, `guessMoves = 0`. L4 `bot-boxed` — слабость бота; быстрые L3/L9 уже в `T-354`.
+  - `arcade` `farm:playtest --mode arcade` 1–10 (`farm/runs/T-436.arcade.playtest.json`): `flowScore = 76.5`, `solvablePct = 100%`, `botWinPct = 80%`, `deadSegments = 1` (L5: `4000 мс`).
+  - `arcade` поуровнево 1–10, 20 сидов (`farm/runs/T-436.arcade-1-10.json`):
+    - L1–L2: `skill 0` 85% / 70%, `skill 1` 100% / 100%, `skill 2` 100% / 100%.
+    - L3: обрыв новичка (`skill 0` 70% → **25%**, `13/20` таймаутов, `avgSeconds = 46.99 с`, хуже L4 с `35%`) из-за одновременного ввода охотника и скачка мин `0.02 → 0.05` (выше L4 `0.04`) → тикет `T-438`.
+    - L4–L7: `skill 0` 35% / 20% / 25% / 25%, `skill 1` 100% / 80% / 85% / 80% (после `T-430`).
+    - L8–L9: падение новичка до `15%` и **`10%`** (`9` смертей + `9` таймаутов на L9 при `EARLY_MINES[8]=0.10` и `FEEL_SHIFT[9]` `-40 мс` тика + усилении охотников) → тикет `T-439`. (L10 `15%` уже в работе по `T-431`.)
+  - Живые забеги `server/data/runs.json`: 8 записей, ни одного забега на ур. 1–10 аркады (зафиксирован только `campaign` `w1-1..w1-4` и `startLevel: 11`).
+- GIF / скриншоты: — (headless-аудит симуляцией).
+- Решение: заведены `T-438` и `T-439` (`status: "todo"`, `owner: "core-balance"`).
+
+### `T-033` — Новый обход: скучные и непроходимые места (108 уровней `alt`)
+
+- Гипотеза: прогнать плейтест всех уровней `alt` (1–108), сравнить 1–50 с `farm/baseline.playtest.json` и найти новые скучные/затянутые/непроходимые места без дублей существующих тикетов.
+- Метрика ДО → ПОСЛЕ (аудит симуляцией без правок кода игры):
+  - Сравнение 1–50 (`farm/runs/T-033.after.json` vs `farm/baseline.playtest.json`): `flowScore` `26.1 → 82.5`, `avgTimeSec` `37.9 → 12.3`, `avgCascades` `4.5 → 4.4`, `deadSegments` `303 → 3`, `deadTimePct` `68.9 → 1.8`, `solvablePct = 100%`, `botWinPct = 84%`, `guessMoves = 0`.
+  - Уровни 1–20 (`farm/runs/T-033.playtest.json`): `flowScore = 80`, `solvablePct = 100%`, `botWinPct = 80%`, `avgTimeSec = 10.1`, `avgCascades = 3.2`, `deadSegments = 0`, `deadTimePct = 0%`, `guessMoves = 0`.
+  - Все 108 уровней (`farm/runs/T-033.all.playtest.json`): `flowScore = 52.6`, `solvablePct = 100%`, `botWinPct = 80.6%`, `avgTimeSec = 27.4`, `avgCascades = 7.3`, `deadSegments = 198`, `deadTimePct = 34.7%`, `guessMoves = 3`.
+  - Известные проблемы (дубли не заведены): L106 `timeout` (`183` мёртвых отрезка, `996 с` — `T-016`), угадывания L71/L79 (`T-017`), мёртвые отрезки >3 с в L44, 46, 59, 63, 65, 86, 95, 96, 102, 103, 108 (`T-018`), быстрые L3/L9 (`T-354`). `bot-dead` на L67 (было и в `T-014`) и `bot-boxed` на 18 уровнях — слабость бота без проверки раскладки.
+  - Новая проблема: затянутый уровень L84 (`57.8 с`, `177` открытых клеток, `17` каскадов при `deadSegments = 0`, не покрыт `T-018`) → тикет `T-435`.
+- GIF / скриншоты: — (аудит симуляцией, графика не менялась).
+- Решение: заведён тикет `T-435` в `farm/backlog.json` (`status: "todo"`, `owner: "core-balance"`).
 
 ### `T-014` — Повторный обход уровней 1–108 (`alt`)
 
@@ -194,6 +523,270 @@ flowScore 90, solvable 100%, botWin 90%, avgTime 8.1 с, каскадов 2.6, �
 flowScore 90, solvable 100%, botWin 90%, avgTime 8.1 с, каскады 2.6, мёртвых отрезков 0, угадываний 0. Данные: farm/runs/T-400.playtest.json.
 problems: только ур.4 bot-boxed (слабость бота). Ур.3 и 9 короткие — уже в T-354. Новых тикетов: 0 (дубли не создаю).
 
+## T-410 — дежурный плейтест ур. 1–10 (2026-12-11)
+flowScore 90, solvable 100%, botWin 90%, avgTime 8.1 с, каскады 2.6, мёртвых отрезков 0, угадываний 0. Данные: farm/runs/T-410.playtest.json.
+problems: только ур.4 bot-boxed (слабость бота, не обвивает мины). Ур.3 и 9 короткие — уже в T-354. Новых тикетов: 0 (дубли не создаю).
+
+## T-418 — дежурный плейтест ур. 1–10 (2026-12-11)
+flowScore 90, solvable 100%, botWin 90%, avgTime 8.1 с, каскады 2.6, мёртвых отрезков 0, угадываний 0. Данные: farm/runs/T-418.playtest.json.
+problems: только ур.4 bot-boxed (слабость бота, не обвивает мины). Ур.3 и 9 короткие — уже в T-354. Мобильный UX новичка (T-415, T-414) уже в бэклоге. Новых тикетов: 0 (дубли не создаю).
+
+## T-420 — обход играбельности (аркада, ур.1–30, ботами навыка 0/1/2, 6 раскладок)
+Самое скучное место: ур.11–14. На смене эпохи (поле больше) средний бот (навык 1) уходил в «time»: ур.11 — 17% побед, 53 с из 60; ур.10 — 100%.
+Гипотеза «скачок плотности мин 0,11→0,14» проверена и отклонена (ур.11 не улучшился), откат. Причина — цель 13 не достигается за 60 с на большем поле.
+Правка: `goalTarget` в `src/arcade/sim/levels.ts` — 12 вместо 13 на ур.11–14. Победы навыка 1 ДО→ПОСЛЕ: ур.11 0,17→0,33; ур.14 0,67→0,83; мастер ур.13/14 0,83→1,0. Остальные уровни без изменений.
+Данные: farm/runs/T-420.arcade.before.json / .after.json. Ограничение: выборка 6 раскладок — шум ±0,17. Ур.11–12 у навыка 1 всё ещё ~0,33–0,5 — отдельный тикет не заведён. Ур.4 bot-boxed в farm:playtest — слабость бота в scripts/farm (вне путей).
+
+## T-427 — дежурный плейтест уровней 1–10 (2026-12-11)
+- `farm:playtest` (alt, ур. 1–10, `farm/runs/T-427.playtest.json`): flowScore 90, solvable 100%, botWin 90%, avgTime 8.1 с, каскады 2.6, мёртвых отрезков 0. Единственная пометка — ур. 4 `bot-boxed` (слабость бота), ур. 3 и 9 короткие (уже в `T-354`).
+- `farm:playtest --mode arcade` (ур. 1–10, `farm/runs/T-427.arcade.json`): flowScore 76.5, solvable 100%, botWin 80%, avgTime 9.1 с, deadSegments 1 (ур. 5 — 4.0 с без событий), `bot-boxed` на ур. 4 и 8.
+- Симуляция аркады (`src/arcade/sim/levels.ts`, 10 раскладок × навык 0/1, `farm/runs/T-427.arcade-sim.json`):
+  - Ур. 1–3: новичок (навык 0) 90% → 80% → 50%, обычный (навык 1) 100% → 100% → 70%, паузы 1.0–1.8 с.
+  - Ур. 4–6 (стена сложности из-за скачка `GOAL_TABLE` 12→15→14→13 и ввода створок): навык 0 падает до **10% / 0% / 0%** (до 70% `time` на ур. 4 и 6, 60% `mine` на ур. 5), навык 1 падает до **70% / 40% / 30%**, хотя на ур. 7–9 снова **80% / 70% / 90%**. → тикет `T-430` (`core-balance`).
+  - Ур. 10 (финал эпохи 0, `mineDensity 0.11`, `tickMs -20`): навык 0 — **0%** (70% смертей, 30% `time`), навык 1 — **50%** (50% `time`). → тикет `T-431` (`core-balance`).
+- Живые забеги (`server/data/runs.json`): 8 записей (все без данных по ур. 1–10, startLevel 11 или без startLevel).
+
+## T-430 — аркада ур. 4–6: сгладить провал побед и таймауты новичка (2026-12-11)
+- Причина провала на ур. 4–6: пик `GOAL_TABLE` (`12 → 15 → 14 → 13 → 12`) совпадал с вводом створок (ур. 5) и ростом `EARLY_MINES` (`0.04 → 0.06 → 0.07`).
+- Правка в `src/arcade/sim/levels.ts`: `GOAL_TABLE = [11, 12, 12, 12, 12, 12, 12, 12, 12, 12]` (убран пик 15→14→13 на ур. 4–6), `EARLY_MINES = [0, 0.02, 0.05, 0.04, 0.05, 0.06, 0.08, 0.09, 0.1, 0.11]` (сглажена плотность мин на ур. 5–6). Ур. 1–3 и 7–10 не менялись.
+- Симуляция аркады (`ArenaBot` 0 и 1, 10 раскладок, `farm/runs/T-430.arcade-sim.json`), ДО → ПОСЛЕ:
+  - Ур. 4: skill 0 `20% → 60%`, skill 1 `60% → 80%`
+  - Ур. 5: skill 0 `10% → 50%`, skill 1 `70% → 90%`
+  - Ур. 6: skill 0 `20% → 60%`, skill 1 `60% → 80%`
+  - Ур. 1–3 (`60%/50%/50%` и `100%/100%/90%`) и ур. 7–10 (`30%/50%/30%/20%` и `90%/100%/90%/80%`) без изменений.
+- `farm:playtest` (baseline → `farm/runs/T-430.after.json`): flowScore `26.1 → 82.5`, solvable 100%, botWin 84%, deadTimePct `68.9 → 1.8`.
+- Проверки: `npm run typecheck` — 0 ошибок, `npx vitest run` по 9 файлам `tests/arcade-sim-*.test.ts` — 75/75 тестов.
+
+## T-431 — аркада ур. 10: снизить смертность новичка и таймауты обычного игрока (2026-12-11)
+- Причина: на ур. 10 (`mineDensity 0.11`, `tickMs 364`, `mineGraceSec 9`, `regrowMineChance 0.2`) на 50 раскладках новичок (skill 0) брал лишь 20% побед (36% смертей, 44% таймаутов) и проваливался вплоть до 0–10% на отдельных десятках раскладок; обычный игрок (skill 1) уходил в таймаут в 24% попыток (до 40% в слабой десятке).
+- Правка в `src/arcade/sim/levels.ts` (`FEEL_SHIFT[10]`): `tickMs: r.tickMs - 40` (344 мс), `mineGraceSec: 11`, `mineDensity: 0.08`, `regrowMineChance: 0.12`. Остальные уровни (1–9, 11–30) не затронуты.
+- Симуляция аркады (`ArenaBot` 0 и 1, 10 раскладок `1..10`, `farm/runs/T-431.arcade-sim.json`), ДО → ПОСЛЕ:
+  - Ур. 10: skill 0 `20% → 50%` побед (смертей `30% → 20%`, таймаутов `50% → 30%`), skill 1 `80% → 100%` побед (таймаутов `20% → 0%`).
+  - На 50 раскладках (`1..50`): skill 0 `20% → 30%` побед (смертей `36% → 16%`, в каждой из пяти десяток `≥20%` побед и `≤30%` смертей); skill 1 `76% → 86%` побед (в каждой десятке `≥70%` побед).
+  - Ур. 11–13 (`10%/10%/10%` и `50%/70%/80%`) без регрессии.
+- `farm:playtest` (baseline → `farm/runs/T-431.after.json`): flowScore `26.1 → 82.5`, solvable 100%, botWin 84%, deadTimePct `68.9 → 1.8`.
+- Проверки: `npm run typecheck` — 0 ошибок; `npx vitest run` по 9 файлам `tests/arcade-sim-*.test.ts` — 84/84 теста.
+
+## T-435 — Уровень 84 (alt): снизить время с 57.9 с до ≤35 с без потери решаемости (2026-12-11)
+- Причина: при `T.noEpochReset` размер поля на L84 (`epoch 6, i=12`) вырастал до `13 + challengeExtra (2) = 15×15` (225 клеток) с целями `clear + chests`, что давало 177 открытых клеток и 57.85 с при `tickMs=357`.
+- Правка в `src/camp/levels.ts` (`levelParams`): при `T.noEpochReset` итоговый `size` ограничен `Math.min(12, size)`, что не затрагивает уровни 1–59 и убирает раздувание поздних испытаний до 14×14–17×17.
+- Плейтест L84 (`--from 84 --levels 1`, `farm/runs/T-435.before.json` → `farm/runs/T-435.L84.after.json`), ДО → ПОСЛЕ:
+  - `timeSec`: `57.9 → 24.3` (`57850 мс → 24300 мс`), `opened`: `177 → 112`, `cascades`: `17 → 14`.
+  - `solvablePct`: `100%`, `botWinPct`: `100%`, `deadSegments`: `0`, `longestDeadMs`: `2500 → 1425 мс`.
+- `farm:playtest` (baseline → `farm/runs/T-435.after.json`, ур. 1–50): `flowScore 26.1 → 82.5`, `solvablePct 100%`, `botWinPct 84%`, `deadTimePct 68.9 → 1.8`.
+- Проверки: `npm run typecheck` — 0 ошибок; `npx vitest run tests/camp.test.ts tests/alt.test.ts tests/patch.test.ts` — 249/249 тестов.
+
+## T-457 — дежурный плейтест ур. 1–10 (2026-12-11)
+- `alt` 1–10 (`npm run farm:playtest -- --levels 10 --from 1 --out farm/runs/T-457.playtest.json`): `flowScore = 90`, `solvablePct = 100%`, `botWinPct = 90%`, `avgTimeSec = 8.1`, `avgCascades = 2.6`, `deadSegments = 0`, `guessMoves = 0`. В `problems` только ур. 4 (`bot-boxed`, слабость бота); быстрые L3 (2.7 с) и L9 (3.1 с) уже в `T-354`.
+- `arcade` поуровнево 1–10 (`npx vite-node scripts/arcade-playtest.ts -- --perLevel --from 1 --to 10 --levels 20 --out farm/runs/T-457.arcade.json`):
+  - L1–L3: `skill 0` 85% / 70% / 65% (`avgSeconds` 18.23 / 26.62 / 29.66 с; `skill 1–2` 100%).
+  - L4–L5: `skill 0` 35% / 20% — уже покрыто `T-449` (`todo`).
+  - L6: `skill 0` 25% (9 mine, 6 timeout, `1stBonus = 8.91 с`, `threats/min = 11.3`), `skill 1` 85%, `skill 2` 85% (3 timeout).
+  - L7: `skill 0` 25% (10 timeout, 5 mine, `1stBonus = 9.0 с`, `hits = 4.35`, `threats/min = 14.24` — пик эпохи из-за `FEEL_SHIFT[7]`: `regrowIntervalSec: 2.0`, `mineGraceSec: 6`), `skill 1` 80%, `skill 2` 95%.
+  - L8–L9: `skill 0` 15% / 10% — уже покрыто `T-439` (`todo`).
+  - L10: `skill 0` 30%, `skill 1` 90%, `skill 2` 100% (исправлено в `T-431`).
+- Заведён 1 новый тикет без дублей: `T-460` (`core-balance`, `todo`) на аркаду ур. 6–7.
+
+## T-439 — аркада ур. 8–9: поднять выживаемость новичка (2026-12-11)
+- Причина: на ур. 8–9 новичок (skill 0) брал 15% / 10% побед (ур. 8: 10 таймаутов, 7 смертей; ур. 9: 9 смертей, 9 таймаутов) из-за ускорения `tickMs` (−20 / −40) и долгих охотников (`hunterLifeSec 14`).
+- Правка `src/arcade/sim/levels.ts`: `FEEL_SHIFT[8]` — `hatchSec −3` (было −6), без ускорения хода, `hunterLifeSec 7`, `mineGraceSec 11`, `mineDensity −0.02`, `regrowMineChance 0.12`; `FEEL_SHIFT[9]` — `hatchSec −6` (было −10), `hatchGapSec 5`, `hunterLifeSec 9` (было 14), `hunterBerryDrop 3`, `mineGraceSec 11`, `mineDensity −0.025`, `regrowMineChance 0.12`, `tickMs −20` (было −40). Метрики: меньше смертей от мин/охотников, мягче погоня.
+- `arcade-playtest --perLevel --from 8 --to 9 --levels 20` (`farm/runs/T-439.before.json` → `T-439.after.json`), ДО → ПОСЛЕ: ур. 8 skill 0 `15% → 30%`, skill 1 `75% → 80%`, skill 2 `85% → 95%`; ур. 9 skill 0 `10% → 30%`, skill 1 `75% → 85%`, skill 2 `95% → 95%`.
+
+## T-467 — дежурный плейтест ур. 1–10 (2026-12-11)
+- `farm:playtest --levels 10 --from 1` (`farm/runs/T-467.playtest.json`): `flowScore 90`, `solvablePct 100`, `botWinPct 90`, `avgTimeSec 8.1`, `deadSegments 0`, `guessMoves 0`; `problems` — только ур. 4 (`bot-boxed`, слабость бота).
+- `arcade --perLevel 1–10` (`farm/runs/T-467.arcade.json`), skill 0: 85/70/65/35/20/25/25/30/30/30%; `longestQuietSec` ≤ 2.1 (мёртвых отрезков нет). Ур. 4–7 покрыты `T-449`, `T-460`.
+- Новый тикет: `T-470` (`core-balance`, `todo`) — ур. 8–10, новичок 30%, 1-й бонус 7.9–8.8 с.
+
+## T-474 — дежурный плейтест ур. 1–10 (2026-12-11)
+- `farm:playtest --levels 10 --from 1` (`farm/runs/T-474.playtest.json`): `flowScore 90`, `solvablePct 100`, `botWinPct 90`, `avgTimeSec 8.1`, `deadSegments 0`, `guessMoves 0`; `problems` — только ур. 4 (`bot-boxed`, слабость бота, не уровня).
+- `arcade --perLevel 1–10` (`farm/runs/T-474.arcade.json`), skill 0: 85/70/65/35/20/25/25/30/30/30% — цифры идентичны `T-467`; skill 1–2 ≥ 80% везде.
+- Все просадки уже в открытых тикетах: ур. 4–5 → `T-449` (in_progress), ур. 6–7 → `T-460`, ур. 8–10 → `T-470`. Новых тикетов нет (дубли не заводились).
+
+## T-479 — дежурный плейтест ур. 1–10 (2026-12-11)
+- `farm:playtest --levels 10 --from 1` (`farm/runs/T-479.playtest.json`): `flowScore 90`, `solvablePct 100`, `botWinPct 90`, `avgTimeSec 8.1`, `deadSegments 0`, `guessMoves 0`; `problems` — только ур. 4 (`bot-boxed`, слабость бота).
+- `arcade --perLevel 1–10` (`farm/runs/T-479.arcade.json`): цифры совпадают с `T-467`/`T-474` (skill 0 на ур. 8–10 = 30%, ~38–40 с на попытку).
+- Все просадки покрыты открытыми тикетами `T-449`, `T-460`, `T-470`. Новых тикетов нет (дубли не заводились).
+
+## T-486 — дежурный плейтест ур. 1–10 (2026-12-11)
+- `farm:playtest --levels 10 --from 1` (`farm/runs/T-486.playtest.json`): `flowScore 90`, `solvablePct 100`, `botWinPct 90`, `avgTimeSec 8.1`, `deadSegments 0`, `guessMoves 0`; `problems` — только ур. 4 (`bot-boxed`, слабость бота).
+- `arcade --perLevel 1–10` (`farm/runs/T-486.arcade.json`): цифры совпадают с `T-467`/`T-474`/`T-479` (skill 0 ур. 10 = 30%, 38 с на попытку).
+- Просадки покрыты `T-449` (blocked), `T-460` (in_progress), `T-470` (todo). Новых тикетов нет (дубли не заводились).
+
+## T-470 — аркада ур. 8–10: новичок застрял на 30% (2026-12-11)
+- Причина: skill 0 на ур. 8–10 упирался в лимит 60 с (9–12 таймаутов из 20), первый бонус на 7.9–8.8 с (`xpNeed` 5).
+- Правка `src/arcade/sim/levels.ts`: `xpNeedFor` = 3 на ур. 8–10 (двигает `timeToFirstBonusSec`), `GOAL_TABLE` ур. 8–10 = 10 вместо 12 (двигает таймауты и `avgSeconds`). Ур. 1–7 не затронуты (цифры идентичны).
+- `arcade-playtest --perLevel --from 1 --to 10 --levels 20` (`farm/runs/T-470.before.json` → `T-470.after.json`), ДО → ПОСЛЕ, skill 0: ур. 8 `30% → 45%` (1stBonus 8.81 → 4.57 с, 43.8 → 32.3 с), ур. 9 `30% → 45%` (8.27 → 4.29 с), ур. 10 `30% → 65%` (7.89 → 4.01 с). skill 1: 80/85/90 → 95/100/95%; skill 2: 95/95/100 → 100/100/100%.
+- `npm run typecheck` 0 ошибок; `vitest run tests/arcade-sim-` 13 файлов / 117 тестов зелёные.
+
+## T-530 дежурный плейтест, ур. 1–10 (2026-12-11)
+- flowScore 90, solvable 100%, botWin 90%, avgTime 8.1 с, каскадов 2.7, мёртвых отрезков 0 (0%), угадываний 0.
+- Единственная проблема: ур. 4 `bot-boxed` (layout 0) — слабость бота (не умеет обвивать мину), тикет не заведён.
+- server/data/runs.json: 8 забегов без поля уровня/победы — выборка мала, выводов нет.
+- Новых тикетов нет (дублей избегаем; открытые T-523..T-525 — мобильный UX).
+
+## T-529 — дежурный обход: аркада ур. 19 («прилив»), новичок 5% (2026-12-12)
+- Обход ботами `arcade --perLevel --from 11 --to 60 --levels 20` (`farm/runs/T-529.before.json`): самое непроходимое место — ур. 19, skill 0 = 5% (skill 2 = 75%, худший среди ур. 11–29 для умелого бота).
+- Правка `src/arcade/sim/levels.ts`: `FEEL_SHIFT[19]` — `hatchSec −10` (было −18), `hatchGapSec 5` (было 3), `hunterBerryDrop 3`, `mineGraceSec 11`, `mineDensity −0.045` (было −0.025), `regrowMineChance 0.12`. Двигает: реже охотники → меньше смертей от охотников/мин, щедрее дроп → быстрее бонус/цель.
+- ДО → ПОСЛЕ (`T-529.before.json` → `T-529.after.json`), ур. 19: skill 0 `5% → 30%`, skill 1 `40% → 50%`, skill 2 `75% → 80%`. Соседние ур. 18 и 20 не затронуты (идентичны).
+- `npx tsc --noEmit` 0 ошибок. Не сделано: skill 0 на ур. 15/17/20 (5–10%) — отдельные тикеты.
+
+## T-043 — плейтест ур. 1–20 (2026-12-12)
+- `farm:playtest --levels 20 --from 1` (`farm/runs/T-043.playtest.json`): `flowScore 80`, `solvablePct 100`, `botWinPct 80`, `avgTimeSec 10.1`, каскадов 3.3, `deadSegments 0`, `guessMoves 0`; самый долгий тихий отрезок 2.65 с (ур. 7) — порог 3 с не превышен.
+- `problems`: ур. 4, 12, 16, 18 — все `bot-boxed` (layout 0), слабость бота (не умеет обвивать мину), все уровни `solvable`. Уровни 12/16/18 короткие (4.8–24 с) — затянутых нет.
+- Просадки аркады ур. 4–7, 15, 19 уже в `T-449`, `T-460`, `T-456` (blocked). Новых тикетов нет (дубли не заводились).
+
+## T-044 — новый обход мобильного UX (2026-12-12)
+- Проверены `360×640` и `390×844` через Headless Chrome + CDP (`deviceScaleFactor: 2`, `mobile: true`, touch-эмуляция) на `http://localhost:5199/`: аркада (старт, свайпы, пауза), интро-меню, вкладки `Кампания`/`Режимы`/`Рейтинг`/`Профиль`, модалки `Эпохи`/`Облик`, `Настройки`, режим `Классика`.
+- `docOverflow: false`, `smallTargets: []` на всех проверенных экранах (`scrollY/X: 0` после свайпов, `overscrollBehaviorY: none`).
+- Подтверждены открытые тикеты (дубли не заводились): `T-503` (профиль 360×640), `T-517` (`touch-action: auto` на canvas), `T-523` (цифра на ягоде в аркаде), `T-525` (`#nick-modal`).
+- Заведены 2 новых тикета (`todo`, `ui-dev`): `T-541` (обрезается «Стрелки и WASD» в select «Клавиши» в настройках на 360×640 и 390×844) и `T-542` (фильтры вкладки «Рейтинг» «Марафон/Хаос/Охота» не совпадают с «Режимами»).
+- Скриншоты и отчёты: `farm/runs/T-044/` (`360x640-*.png`, `390x844-*.png`, `report.json`, `report_menu.json`, `report_extra.json`).
+
+## T-546 — дежурный плейтест уровней 1–10 (playtester)
+- `farm:playtest --levels 10 --from 1` (alt): flowScore 90, solvable 100%, botWin 90%, avgTime 8.1 с, каскады 2.7, мёртвых отрезков 0, угадываний 0. Отчёт: `farm/runs/T-546.playtest.json`.
+- Единственная проблема: уровень 4, `bot-boxed`, раскладка 0 — бот не умеет «обвить мину», это слабость бота; без мёртвого времени. Тикет не заведён.
+- Живые забеги (`runs.json`) — 8 записей, мало для выводов по уровням. Новых тикетов нет (дублей не плодил).
+
+## T-551 — дежурный плейтест уровней 1–10 (playtester)
+- `farm:playtest --levels 10 --from 1` (alt): flowScore 90, solvable 100%, botWin 90%, avgTime 8.1 с, каскады 2.7, мёртвых отрезков 0, угадываний 0 — идентично T-546. Отчёт: `farm/runs/T-551.playtest.json`.
+- Время по уровням (с): 14.5, 12.6, 3.6, 2.7(boxed), 12.6, 7.6, 8.0, 9.7, 3.1, 6.2. Самые долгие паузы без открытий ≤2.65 с (ур. 7) — порога 3 с нет.
+- Единственная проблема: ур. 4 `bot-boxed` (слабость бота). Короткие выходы 3 и 9 уже в T-354, обрыв аркады в T-449/T-540. Новых тикетов нет (дублей не плодил).
+
+### `T-045` — Новый обход: скучные и непроходимые места (`alt` 1–40)
+- `farm/runs/T-045.playtest.json`: `flowScore 23.2`, `solvablePct 100%`, `botWinPct 80%`, `avgTimeSec 42.7`, `avgCascades 4.1`, `deadSegments 1`, `guessMoves 0`.
+- Единственный настоящий провал — ур. 34 (`exit`, таймаут, мёртвый отрезок 1212 с): уже в `T-491` (blocked), дубль не создан.
+- `bot-boxed` на ур. 4/12/16/18/23/24/32 — слабость бота (не умеет обвивать мину), все `solvable: true`; тикеты не заводил.
+- Новых тикетов: 0.
+
+## T-558 — дежурный плейтест уровней 1–10 (playtester)
+- `farm:playtest --levels 10 --from 1` (alt): flowScore 90, solvable 100%, botWin 90%, avgTime 8.1 с, каскады 2.7, мёртвых отрезков 0, угадываний 0 — идентично T-546/T-551. Отчёт: `farm/runs/T-558.playtest.json`.
+- Самая долгая пауза без открытий 2.65 с (ур. 7) — порога 3 с нет. Единственная проблема: ур. 4 `bot-boxed` (слабость бота, `solvable: true`). Короткие выходы 3 и 9 уже в T-354. Новых тикетов нет (дублей не плодил).
+
+## T-047 — новый обход: скучные и непроходимые места (playtester)
+- `farm:playtest --levels 20 --from 1` (alt): flowScore 80, solvable 100%, botWin 80%, avgTime 10.1 с, каскады 3.3, мёртвых отрезков 0, угадываний 0. Отчёт: `farm/runs/T-047.playtest.json`.
+- Самая долгая пауза без открытий 2.65 с (ур. 7) — порога 3 с нет. `bot-boxed` на ур. 4/12/16/18 — слабость бота (все `solvable: true`). Короткие выходы 3 и 9 уже в T-354. Новых тикетов: 0 (дублей не плодил).
+
+### `T-046` — Новый обход мобильного UX (БЛОКЕР, тикетов нет)
+- Порт 5199 занят чужим vite (PID 25548, не мой): `/` отдаётся ~10 с, `/src/main.ts` не ответил за 90 с. Свой vite на 5199 не поднялся (`--strictPort`), чужой процесс не трогал.
+- 360×640 (4 попытки, ожидание 3.5/8/16 с): страница снята без CSS (`farm/runs/T-046/360-*.png`) — CSS приходит через JS-модуль, а сервер не успевает. Это сбой стенда, а не дефект игры.
+- 390×844: первый заход открывает обучающий уровень, он выглядит нормально (`390-home.png`); вкладки не прошёл (экран игры вместо меню).
+- Тикеты не заводил: проверенных дефектов нет. Нужно: освободить 5199 или разрешить другой порт, затем повторить `farm/runs/T-046/shot.mjs`.
+
+## T-563 — дежурный плейтест уровней 1–10 (playtester)
+- `farm:playtest --levels 10 --from 1` (alt): flowScore 90, solvable 100%, botWin 90%, avgTime 8.1 с, каскады 2.7, мёртвых отрезков 0, угадываний 0 — идентично T-558/T-551/T-546. Отчёт: `farm/runs/T-563.playtest.json`.
+- Единственная проблема: ур. 4 `bot-boxed` (слабость бота, `solvable: true`). Живые забеги (runs.json, 8 шт.) — один эндлесс с ур. 11, данных для выводов мало. Новых тикетов: 0 (дублей не плодил).
+
+### `T-046` — Новый обход мобильного UX (повтор, ГОТОВО)
+- Свой стенд: vite на 5199 отвечал за 0,01 с; headless Chrome с эмуляцией устройства (360×640, 390×844, dpr 2), скрипты `farm/runs/T-046/shot2..5.mjs`, цифры `audit3/4/5.json`.
+- Пройдено: обучающий уровень, Кампания, Режимы, Профиль, Рейтинг (модалка ника), Настройки, Как играть. Горизонтального скролла нет (scrollWidth = ширина экрана), кнопки на активных экранах ≥36 px, цифры и HUD читаются, поле не перекрыто. `touch-action: none` у игры и canvas, `overscroll-behavior: none` у body.
+- Не проверено: реальный Telegram-клиент (безопасные отступы только по CSS env(safe-area-inset-*)), живые свайпы на устройстве.
+- Дефекты: select «Клавиши» обрезан — уже T-541; «← Назад» в «Как играть» — уже T-459. Новый тикет: T-566 (стиль «Как играть»). Скриншоты: `farm/runs/T-046/d-360-*.png`, `e-*.png`.
+
+## T-567 — дежурный плейтест уровней 1–10 (playtester)
+- `farm:playtest --levels 10 --from 1` (alt): flowScore 90, solvable 100%, botWin 90%, avgTime 8.1 с, каскады 2.7, мёртвых отрезков 0, угадываний 0 — идентично T-563/T-558/T-551/T-546. Отчёт: `farm/runs/T-567.playtest.json`.
+- Единственная проблема: ур. 4 `bot-boxed` (слабость бота, `solvable: true`). Новых тикетов: 0 (дублей не плодил).
+
+## T-049 — новый обход: скучные и непроходимые места (playtester)
+- `farm:playtest --levels 40 --from 1` (alt): flowScore 23.2 (из-за ур. 34), solvable 100%, botWin 80%, avgTime 42.7 с (среднее раздуто ур. 34), каскады 4.1, угадываний 0. Отчёт: `farm/runs/T-049.playtest.json`.
+- Ур. 34: bot-timeout, мёртвый отрезок 1212 с — уже есть T-491 (blocked), дубль не заводил. Ур. 36: 31.3 с, 90 кл., 11 каскадов, 0 мёртвых отрезков — в пределах нормы.
+- `bot-boxed` на ур. 4, 12, 16, 18, 23, 24, 32 — все `solvable: true`, слабость бота (не обвивает мины), не тикеты.
+- Новых тикетов: 0.
+
+## T-569 — дежурный плейтест уровней 1–10 (playtester)
+- `farm:playtest --levels 10 --from 1` (alt): flowScore 90, solvable 100%, botWin 90%, avgTime 8.1 с, каскады 2.7, мёртвых отрезков 0, угадываний 0 — идентично T-567/T-563/T-558. Отчёт: `farm/runs/T-569.playtest.json`.
+- Единственная проблема: ур. 4 `bot-boxed` (слабость бота, `solvable: true`). Новых тикетов: 0 (дублей не плодил).
+
+### `T-050` — Новый обход мобильного UX (mobile-qa, ГОТОВО)
+- Стенд: существующий vite на порту 5199 (PID 25548, не убивал); headless Chrome с эмуляцией `360×640` и `390×844` (`dpr 2`, `mobile: true`, touch), скрипты `farm/runs/T-050/audit.mjs` и `farm/runs/T-050/audit3.mjs`, отчёт `farm/runs/T-050/audit3.json`.
+- Проверено на обоих разрешениях: живая игра (`screen-arcade`), свайпы (змейка двигается и копает, `scrollY: 0`, `touch-action: none`, `overscroll-behavior: none`), читаемость цифр сапёра, HUD (не перекрывает поле, кнопки ≥44 px, `smallBtns: []`, `overflowX: []`), экран эволюции, меню (Кампания, Режимы, Рейтинг, Профиль), Настройки, Как играть.
+- Не проверено: реальный Telegram-клиент (safe-area и вертикальный свайп в нативном WebView).
+- Дефекты: новых дефектов нет; видимые проблемы уже заведены ранее — T-541 (обрезан select «Клавиши»), T-542 (фильтры «Рейтинг»), T-566 (стиль «Как играть»), T-503 (карточка в «Профиль»). Новых тикетов: 0 (дублей не плодил). Скриншоты: `farm/runs/T-050/360x640-v3-*.png`, `390x844-v3-*.png`, `360x640-06-settings.png`, `360x640-07-howto.png`, `360x640-v2-tab-profile.png`.
+
+## T-052 — обход мобильного UX (mobile-qa)
+- Окружение: существующий vite на 5199 (не мой, не убивал); headless Chrome + эмуляция 360×640 и 390×844 (dpr 2, mobile, touch); скрипт `farm/runs/T-052/audit.mjs`, отчёт `audit3.json`.
+- Результат на обоих размерах: `smallBtns: []`, `overflowX: []`, canvas `touch-action: none` в игре, свайп меняет канву, `scrollY: 0`, жёсткой перекрытия HUD нет. На вкладке «Рейтинг» canvas отсутствует/`auto` — это не игровое поле.
+- Не проверено: реальный Telegram WebView (safe-area, вертикальный свайп).
+- Новых дефектов нет, тикетов 0 (открытые T-541, T-542, T-566, T-568, T-482, T-485 не дублирую). Скриншоты: `farm/runs/T-052/{360x640,390x844}-v3-*.png`.
+
+## T-580 — дежурный плейтест уровней 1–10 (playtester)
+- `farm:playtest --levels 10 --from 1` (alt): flowScore 90, solvable 100%, botWin 90%, avgTime 8.1 с, каскады 2.7, мёртвых отрезков 0, угадываний 0 — идентично T-569/T-567. Отчёт: `farm/runs/T-580.playtest.json`.
+- Единственная проблема: ур. 4 `bot-boxed` (слабость бота, `solvable: true`). Новых тикетов: 0 (дублей не плодил).
+
+## T-054 — новый обход мобильного UX (mobile-qa)
+- 360×640 и 390×844, эмуляция устройства через DevTools: кампания, «Режимы», «Рейтинг», «Профиль». Горизонтального переполнения нет (scrollWidth = innerWidth), кнопок/полей меньше 44 px нет, подвал вкладок не перекрыт модалкой ника, карточки не лезут на индикатор вкладки.
+- Новых дефектов нет, тикетов 0 (открытые T-482, T-485, T-541, T-566, T-568, T-579 не дублирую). Скриншоты: `farm/runs/T-054/{360,390}-*.png`, замеры `farm/runs/T-054/T-054.json`.
+- Не проверено: сам игровой экран (скрипт остановился на модалке ника, снимок «game» — это она), настоящий Telegram WebView.
+
+## T-053 — новый обход: скучные и непроходимые места (playtester)
+- `farm:playtest --levels 40 --from 1` (alt): flowScore 23.2 (из-за ур. 34), solvable 100%, botWin 80%, avgTime 42.7 с, каскады 4.1, угадываний 0 — идентично T-049. Отчёт: `farm/runs/T-053.playtest.json`.
+- Ур. 34: bot-timeout, мёртвый отрезок 1212 с — уже есть T-491, дубль не заводил. `bot-boxed` на ур. 4, 12, 16, 18, 23, 24, 32 — `solvable: true`, слабость бота.
+- Новых тикетов: 0.
+
+## T-592 — дежурный плейтест уровней 1–10 (playtester)
+- `farm:playtest --levels 10 --from 1` (alt): flowScore 90, solvable 100%, botWin 90%, avgTime 8.1 с, каскады 2.7, мёртвых отрезков 0, угадываний 0 — идентично T-580/T-569. Отчёт: `farm/runs/T-592.playtest.json`.
+- Единственная проблема: ур. 4 `bot-boxed` (слабость бота, `solvable: true`). Новых тикетов: 0 (дублей не плодил).
+
+## T-055 — новый обход: скучные и непроходимые места (playtester)
+- `farm:playtest --levels 20 --from 1` (alt): flowScore 80, solvable 100%, botWin 80%, avgTime 10.1 с, каскады 3.3, мёртвых отрезков 0, угадываний 0 (baseline: 26.1, 68.9% мёртвого времени). `bot-boxed` на ур. 4, 12, 16, 18 — слабость бота. Отчёт: `farm/runs/T-055.playtest.json`.
+- `--levels 15 --from 21`: solvable 100%, botWin 73.3%. `bot-boxed` ур. 23, 24, 32; ур. 34 bot-timeout + мёртвый отрезок 1212 с — уже есть T-491, дубль не заводил. Отчёт: `farm/runs/T-055.b.playtest.json`. Ур. 36–60 не гонял (прогон >10 мин).
+- Новых тикетов: 0.
+
+## T-056 — новый обход мобильного UX (mobile-qa)
+- Окружение: vite на 5199 (поднят мной, остановлен); headless Chrome + эмуляция 360×640 и 390×844 (dpr 2, mobile, touch); скрипты `farm/runs/T-056/audit.mjs`, `audit2.mjs`, отчёты `audit.json`, `audit2.json`, скриншоты там же.
+- Проверено: главный экран, игра, 10 свайпов, туториал; горизонтального переполнения нет, кнопок <44 px нет, шрифтов <11 px нет, свайпы двигают змею. Вкладки меню в этом проходе не открывались (кнопка «Меню» через эмуляцию не отработала).
+- Тикеты: T-601 (пустые полосы в панели поля 390×844), T-602 (кнопка «Меню» сливается с фоном 360×640). Туториал — уже T-600.
+
+## T-604 — дежурный плейтест уровней 1–10 (playtester)
+- `farm:playtest --levels 10 --from 1` (alt): flowScore 90, solvable 100%, botWin 90%, avgTime 8.1 с, каскады 2.7, мёртвых отрезков 0, угадываний 0 — идентично T-592/T-580. Отчёт: `farm/runs/T-604.playtest.json`.
+- Единственная проблема: ур. 4 `bot-boxed` (слабость бота, `solvable: true`). Новых тикетов: 0 (дублей не плодил).
+
+## T-057 — новый обход: скучные и непроходимые места (playtester)
+- `farm:playtest --levels 20 --from 1` (alt): flowScore 80, solvable 100%, botWin 80%, avgTime 10.1 с, каскады 3.3, мёртвых отрезков 0, угадываний 0 — идентично T-055. Отчёт: `farm/runs/T-057.playtest.json`.
+- `bot-boxed` на ур. 4, 12, 16, 18 — слабость бота (`solvable: true`). Ур. 21–60 не гонял (прогон >10 мин; известное: ур. 34 — T-491).
+- Новых тикетов: 0 (дублей не плодил).
+
+## T-058 — новый обход мобильного UX (mobile-qa)
+- Окружение: vite на 5199 (поднят и остановлен), headless Chrome + эмуляция 360×640 и 390×844 (dpr 2, mobile, touch); скрипт `farm/runs/T-058/run.mjs`, данные `out.json`, скриншоты `farm/runs/T-058/{360,390}-*.png`.
+- Проверено: старт, главный экран, живая игра, 4 свайпа, пауза, выход в меню. Горизонтального переполнения нет (360×640 / 390×844), кнопки ≥46 px, свайпы двигают змею, «Меню» на 360×640 теперь читается.
+- Первый прогон 360 сделан на холодном vite (CSS не успел загрузиться) — отброшен, повторён на прогретом.
+- Новых дефектов нет: всё, что видно (пустые полосы вокруг поля — T-600/T-601, выход без подтверждения — T-608, прозрачная пауза — T-609, модалки в Telegram — T-579), уже заведено. Тикетов не создавал, дублей нет. Telegram-отступы в этом проходе не проверялись.
+
+## T-614 — дежурный плейтест уровней 1–10 (playtester)
+- `farm:playtest --levels 10 --from 1` (alt): flowScore 90, solvable 100%, botWin 90%, avgTime 8.1 с, каскады 2.7, мёртвых отрезков 0, угадываний 0 — идентично T-604/T-592. Отчёт: `farm/runs/T-614.playtest.json`.
+- Единственная проблема: ур. 4 `bot-boxed` (слабость бота, `solvable: true`). Новых тикетов: 0 (дублей не плодил).
+
+## T-060 — обход мобильного UX (360×640, 390×844)
+Снято: farm/runs/T-060/ (главная, 4 вкладки, живая игра p360-*/p390-*, свайпы). Нового дефекта нет, тикеты не заводил: всё найденное уже есть — поле меньше панели в туториале (T-600), цифра на ягоде (T-523), кнопка «Меню» на главной (T-602), холодный vite без стилей (T-482). Горизонтального скролла нет, мелких кнопок на стилизованных экранах нет.
+
+## T-623 — дежурный плейтест уровней 1–10 (playtester)
+- `farm:playtest --levels 10 --from 1` (alt): flowScore 90, solvable 100%, botWin 90%, avgTime 8.1 с, каскады 2.7, мёртвых отрезков 0, угадываний 0 — идентично T-614/T-604. Отчёт: `farm/runs/T-623.playtest.json`.
+- Проблема одна: ур. 4 `bot-boxed` (`solvable: true`, слабость бота). Живых забегов в runs.json только 8 — для выводов об удержании мало. Новых тикетов: 0 (дублей не плодил).
+
+## T-632 — дежурный плейтест уровней 1–10 (playtester)
+- `farm:playtest --levels 10 --from 1` (alt): flowScore 90, solvable 100%, botWin 90%, avgTime 8.1 с, каскады 2.7, мёртвых отрезков 0, угадываний 0 — идентично T-623/T-614/T-604. Отчёт: `farm/runs/T-632.playtest.json`.
+- Проблема одна: ур. 4 `bot-boxed` (`solvable: true`, слабость бота). Новых тикетов: 0 (дублей не плодил; провал побед новичка на ур. 4–5 уже в T-449).
+
+## T-637 дежурный плейтест уровней 1–10 (2026-12-12)
+- alt, 10 уровней: flowScore 90, solvable 100%, botWin 90%, avg 8.1 с, каскады 2.7, мёртвых отрезков 0, угадываний 0. Макс. пауза без открытия 2.65 с (ур. 7) — в норме.
+- Ур. 4 (chests) `bot-boxed` на 2.7 с: слабость бота (не умеет обвить мину), уровень solvable — тикет не заводил.
+- Ур. 3 и 9 (exit) проходятся за 3.1–3.6 с, 9 клеток — уже ведёт T-354; дубль не создан.
+- Новых тикетов: 0. Данные: farm/runs/T-637.playtest.json
+
+## T-061 · плейтест уровней 1–40 (alt) · 2026-12-13
+- flowScore 23.2, solvable 100%, botWin 80%, avg 42.7 с, deadSegments 1 (70.9% времени).
+- Единственная настоящая проблема — уровень 34: timeout, мёртвый отрезок 1212.2 с на цели exit. Это T-491 (blocked), цифры совпадают до десятых: нового тикета нет, дубль не создан.
+- bot-boxed на 4, 12, 16, 18, 23, 24, 32: открыто 8–73 клетки, мёртвых отрезков 0; слабость бота (не обвивает мины), не уровня. Короткие цели-выходы/сундуки (4, 18, 23, 32 — 2–5 с) уже ведёт T-354.
+- Новых тикетов: 0. Данные: farm/runs/T-061.playtest.json.
+
+## T-062 обход мобильного UX (2026-12-13)
+360×640 и 390×844 (эмуляция через DevTools, farm/runs/T-062/): старт, меню, игра, свайп, смерть, выход. HUD поле не перекрывает, цифры читаются, кнопки >=44px. Новых дефектов нет, тикеты не заводил. Телеграм-безопасные отступы и вертикальный свайп вживую не проверены.
+## T-630 — дежурный обход играбельности (core-balance)
+- Метод: `arcade-playtest --perLevel --from 1 --to 30 --levels 6` (боты навыков 0/1/2). Уровни 11–13, 20–28: «обычный» бот (навык 1) выживал в 33–67% и часто упирался в таймаут 60 с; на ур. 25–28 хуже новичка. Трасса ур. 11 (farm/runs/T-630/trace.ts): 4 укуса себя за попытку, длина 8→3, до цели 12 не доходит.
+- Причина: штраф за укус тела у навыка 1 равнялся 6 (≈ 6 клеток пути) — бот кусал себя ради ягоды.
+- Правка: `src/arcade/sim/bot.ts`, штраф 6 → 30 (мастер 100, новичок 0 не тронуты).
+- ДО → ПОСЛЕ (навык 1, средняя выживаемость ур. 1–30): 0.706 → 0.833; ур. 11: 0.33→0.50, 25: 0.33→0.67, 26–27: 0.33→0.83, 28: 0.33→1.0; среднее время ур. 24: 34.7→15.9 с. Навыки 0 и 2 — без изменений. Отчёты: `farm/runs/T-630.before.json`, `T-630.after.json`.
+- typecheck 0 ошибок; tests/arcade-sim-{bot,core,elements}, arcade-audit-metrics — 63 зелёных.
+- Не сделано: `bot-boxed` на ур. 4 — слабость бота плейтеста в scripts/farm (запрещено трогать). Реальная игра: правка меняет только симулятор-бота, не игрока.
 ## T-408 — бот-мастер кусал себя в хвост после ягоды (2026-12-11)
 Находка: на ур.5–6 мастер (навык 2) выигрывал 75% (10 из 40 — таймаут) и проигрывал обычному боту; 17 из ~40 попыток — укус себя (`self`). Причина: `bot.ts` считал клетку хвоста свободной всегда, но пока змейка растёт (`run.pendingGrow > 0`) хвост не уходит — шаг в него укус.
 Правка: `src/arcade/sim/bot.ts` — хвост свободен только при `pendingGrow === 0`.

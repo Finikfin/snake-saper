@@ -23,12 +23,13 @@ import type { ArenaEvent } from '../sim/metrics';
 import { drainArenaEvents, endInfo, formatClock, lengthBar, timeLeftSec, TUTORIAL_TARGET } from './hud';
 import { drawFieldNumbers, fieldNumbers } from './numbers';
 import { CARD_MS, discoveryFor, epochStrip } from './discovery';
-import { paintPools } from './world-bg';
-import { creatureSnapshot, hydrateCreatures, mountHero, setCreatureVar } from './creature';
+import { creatureSnapshot, hydrateCreatures, setCreatureVar } from './creature';
 import { FORM_COUNT, epochPath, formSrc, homeHtml, loadLevel, saveLevel } from './epoch-path';
 import { Tutorial, tutorialLevel, type TutorialFrame } from './tutorial';
 import { markTutorialDone } from './launch';
 
+/** Предел строк поля при подгонке под высоту экрана. */
+const MAX_FIT_ROWS = 20;
 const $ = (root: HTMLElement, sel: string) => root.querySelector(sel) as HTMLElement;
 
 export interface ArcadeHooks {
@@ -75,7 +76,7 @@ export class ArcadeApp {
   ) {
     root.innerHTML = `
       <header class="arc-top">
-        <div class="arc-bar" id="arc-bar"><div class="arc-fill" id="arc-fill"></div><div class="arc-num" id="arc-num"></div></div>
+        <div class="arc-bar" id="arc-bar" aria-label="Длина"><div class="arc-fill" id="arc-fill"></div><div class="arc-num" id="arc-num"><span class="arc-lbl">Длина</span><span class="arc-val" id="arc-val"></span></div></div>
         <div class="arc-time" id="arc-time" aria-label="Время"></div>
         <button class="arc-btn" id="arc-pause" aria-label="Пауза"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
         <button class="arc-btn" id="arc-exit" aria-label="В меню"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M10 19l-7-7 7-7v4.5h10v5H10V19Z"/></svg></button>
@@ -94,6 +95,8 @@ export class ArcadeApp {
     this.bindInput();
     window.addEventListener('resize', () => this.active && this.view.resize());
     document.addEventListener('visibilitychange', () => document.hidden && this.active && this.pause());
+    // Alt-Tab на десктопе не прячет вкладку: без этого змея ползла в стену, пока игрок в другом окне.
+    window.addEventListener('blur', () => this.active && this.pause());
   }
 
   /** Главный экран аркады (I.10): путь эпохи, следующая форма и «Играть». */
@@ -104,10 +107,10 @@ export class ArcadeApp {
     const h = $(this.root, '#arc-home');
     h.innerHTML = homeHtml(loadLevel());
     hydrateCreatures(h);
-    const hero = h.querySelector<HTMLCanvasElement>('canvas[data-hero]');
+    // Подсказка, кольцо и карточка уровня не должны просвечивать сквозь плашку главного экрана.
+    this.hideHints();
+    $(this.root, '#arc-card').hidden = true;
     h.hidden = false;
-    paintPools(h);
-    if (hero) mountHero(hero, Number(hero.dataset.hero));
     h.querySelector('[data-a="play"]')?.addEventListener('click', () => this.play(undefined, undefined, loadLevel()));
     h.querySelector('[data-a="exit"]')?.addEventListener('click', () => this.exit());
   }
@@ -144,8 +147,11 @@ export class ArcadeApp {
   private fitHeight(base: ArenaRules): ArenaRules {
     const box = $(this.root, '#arc-box').getBoundingClientRect();
     if (box.width < 50 || box.height < 50) return base;
-    const rows = Math.floor(box.height / (box.width / (base.width + 0.7)) - 0.7);
-    return { ...base, height: Math.max(base.height, Math.min(14, rows)) };
+    const c = box.width / (base.width + 0.7);
+    let rows = Math.floor(box.height / c - 0.7);
+    // Лишняя строка, если клетка от неё сжимается не больше чем на 5%: пустые полосы вокруг поля становятся тоньше.
+    if (box.height / (rows + 1.7) >= c * 0.95) rows += 1;
+    return { ...base, height: Math.max(base.height, Math.min(MAX_FIT_ROWS, rows)) };
   }
 
   private begin(seed: number, layout?: LevelLayout): void {
@@ -174,6 +180,7 @@ export class ArcadeApp {
     this.closeModal();
     this.afterCard = null;
     this.hideCard();
+    this.hideHints();
     this.strip();
     this.view.resize();
     this.view.snapCamera(arena.run);
@@ -206,13 +213,18 @@ export class ArcadeApp {
       sy = e.touches[0].clientY;
     }, { passive: true });
     this.root.addEventListener('touchend', () => (tracking = false));
+    // Системный жест или звонок отменяет касание: без этого свайп «залипал» и змея поворачивала сама.
+    this.root.addEventListener('touchcancel', () => (tracking = false));
     window.addEventListener('keydown', (e) => {
       if (!this.active) return;
+      // Ctrl/Cmd/Alt+W/A/S/D — это сочетания браузера (сохранить, найти...), а не повороты.
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       const map: Record<string, Dir> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right' };
       if (map[e.code]) {
         e.preventDefault();
         this.dir(map[e.code]);
-      } else if (e.code === 'Escape') {
+      } else if ((e.code === 'Escape' || e.code === 'Space' || e.code === 'KeyP') && !e.repeat) {
+        e.preventDefault();
         if (this.paused) this.resume();
         else this.pause();
       }
@@ -277,7 +289,7 @@ export class ArcadeApp {
     const sig = `${this.numsStamp}|${o.x.toFixed(1)},${o.y.toFixed(1)}|${cell.toFixed(1)}|${cv.getBoundingClientRect().width}x${cv.getBoundingClientRect().height}`;
     if (sig === this.numsDrawn) return;
     this.numsDrawn = sig;
-    drawFieldNumbers($(this.root, '#arc-nums') as HTMLCanvasElement, this.numsList, (x, y) => this.view.toScreen(x, y), cell);
+    drawFieldNumbers($(this.root, '#arc-nums') as HTMLCanvasElement, this.numsList, (x, y) => this.view.toScreen(x, y), cell, { w: this.rules.width, h: this.rules.height });
   }
   private numsStamp = '';
   private numsArena: Arena | null = null;
@@ -350,7 +362,7 @@ export class ArcadeApp {
     $(this.root, '#arc-fill').style.width = `${Math.round(b.fill * 100)}%`;
     // Обучение без давления: ни часов, ни красной полосы, ни «5 / 8» — просто длина.
     $(this.root, '#arc-bar').classList.toggle('danger', b.danger && !this.tutorial);
-    $(this.root, '#arc-num').textContent = b.target && !this.tutorial ? `${b.length} / ${b.target}` : String(b.length);
+    $(this.root, '#arc-val').textContent = b.target && !this.tutorial ? `${b.length} / ${b.target}` : String(b.length);
     const left = timeLeftSec(a);
     const tm = $(this.root, '#arc-time');
     tm.hidden = left === null;
@@ -422,6 +434,10 @@ export class ArcadeApp {
     im.src = creatureSnapshot(s.nextForm) ?? formSrc(s.nextForm);
   }
 
+  private hideHints(): void {
+    for (const id of ['#arc-hint', '#arc-ring']) $(this.root, id).hidden = true;
+  }
+
   private hideCard(): void {
     window.clearTimeout(this.cardTimer);
     $(this.root, '#arc-card').hidden = true;
@@ -484,14 +500,19 @@ export class ArcadeApp {
   }
 
   private exit(): void {
+    // T-402: «←» из обучения ведёт на экран «Играть» аркады, а не на старую главную (новичок её не знает).
+    const fromTutorial = !!this.tutorial;
     this.active = false;
     cancelAnimationFrame(this.raf);
     this.closeModal();
     this.afterCard = null;
     this.hideCard();
+    this.hideHints();
     this.arena = null;
     this.hideHome();
-    this.hooks.toHome();
+    this.tutorial = null;
+    if (fromTutorial) this.home();
+    else this.hooks.toHome();
   }
 
   /** Для отладки и тестов. */

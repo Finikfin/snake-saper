@@ -13,6 +13,25 @@ function mix(a: string, b: string, t: number): string {
   const f = (x: number, y: number) => Math.round(x + (y - x) * t).toString(16).padStart(2, '0');
   return `#${f(r1, r2)}${f(g1, g2)}${f(b1, b2)}`;
 }
+const rnd = (x: number, y: number, t: number) => Math.round(x + (y - x) * t);
+/** Бесстрочный tint: то же округление по ступеням, что у mix(mix(base,A,t1),B,t2), но без разбора hex на каждую клетку. */
+export function makeTint(base: string, lift = 0): (r: number, k: number) => string {
+  const [br, bg, bb] = hexToRgb(base);
+  const [ar, ag, ab] = hexToRgb('#7A2A50');
+  const [er, eg, eb] = hexToRgb('#1A0614');
+  return (r, k) => {
+    const t1 = 0.25 + r * 0.6;
+    const t2 = r * 0.3 * k;
+    const r1 = rnd(br, ar, t1);
+    const g1 = rnd(bg, ag, t1);
+    const b1 = rnd(bb, ab, t1);
+    const r2 = rnd(r1, er, t2);
+    const g2 = rnd(g1, eg, t2);
+    const b2 = rnd(b1, eb, t2);
+    // lift: подмешать белый (как mix(tint, '#FFFFFF', lift)), округление после каждой ступени — как в mix.
+    return lift ? `rgb(${rnd(r2, 255, lift)},${rnd(g2, 255, lift)},${rnd(b2, 255, lift)})` : `rgb(${r2},${g2},${b2})`;
+  };
+}
 const hash = (x: number, y: number, k: number) => {
   let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(k, 2246822519)) | 0;
   h = Math.imul(h ^ (h >>> 13), 1274126177);
@@ -218,7 +237,9 @@ export class BrothWalls {
     const t = a.still ? 0 : a.now;
     const SAFE = mix(base, '#CFF6F2', 0.42);
     const OUTLINE = mix(base, '#0A0418', 0.7);
-    const tint = (r: number, k: number) => mix(mix(base, '#7A2A50', 0.25 + r * 0.6), '#1A0614', r * 0.3 * k);
+    const tint = makeTint(base);
+    const tintLit = makeTint(base, 0.18);
+    const SAFE_LIT = mix(SAFE, '#FFFFFF', 0.3);
     const W = x1 - x0 + 1;
     const H = y1 - y0 + 1;
     const R = new Float32Array(W * H);
@@ -334,7 +355,7 @@ export class BrothWalls {
       const ph = (t / 1000) * (1.5 + 2.5 * r);
       const hx = Math.sin(ph + x * 1.3) * c * 0.06 * r;
       const hy = Math.cos(ph * 0.8 + y * 1.1) * c * 0.035 * r;
-      ctx.fillStyle = r0 === 0 ? mix(SAFE, '#FFFFFF', 0.3) : mix(tint(r, 0.5), '#FFFFFF', 0.18);
+      ctx.fillStyle = r0 === 0 ? SAFE_LIT : tintLit(r, 0.5);
       ctx.beginPath();
       ctx.roundRect(cx - c * 0.36 + hx, cy - c * 0.4 + hy, c * 0.72, c * (0.32 + 0.06 * r * Math.sin(ph * 1.7 + x)), c * 0.14);
       ctx.fill();
