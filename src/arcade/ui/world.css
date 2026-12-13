@@ -20,7 +20,8 @@
 .arc-top { padding-left: 15px; padding-right: 15px; }
 .arc-bar { border-radius: 16px; margin: 3px; box-shadow: 0 0 0 3px var(--kerb), 0 0 0 5px var(--seam); }
 .arc-fill { border-radius: 13px; }
-.arc-num { -webkit-text-stroke: 4px var(--mid); }
+.arc-num, .arc-lbl { -webkit-text-stroke: 4px var(--mid); }
+.arc-lbl { -webkit-text-stroke-width: 3px; }
 .arc-btn, .arc-modal button, .arc-home button.ep-play, .mw-play { position: relative; overflow: hidden; }
 .arc-btn { width: 46px; height: 46px; border-radius: 15px; background: var(--tile); box-shadow: inset 0 -4px 0 var(--tile-lo), 0 0 0 2px var(--seam); color: var(--foam); }
 .arc-btn::before { content: ''; position: absolute; left: 8px; top: 5px; width: 20px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .28); }
@@ -199,5 +200,9 @@ body.menu-live .arcade-screen .arc-top, body.menu-live .arcade-screen .arc-epoch
 .camp-hub { gap: 10px; }
 /* Вкладки с текстом: вся страница — одна плотная плашка, ни одна надпись не лежит на узоре; мир виден по краям и под короткими страницами */
 #tab-modes .page, #tab-rating .page, #tab-profile .page { background: rgba(42, 29, 54, .95); border-radius: 22px; box-shadow: inset 0 0 0 3px var(--kerb), 0 0 0 3px var(--seam); margin: 12px 14px; padding: 16px 16px 20px; box-sizing: border-box; max-width: none; }
+@media (max-width: 440px) {
+  #tab-modes .page { margin: 10px 14px; padding: 14px 16px 16px; }
+  #tab-modes .tab-title { margin: 0 0 10px; }
+}
 #tab-modes .page .tab-title, #tab-rating .page .tab-title, #tab-profile .page .tab-title, #tab-profile p, #tab-profile .muted, #tab-modes .mw-title, #tab-modes .mw-rn b, #tab-modes .mw-stat b, #tab-modes .mw-rn small, #tab-modes .mw-blurb, #tab-modes .mw-next, #tab-modes .mw-stat span, #tab-modes .mw-streak span { text-shadow: none; }
 .mw-pips i:not(.on) { background: var(--tile); opacity: .32; box-shadow: none; }

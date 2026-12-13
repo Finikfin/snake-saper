@@ -25,6 +25,6 @@ $f = Join-Path $root 'farm\backlog.json'
 try {
   $b = Get-Content $f -Raw -Encoding utf8 | ConvertFrom-Json
   $n = 0
-  foreach ($t in $b.tasks) { if ($t.status -eq 'blocked' -and "$($t.note)" -match 'незакоммиченные изменения') { $t.status = 'todo'; $t.attempts = 0; $n++ } }
-  if ($n -gt 0) { $tmp = "$f.tmp"; ($b | ConvertTo-Json -Depth 20) | Set-Content $tmp -Encoding utf8; Move-Item $tmp $f -Force; Log "вернул в очередь задач: $n" }
+  foreach ($t in $b.tasks) { if ($t.status -eq 'blocked' -and "$($t.note)" -match 'незакоммиченные изменения') { $t.status = 'todo'; $t | Add-Member -NotePropertyName attempts -NotePropertyValue 0 -Force; $n++ } }
+  if ($n -gt 0) { $tmp = "$f.tmp"; [IO.File]::WriteAllText($tmp, ($b | ConvertTo-Json -Depth 20), (New-Object Text.UTF8Encoding $false)); Move-Item $tmp $f -Force; Log "вернул в очередь задач: $n" }
 } catch { Log "backlog занят: $($_.Exception.Message)" }
