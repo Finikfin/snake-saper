@@ -1,6 +1,25 @@
 # Журнал экспериментов
 
 Гипотеза → метрика ДО/ПОСЛЕ → GIF и скрины → merge или reject. Новое — сверху.
+### `T-669` — Дежурный плейтест уровней 1–10 (удержание и играбельность нового игрока)
+
+- Гипотеза: прогнать `alt` (1–10 и 1–50 против `farm/baseline.playtest.json`), `arcade` (`farm:playtest --mode arcade` 1–10) и `scripts/arcade-playtest.ts --perLevel --from 1 --to 10 --levels 20` (навыки 0/1/2), сверить с `farm/backlog.json` и завести до 3 новых тикетов без дублей на места, где новый игрок скучает или сдаётся.
+- Метрика (headless-аудит без правок кода игры):
+  - `alt` 1–50 (`farm/runs/T-669.after.json` vs `farm/baseline.playtest.json`): `flowScore 26.1 → 28.3`, `botWinPct 84 → 82`, `avgTimeSec 37.9 → 37`, `avgCascades 4.5 → 4.3`, `deadSegments 303 → 1`, `deadTimePct 68.9 → 65.5`, `solvablePct = 100%`, `guessMoves = 0`.
+  - `alt` 1–10 (`farm/runs/T-669.playtest.json`): `flowScore = 90`, `solvablePct = 100%`, `botWinPct = 90%`, `avgTimeSec = 8.1`, `avgCascades = 2.7`, `deadSegments = 0`, `guessMoves = 0` (`L4 bot-boxed` уже в `T-670`, `L7/L10` в `T-671`, `L3/L9` в `T-354`).
+  - `arcade` (`farm:playtest --mode arcade` 1–10, `farm/runs/T-669.arcade.playtest.json`): `flowScore = 80`, `solvablePct = 100%`, `botWinPct = 80%`, `avgTimeSec = 10.1`, `avgCascades = 2`, `deadSegments = 0` (`L4/L8 bot-boxed`; `L10` `0` каскадов при `14` кл. — в `T-671`; `L9` `exit` за `4.875 с` / `1` каскад).
+  - `arcade-sim` поуровнево 1–10, 20 сидов (`farm/runs/T-669.arcade-1-10.json`):
+    - `L1–L2`: `s0` `85%` (`18.23 с` / `20.76 с`), `s1/s2` `100%`.
+    - `L3`: `s0` `65%` (`29.66 с`, 6 timeout — `T-540` на `hold`).
+    - `L4`: `s0` `50%` (`34.05 с`, 8 timeout, 2 dead).
+    - `L5`: `s0` `40%` (`40.76 с`, `10/20` timeout, `2/20` dead, `lengthDamage = 10`, `hits = 3.6`, `timeToFirstBonusSec = 7.19 с`) — заведён `T-674`.
+    - `L6–L7`: `s0` `55% / 45%` (`32.70 с / 35.52 с`).
+    - `L8–L9`: `s0` `45% / 45%` (`32.26 с / 28.32 с`, по `6/20` dead на минах, `hits = 3.6 / 3.45`, `threatsPerMin = 8.71 / 8.79`) — заведён `T-675`.
+    - `L10`: `s0` `65%` (`23.96 с`), `s1/s2` `100%`.
+- Проверки: `npm run typecheck` — 0 ошибок.
+- GIF / скриншоты: — (headless-аудит, код игры и UI не менялись).
+- Решение: 2 новых тикета `T-674` и `T-675` (`owner: core-balance`, `status: todo`) в `farm/backlog.json`.
+
 ### `T-574` — Дежурный плейтест уровней 1–10 (удержание и играбельность нового игрока)
 
 - Гипотеза: прогнать `alt` (1–10 и 1–50 против `farm/baseline.playtest.json`), `arcade` (`farm:playtest --mode arcade` 1–10) и `scripts/arcade-playtest.ts --perLevel --from 1 --to 10 --levels 20` (навыки 0/1/2), сверить с `farm/backlog.json` и завести до 3 новых тикетов без дублей на места, где новый игрок скучает или сдаётся.
@@ -848,3 +867,6 @@ flowScore 90, solvable 100%, бот выигрывает 90%, среднее 8.1
 Данные: farm/runs/T-065.playtest.json. flowScore 80, solvable 100%, бот выигрывает 16/20 (80%), среднее время 10,1 с, каскадов 3,3, мёртвых отрезков 0 (0% мёртвого времени), угадываний 0.
 Проблемы: ур. 4, 12, 16, 18 — `bot-boxed` (layout 0). Уровни solvable, бот не умеет «обвивать» мину — слабость бота, а не уровня; подтверждённых поломок и скучных отрезков нет.
 Тикетов: 0 (дублей и настоящих проблем нет).
+
+## T-669 плейтест уровней 1–10 (alt)
+flowScore 90, solvable 100%, botWin 90%, avg 8.1 с, каскады 2.7, мёртвых отрезков 0. Короткие: ур.3 (3.6 с, 9 кл.), ур.9 (3.1 с, 9 кл.) — ведёт T-354; ур.4 boxed (2.7 с) → T-670; ур.7 пауза 2.65 с, ур.10 1 каскад → T-671. Данные: farm/runs/T-669.playtest.json.

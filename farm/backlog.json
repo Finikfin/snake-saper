@@ -10332,7 +10332,7 @@
       ],
       "metricTarget": "Режим «Пазл» реализован в симе по гдд, тесты на его правила и бот-прогон по метрикам из гдд зелёные",
       "note": "Прочитай farm/briefs/2026-12-08-client.md, раздел II (пункты 0–6) — это задание клиента; пункты 2–6 раньше потерялись. Где farm/DESIGN_DECISIONS.md противоречит II.2–6, главнее задание клиента. ",
-      "infra": 3
+      "infra": 4
     },
     {
       "floor": "floor-1",
@@ -10570,7 +10570,7 @@
       "id": "T-665",
       "owner": "mobile-qa",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797197746697,
       "forbiddenPaths": [
@@ -10640,8 +10640,9 @@
         "tests/**"
       ],
       "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
-      "status": "todo",
-      "artifacts": []
+      "status": "in_progress",
+      "artifacts": [],
+      "infra": 1
     },
     {
       "id": "T-667",
@@ -10684,7 +10685,7 @@
       "id": "T-669",
       "owner": "playtester",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797203720578,
       "forbiddenPaths": [
@@ -10697,13 +10698,14 @@
         "farm/backlog.json",
         "farm/experiments.md"
       ],
-      "metricTarget": "цифры по уровням и тикеты"
+      "metricTarget": "цифры по уровням и тикеты",
+      "infra": 1
     },
     {
       "id": "T-670",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797204312681,
       "forbiddenPaths": [
@@ -10716,13 +10718,14 @@
         "src/arcade/arcade.css",
         "design/shots/auto/**"
       ],
-      "metricTarget": "скрины до и после"
+      "metricTarget": "скрины до и после",
+      "infra": 1
     },
     {
       "id": "T-671",
       "owner": "mechanic-writer",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1797204312701,
       "forbiddenPaths": [
@@ -10734,13 +10737,14 @@
         "farm/proposals/**",
         "farm/runs/**"
       ],
-      "metricTarget": "разбор одной идеи с источниками, ценой и риском"
+      "metricTarget": "разбор одной идеи с источниками, ценой и риском",
+      "infra": 1
     },
     {
       "id": "T-672",
       "owner": "archivist",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1797204312702,
       "forbiddenPaths": [
@@ -10754,6 +10758,100 @@
         "farm/runs/**"
       ],
       "metricTarget": "список правок"
+    },
+    {
+      "id": "T-673",
+      "title": "Мобильный UX: HUD живой игры аркады (360×640 и 390×844) — плитка цели справа от полоски эпох ~32×32 css px, змея в ней неразличима (одно пятно), игрок не понимает, что это цель; сделать плитку крупнее/читаемее или подписать (farm/runs/T-665/p360-2-play.png, p390-3-after.png)",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "priority": 4,
+      "status": "pending",
+      "source": "T-665",
+      "allowedPaths": [
+        "src/arcade/**",
+        "src/ui/style.css"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**"
+      ],
+      "metricTarget": "Плитка цели в HUD ≥44×44 css px, силуэт цели читается на 360×640; HUD не выше текущих ~110 px",
+      "artifacts": [],
+      "attempts": 0
+    },
+    {
+      "id": "T-670",
+      "owner": "core-balance",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "allowedPaths": [
+        "src/arcade/sim/**",
+        "farm/experiments.md",
+        "farm/runs/**"
+      ],
+      "title": "Уровень 4 в playtest: бот «boxed» на 2.7 с (открыто 13 клеток, 1 каскад) — проверить раскладку: слабость бота или тупик новичка; если настоящий — исправить",
+      "metricTarget": "level 4: result won, timeMs 5–10 с, winPct 1–10 не ниже 90",
+      "note": "Данные: farm/runs/T-669.playtest.json (problems: level 4 bot-boxed). Сначала по раскладке реши, бот ли виноват (он не умеет обвивать мину); тогда закрой тикет с доказательством без правок. Читай farm/CLIENT_DISLIKES.md."
+    },
+    {
+      "id": "T-671",
+      "owner": "core-balance",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "allowedPaths": [
+        "src/arcade/sim/**",
+        "farm/experiments.md",
+        "farm/runs/**"
+      ],
+      "title": "Уровни 7 и 10 плоские: 7 — пауза без событий 2.65 с, 10 — 1 каскад и 15 открытых клеток за 6 с; добавить событие/объём",
+      "metricTarget": "level 7 longestDeadMs <2000, level 10 cascades ≥2; winPct 1–10 не ниже 90",
+      "note": "Данные: farm/runs/T-669.playtest.json. Уровни 3 и 9 не трогать — их ведёт T-354. Читай farm/CLIENT_DISLIKES.md."
+    },
+    {
+      "id": "T-674",
+      "owner": "core-balance",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "allowedPaths": [
+        "src/arcade/sim/**",
+        "tests/arcade-sim*.test.ts",
+        "farm/experiments.md",
+        "farm/runs/**"
+      ],
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "title": "Аркада-сим ур. 5: новичок (skill 0) побеждает лишь в 40% (10/20 таймаутов, 40.76 с, первый бонус на 7.19 с)",
+      "metricTarget": "L5 skill 0: survival >= 0.65, avgSeconds <= 28, timeToFirstBonusSec <= 5.0 без регрессии L1–L4 и skill 1/2",
+      "note": "Данные: farm/runs/T-669.arcade-1-10.json (T-449 закрыт, но на ур. 5 у skill 0 осталось 50% таймаутов и 10 урона по длине). Читай farm/CLIENT_DISLIKES.md."
+    },
+    {
+      "id": "T-675",
+      "owner": "core-balance",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "allowedPaths": [
+        "src/arcade/sim/**",
+        "tests/arcade-sim*.test.ts",
+        "farm/experiments.md",
+        "farm/runs/**"
+      ],
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "title": "Аркада-сим ур. 8–9: новичок (skill 0) побеждает в 45% (30% смертей на минах, 8.7–8.8 угроз/мин)",
+      "metricTarget": "L8–L9 skill 0: survival >= 0.65, dead <= 3/20, hits <= 2.5 без регрессии skill 1/2",
+      "note": "Данные: farm/runs/T-669.arcade-1-10.json (T-470 закрыт, но на ур. 8–9 у skill 0 осталось по 6/20 смертей на минах и 3.45–3.6 попаданий). Читай farm/CLIENT_DISLIKES.md."
     }
   ]
 }
