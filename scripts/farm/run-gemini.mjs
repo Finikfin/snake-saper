@@ -5,6 +5,7 @@
 //   Переопределения: --account joann|finik  --model <id>  --cli agy|gemini (или FARM_CLI)  --dry-run
 import { spawn, spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { emit } from './emit.mjs';
 import { accountEnv, args, FARM, findTask, git, OFFICE3D, officeCore, ROOT, roster, worktreeDir } from './lib.mjs';
@@ -151,9 +152,33 @@ function parseHandoff(text) {
 }
 
 const claudeEnv = Object.fromEntries(Object.entries(process.env).filter(([k]) => k !== 'CLAUDECODE' && !k.startsWith('CLAUDE_CODE_')));
+
+// Плагин context-mode (сжимает большие выводы) — только ролям, что читают много логов и прогонов.
+// Остальным выключаем: его хуки без MCP-инструментов только мешают.
+const CTX_ROLES = new Set(['playtester', 'mobile-qa', 'judge', 'core-balance']);
+function contextModeArgs() {
+  let dir;
+  try {
+    const file = join(homedir(), '.claude', 'plugins', 'installed_plugins.json');
+    dir = JSON.parse(readFileSync(file, 'utf8')).plugins['context-mode@context-mode'][0].installPath;
+  } catch {
+    return { tools: '', extra: [] };
+  }
+  const on = CTX_ROLES.has(name);
+  const settings = join(tmpdir(), `farm-ctx-${on ? 'on' : 'off'}.json`);
+  writeFileSync(settings, JSON.stringify({ enabledPlugins: { 'context-mode@context-mode': on } }));
+  if (!on) return { tools: '', extra: ['--settings', settings] };
+  // Серверу плагина нужен Node 24.15+, системный 22 — без него остаётся один ctx_doctor.
+  const portable = join(homedir(), 'tools', 'node24', 'node.exe');
+  if (!existsSync(portable)) return { tools: '', extra: ['--settings', settings] };
+  const mcp = join(tmpdir(), 'farm-ctx-mcp.json');
+  writeFileSync(mcp, JSON.stringify({ mcpServers: { 'context-mode': { command: portable, args: [join(dir, 'server.mjs'), '--agent', 'claude-code'] } } }));
+  return { tools: ',mcp__context-mode', extra: ['--settings', settings, '--mcp-config', mcp] };
+}
+const ctx = cli === 'claude' ? contextModeArgs() : null;
 const child =
   cli === 'claude'
-    ? spawn('claude', ['-p', '--model', model, '--output-format', 'json', '--permission-mode', 'acceptEdits', '--allowedTools', 'Bash,Read,Edit,Write,Glob,Grep', '--strict-mcp-config', '--add-dir', FARM], { cwd, env: claudeEnv, windowsHide: true })
+    ? spawn('claude', ['-p', '--model', model, '--output-format', 'json', '--permission-mode', 'acceptEdits', '--allowedTools', `Bash,Read,Edit,Write,Glob,Grep${ctx.tools}`, '--strict-mcp-config', ...ctx.extra, '--add-dir', FARM], { cwd, env: claudeEnv, windowsHide: true })
     : cli === 'gemini'
     ? spawn(`gemini --yolo --model ${a.model ?? 'gemini-2.5-pro'}`, { cwd, shell: true, windowsHide: true, env: accountEnv(account) })
     : spawn('agy', ['-p', prompt, '--model', model, '--add-dir', FARM, ...(task.repo === 'office-3d' ? ['--add-dir', OFFICE3D] : []), '--dangerously-skip-permissions', '--output-format', 'json', '--print-timeout', '25m'], { cwd, env: accountEnv(account), windowsHide: true });
