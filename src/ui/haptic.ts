@@ -36,6 +36,7 @@ const VIBRO: Record<string, number | number[]> = {
   shield: [10, 18, 22],
   meteorWarn: [14, 70, 14, 70, 14],
   pickup: [10, 30, 16],
+  rare: [14, 26, 14, 26, 30],
   quake: [40, 30, 24, 30, 16, 30, 10],
   faceBuff: [12, 24, 22],
   faceDebuff: [26, 36, 18],
@@ -310,6 +311,11 @@ export const haptic = {
     } catch {
       /* нет вибрации */
     }
+  },
+
+  /** Редкий бросок кубика (rare): восходящая «дробь» из трёх толчков под четыре ноты; троттлинг и reduceMotion. */
+  rare(): void {
+    this.tick('rigid', VIBRO.rare);
   },
 
   /** Затмение (eclipse): плотный угасающий двойной импульс, троттлинг и уважение reduceMotion. */
