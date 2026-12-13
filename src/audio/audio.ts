@@ -338,6 +338,7 @@ export class Sound {
   /** Прототип B: тихий стук — рядом с головой мина. */
   knock(): void {
     this.tone(180, 0.07, { type: 'sine', gain: 0.1, to: 120 });
+    haptic.knock();
   }
   /** Прототип A: голова упёрлась в песок. */
   press(): void {
