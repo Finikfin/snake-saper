@@ -9564,7 +9564,7 @@
       "id": "T-620",
       "owner": "ui-dev",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797127511432,
       "forbiddenPaths": [
