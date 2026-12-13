@@ -9269,7 +9269,7 @@
       "id": "T-609",
       "owner": "ui-dev",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "blocked",
       "priority": 4,
       "title": "Мобильный UX: экран «Пауза» в аркаде — прямоугольник поля остаётся ярче затемнённого фона, под кнопками «Дальше/Заново/Меню» просвечивают цифры и змейка, заголовок «Пауза» лежит на краю поля (360×640; farm/runs/T-605/g-3-pause.png)",
       "allowedPaths": [
@@ -9283,7 +9283,7 @@
         "server/**",
         "src/core/**"
       ],
-      "note": "Найдено mobile-qa в T-605. Читай farm/CLIENT_DISLIKES.md. Нужны свежий скрин/GIF на 360×640 и 390×844.",
+      "note": "В основном репозитории есть незакоммиченные изменения (5 файлов). Сначала коммит — решает владелец репозитория.",
       "metricTarget": "скрин ДО→ПОСЛЕ"
     },
     {
@@ -9305,6 +9305,46 @@
         "tests/**"
       ],
       "metricTarget": "названо событие и новый отклик; fps не упал"
+    },
+    {
+      "id": "T-057",
+      "title": "Новый обход: скучные и непроходимые места",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
+      "status": "done",
+      "artifacts": []
+    },
+    {
+      "id": "T-058",
+      "title": "Новый обход мобильного UX",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
+      "status": "in_progress",
+      "artifacts": []
     }
   ]
 }

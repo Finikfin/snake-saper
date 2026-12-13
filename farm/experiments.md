@@ -739,3 +739,8 @@ problems: только ур.4 bot-boxed (слабость бота, не обв�
 ## T-604 — дежурный плейтест уровней 1–10 (playtester)
 - `farm:playtest --levels 10 --from 1` (alt): flowScore 90, solvable 100%, botWin 90%, avgTime 8.1 с, каскады 2.7, мёртвых отрезков 0, угадываний 0 — идентично T-592/T-580. Отчёт: `farm/runs/T-604.playtest.json`.
 - Единственная проблема: ур. 4 `bot-boxed` (слабость бота, `solvable: true`). Новых тикетов: 0 (дублей не плодил).
+
+## T-057 — новый обход: скучные и непроходимые места (playtester)
+- `farm:playtest --levels 20 --from 1` (alt): flowScore 80, solvable 100%, botWin 80%, avgTime 10.1 с, каскады 3.3, мёртвых отрезков 0, угадываний 0 — идентично T-055. Отчёт: `farm/runs/T-057.playtest.json`.
+- `bot-boxed` на ур. 4, 12, 16, 18 — слабость бота (`solvable: true`). Ур. 21–60 не гонял (прогон >10 мин; известное: ур. 34 — T-491).
+- Новых тикетов: 0 (дублей не плодил).
