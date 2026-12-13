@@ -3580,13 +3580,13 @@
       "id": "T-348",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "blocked",
+      "status": "hold",
       "priority": 4,
       "duty": 1796934911154,
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Конфликт слияния с main: ",
+      "note": "Устарело: в main цель ур.4 уже 12 (ветка ставит 13)",
       "title": "Дежурный обход играбельности: найти самое скучное или непроходимое место ботами и исправить одно",
       "allowedPaths": [
         "src/arcade/sim/**",
@@ -3744,11 +3744,11 @@
         "tests/**"
       ],
       "metricTarget": "У счётчика есть иконка/подпись (что считаем: длина или цель), цифры читаемы целиком при любом проценте заливки; скриншот ДО farm/runs/T-351/360-06-level-playing.png и ПОСЛЕ",
-      "status": "blocked",
+      "status": "hold",
       "artifacts": [
         "farm/runs/T-351/360-06-level-playing.png"
       ],
-      "note": "Конфликт слияния с main: "
+      "note": "Устарело: в main счётчик длины уже подписан («Длина») и с обводкой, ветка переписывает ту же шапку"
     },
     {
       "id": "T-357",
@@ -4023,13 +4023,13 @@
       "id": "T-369",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "blocked",
+      "status": "hold",
       "priority": 4,
       "duty": 1796943910749,
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Конфликт слияния с main: ",
+      "note": "Устарело: в main цели ур.4–5 уже 12 (ветка ставит 13)",
       "title": "Дежурный обход играбельности: найти самое скучное или непроходимое место ботами и исправить одно",
       "allowedPaths": [
         "src/arcade/sim/**",
@@ -4041,7 +4041,7 @@
     {
       "id": "T-370",
       "floor": "floor-1",
-      "status": "blocked",
+      "status": "hold",
       "priority": 3,
       "title": "Мобильный UX: главный экран 360×640 — кнопки «Эпохи» и «Облик» 155×40 px, меньше 44 px по высоте",
       "allowedPaths": [
@@ -4052,7 +4052,7 @@
         "server/**"
       ],
       "metricTarget": "высота кнопок ≥44 px на 360×640 и 390×844, поле и нижняя навигация не перекрыты; скрин",
-      "note": "Конфликт слияния с main: ",
+      "note": "Устарело: в main кнопки «Эпохи»/«Облик» уже 155×44 (проверено 360×640)",
       "artifacts": [
         "farm/runs/T-032-360-menu.png"
       ],
@@ -4135,7 +4135,7 @@
     {
       "id": "T-375",
       "floor": "floor-1",
-      "status": "blocked",
+      "status": "hold",
       "priority": 3,
       "title": "Мобильный UX: главный экран нового игрока 360×640 — полоска прогресса эпохи пустая без подписи, заголовок «Эпоха 0 · Молекулярный мир» переносится на 2 строки",
       "allowedPaths": [
@@ -4146,7 +4146,7 @@
         "server/**"
       ],
       "metricTarget": "заголовок в одну строку или короткий, у полоски есть подпись (N/M); скрин 360×640 и 390×844",
-      "note": "Конфликт слияния с main: ",
+      "note": "Устарело: главный экран переделан; ветка дописала бы «N / M» поверх имеющегося «N из 10»",
       "artifacts": [
         "farm/runs/T-372/360-3-home.png"
       ],
@@ -4374,13 +4374,13 @@
       "id": "T-387",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "blocked",
+      "status": "hold",
       "priority": 4,
       "duty": 1796949310918,
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Конфликт слияния с main: ",
+      "note": "Устарело: в main goalTarget уже даёт 12 на ур.11–14",
       "title": "Дежурный обход играбельности: найти самое скучное или непроходимое место ботами и исправить одно",
       "allowedPaths": [
         "src/arcade/sim/**",
@@ -4817,13 +4817,13 @@
       "id": "T-409",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "blocked",
+      "status": "hold",
       "priority": 4,
       "duty": 1796978110914,
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Конфликт слияния с main: ",
+      "note": "Устарело и ухудшает вид: стили старой бирюзовой палитры поверх нового мира главного экрана и режимов",
       "title": "Дежурный обход судьи: живая игра на 360×640 и 390×844, исправить всё некрасивое, пустое и сломанное",
       "allowedPaths": [
         "src/ui/**",
@@ -5883,10 +5883,10 @@
         "tests/**"
       ],
       "metricTarget": "На уровне 60 (alt) timeSec <= 32 с при solvable = true, oracleMoves = 0 и deadSegments = 0",
-      "status": "blocked",
+      "status": "hold",
       "priority": 4,
       "artifacts": [],
-      "note": "Конфликт слияния с main: "
+      "note": "Ухудшает баланс: выигрыш — один пустой отрезок бота на ур.60, а испытания эпох становятся меньше соседних уровней (10 против 11–12)"
     },
     {
       "id": "T-456",
@@ -6093,7 +6093,7 @@
       "title": "Мобильный UX: в модалке «Облик» (#camp-pop) кнопка закрытия #camp-pop-x размером 41.4×41.4 px (<44 px), а нижние карточки обрезаются без отступа прокрутки (360×640; farm/runs/T-461/360x640-v2-oblik.png)",
       "owner": "ui-dev",
       "floor": "floor-1",
-      "status": "blocked",
+      "status": "hold",
       "priority": 3,
       "allowedPaths": [
         "index.html",
@@ -6107,7 +6107,7 @@
       ],
       "metricTarget": "0 перекрытий и зоны нажатия >=44 px на 360x640 и 390x844",
       "source": "T-461",
-      "note": "Конфликт слияния с main: "
+      "note": "Устарело: в main крестик 44×44, снизу отступ 24px, список прокручивается (проверено 360×640)"
     },
     {
       "id": "T-467",
@@ -8203,13 +8203,13 @@
       "id": "T-562",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "blocked",
+      "status": "hold",
       "priority": 4,
       "duty": 1797076511181,
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Конфликт слияния с main: ",
+      "note": "Эффекта нет: одна створка на ур.5 не меняет выживаемость (новичок 20%→20%, средний 87%→90%, 60 прогонов)",
       "title": "Дежурный обход играбельности: найти самое скучное или непроходимое место ботами и исправить одно",
       "allowedPaths": [
         "src/arcade/sim/**",
@@ -8838,13 +8838,13 @@
       "id": "T-589",
       "owner": "ui-dev",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "blocked",
       "priority": 4,
       "duty": 1797107156536,
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "note": "Ворота отклонили, исправь:\n- вне allowedPaths: design/shots/perf/t589.after.json\n- вне allowedPaths: design/shots/perf/t589.before.json",
       "title": "Дежурный обход: пройти игру как игрок и исправить самый заметный дефект управления, интерфейса или fps",
       "allowedPaths": [
         "src/arcade/ui/**",
@@ -8853,13 +8853,14 @@
         "design/shots/auto/**"
       ],
       "metricTarget": "скрины или замер fps до и после",
-      "infra": 5
+      "infra": 5,
+      "attempts": 2
     },
     {
       "id": "T-590",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797107156536,
       "forbiddenPaths": [
@@ -8920,7 +8921,7 @@
       "id": "T-593",
       "owner": "mobile-qa",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797107156546,
       "forbiddenPaths": [
@@ -8958,7 +8959,7 @@
       "id": "T-595",
       "owner": "archivist",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797107156582,
       "forbiddenPaths": [
@@ -8990,7 +8991,7 @@
         "tests/**"
       ],
       "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
-      "status": "todo",
+      "status": "done",
       "artifacts": []
     },
     {
@@ -9010,16 +9011,1055 @@
         "tests/**"
       ],
       "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
-      "status": "todo",
+      "status": "done",
       "artifacts": []
     },
     {
       "id": "T-596",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "blocked",
       "priority": 4,
       "duty": 1797108312186,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Конфликт слияния с main: warning: in the working copy of 'scripts/farm/auto.mjs', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'scripts/farm/emit.mjs', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'scripts/farm/lib.mjs', LF will be replaced by CRLF the next time Git touches it\n",
+      "title": "Дежурный обход играбельности: найти самое скучное или непроходимое место ботами и исправить одно",
+      "allowedPaths": [
+        "src/arcade/sim/**",
+        "farm/experiments.md",
+        "farm/runs/**"
+      ],
+      "metricTarget": "цифры ботов до и после по исправленному месту"
+    },
+    {
+      "id": "T-597",
+      "owner": "juice-audio",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797113435038,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный обход отклика: найти игровое событие без внятного звука или вибрации и сделать его",
+      "allowedPaths": [
+        "src/audio/**",
+        "src/alt/juice.ts",
+        "src/ui/haptic.ts",
+        "tests/**"
+      ],
+      "metricTarget": "названо событие и новый отклик; fps не упал"
+    },
+    {
+      "id": "T-598",
+      "owner": "mechanic-writer",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797113435041,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "R&D: взять одну идею удержания, изучить, как это решено в известных играх, взвесить за и против для нашей; без случайных идей",
+      "allowedPaths": [
+        "farm/proposals/**",
+        "farm/runs/**"
+      ],
+      "metricTarget": "разбор одной идеи с источниками, ценой и риском"
+    },
+    {
+      "id": "T-599",
+      "owner": "archivist",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797113435051,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный архив: сверить farm/CLIENT_DISLIKES.md и design/STYLE.md с отчётами и убрать противоречия",
+      "allowedPaths": [
+        "farm/CLIENT_DISLIKES.md",
+        "design/STYLE.md",
+        "farm/runs/**"
+      ],
+      "metricTarget": "список правок"
+    },
+    {
+      "id": "T-600",
+      "title": "Мобильный UX: туториал аркады (первый запуск) — поле 8×8 занимает ~345 px из 844 на 390×844 и ~315 из 640 на 360×640, сверху ~275 px и снизу ~300 px пустого фона (на 390×844); клетки и цифры можно сделать крупнее (farm/runs/T-593/p390-late.png, p360-late.png)",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "priority": 4,
+      "status": "pending",
+      "source": "T-593",
+      "allowedPaths": [
+        "src/arcade/**",
+        "src/ui/style.css"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**"
+      ],
+      "metricTarget": "На 390×844 игровое поле в туториале занимает ≥60% высоты области между HUD и низом экрана (клетка ≥48 css px), без наезда на HUD и подсказку; 360×640 без регрессий",
+      "artifacts": [],
+      "attempts": 0
+    },
+    {
+      "id": "T-601",
+      "title": "Мобильный UX: в живой игре аркады на 390×844 поле 8 клеток занимает ~345 из ~710 px тёмной панели — сверху ~57 px и снизу ~55 px пустой панели вокруг поля, клетки можно крупнее (farm/runs/T-056/390x844-e-play2.png; в туториале то же — T-600)",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "priority": 4,
+      "status": "done",
+      "source": "T-056",
+      "allowedPaths": [
+        "src/arcade/**",
+        "src/ui/style.css"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**"
+      ],
+      "metricTarget": "На 390×844 поле занимает ≥85% высоты панели под полоской эпохи (пустые полосы ≤16 px); 360×640 без регрессий и без наезда на HUD",
+      "artifacts": [],
+      "attempts": 0
+    },
+    {
+      "id": "T-602",
+      "title": "Мобильный UX: главный экран аркады 360×640 — кнопка «Меню» (328×50) тёмная на тёмном размытом поле, пунктирная рамка поля проходит прямо за ней, кнопка почти сливается с фоном и нижний край панели обрезан (farm/runs/T-056/360x640-d-home.png)",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "priority": 4,
+      "status": "todo",
+      "source": "T-056",
+      "allowedPaths": [
+        "src/arcade/**",
+        "src/ui/style.css"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**"
+      ],
+      "metricTarget": "На 360×640 кнопка «Меню» с видимой плашкой (контраст рамки/заливки к фону ≥3:1), пунктир поля за ней не просвечивает; зона нажатия ≥44 px",
+      "artifacts": [],
+      "note": "В основном репозитории есть незакоммиченные изменения (5 файлов). Сначала коммит — решает владелец репозитория.",
+      "attempts": 0
+    },
+    {
+      "id": "T-603",
+      "owner": "core-balance",
+      "floor": "floor-1",
+      "status": "in_progress",
+      "priority": 4,
+      "duty": 1797123916973,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "В основном репозитории есть незакоммиченные изменения (5 файлов). Сначала коммит — решает владелец репозитория.",
+      "title": "Дежурный обход играбельности: найти самое скучное или непроходимое место ботами и исправить одно",
+      "allowedPaths": [
+        "src/arcade/sim/**",
+        "farm/experiments.md",
+        "farm/runs/**"
+      ],
+      "metricTarget": "цифры ботов до и после по исправленному месту",
+      "attempts": 0
+    },
+    {
+      "id": "T-604",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797123916980,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный плейтест: где новый игрок на уровнях 1–10 скучает или сдаётся; до 3 тикетов без дублей",
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "metricTarget": "цифры по уровням и тикеты"
+    },
+    {
+      "id": "T-605",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797123916981,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный обход мобильного UX на 360×640 и 390×844; до 3 тикетов без дублей",
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json"
+      ],
+      "metricTarget": "скрины и тикеты"
+    },
+    {
+      "id": "T-606",
+      "owner": "mechanic-writer",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797123916984,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "R&D: взять одну идею удержания, изучить, как это решено в известных играх, взвесить за и против для нашей; без случайных идей",
+      "allowedPaths": [
+        "farm/proposals/**",
+        "farm/runs/**"
+      ],
+      "metricTarget": "разбор одной идеи с источниками, ценой и риском"
+    },
+    {
+      "id": "T-607",
+      "owner": "archivist",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797123916985,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный архив: сверить farm/CLIENT_DISLIKES.md и design/STYLE.md с отчётами и убрать противоречия",
+      "allowedPaths": [
+        "farm/CLIENT_DISLIKES.md",
+        "design/STYLE.md",
+        "farm/runs/**"
+      ],
+      "metricTarget": "список правок"
+    },
+    {
+      "id": "T-608",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "status": "in_progress",
+      "priority": 3,
+      "title": "Мобильный UX: в живой игре аркады кнопка «В меню» (стрелка, 46×46) стоит в 10 px от «Паузы» и выходит на главный экран одним тапом без подтверждения — случайный тап теряет забег (360×640; farm/runs/T-605/g-2.png, g-4-exit.png)",
+      "allowedPaths": [
+        "src/ui/**",
+        "src/alt/**",
+        "src/style.css",
+        "index.html",
+        "farm/runs/**"
+      ],
+      "forbiddenPaths": [
+        "server/**",
+        "src/core/**"
+      ],
+      "note": "В основном репозитории есть незакоммиченные изменения (5 файлов). Сначала коммит — решает владелец репозитория.",
+      "metricTarget": "скрин ДО→ПОСЛЕ",
+      "attempts": 0
+    },
+    {
+      "id": "T-609",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "title": "Мобильный UX: экран «Пауза» в аркаде — прямоугольник поля остаётся ярче затемнённого фона, под кнопками «Дальше/Заново/Меню» просвечивают цифры и змейка, заголовок «Пауза» лежит на краю поля (360×640; farm/runs/T-605/g-3-pause.png)",
+      "allowedPaths": [
+        "src/ui/**",
+        "src/alt/**",
+        "src/style.css",
+        "index.html",
+        "farm/runs/**"
+      ],
+      "forbiddenPaths": [
+        "server/**",
+        "src/core/**"
+      ],
+      "note": "В основном репозитории есть незакоммиченные изменения (5 файлов). Сначала коммит — решает владелец репозитория.",
+      "metricTarget": "скрин ДО→ПОСЛЕ",
+      "attempts": 0
+    },
+    {
+      "id": "T-610",
+      "owner": "juice-audio",
+      "floor": "floor-1",
+      "status": "in_progress",
+      "priority": 4,
+      "duty": 1797124735253,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "В основном репозитории есть незакоммиченные изменения (5 файлов). Сначала коммит — решает владелец репозитория.",
+      "title": "Дежурный обход отклика: найти игровое событие без внятного звука или вибрации и сделать его",
+      "allowedPaths": [
+        "src/audio/**",
+        "src/alt/juice.ts",
+        "src/ui/haptic.ts",
+        "tests/**"
+      ],
+      "metricTarget": "названо событие и новый отклик; fps не упал",
+      "attempts": 0
+    },
+    {
+      "id": "T-057",
+      "title": "Новый обход: скучные и непроходимые места",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
+      "status": "done",
+      "artifacts": []
+    },
+    {
+      "id": "T-058",
+      "title": "Новый обход мобильного UX",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
+      "status": "done",
+      "artifacts": []
+    },
+    {
+      "id": "T-611",
+      "owner": "judge",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797125190659,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "В основном репозитории есть незакоммиченные изменения (5 файлов). Сначала коммит — решает владелец репозитория.",
+      "title": "Дежурный обход судьи: живая игра на 360×640 и 390×844, исправить всё некрасивое, пустое и сломанное",
+      "allowedPaths": [
+        "src/ui/**",
+        "src/arcade/arcade.css",
+        "design/shots/auto/**"
+      ],
+      "metricTarget": "скрины до и после",
+      "attempts": 0
+    },
+    {
+      "id": "T-612",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797125710803,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "В основном репозитории есть незакоммиченные изменения (5 файлов). Сначала коммит — решает владелец репозитория.",
+      "title": "Дежурный обход: пройти игру как игрок и исправить самый заметный дефект управления, интерфейса или fps",
+      "allowedPaths": [
+        "src/arcade/ui/**",
+        "src/alt/**",
+        "tests/**",
+        "design/shots/auto/**"
+      ],
+      "metricTarget": "скрины или замер fps до и после",
+      "attempts": 0
+    },
+    {
+      "id": "T-613",
+      "owner": "core-balance",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797126310813,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "В основном репозитории есть незакоммиченные изменения (5 файлов). Сначала коммит — решает владелец репозитория.",
+      "title": "Дежурный обход играбельности: найти самое скучное или непроходимое место ботами и исправить одно",
+      "allowedPaths": [
+        "src/arcade/sim/**",
+        "farm/experiments.md",
+        "farm/runs/**"
+      ],
+      "metricTarget": "цифры ботов до и после по исправленному месту",
+      "attempts": 0
+    },
+    {
+      "id": "T-614",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797126310815,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный плейтест: где новый игрок на уровнях 1–10 скучает или сдаётся; до 3 тикетов без дублей",
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "metricTarget": "цифры по уровням и тикеты"
+    },
+    {
+      "id": "T-615",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797126310815,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный обход мобильного UX на 360×640 и 390×844; до 3 тикетов без дублей",
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json"
+      ],
+      "metricTarget": "скрины и тикеты"
+    },
+    {
+      "id": "T-616",
+      "owner": "mechanic-writer",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797126310816,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "R&D: взять одну идею удержания, изучить, как это решено в известных играх, взвесить за и против для нашей; без случайных идей",
+      "allowedPaths": [
+        "farm/proposals/**",
+        "farm/runs/**"
+      ],
+      "metricTarget": "разбор одной идеи с источниками, ценой и риском"
+    },
+    {
+      "id": "T-617",
+      "owner": "archivist",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797126310816,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный архив: сверить farm/CLIENT_DISLIKES.md и design/STYLE.md с отчётами и убрать противоречия",
+      "allowedPaths": [
+        "farm/CLIENT_DISLIKES.md",
+        "design/STYLE.md",
+        "farm/runs/**"
+      ],
+      "metricTarget": "список правок"
+    },
+    {
+      "id": "T-618",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "title": "Мобильный UX: экран «Конец» в аркаде (360×640) — карточка со змейкой 234 px заезжает на нижний край HUD (кнопки «Пауза»/«В меню»), а строки «Подорвался на мине / Длина / Максимум за забег» лежат прямо на живом поле: мина и клетки просвечивают под мелким серым текстом «Максимум за забег: 5» (farm/runs/T-615/360-4-end.png)",
+      "allowedPaths": [
+        "src/arcade/**",
+        "src/ui/**",
+        "src/style.css",
+        "index.html",
+        "farm/runs/**"
+      ],
+      "forbiddenPaths": [
+        "server/**",
+        "src/core/**"
+      ],
+      "note": "В основном репозитории есть незакоммиченные изменения (5 файлов). Сначала коммит — решает владелец репозитория.",
+      "metricTarget": "скрин ДО→ПОСЛЕ",
+      "attempts": 0
+    },
+    {
+      "id": "T-059",
+      "title": "Новый обход: скучные и непроходимые места",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
+      "status": "done",
+      "artifacts": []
+    },
+    {
+      "id": "T-060",
+      "title": "Новый обход мобильного UX",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
+      "status": "done",
+      "artifacts": []
+    },
+    {
+      "id": "T-619",
+      "owner": "juice-audio",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797126913002,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
+      "title": "Дежурный обход отклика: найти игровое событие без внятного звука или вибрации и сделать его",
+      "allowedPaths": [
+        "src/audio/**",
+        "src/alt/juice.ts",
+        "src/ui/haptic.ts",
+        "tests/**"
+      ],
+      "metricTarget": "названо событие и новый отклик; fps не упал",
+      "attempts": 1
+    },
+    {
+      "id": "T-620",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797127511432,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный обход: пройти игру как игрок и исправить самый заметный дефект управления, интерфейса или fps",
+      "allowedPaths": [
+        "src/arcade/ui/**",
+        "src/alt/**",
+        "tests/**",
+        "design/shots/auto/**"
+      ],
+      "metricTarget": "скрины или замер fps до и после"
+    },
+    {
+      "id": "T-621",
+      "owner": "judge",
+      "floor": "floor-1",
+      "status": "blocked",
+      "priority": 4,
+      "duty": 1797127511439,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Ворота отклонили, исправь:\n- вне allowedPaths: websocket_client-1.9.2-py3-none-any.whl",
+      "title": "Дежурный обход судьи: живая игра на 360×640 и 390×844, исправить всё некрасивое, пустое и сломанное",
+      "allowedPaths": [
+        "src/ui/**",
+        "src/arcade/arcade.css",
+        "design/shots/auto/**"
+      ],
+      "metricTarget": "скрины до и после",
+      "attempts": 2
+    },
+    {
+      "id": "T-622",
+      "owner": "core-balance",
+      "floor": "floor-1",
+      "status": "blocked",
+      "priority": 4,
+      "duty": 1797128126413,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Конфликт слияния с main: ",
+      "title": "Дежурный обход играбельности: найти самое скучное или непроходимое место ботами и исправить одно",
+      "allowedPaths": [
+        "src/arcade/sim/**",
+        "farm/experiments.md",
+        "farm/runs/**"
+      ],
+      "metricTarget": "цифры ботов до и после по исправленному месту"
+    },
+    {
+      "id": "T-623",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797128126518,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный плейтест: где новый игрок на уровнях 1–10 скучает или сдаётся; до 3 тикетов без дублей",
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "metricTarget": "цифры по уровням и тикеты"
+    },
+    {
+      "id": "T-624",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797128126518,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный обход мобильного UX на 360×640 и 390×844; до 3 тикетов без дублей",
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json"
+      ],
+      "metricTarget": "скрины и тикеты"
+    },
+    {
+      "id": "T-625",
+      "owner": "mechanic-writer",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797128126561,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "R&D: взять одну идею удержания, изучить, как это решено в известных играх, взвесить за и против для нашей; без случайных идей",
+      "allowedPaths": [
+        "farm/proposals/**",
+        "farm/runs/**"
+      ],
+      "metricTarget": "разбор одной идеи с источниками, ценой и риском"
+    },
+    {
+      "id": "T-626",
+      "owner": "archivist",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797128126579,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный архив: сверить farm/CLIENT_DISLIKES.md и design/STYLE.md с отчётами и убрать противоречия",
+      "allowedPaths": [
+        "farm/CLIENT_DISLIKES.md",
+        "design/STYLE.md",
+        "farm/runs/**"
+      ],
+      "metricTarget": "список правок"
+    },
+    {
+      "id": "T-627",
+      "owner": "juice-audio",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797128748464,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный обход отклика: найти игровое событие без внятного звука или вибрации и сделать его",
+      "allowedPaths": [
+        "src/audio/**",
+        "src/alt/juice.ts",
+        "src/ui/haptic.ts",
+        "tests/**"
+      ],
+      "metricTarget": "названо событие и новый отклик; fps не упал"
+    },
+    {
+      "id": "T-628",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "title": "Мобильный UX: вкладка «Режимы» (360×640 и 390×844) — полоса прогресса ранга («Бонус за ранг 2, 0 / 100») почти чёрная на тёмной карточке и без заливки, выглядит выключенной/сломанной; пустой ранг-1 игрок не понимает, что копить (farm/runs/T-624/360-1-modes.png, 390-1-modes.png)",
+      "allowedPaths": [
+        "src/ui/**",
+        "src/style.css",
+        "index.html",
+        "farm/runs/**"
+      ],
+      "forbiddenPaths": [
+        "server/**",
+        "src/core/**"
+      ],
+      "metricTarget": "скрин ДО→ПОСЛЕ"
+    },
+    {
+      "id": "T-629",
+      "owner": "judge",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797129490649,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
+      "title": "Дежурный обход судьи: живая игра на 360×640 и 390×844, исправить всё некрасивое, пустое и сломанное",
+      "allowedPaths": [
+        "src/ui/**",
+        "src/arcade/arcade.css",
+        "design/shots/auto/**"
+      ],
+      "metricTarget": "скрины до и после",
+      "attempts": 1
+    },
+    {
+      "id": "T-630",
+      "owner": "core-balance",
+      "floor": "floor-1",
+      "status": "blocked",
+      "priority": 4,
+      "duty": 1797130056915,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Конфликт слияния с main: ",
+      "title": "Дежурный обход играбельности: найти самое скучное или непроходимое место ботами и исправить одно",
+      "allowedPaths": [
+        "src/arcade/sim/**",
+        "farm/experiments.md",
+        "farm/runs/**"
+      ],
+      "metricTarget": "цифры ботов до и после по исправленному месту"
+    },
+    {
+      "id": "T-631",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797130056916,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Ворота отклонили, исправь:\n",
+      "title": "Дежурный обход: пройти игру как игрок и исправить самый заметный дефект управления, интерфейса или fps",
+      "allowedPaths": [
+        "src/arcade/ui/**",
+        "src/alt/**",
+        "tests/**",
+        "design/shots/auto/**"
+      ],
+      "metricTarget": "скрины или замер fps до и после",
+      "attempts": 1,
+      "infra": 2
+    },
+    {
+      "id": "T-632",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797130057398,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный плейтест: где новый игрок на уровнях 1–10 скучает или сдаётся; до 3 тикетов без дублей",
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "metricTarget": "цифры по уровням и тикеты"
+    },
+    {
+      "id": "T-633",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797130057399,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный обход мобильного UX на 360×640 и 390×844; до 3 тикетов без дублей",
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json"
+      ],
+      "metricTarget": "скрины и тикеты"
+    },
+    {
+      "id": "T-634",
+      "owner": "mechanic-writer",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797130057400,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "R&D: взять одну идею удержания, изучить, как это решено в известных играх, взвесить за и против для нашей; без случайных идей",
+      "allowedPaths": [
+        "farm/proposals/**",
+        "farm/runs/**"
+      ],
+      "metricTarget": "разбор одной идеи с источниками, ценой и риском"
+    },
+    {
+      "id": "T-635",
+      "owner": "archivist",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797130057401,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный архив: сверить farm/CLIENT_DISLIKES.md и design/STYLE.md с отчётами и убрать противоречия",
+      "allowedPaths": [
+        "farm/CLIENT_DISLIKES.md",
+        "design/STYLE.md",
+        "farm/runs/**"
+      ],
+      "metricTarget": "список правок"
+    },
+    {
+      "id": "T-636",
+      "owner": "juice-audio",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797132184786,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Ворота отклонили, исправь:\n",
+      "title": "Дежурный обход отклика: найти игровое событие без внятного звука или вибрации и сделать его",
+      "allowedPaths": [
+        "src/audio/**",
+        "src/alt/juice.ts",
+        "src/ui/haptic.ts",
+        "tests/**"
+      ],
+      "metricTarget": "названо событие и новый отклик; fps не упал",
+      "attempts": 1,
+      "infra": 2
+    },
+    {
+      "id": "T-637",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797132184786,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный плейтест: где новый игрок на уровнях 1–10 скучает или сдаётся; до 3 тикетов без дублей",
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "metricTarget": "цифры по уровням и тикеты"
+    },
+    {
+      "id": "T-638",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797132184786,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный обход мобильного UX на 360×640 и 390×844; до 3 тикетов без дублей",
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json"
+      ],
+      "metricTarget": "скрины и тикеты"
+    },
+    {
+      "id": "T-639",
+      "owner": "mechanic-writer",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797132209721,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "R&D: взять одну идею удержания, изучить, как это решено в известных играх, взвесить за и против для нашей; без случайных идей",
+      "allowedPaths": [
+        "farm/proposals/**",
+        "farm/runs/**"
+      ],
+      "metricTarget": "разбор одной идеи с источниками, ценой и риском"
+    },
+    {
+      "id": "T-640",
+      "owner": "archivist",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797132209722,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный архив: сверить farm/CLIENT_DISLIKES.md и design/STYLE.md с отчётами и убрать противоречия",
+      "allowedPaths": [
+        "farm/CLIENT_DISLIKES.md",
+        "design/STYLE.md",
+        "farm/runs/**"
+      ],
+      "metricTarget": "список правок"
+    },
+    {
+      "id": "T-061",
+      "title": "Новый обход: скучные и непроходимые места",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
+      "status": "todo",
+      "artifacts": [],
+      "infra": 2
+    },
+    {
+      "id": "T-062",
+      "title": "Новый обход мобильного UX",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
+      "status": "todo",
+      "artifacts": [],
+      "infra": 2
+    },
+    {
+      "id": "T-063",
+      "title": "Новый обход: скучные и непроходимые места",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
+      "status": "todo",
+      "artifacts": []
+    },
+    {
+      "id": "T-064",
+      "title": "Новый обход мобильного UX",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
+      "status": "todo",
+      "artifacts": []
+    },
+    {
+      "id": "T-641",
+      "owner": "core-balance",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797168911110,
       "forbiddenPaths": [
         "server/**"
       ],
@@ -9031,6 +10071,80 @@
         "farm/runs/**"
       ],
       "metricTarget": "цифры ботов до и после по исправленному месту"
+    },
+    {
+      "id": "T-642",
+      "owner": "judge",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797168911114,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный обход судьи: живая игра на 360×640 и 390×844, исправить всё некрасивое, пустое и сломанное",
+      "allowedPaths": [
+        "src/ui/**",
+        "src/arcade/arcade.css",
+        "design/shots/auto/**"
+      ],
+      "metricTarget": "скрины до и после"
+    },
+    {
+      "id": "T-643",
+      "owner": "mechanic-writer",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797168911117,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "R&D: взять одну идею удержания, изучить, как это решено в известных играх, взвесить за и против для нашей; без случайных идей",
+      "allowedPaths": [
+        "farm/proposals/**",
+        "farm/runs/**"
+      ],
+      "metricTarget": "разбор одной идеи с источниками, ценой и риском"
+    },
+    {
+      "id": "T-644",
+      "owner": "archivist",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797168911118,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный архив: сверить farm/CLIENT_DISLIKES.md и design/STYLE.md с отчётами и убрать противоречия",
+      "allowedPaths": [
+        "farm/CLIENT_DISLIKES.md",
+        "design/STYLE.md",
+        "farm/runs/**"
+      ],
+      "metricTarget": "список правок"
+    },
+    {
+      "id": "T-645",
+      "owner": "mechanic-writer",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797172515920,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "R&D: взять одну идею удержания, изучить, как это решено в известных играх, взвесить за и против для нашей; без случайных идей",
+      "allowedPaths": [
+        "farm/proposals/**",
+        "farm/runs/**"
+      ],
+      "metricTarget": "разбор одной идеи с источниками, ценой и риском"
     }
   ]
 }

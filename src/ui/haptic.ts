@@ -24,6 +24,7 @@ const VIBRO: Record<string, number | number[]> = {
   rollback: [24, 32, 16],
   nearMiss: [8, 20, 8],
   dodge: 12,
+  knock: [10, 40, 10],
   melt: [14, 24, 10],
   hungry: [12, 36, 18],
   bubblePop: [14, 22, 10],
@@ -36,6 +37,7 @@ const VIBRO: Record<string, number | number[]> = {
   shield: [10, 18, 22],
   meteorWarn: [14, 70, 14, 70, 14],
   pickup: [10, 30, 16],
+  rare: [14, 26, 14, 26, 30],
   quake: [40, 30, 24, 30, 16, 30, 10],
   faceBuff: [12, 24, 22],
   faceDebuff: [26, 36, 18],
@@ -157,6 +159,19 @@ export const haptic = {
       const h = tg();
       if (h) h.impactOccurred(count >= 3 ? 'heavy' : 'medium');
       else navigator.vibrate?.([Math.min(40, 20 + 4 * Math.max(1, Math.floor(count))), 30, 14]);
+    } catch {
+      /* нет вибрации */
+    }
+  },
+
+  /** «Уровень выше»: восходящая «лесенка» тиков; чем выше tier (1–3), тем длиннее. Уважает reduceMotion. */
+  levelUp(tier = 1): void {
+    if (!this.enabled || this.reducedMotion) return;
+    const t = Math.max(1, Math.min(3, Math.floor(Number.isFinite(tier) ? tier : 1)));
+    try {
+      const h = tg();
+      if (h) h.notificationOccurred('success');
+      else navigator.vibrate?.([10, 30, 14, 30, 18, ...(t >= 2 ? [30, 22] : []), ...(t >= 3 ? [30, 28] : [])]);
     } catch {
       /* нет вибрации */
     }
@@ -312,6 +327,11 @@ export const haptic = {
     }
   },
 
+  /** Редкий бросок кубика (rare): восходящая «дробь» из трёх толчков под четыре ноты; троттлинг и reduceMotion. */
+  rare(): void {
+    this.tick('rigid', VIBRO.rare);
+  },
+
   /** Затмение (eclipse): плотный угасающий двойной импульс, троттлинг и уважение reduceMotion. */
   eclipse(): void {
     if (!this.enabled || this.reducedMotion) return;
@@ -409,6 +429,11 @@ export const haptic = {
     } catch {
       /* нет вибрации */
     }
+  },
+
+  /** Рядом с головой мина (sense / knock): тихий «тук-тук»; троттлинг и уважение reduceMotion. */
+  knock(): void {
+    this.tick('soft', VIBRO.knock);
   },
 
   tick(impact: Impact, pattern: number | number[]): void {

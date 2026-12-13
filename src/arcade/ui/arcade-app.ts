@@ -28,6 +28,8 @@ import { FORM_COUNT, epochPath, formSrc, homeHtml, loadLevel, saveLevel } from '
 import { Tutorial, tutorialLevel, type TutorialFrame } from './tutorial';
 import { markTutorialDone } from './launch';
 
+/** Предел строк поля при подгонке под высоту экрана. */
+const MAX_FIT_ROWS = 20;
 const $ = (root: HTMLElement, sel: string) => root.querySelector(sel) as HTMLElement;
 
 export interface ArcadeHooks {
@@ -93,6 +95,8 @@ export class ArcadeApp {
     this.bindInput();
     window.addEventListener('resize', () => this.active && this.view.resize());
     document.addEventListener('visibilitychange', () => document.hidden && this.active && this.pause());
+    // Alt-Tab на десктопе не прячет вкладку: без этого змея ползла в стену, пока игрок в другом окне.
+    window.addEventListener('blur', () => this.active && this.pause());
   }
 
   /** Главный экран аркады (I.10): путь эпохи, следующая форма и «Играть». */
@@ -143,8 +147,11 @@ export class ArcadeApp {
   private fitHeight(base: ArenaRules): ArenaRules {
     const box = $(this.root, '#arc-box').getBoundingClientRect();
     if (box.width < 50 || box.height < 50) return base;
-    const rows = Math.floor(box.height / (box.width / (base.width + 0.7)) - 0.7);
-    return { ...base, height: Math.max(base.height, Math.min(14, rows)) };
+    const c = box.width / (base.width + 0.7);
+    let rows = Math.floor(box.height / c - 0.7);
+    // Лишняя строка, если клетка от неё сжимается не больше чем на 5%: пустые полосы вокруг поля становятся тоньше.
+    if (box.height / (rows + 1.7) >= c * 0.95) rows += 1;
+    return { ...base, height: Math.max(base.height, Math.min(MAX_FIT_ROWS, rows)) };
   }
 
   private begin(seed: number, layout?: LevelLayout): void {
@@ -206,13 +213,18 @@ export class ArcadeApp {
       sy = e.touches[0].clientY;
     }, { passive: true });
     this.root.addEventListener('touchend', () => (tracking = false));
+    // Системный жест или звонок отменяет касание: без этого свайп «залипал» и змея поворачивала сама.
+    this.root.addEventListener('touchcancel', () => (tracking = false));
     window.addEventListener('keydown', (e) => {
       if (!this.active) return;
+      // Ctrl/Cmd/Alt+W/A/S/D — это сочетания браузера (сохранить, найти...), а не повороты.
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       const map: Record<string, Dir> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right' };
       if (map[e.code]) {
         e.preventDefault();
         this.dir(map[e.code]);
-      } else if (e.code === 'Escape') {
+      } else if ((e.code === 'Escape' || e.code === 'Space' || e.code === 'KeyP') && !e.repeat) {
+        e.preventDefault();
         if (this.paused) this.resume();
         else this.pause();
       }

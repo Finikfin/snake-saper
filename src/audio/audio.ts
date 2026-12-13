@@ -218,6 +218,19 @@ export class Sound {
     this.tone(988 * r, 0.11, { type: 'triangle', gain: 0.15, delay: 0.05 });
   }
 
+  /**
+   * «Уровень выше» (бонус за полную полоску ягод): восходящее мажорное арпеджио C-E-G(-C-E), чем сильнее tier (1–3),
+   * тем больше нот; последняя тянется как «звон». Старт сразу, вся фраза < 450 мс. Вибро — по tier.
+   */
+  levelUp(tier = 1): void {
+    const t = Math.max(1, Math.min(3, Math.floor(Number.isFinite(tier) ? tier : 1)));
+    const notes = [523, 659, 784, 1047, 1319].slice(0, 2 + t);
+    notes.forEach((f, k) => {
+      const last = k === notes.length - 1;
+      this.tone(f, last ? 0.2 : 0.08, { type: last ? 'sine' : 'triangle', gain: last ? 0.15 : 0.13, delay: k * 0.055 });
+    });
+    haptic.levelUp(t);
+  }
   /** Предупреждение о голоде (hungry): низкое двойное «урчание» (< 100 мс атака) и вибро. */
   hungry(): void {
     this.tone(195, 0.09, { type: 'triangle', gain: 0.16, to: 140 });
@@ -258,6 +271,7 @@ export class Sound {
 
   rare(): void {
     [523, 659, 784, 1047].forEach((f, k) => this.tone(f, 0.3, { type: 'triangle', gain: 0.18, delay: k * 0.09 }));
+    haptic.rare();
   }
 
   /** Затмение (eclipse): мгновенная «тень» (шум + нисходящий треугольник для динамика телефона) + низкий гул и вибро. */
@@ -337,6 +351,7 @@ export class Sound {
   /** Прототип B: тихий стук — рядом с головой мина. */
   knock(): void {
     this.tone(180, 0.07, { type: 'sine', gain: 0.1, to: 120 });
+    haptic.knock();
   }
   /** Прототип A: голова упёрлась в песок. */
   press(): void {
