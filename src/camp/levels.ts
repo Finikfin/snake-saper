@@ -628,12 +628,15 @@ export function generateAltLayout(epoch: number, i: number, c: CampConfig, seed:
 }
 
 /** Раскладки альтернативного уровня: правило окна держится всегда, мин — как можно ближе к норме уровня. */
+/** T-454: уровни, где первая сетка зерна даёт угадывания у бота, берут другую серию зёрен (номер уровня → соль). */
+const ALT_SEED_SALT: Record<number, number> = { 83: 16 };
+
 export function findAltLayouts(n: number, c: CampConfig, count = c.layouts): LevelLayout[] {
   const { epoch, i } = levelPos(n);
   const found: { L: LevelLayout; miss: number; sig: string }[] = [];
   for (let t = 0; t < 2000; t++) {
     if (t >= ALT.tries && found.length >= count) break;
-    const r = generateAltLayout(epoch, i, c, (Math.imul(n, 0x9e3779b1) ^ Math.imul(t + 1, 0xc2b2ae35)) | 0);
+    const r = generateAltLayout(epoch, i, c, (Math.imul(n, 0x9e3779b1) ^ Math.imul(t + 1, 0xc2b2ae35) ^ Math.imul(ALT_SEED_SALT[n] ?? 0, 0x27d4eb2f)) | 0);
     if (!r) continue;
     const sig = r.L.mines.slice().sort((a, b) => a - b).join();
     if (found.some((f) => f.sig === sig)) continue;
