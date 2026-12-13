@@ -9584,13 +9584,13 @@
       "id": "T-621",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "blocked",
       "priority": 4,
       "duty": 1797127511439,
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
+      "note": "Ворота отклонили, исправь:\n- вне allowedPaths: websocket_client-1.9.2-py3-none-any.whl",
       "title": "Дежурный обход судьи: живая игра на 360×640 и 390×844, исправить всё некрасивое, пустое и сломанное",
       "allowedPaths": [
         "src/ui/**",
@@ -9598,7 +9598,7 @@
         "design/shots/auto/**"
       ],
       "metricTarget": "скрины до и после",
-      "attempts": 1
+      "attempts": 2
     },
     {
       "id": "T-622",
@@ -9642,7 +9642,7 @@
       "id": "T-624",
       "owner": "mobile-qa",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797128126518,
       "forbiddenPaths": [
@@ -9697,7 +9697,7 @@
       "id": "T-627",
       "owner": "juice-audio",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797128748464,
       "forbiddenPaths": [
@@ -9712,6 +9712,25 @@
         "tests/**"
       ],
       "metricTarget": "названо событие и новый отклик; fps не упал"
+    },
+    {
+      "id": "T-628",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "title": "Мобильный UX: вкладка «Режимы» (360×640 и 390×844) — полоса прогресса ранга («Бонус за ранг 2, 0 / 100») почти чёрная на тёмной карточке и без заливки, выглядит выключенной/сломанной; пустой ранг-1 игрок не понимает, что копить (farm/runs/T-624/360-1-modes.png, 390-1-modes.png)",
+      "allowedPaths": [
+        "src/ui/**",
+        "src/style.css",
+        "index.html",
+        "farm/runs/**"
+      ],
+      "forbiddenPaths": [
+        "server/**",
+        "src/core/**"
+      ],
+      "metricTarget": "скрин ДО→ПОСЛЕ"
     }
   ]
 }
