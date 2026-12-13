@@ -1027,6 +1027,9 @@ body.reduce-motion .isl-map-ocean * { animation: none !important; }
   text-shadow: 0 3px 0 #2a1d36;
 }
 #screen-howto .back {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 16px;
   background: #8e5f98;
   border: 0;
   border-radius: 14px;
