@@ -803,7 +803,7 @@ body.reduce-motion .isl-map-ocean * { animation: none !important; }
   height: 40px;
   margin-top: -40px;
   pointer-events: none;
-  background: linear-gradient(to bottom, rgba(12, 14, 28, 0) 0%, rgba(12, 14, 28, 0.88) 72%, rgba(12, 14, 28, 0.96) 100%);
+  background: linear-gradient(to bottom, rgba(58, 42, 71, 0) 0%, rgba(58, 42, 71, 0.88) 72%, rgba(58, 42, 71, 0.96) 100%);
   z-index: 4;
 }
 #screen-settings .page-head { gap: 12px; margin-bottom: 18px; }
@@ -819,11 +819,7 @@ body.reduce-motion .isl-map-ocean * { animation: none !important; }
   min-height: 44px; box-sizing: border-box;
   padding: 10px 18px; border-bottom: 1px solid rgba(127, 224, 224, 0.10); color: var(--foam);
 }
-@media (max-width: 520px) {
-  #screen-settings .page { padding: 16px 14px max(68px, calc(52px + env(safe-area-inset-bottom))); }
-  #screen-settings .page-head { margin-bottom: 12px; }
-  #screen-settings .set-row { padding: 9px 14px; }
-}
+#screen-settings .set-row select { width: 190px; flex: none; }
 #screen-settings .set-row small { color: var(--haze); margin-top: 2px; }
 #screen-settings input[type='checkbox'] {
   -webkit-appearance: none; appearance: none; flex: none;
@@ -855,21 +851,40 @@ body.reduce-motion .isl-map-ocean * { animation: none !important; }
   border-radius: 14px; padding: 8px 12px; color: var(--foam); font-weight: 600;
 }
 #screen-settings .sub { font: 700 16px/1.2 var(--disp); color: var(--foam); margin: 22px 0 6px; }
-#screen-settings .muted { color: var(--haze); }
+#screen-settings .muted { color: rgba(234, 246, 242, 0.84); text-shadow: 0 1px 3px rgba(6, 12, 22, 0.7); }
 #screen-settings .tune-group {
   background: var(--mid); border: 0; border-radius: 20px; padding: 12px 16px; margin-bottom: 10px;
 }
 #screen-settings .tune-title { font: 700 13px/1.2 var(--disp); color: var(--teal); margin-bottom: 8px; }
 #screen-settings .tune-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 44px; box-sizing: border-box; cursor: pointer;
   color: var(--foam); border-bottom: 1px solid rgba(127, 224, 224, 0.08); padding: 8px 0;
 }
+#screen-settings .tune-row:last-child { border-bottom: 0; }
+#screen-settings .tune-row.tune-bool { flex-direction: row-reverse; }
+#screen-settings .tune-row > span { flex: 1 1 auto; min-width: 0; line-height: 1.35; }
+#screen-settings .tune-row b { color: var(--teal); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#screen-settings .tune-row input[type='range'] { width: 160px; flex: none; }
+#screen-settings .tune-row select { flex: none; max-width: 55%; }
 #screen-settings .camp-set input, #screen-settings .camp-set select {
   background: var(--mid); border: 2px solid rgba(127, 224, 224, 0.18);
   border-radius: 14px; padding: 9px 12px; color: var(--foam);
+  min-height: 44px; box-sizing: border-box;
 }
 #screen-settings .camp-set-btns .btn.ghost {
   min-height: 44px; border-radius: 22px; border: 0; padding: 0 16px;
   background: var(--mid); color: var(--teal); font: 600 13px var(--disp);
+}
+@media (max-width: 520px) {
+  #screen-settings .page { padding: 16px 14px max(68px, calc(52px + env(safe-area-inset-bottom))); }
+  #screen-settings .page-head { margin-bottom: 12px; }
+  #screen-settings .set-row { padding: 9px 14px; }
+  #screen-settings .set-row select { width: 196px; padding: 8px 6px 8px 10px; font-size: 15px; text-overflow: clip; }
+  #screen-settings .tune-group { padding: 10px 14px; }
+  #screen-settings .tune-row { gap: 10px; }
+  #screen-settings .tune-row input[type='range'] { width: 124px; }
+  #screen-settings .tune-row select { max-width: 52%; }
 }
 
 /* Рейтинг */
@@ -938,7 +953,7 @@ body.reduce-motion .isl-map-ocean * { animation: none !important; }
 }
 
 /* Модалка ника */
-#nick-modal.modal { background: rgba(11, 26, 34, 0.86); backdrop-filter: blur(6px); }
+#nick-modal.modal { background: rgba(11, 26, 34, 0.86); backdrop-filter: blur(6px); bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); }
 #nick-modal .panel {
   background: #14303a; border: 2px solid rgba(127, 224, 224, 0.26);
   border-radius: 28px; padding: 26px 22px 22px; gap: 12px;
@@ -972,10 +987,107 @@ body.reduce-motion .isl-map-ocean * { animation: none !important; }
   background: transparent; border: 2px dashed rgba(127, 224, 224, 0.22);
 }
 #tab-rating .rate-list li.empty b { display: block; font: 700 16px/1.3 var(--disp); color: var(--foam); margin-bottom: 6px; }
-#screen-settings .set-row select { width: 190px; flex: none; }
 
 /* T-367: экран «Эволюция» — зоны нажатия не меньше 44 px */
 .evo-hub .evo-hub-cta,
 .evo-hub .evo-hub-new,
 .evo-hub .evo-hub-mini { min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; }
 .evo-hub .evo-hub-mini { font-size: 12.5px; }
+
+/* T-464: «Профиль» — карточки коллекции не режутся панелью навигации */
+#tab-profile {
+  padding-bottom: 28px; scroll-padding-bottom: 28px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent);
+}
+#tab-profile .page { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+#tab-profile .skins { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px; }
+#tab-profile .skin { min-height: 96px; min-width: 44px; box-sizing: border-box; }
+#tab-profile .skin.auto { min-height: 56px; grid-column: 1 / -1; }
+
+/* T-512: вкладка «Режимы» — активный режим выделяется бирюзой, неактивные уходят в фон. */
+.mw .mw-tab {
+  background: rgba(59, 58, 114, 0.65);
+  color: var(--haze);
+  box-shadow: inset 0 0 0 2px rgba(185, 189, 224, 0.28), 0 0 0 2px var(--seam);
+}
+.mw .mw-tab.on {
+  background: var(--teal);
+  color: #17303a;
+  box-shadow: inset 0 -4px 0 #3fa9ad, 0 0 0 3px var(--seam);
+}
+#tab-profile .profile-btns { padding-bottom: 8px; }
+
+/* T-504: экран «Как играть» в палитре мира (как Настройки) */
+#screen-howto {
+  background: #3a2a47;
+  color: #f1ecf6;
+}
+#screen-howto .page-head h2 {
+  text-shadow: 0 3px 0 #2a1d36;
+}
+#screen-howto .back {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 16px;
+  background: #8e5f98;
+  border: 0;
+  border-radius: 14px;
+  color: #f1ecf6;
+  box-shadow: inset 0 -4px 0 #6c4676, 0 0 0 2px #2a1d36;
+}
+#screen-howto .howto-card {
+  background: #3b3a72;
+  border: 0;
+  border-radius: 20px;
+  box-shadow: inset 0 0 0 3px #b9bde0, 0 0 0 3px #2a1d36;
+}
+#screen-howto .howto-card p {
+  color: #cdbfdc;
+}
+#screen-howto .howto-vis {
+  background: rgba(20, 12, 30, 0.45);
+  border-radius: 14px;
+}
+
+/* T-566: шрифт и краски мира амёбы: заголовки и текст — display-шрифт, демо-плитки — палитра мира */
+#screen-howto {
+  --bg: #2a1d36;
+  --closed: #8e5f98;
+  --open: #14303a;
+  --body: #7fe0e0;
+  --head: #ffc978;
+  --muted: #cdbfdc;
+  font-family: var(--font-display);
+}
+#screen-howto .page-head h2 { font: 700 24px/1.1 var(--font-display); color: #eaf6f2; }
+#screen-howto .howto-card h3 { font: 700 17px/1.25 var(--font-display); color: #eaf6f2; }
+#screen-howto .howto-card p { font: 500 14px/1.5 var(--font-display); }
+#screen-howto .howto-keys { font-family: var(--font-display); }
+#screen-howto .howto-card kbd { font-family: var(--font-display); }
+#screen-howto .demo { background: #2a1d36; border-radius: 14px; }
+#screen-howto .demo i { border-radius: 6px; box-shadow: inset 0 -3px 0 rgba(20, 12, 30, 0.35); }
+#screen-howto .demo i.o { box-shadow: none; }
+#screen-howto .demo i.n { color: #7fe0e0; }
+#screen-howto .die { background: #eaf6f2; border-radius: 12px; }
+#screen-howto .die span { background: #3b3a72; }
+
+/* T-628: полоса ранга на вкладке «Режимы» — светлый трек и бирюзовая заливка, не «выключенная» чёрная. */
+#tab-modes .mw-bar {
+  height: 16px;
+  border-radius: 8px;
+  margin: 3px;
+  background-color: #5b5aa6;
+  background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.10) 0 6px, transparent 6px 12px);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.18), 0 0 0 3px var(--kerb), 0 0 0 5px var(--seam);
+  overflow: hidden;
+}
+#tab-modes .mw-bar > div {
+  min-width: 10px;
+  border-radius: 8px;
+  background: var(--teal);
+  box-shadow: inset 0 -3px 0 #3fa9ad, inset 0 2px 0 rgba(255, 255, 255, 0.45);
+}
+#tab-modes .mw-bar.full > div { background: var(--gold); box-shadow: inset 0 -3px 0 #d79a3f; }
+#tab-modes .mw-next { color: var(--foam); font-size: 14px; }
+#tab-modes .mw-pts { color: var(--teal); font-weight: 800; }
