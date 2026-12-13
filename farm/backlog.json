@@ -9604,7 +9604,7 @@
       "id": "T-622",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797128126413,
       "forbiddenPaths": [
@@ -9623,7 +9623,7 @@
       "id": "T-623",
       "owner": "playtester",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797128126518,
       "forbiddenPaths": [
@@ -9642,7 +9642,7 @@
       "id": "T-624",
       "owner": "mobile-qa",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797128126518,
       "forbiddenPaths": [
@@ -9660,7 +9660,7 @@
       "id": "T-625",
       "owner": "mechanic-writer",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797128126561,
       "forbiddenPaths": [
