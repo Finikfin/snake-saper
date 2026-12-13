@@ -9389,13 +9389,13 @@
       "id": "T-613",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "blocked",
       "priority": 4,
       "duty": 1797126310813,
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "note": "В основном репозитории есть незакоммиченные изменения (5 файлов). Сначала коммит — решает владелец репозитория.",
       "title": "Дежурный обход играбельности: найти самое скучное или непроходимое место ботами и исправить одно",
       "allowedPaths": [
         "src/arcade/sim/**",
@@ -9408,7 +9408,7 @@
       "id": "T-614",
       "owner": "playtester",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1797126310815,
       "forbiddenPaths": [
@@ -9427,7 +9427,7 @@
       "id": "T-615",
       "owner": "mobile-qa",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797126310815,
       "forbiddenPaths": [
@@ -9445,7 +9445,7 @@
       "id": "T-616",
       "owner": "mechanic-writer",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1797126310816,
       "forbiddenPaths": [
@@ -9463,7 +9463,7 @@
       "id": "T-617",
       "owner": "archivist",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1797126310816,
       "forbiddenPaths": [
@@ -9477,6 +9477,27 @@
         "farm/runs/**"
       ],
       "metricTarget": "список правок"
+    },
+    {
+      "id": "T-618",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "title": "Мобильный UX: экран «Конец» в аркаде (360×640) — карточка со змейкой 234 px заезжает на нижний край HUD (кнопки «Пауза»/«В меню»), а строки «Подорвался на мине / Длина / Максимум за забег» лежат прямо на живом поле: мина и клетки просвечивают под мелким серым текстом «Максимум за забег: 5» (farm/runs/T-615/360-4-end.png)",
+      "allowedPaths": [
+        "src/arcade/**",
+        "src/ui/**",
+        "src/style.css",
+        "index.html",
+        "farm/runs/**"
+      ],
+      "forbiddenPaths": [
+        "server/**",
+        "src/core/**"
+      ],
+      "note": "Затемнить фон под итогом сильнее или поставить строки на плашку; уменьшить карточку змейки так, чтобы она не касалась HUD. Не дубль T-609 (пауза) и T-324 (редизайн).",
+      "metricTarget": "скрин ДО→ПОСЛЕ"
     }
   ]
 }
