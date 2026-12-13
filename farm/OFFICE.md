@@ -10,7 +10,7 @@
 | core-balance | Claude (Claude Code, sonnet) | свободен | 0 | 49 | warning: in the working copy of 'farm/experiments.md', LF will be replaced by CR |
 | juice-audio | Claude (Claude Code, sonnet) | свободен | 0 | 25 | ** — T-619: событие найдено, но звук для него нельзя подключить из разрешённых п |
 | designer | Gemini (agy, joann) | свободен | 8 | 8 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
-| judge | Claude (Claude Code, sonnet) | свободен | 1 | 23 | :** T-582 не выполнена. Скриншотов нет, файлы репозитория не изменены. |
+| judge | Claude (Claude Code, sonnet) | свободен | 1 | 23 | .** Живую игру на 360×640 и 390×844 обошёл и снял, но найденный главный дефект л |
 | playtester | Gemini (agy, joann) | свободен | 58 | 62 | этой части.** |
 | mobile-qa | Gemini (agy, joann) | свободен | 13 | 51 | **. Повторять запуск не буду, пока вы не ответите на вопрос выше. Сервер на 5199 |
 | archivist | Gemini (agy, joann) | свободен | 17 | 47 | агент не сдал: блокер |
@@ -20,7 +20,7 @@
 | office-hr | Claude (Claude Code, sonnet) | свободен · floor-0 | 2 | 2 | — |
 | office-product | Gemini (agy, joann) | свободен · floor-0 | 2 | 2 | — |
 | office-designer | Gemini (agy, joann) | свободен · floor-0 | 1 | 1 | — |
-| ui-dev | Claude (Claude Code, sonnet) | свободен | 2 | 54 | - вне allowedPaths: design/shots/perf/t589.after.json |
+| ui-dev | Claude (Claude Code, sonnet) | в работе, T-620 | 2 | 54 | - вне allowedPaths: design/shots/perf/t589.after.json |
 | mechanic-writer | Gemini (agy, joann) | свободен | 16 | 50 | агент не сдал: блокер |
 <!-- board:end -->
 
