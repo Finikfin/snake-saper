@@ -1027,6 +1027,9 @@ body.reduce-motion .isl-map-ocean * { animation: none !important; }
   text-shadow: 0 3px 0 #2a1d36;
 }
 #screen-howto .back {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 16px;
   background: #8e5f98;
   border: 0;
   border-radius: 14px;
@@ -1068,3 +1071,23 @@ body.reduce-motion .isl-map-ocean * { animation: none !important; }
 #screen-howto .demo i.n { color: #7fe0e0; }
 #screen-howto .die { background: #eaf6f2; border-radius: 12px; }
 #screen-howto .die span { background: #3b3a72; }
+
+/* T-628: полоса ранга на вкладке «Режимы» — светлый трек и бирюзовая заливка, не «выключенная» чёрная. */
+#tab-modes .mw-bar {
+  height: 16px;
+  border-radius: 8px;
+  margin: 3px;
+  background-color: #5b5aa6;
+  background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.10) 0 6px, transparent 6px 12px);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.18), 0 0 0 3px var(--kerb), 0 0 0 5px var(--seam);
+  overflow: hidden;
+}
+#tab-modes .mw-bar > div {
+  min-width: 10px;
+  border-radius: 8px;
+  background: var(--teal);
+  box-shadow: inset 0 -3px 0 #3fa9ad, inset 0 2px 0 rgba(255, 255, 255, 0.45);
+}
+#tab-modes .mw-bar.full > div { background: var(--gold); box-shadow: inset 0 -3px 0 #d79a3f; }
+#tab-modes .mw-next { color: var(--foam); font-size: 14px; }
+#tab-modes .mw-pts { color: var(--teal); font-weight: 800; }

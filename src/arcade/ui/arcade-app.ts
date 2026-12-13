@@ -95,6 +95,8 @@ export class ArcadeApp {
     this.bindInput();
     window.addEventListener('resize', () => this.active && this.view.resize());
     document.addEventListener('visibilitychange', () => document.hidden && this.active && this.pause());
+    // Alt-Tab на десктопе не прячет вкладку: без этого змея ползла в стену, пока игрок в другом окне.
+    window.addEventListener('blur', () => this.active && this.pause());
   }
 
   /** Главный экран аркады (I.10): путь эпохи, следующая форма и «Играть». */
@@ -211,13 +213,18 @@ export class ArcadeApp {
       sy = e.touches[0].clientY;
     }, { passive: true });
     this.root.addEventListener('touchend', () => (tracking = false));
+    // Системный жест или звонок отменяет касание: без этого свайп «залипал» и змея поворачивала сама.
+    this.root.addEventListener('touchcancel', () => (tracking = false));
     window.addEventListener('keydown', (e) => {
       if (!this.active) return;
+      // Ctrl/Cmd/Alt+W/A/S/D — это сочетания браузера (сохранить, найти...), а не повороты.
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       const map: Record<string, Dir> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right' };
       if (map[e.code]) {
         e.preventDefault();
         this.dir(map[e.code]);
-      } else if (e.code === 'Escape') {
+      } else if ((e.code === 'Escape' || e.code === 'Space' || e.code === 'KeyP') && !e.repeat) {
+        e.preventDefault();
         if (this.paused) this.resume();
         else this.pause();
       }

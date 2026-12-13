@@ -2,6 +2,8 @@
 // Чистые функции Canvas 2D; когда и где рисовать — решает EvoView. Это рабочий вариант кодом:
 // художественную версию дизайнер делает картинками (design/PLAN.md, раздел 11).
 
+import { sound } from '../audio/audio';
+
 type Ctx = CanvasRenderingContext2D;
 
 const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
@@ -161,8 +163,15 @@ export function drawDeathRing(ctx: Ctx, x: number, y: number, c: number, t: numb
  * «Уровень выше»: змейка вспыхивает и мерцает, от головы расходится кольцо, вверх летят искры.
  * pts — центры сегментов на экране; t — 0…1 за ~1,4 с; tier 1–3 — сила.
  */
+let levelUpSounded = -1;
 export function drawLevelUp(ctx: Ctx, pts: { x: number; y: number }[], c: number, t: number, tier: number, now: number): void {
   if (t <= 0 || t >= 1 || !pts.length) return;
+  // Звук и вибро — в первом же кадре вспышки (≪100 мс), один раз на вспышку (ключ — момент старта).
+  const start = Math.round(now - t * 1400);
+  if (Math.abs(start - levelUpSounded) > 50) {
+    levelUpSounded = start;
+    sound.levelUp(tier);
+  }
   const col = tier >= 3 ? '255,210,122' : tier === 2 ? '160,255,220' : '140,220,255';
   const flick = 0.65 + 0.35 * Math.sin(now / 45);
   const a = (1 - t) * flick;
