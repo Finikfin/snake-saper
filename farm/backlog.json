@@ -9374,13 +9374,13 @@
       "id": "T-612",
       "owner": "ui-dev",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797125710803,
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "В основном репозитории есть незакоммиченные изменения (5 файлов). Сначала коммит — решает владелец репозитория.",
+      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
       "title": "Дежурный обход: пройти игру как игрок и исправить самый заметный дефект управления, интерфейса или fps",
       "allowedPaths": [
         "src/arcade/ui/**",
@@ -9389,7 +9389,7 @@
         "design/shots/auto/**"
       ],
       "metricTarget": "скрины или замер fps до и после",
-      "attempts": 0
+      "attempts": 1
     },
     {
       "id": "T-613",
@@ -9879,13 +9879,13 @@
       "id": "T-636",
       "owner": "juice-audio",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "blocked",
       "priority": 4,
       "duty": 1797132184786,
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Ворота отклонили, исправь:\n",
+      "note": "Ворота отклонили, исправь:\n\nGATE TIMEOUT: ворота сняты через 60 мин",
       "title": "Дежурный обход отклика: найти игровое событие без внятного звука или вибрации и сделать его",
       "allowedPaths": [
         "src/audio/**",
@@ -9894,7 +9894,7 @@
         "tests/**"
       ],
       "metricTarget": "названо событие и новый отклик; fps не упал",
-      "attempts": 1,
+      "attempts": 2,
       "infra": 2
     },
     {
@@ -10009,9 +10009,11 @@
         "tests/**"
       ],
       "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
-      "status": "in_progress",
+      "status": "blocked",
       "artifacts": [],
-      "infra": 2
+      "infra": 2,
+      "attempts": 2,
+      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths."
     },
     {
       "id": "T-063",
@@ -10030,7 +10032,7 @@
         "tests/**"
       ],
       "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
-      "status": "todo",
+      "status": "done",
       "artifacts": []
     },
     {
@@ -10050,14 +10052,14 @@
         "tests/**"
       ],
       "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
-      "status": "todo",
+      "status": "in_progress",
       "artifacts": []
     },
     {
       "id": "T-641",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797168911110,
       "forbiddenPaths": [
@@ -10169,7 +10171,7 @@
       "id": "T-647",
       "owner": "mechanic-writer",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797186314488,
       "forbiddenPaths": [
@@ -10187,7 +10189,7 @@
       "id": "T-648",
       "owner": "archivist",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1797186923875,
       "forbiddenPaths": [
@@ -10201,6 +10203,258 @@
         "farm/runs/**"
       ],
       "metricTarget": "список правок"
+    },
+    {
+      "id": "T-649",
+      "owner": "mechanic-writer",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797188134568,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "R&D: взять одну идею удержания, изучить, как это решено в известных играх, взвесить за и против для нашей; без случайных идей",
+      "allowedPaths": [
+        "farm/proposals/**",
+        "farm/runs/**"
+      ],
+      "metricTarget": "разбор одной идеи с источниками, ценой и риском"
+    },
+    {
+      "id": "T-650",
+      "owner": "archivist",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797189348822,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный архив: сверить farm/CLIENT_DISLIKES.md и design/STYLE.md с отчётами и убрать противоречия",
+      "allowedPaths": [
+        "farm/CLIENT_DISLIKES.md",
+        "design/STYLE.md",
+        "farm/runs/**"
+      ],
+      "metricTarget": "список правок"
+    },
+    {
+      "id": "T-651",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "status": "in_progress",
+      "priority": 4,
+      "duty": 1797190524482,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный плейтест: где новый игрок на уровнях 1–10 скучает или сдаётся; до 3 тикетов без дублей",
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "metricTarget": "цифры по уровням и тикеты"
+    },
+    {
+      "id": "T-652",
+      "owner": "mechanic-writer",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797190524526,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "R&D: взять одну идею удержания, изучить, как это решено в известных играх, взвесить за и против для нашей; без случайных идей",
+      "allowedPaths": [
+        "farm/proposals/**",
+        "farm/runs/**"
+      ],
+      "metricTarget": "разбор одной идеи с источниками, ценой и риском"
+    },
+    {
+      "floor": "floor-1",
+      "branch": null,
+      "status": "todo",
+      "priority": 1,
+      "dependsOn": [],
+      "artifacts": [],
+      "byClient": true,
+      "id": "T-653",
+      "title": "ГДД режима «Пазл»: цель партии, кор-петля, выборы игрока, сущности (II.4–6)",
+      "owner": "mechanic-writer",
+      "allowedPaths": [
+        "docs/mechanics/mode-puzzle.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "tests/**",
+        "server/**",
+        "scripts/**",
+        "public/**"
+      ],
+      "metricTarget": "docs/mechanics/mode-puzzle.md: II.2: в приоритете пазл. У каждого хода есть вес, есть игровые ситуации; изменить поведение существующих сущностей, а не добавлять новые. Разделы: цель партии; кор-петля; 3+ примера ситуаций с выбором; список сущностей и изменённых систем (меняется одна система); что понятно новичку за 10 секунд; все поля и числа, нужные программисту; метрики для ботов",
+      "note": "Прочитай farm/briefs/2026-12-08-client.md, раздел II (пункты 0–6) — это задание клиента; пункты 2–6 раньше потерялись. Где farm/DESIGN_DECISIONS.md противоречит II.2–6, главнее задание клиента. Только документ."
+    },
+    {
+      "floor": "floor-1",
+      "branch": null,
+      "status": "todo",
+      "priority": 2,
+      "dependsOn": [
+        "T-653"
+      ],
+      "artifacts": [],
+      "byClient": true,
+      "id": "T-654",
+      "title": "Режим «Пазл»: играбельная реализация по docs/mechanics/mode-puzzle.md",
+      "owner": "core-balance",
+      "allowedPaths": [
+        "src/arcade/sim/**",
+        "tests/arcade-mode-puzzle*.test.ts"
+      ],
+      "forbiddenPaths": [
+        "server/**",
+        "scripts/**",
+        "public/**"
+      ],
+      "metricTarget": "Режим «Пазл» реализован в симе по гдд, тесты на его правила и бот-прогон по метрикам из гдд зелёные",
+      "note": "Прочитай farm/briefs/2026-12-08-client.md, раздел II (пункты 0–6) — это задание клиента; пункты 2–6 раньше потерялись. Где farm/DESIGN_DECISIONS.md противоречит II.2–6, главнее задание клиента. "
+    },
+    {
+      "floor": "floor-1",
+      "branch": null,
+      "status": "todo",
+      "priority": 1,
+      "dependsOn": [],
+      "artifacts": [],
+      "byClient": true,
+      "id": "T-655",
+      "title": "ГДД режима «Аркада-выживание»: цель партии, кор-петля, выборы игрока, сущности (II.4–6)",
+      "owner": "mechanic-writer",
+      "allowedPaths": [
+        "docs/mechanics/mode-survival.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "tests/**",
+        "server/**",
+        "scripts/**",
+        "public/**"
+      ],
+      "metricTarget": "docs/mechanics/mode-survival.md: II.1: в приоритете аркада. Угрозы для выживания, динамичный уровень на одном экране, где появляется новый контент; кружить на месте невыгодно. Разделы: цель партии; кор-петля; 3+ примера ситуаций с выбором; список сущностей и изменённых систем (меняется одна система); что понятно новичку за 10 секунд; все поля и числа, нужные программисту; метрики для ботов",
+      "note": "Прочитай farm/briefs/2026-12-08-client.md, раздел II (пункты 0–6) — это задание клиента; пункты 2–6 раньше потерялись. Где farm/DESIGN_DECISIONS.md противоречит II.2–6, главнее задание клиента. Только документ."
+    },
+    {
+      "floor": "floor-1",
+      "branch": null,
+      "status": "todo",
+      "priority": 2,
+      "dependsOn": [
+        "T-655"
+      ],
+      "artifacts": [],
+      "byClient": true,
+      "id": "T-656",
+      "title": "Режим «Аркада-выживание»: играбельная реализация по docs/mechanics/mode-survival.md",
+      "owner": "core-balance",
+      "allowedPaths": [
+        "src/arcade/sim/**",
+        "tests/arcade-mode-survival*.test.ts"
+      ],
+      "forbiddenPaths": [
+        "server/**",
+        "scripts/**",
+        "public/**"
+      ],
+      "metricTarget": "Режим «Аркада-выживание» реализован в симе по гдд, тесты на его правила и бот-прогон по метрикам из гдд зелёные",
+      "note": "Прочитай farm/briefs/2026-12-08-client.md, раздел II (пункты 0–6) — это задание клиента; пункты 2–6 раньше потерялись. Где farm/DESIGN_DECISIONS.md противоречит II.2–6, главнее задание клиента. "
+    },
+    {
+      "floor": "floor-1",
+      "branch": null,
+      "status": "todo",
+      "priority": 1,
+      "dependsOn": [],
+      "artifacts": [],
+      "byClient": true,
+      "id": "T-657",
+      "title": "ГДД режима «Гибрид»: цель партии, кор-петля, выборы игрока, сущности (II.4–6)",
+      "owner": "mechanic-writer",
+      "allowedPaths": [
+        "docs/mechanics/mode-hybrid.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "tests/**",
+        "server/**",
+        "scripts/**",
+        "public/**"
+      ],
+      "metricTarget": "docs/mechanics/mode-hybrid.md: II.3: пазл и аркада вместе по принципу Block Blast: видна цель партии, весомые выборы, давление, очень простые правила. Разделы: цель партии; кор-петля; 3+ примера ситуаций с выбором; список сущностей и изменённых систем (меняется одна система); что понятно новичку за 10 секунд; все поля и числа, нужные программисту; метрики для ботов",
+      "note": "Прочитай farm/briefs/2026-12-08-client.md, раздел II (пункты 0–6) — это задание клиента; пункты 2–6 раньше потерялись. Где farm/DESIGN_DECISIONS.md противоречит II.2–6, главнее задание клиента. Только документ."
+    },
+    {
+      "floor": "floor-1",
+      "branch": null,
+      "status": "todo",
+      "priority": 2,
+      "dependsOn": [
+        "T-657"
+      ],
+      "artifacts": [],
+      "byClient": true,
+      "id": "T-658",
+      "title": "Режим «Гибрид»: играбельная реализация по docs/mechanics/mode-hybrid.md",
+      "owner": "core-balance",
+      "allowedPaths": [
+        "src/arcade/sim/**",
+        "tests/arcade-mode-hybrid*.test.ts"
+      ],
+      "forbiddenPaths": [
+        "server/**",
+        "scripts/**",
+        "public/**"
+      ],
+      "metricTarget": "Режим «Гибрид» реализован в симе по гдд, тесты на его правила и бот-прогон по метрикам из гдд зелёные",
+      "note": "Прочитай farm/briefs/2026-12-08-client.md, раздел II (пункты 0–6) — это задание клиента; пункты 2–6 раньше потерялись. Где farm/DESIGN_DECISIONS.md противоречит II.2–6, главнее задание клиента. "
+    },
+    {
+      "floor": "floor-1",
+      "branch": null,
+      "status": "todo",
+      "priority": 2,
+      "dependsOn": [
+        "T-654",
+        "T-656",
+        "T-658"
+      ],
+      "artifacts": [],
+      "byClient": true,
+      "id": "T-659",
+      "title": "Главный экран: три режима (Аркада, Пазл, Гибрид) видны сразу, у каждого своя вкладка с метой",
+      "owner": "ui-dev",
+      "allowedPaths": [
+        "src/arcade/ui/**",
+        "src/ui/app.ts",
+        "index.html",
+        "src/ui/v2.css",
+        "tests/arcade-ui-*.test.ts"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**",
+        "scripts/**",
+        "public/**"
+      ],
+      "metricTarget": "С первого экрана в один тап запускается любой из трёх режимов; у каждого инфографика метапрогрессии как у классики; старые пресеты (Бесконечный, Блиц, Поле дня) не выдаются за эти режимы; скриншоты 390×844 и 360×640",
+      "note": "Прочитай farm/briefs/2026-12-08-client.md, раздел II (пункты 0–6) — это задание клиента; пункты 2–6 раньше потерялись. Где farm/DESIGN_DECISIONS.md противоречит II.2–6, главнее задание клиента. "
     }
   ]
 }

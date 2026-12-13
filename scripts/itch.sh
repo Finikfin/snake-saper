@@ -7,5 +7,5 @@ cd "$(dirname "$0")/.."
 butler="${BUTLER:-$HOME/bin/butler-dir/butler.exe}"
 npx tsc --noEmit
 rm -rf build-itch
-VITE_API=https://snake.nezy.ru:1337/api npx vite build --outDir build-itch
+VITE_API=https://snake.nezy.ru:1339/api npx vite build --outDir build-itch
 "$butler" push build-itch "$ITCH_TARGET:html5"
