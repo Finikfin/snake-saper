@@ -28,6 +28,8 @@ import { FORM_COUNT, epochPath, formSrc, homeHtml, loadLevel, saveLevel } from '
 import { Tutorial, tutorialLevel, type TutorialFrame } from './tutorial';
 import { markTutorialDone } from './launch';
 
+/** Предел строк поля при подгонке под высоту экрана. */
+const MAX_FIT_ROWS = 20;
 const $ = (root: HTMLElement, sel: string) => root.querySelector(sel) as HTMLElement;
 
 export interface ArcadeHooks {
@@ -143,8 +145,11 @@ export class ArcadeApp {
   private fitHeight(base: ArenaRules): ArenaRules {
     const box = $(this.root, '#arc-box').getBoundingClientRect();
     if (box.width < 50 || box.height < 50) return base;
-    const rows = Math.floor(box.height / (box.width / (base.width + 0.7)) - 0.7);
-    return { ...base, height: Math.max(base.height, Math.min(14, rows)) };
+    const c = box.width / (base.width + 0.7);
+    let rows = Math.floor(box.height / c - 0.7);
+    // Лишняя строка, если клетка от неё сжимается не больше чем на 5%: пустые полосы вокруг поля становятся тоньше.
+    if (box.height / (rows + 1.7) >= c * 0.95) rows += 1;
+    return { ...base, height: Math.max(base.height, Math.min(MAX_FIT_ROWS, rows)) };
   }
 
   private begin(seed: number, layout?: LevelLayout): void {
