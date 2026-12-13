@@ -9869,7 +9869,7 @@
       "id": "T-636",
       "owner": "juice-audio",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797132184786,
       "forbiddenPaths": [
@@ -9889,7 +9889,7 @@
       "id": "T-637",
       "owner": "playtester",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797132184786,
       "forbiddenPaths": [
@@ -9908,7 +9908,7 @@
       "id": "T-638",
       "owner": "mobile-qa",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797132184786,
       "forbiddenPaths": [
