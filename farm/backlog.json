@@ -10049,7 +10049,7 @@
       "id": "T-641",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797168911110,
       "forbiddenPaths": [
