@@ -46,6 +46,7 @@ const FEEL_SHIFT: Readonly<Record<number, (r: ArenaRules) => Partial<ArenaRules>
   8: (r) => ({ hatchSec: r.hatchSec - 3, hunterBerryDrop: 3, hunterLifeSec: 7, mineGraceSec: 11, mineDensity: r.mineDensity - 0.02, regrowMineChance: 0.12 }), // метеор: охотники чуть раньше и щедрее, мины и погоня мягче (T-439)
   9: (r) => ({ hatchSec: r.hatchSec - 6, hatchGapSec: 5, hunterLifeSec: 9, hunterBerryDrop: 3, mineGraceSec: 11, mineDensity: r.mineDensity - 0.025, regrowMineChance: 0.12, tickMs: r.tickMs - 20 }), // волна: охотники идут чаще, но мины и погоня мягче (T-439)
   10: (r) => ({ tickMs: r.tickMs - 40, mineGraceSec: 11, mineDensity: 0.08, regrowMineChance: 0.12 }), // янтарный: бодрый темп, мягче мины и пощада в финале эпохи
+  11: (r) => ({ mineDensity: r.mineDensity - 0.04, regrowMineChance: 0.12, mineGraceSec: 11, hunterLifeSec: 8, hunterBerryDrop: 3, tickMs: r.tickMs - 20 }), // T-596: смена эпохи (поле 9×9, мины 0.08→0.14, 2 охотника) обрывала выживаемость навыка 1 с 100% до 40% — мягче мины и погоня, как на ур. 8–10
   16: (r) => ({ mineDensity: r.mineDensity + 0.015 }), // бур: мин больше — есть что бурить
   17: (r) => ({ tickMs: r.tickMs + 14, regrowIntervalSec: 2.0 }), // коралловый: ход спокойнее, трава быстрее
   18: () => ({ regrowMineChance: 0.3 }), // молния: зарастающие клетки чаще с миной
