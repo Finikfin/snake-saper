@@ -164,6 +164,19 @@ export const haptic = {
     }
   },
 
+  /** «Уровень выше»: восходящая «лесенка» тиков; чем выше tier (1–3), тем длиннее. Уважает reduceMotion. */
+  levelUp(tier = 1): void {
+    if (!this.enabled || this.reducedMotion) return;
+    const t = Math.max(1, Math.min(3, Math.floor(Number.isFinite(tier) ? tier : 1)));
+    try {
+      const h = tg();
+      if (h) h.notificationOccurred('success');
+      else navigator.vibrate?.([10, 30, 14, 30, 18, ...(t >= 2 ? [30, 22] : []), ...(t >= 3 ? [30, 28] : [])]);
+    } catch {
+      /* нет вибрации */
+    }
+  },
+
   /** Раскопка закрытой клетки: мягкий короткий толчок, с троттлингом и уважением reduceMotion. */
   dig(): void {
     if (!this.enabled || this.reducedMotion) return;
