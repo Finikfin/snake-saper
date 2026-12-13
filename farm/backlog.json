@@ -9427,7 +9427,7 @@
       "id": "T-615",
       "owner": "mobile-qa",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797126310815,
       "forbiddenPaths": [
@@ -9482,7 +9482,7 @@
       "id": "T-618",
       "owner": "ui-dev",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "blocked",
       "priority": 4,
       "title": "Мобильный UX: экран «Конец» в аркаде (360×640) — карточка со змейкой 234 px заезжает на нижний край HUD (кнопки «Пауза»/«В меню»), а строки «Подорвался на мине / Длина / Максимум за забег» лежат прямо на живом поле: мина и клетки просвечивают под мелким серым текстом «Максимум за забег: 5» (farm/runs/T-615/360-4-end.png)",
       "allowedPaths": [
@@ -9496,8 +9496,68 @@
         "server/**",
         "src/core/**"
       ],
-      "note": "Затемнить фон под итогом сильнее или поставить строки на плашку; уменьшить карточку змейки так, чтобы она не касалась HUD. Не дубль T-609 (пауза) и T-324 (редизайн).",
+      "note": "В основном репозитории есть незакоммиченные изменения (5 файлов). Сначала коммит — решает владелец репозитория.",
       "metricTarget": "скрин ДО→ПОСЛЕ"
+    },
+    {
+      "id": "T-059",
+      "title": "Новый обход: скучные и непроходимые места",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
+      "status": "done",
+      "artifacts": []
+    },
+    {
+      "id": "T-060",
+      "title": "Новый обход мобильного UX",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
+      "status": "in_progress",
+      "artifacts": []
+    },
+    {
+      "id": "T-619",
+      "owner": "juice-audio",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797126913002,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный обход отклика: найти игровое событие без внятного звука или вибрации и сделать его",
+      "allowedPaths": [
+        "src/audio/**",
+        "src/alt/juice.ts",
+        "src/ui/haptic.ts",
+        "tests/**"
+      ],
+      "metricTarget": "названо событие и новый отклик; fps не упал"
     }
   ]
 }
