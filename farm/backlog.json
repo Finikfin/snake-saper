@@ -9018,13 +9018,13 @@
       "id": "T-596",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "blocked",
       "priority": 4,
       "duty": 1797108312186,
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "note": "Конфликт слияния с main: warning: in the working copy of 'scripts/farm/auto.mjs', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'scripts/farm/emit.mjs', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'scripts/farm/lib.mjs', LF will be replaced by CRLF the next time Git touches it\n",
       "title": "Дежурный обход играбельности: найти самое скучное или непроходимое место ботами и исправить одно",
       "allowedPaths": [
         "src/arcade/sim/**",
@@ -9149,6 +9149,99 @@
       "metricTarget": "На 360×640 кнопка «Меню» с видимой плашкой (контраст рамки/заливки к фону ≥3:1), пунктир поля за ней не просвечивает; зона нажатия ≥44 px",
       "artifacts": [],
       "attempts": 0
+    },
+    {
+      "id": "T-603",
+      "owner": "core-balance",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797123916973,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный обход играбельности: найти самое скучное или непроходимое место ботами и исправить одно",
+      "allowedPaths": [
+        "src/arcade/sim/**",
+        "farm/experiments.md",
+        "farm/runs/**"
+      ],
+      "metricTarget": "цифры ботов до и после по исправленному месту"
+    },
+    {
+      "id": "T-604",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797123916980,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный плейтест: где новый игрок на уровнях 1–10 скучает или сдаётся; до 3 тикетов без дублей",
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "metricTarget": "цифры по уровням и тикеты"
+    },
+    {
+      "id": "T-605",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797123916981,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный обход мобильного UX на 360×640 и 390×844; до 3 тикетов без дублей",
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json"
+      ],
+      "metricTarget": "скрины и тикеты"
+    },
+    {
+      "id": "T-606",
+      "owner": "mechanic-writer",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797123916984,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "R&D: взять одну идею удержания, изучить, как это решено в известных играх, взвесить за и против для нашей; без случайных идей",
+      "allowedPaths": [
+        "farm/proposals/**",
+        "farm/runs/**"
+      ],
+      "metricTarget": "разбор одной идеи с источниками, ценой и риском"
+    },
+    {
+      "id": "T-607",
+      "owner": "archivist",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797123916985,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный архив: сверить farm/CLIENT_DISLIKES.md и design/STYLE.md с отчётами и убрать противоречия",
+      "allowedPaths": [
+        "farm/CLIENT_DISLIKES.md",
+        "design/STYLE.md",
+        "farm/runs/**"
+      ],
+      "metricTarget": "список правок"
     }
   ]
 }
