@@ -24,6 +24,7 @@ const VIBRO: Record<string, number | number[]> = {
   rollback: [24, 32, 16],
   nearMiss: [8, 20, 8],
   dodge: 12,
+  knock: [10, 40, 10],
   melt: [14, 24, 10],
   hungry: [12, 36, 18],
   bubblePop: [14, 22, 10],
@@ -415,6 +416,11 @@ export const haptic = {
     } catch {
       /* нет вибрации */
     }
+  },
+
+  /** Рядом с головой мина (sense / knock): тихий «тук-тук»; троттлинг и уважение reduceMotion. */
+  knock(): void {
+    this.tick('soft', VIBRO.knock);
   },
 
   tick(impact: Impact, pattern: number | number[]): void {
