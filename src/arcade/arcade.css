@@ -7,9 +7,10 @@
 /* HUD уровня: главное — длина. */
 .arc-top { display: flex; align-items: center; gap: 10px; padding: 10px 12px; position: relative; z-index: 1; }
 .arc-bar { position: relative; flex: 1; height: 40px; border-radius: 20px; background: var(--mid); overflow: hidden; }
-.arc-fill { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 20px; background: var(--teal); transition: width .18s ease-out; min-width: 40px; }
+.arc-fill { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 20px; background: var(--teal); transition: width .18s ease-out; min-width: 74px; }
 .arc-bar.danger .arc-fill { background: var(--coral); animation: arc-pulse .5s infinite alternate; }
-.arc-num { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 16px; font: 700 17px/1 var(--disp); color: var(--foam); -webkit-text-stroke: 4px var(--deep); paint-order: stroke fill; }
+.arc-num { position: absolute; inset: 0; display: flex; align-items: center; gap: 8px; padding: 0 14px; font: 700 17px/1 var(--disp); color: var(--foam); -webkit-text-stroke: 4px var(--deep); paint-order: stroke fill; }
+.arc-lbl { font: 700 12px/1 'Segoe UI', system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: var(--foam); -webkit-text-stroke: 3px var(--deep); paint-order: stroke fill; }
 .arc-btn { width: 44px; height: 44px; border-radius: 22px; border: 0; background: var(--mid); color: var(--foam); display: grid; place-items: center; cursor: pointer; }
 .arc-btn:active { transform: scale(.94); }
 .arc-time { min-width: 48px; text-align: center; font: 700 18px/1 var(--disp); font-variant-numeric: tabular-nums; color: var(--foam); }
@@ -46,9 +47,8 @@
 #camp-hub .camp-hub { padding-bottom: 88px; }
 .arc-menu-btn { bottom: 24px; }
 
-/* T-344: главный экран и итоги — не плоская заливка, а толща воды мира амёб: свет сверху, глубина снизу, россыпь планктона.
-   Только статичные градиенты (без анимации и фильтров), чтобы не стоить кадров. */
-.arcade-screen .arc-home, .arcade-screen .arc-modal {
+/* T-344 / T-504: главный экран — толща воды мира амёб; модалки (пауза/итог) — полупрозрачная вуаль поверх живого поля, чтобы не прятать мир уровня. */
+.arcade-screen .arc-home {
   background:
     radial-gradient(circle at 18% 22%, rgba(127,224,224,.20) 0 2px, transparent 3px),
     radial-gradient(circle at 82% 14%, rgba(127,224,224,.16) 0 3px, transparent 4px),
@@ -60,7 +60,7 @@
     radial-gradient(ellipse 120% 40% at 50% 112%, rgba(255,107,94,.22), transparent 70%),
     linear-gradient(180deg, #0c1d26 0%, #0b1a22 58%, #0a161d 100%);
 }
-.arcade-screen .arc-modal { background-color: #0b1a22; }
+.arcade-screen .arc-modal { background: rgba(30, 20, 44, 0.84); }
 .arcade-screen .arc-home .ep-hero { filter: drop-shadow(0 10px 18px rgba(0,0,0,.35)); }
 /* Шкала и связки эпох читаются на подсвеченном фоне. */
 .arcade-screen .epoch-path .ep-bar i { background: #1f4452; }
@@ -73,3 +73,25 @@
 #camp-hub .camp-hub { min-height: 100%; justify-content: center; gap: 14px; padding-top: 56px; box-sizing: border-box; }
 #camp-hub .camp-hub-hero { width: min(100%, 380px); }
 @media (max-height: 700px) { #camp-hub .camp-hub { gap: 8px; padding-top: 18px; } }
+@media (min-height: 740px) { #camp-hub .camp-hub { justify-content: flex-start; padding-top: 28px; } }
+
+/* T-471: обучающее поле — квадрат 8×8, а холст рисует тёмную плиту на всю высоту (на 390×844 по ~280 px глухой пустоты сверху и снизу).
+   Обрезаем холсты по полю (сторона = 8/8.7 ширины рамки), вокруг виден живой мир; облачко-подсказка плавает на нём. */
+.arcade-screen:has(#arc-epoch[hidden]) .arc-box { container-type: size; background: transparent; }
+.arcade-screen:has(#arc-epoch[hidden]) .arc-box canvas { clip-path: inset(calc(50% - 46cqw) 0 round 16px); }
+
+/* T-512: обход судьи — убираем глухую тёмную рамку .arc-box, повышаем читаемость полосы длины и значка следующей формы. */
+.arcade-screen .arc-box { background: transparent; }
+.arcade-screen .arc-fill { box-shadow: inset 0 3px 0 rgba(255, 255, 255, .35); }
+.arcade-screen .arc-num { justify-content: space-between; padding: 0 12px; -webkit-text-stroke: 4px #1d1a38; paint-order: stroke fill; text-shadow: 0 2px 0 #1d1a38; }
+.arcade-screen .arc-lbl { -webkit-text-stroke: 3px #1d1a38; paint-order: stroke fill; }
+.arcade-screen .arc-form { width: 38px; height: 32px; border-radius: 10px; background: var(--mid); box-shadow: inset 0 0 0 2px var(--kerb), 0 0 0 2px var(--seam); }
+.arcade-screen .arc-form img { width: 32px; height: 26px; opacity: .92; }
+
+/* T-520: подложки под таймер и шкалу этапов, чтобы не сливались с анимированным фоном. */
+.arcade-screen .arc-time:not([hidden]) { min-width: 56px; height: 40px; padding: 0 10px; display: grid; place-items: center; border-radius: 20px; background: var(--mid); box-shadow: inset 0 0 0 2px var(--kerb), 0 0 0 2px var(--seam); box-sizing: border-box; }
+.arcade-screen .arc-epoch:not([hidden]) { margin: 0 12px 6px; padding: 5px 8px; border-radius: 14px; background: rgba(20, 12, 30, .82); box-shadow: 0 0 0 2px var(--seam); }
+
+/* T-590: блик на тёмно-сиреневых кнопках «Эпохи»/«Облик» налезал на верх букв — делаем его тоньше и выше текста. */
+#screen-home #camp-hub .btn.ghost::before { top: 5px; height: 5px; width: 26%; }
+#screen-home #camp-hub .btn.ghost { padding-top: 6px; }

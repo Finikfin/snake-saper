@@ -11,7 +11,8 @@ export type ArcadeSfxEvent =
   | 'berry'
   | 'unlock'
   | 'nearMiss'
-  | 'dodge';
+  | 'dodge'
+  | 'bonusBreak';
 
 export const ARCADE_SFX_EVENTS: readonly ArcadeSfxEvent[] = [
   'lengthLoss',
@@ -22,6 +23,7 @@ export const ARCADE_SFX_EVENTS: readonly ArcadeSfxEvent[] = [
   'unlock',
   'nearMiss',
   'dodge',
+  'bonusBreak',
 ] as const;
 
 export interface ArcadeSfxOptions {
@@ -365,6 +367,18 @@ export function buildArcadeSfxRecipe(
         ]),
       );
     }
+    case 'bonusBreak': {
+      // бонус разрушил стены: низкий хруст сразу + восходящий звон; combo здесь = число клеток (1..6), всё < 300 мс
+      const k = Math.max(1, Math.min(6, combo));
+      return finalizeRecipe(
+        event,
+        scaleLayers([
+          { kind: 'noise', dur: 0.09 + k * 0.01, attack: 0.004, gain: 0.28, freq: 900 - k * 60, q: 1.5, filterType: 'lowpass', delay: 0 },
+          { kind: 'tone', freq: 392, to: 587, dur: 0.08, attack: 0.006, gain: 0.15, type: 'triangle', delay: 0.02 },
+          { kind: 'tone', freq: 784, to: 1175, dur: 0.1 + k * 0.01, attack: 0.006, gain: 0.13, type: 'triangle', delay: 0.07 },
+        ]),
+      );
+    }
   }
 }
 
@@ -469,6 +483,9 @@ export class ArcadeSfx {
 
   dodge(opts?: ArcadeSfxOptions): ArcadeSfxRecipe | null {
     return this.play('dodge', opts);
+  }
+  bonusBreak(opts?: ArcadeSfxOptions): ArcadeSfxRecipe | null {
+    return this.play('bonusBreak', opts);
   }
 
   private scheduleTone(

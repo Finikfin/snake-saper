@@ -92,6 +92,8 @@ export class Sound {
    * Рецепт строится при rate=1, а tone()/noise() сами применяют this.rate. Старт сразу (без задержки).
    */
   arcade(event: ArcadeSfxEvent, combo = 0): void {
+    // вибрация идёт и при выключенном звуке; для bonusBreak combo = число разрушенных клеток
+    if (event === 'bonusBreak') haptic.bonusBreak(combo);
     if (!this.ready()) return;
     const recipe = buildArcadeSfxRecipe(event, { combo });
     for (const l of recipe.layers) {
@@ -122,27 +124,41 @@ export class Sound {
   dice(): void {
     for (let k = 0; k < 6; k++) this.noise(0.04, { gain: 0.25, freq: 2500, type: 'bandpass', q: 3, delay: k * 0.15 + Math.random() * 0.04 });
   }
+  /** Выпавшая грань кубика (diceFace): яркий восходящий перелив на бафф, чёткий удар-спад на дебафф, короткий тик на нейтраль (< 100 мс) и вибро. */
   face(good: boolean | null): void {
-    if (good === null) this.tone(330, 0.15, { type: 'triangle', gain: 0.12 });
-    else if (good) {
-      this.tone(523, 0.12, { type: 'triangle', gain: 0.15 });
-      this.tone(784, 0.18, { type: 'triangle', gain: 0.15, delay: 0.1 });
-    } else this.tone(196, 0.3, { type: 'sawtooth', gain: 0.1, to: 150 });
+    if (good === null) {
+      this.tone(392, 0.09, { type: 'triangle', gain: 0.13, to: 330 });
+    } else if (good) {
+      this.tone(523, 0.1, { type: 'triangle', gain: 0.16 });
+      this.tone(784, 0.14, { type: 'triangle', gain: 0.15, delay: 0.055 });
+      this.tone(1046, 0.16, { type: 'sine', gain: 0.1, delay: 0.1 });
+    } else {
+      this.noise(0.06, { gain: 0.18, freq: 1100, type: 'bandpass', q: 2 });
+      this.tone(310, 0.14, { type: 'triangle', gain: 0.16, to: 165 });
+      this.tone(196, 0.24, { type: 'sawtooth', gain: 0.1, to: 130, delay: 0.03 });
+    }
+    haptic.face(good);
   }
   meteorWhistle(): void {
     this.tone(1800, 1.8, { type: 'sine', gain: 0.06, to: 300 });
+    haptic.meteorWarn();
   }
   meteorBoom(): void {
     this.noise(0.5, { gain: 0.7, freq: 400 });
     this.tone(90, 0.4, { type: 'sine', gain: 0.4, to: 40 });
   }
+  /** Землетрясение: мгновенный «удар» (слышен и на динамике телефона, < 100 мс) + долгий низкий гул и дрожь-вибро. */
   quake(): void {
-    this.noise(2.2, { gain: 0.35, freq: 120 });
-    this.tone(45, 2, { type: 'sawtooth', gain: 0.08, to: 35 });
+    this.noise(0.1, { gain: 0.3, freq: 700, type: 'bandpass', q: 1.2 });
+    this.tone(220, 0.12, { type: 'triangle', gain: 0.16, to: 80 });
+    this.noise(2.2, { gain: 0.35, freq: 120, delay: 0.03 });
+    this.tone(45, 2, { type: 'sawtooth', gain: 0.08, to: 35, delay: 0.03 });
+    haptic.quake();
   }
   shield(): void {
     this.tone(1046, 0.5, { type: 'sine', gain: 0.15 });
     this.tone(1568, 0.5, { type: 'sine', gain: 0.1, delay: 0.05 });
+    haptic.shield();
   }
   shieldBreak(): void {
     this.noise(0.3, { gain: 0.4, freq: 3000, type: 'highpass' });
@@ -202,25 +218,51 @@ export class Sound {
     this.tone(988 * r, 0.11, { type: 'triangle', gain: 0.15, delay: 0.05 });
   }
 
+  /**
+   * «Уровень выше» (бонус за полную полоску ягод): восходящее мажорное арпеджио C-E-G(-C-E), чем сильнее tier (1–3),
+   * тем больше нот; последняя тянется как «звон». Старт сразу, вся фраза < 450 мс. Вибро — по tier.
+   */
+  levelUp(tier = 1): void {
+    const t = Math.max(1, Math.min(3, Math.floor(Number.isFinite(tier) ? tier : 1)));
+    const notes = [523, 659, 784, 1047, 1319].slice(0, 2 + t);
+    notes.forEach((f, k) => {
+      const last = k === notes.length - 1;
+      this.tone(f, last ? 0.2 : 0.08, { type: last ? 'sine' : 'triangle', gain: last ? 0.15 : 0.13, delay: k * 0.055 });
+    });
+    haptic.levelUp(t);
+  }
+  /** Предупреждение о голоде (hungry): низкое двойное «урчание» (< 100 мс атака) и вибро. */
   hungry(): void {
-    this.tone(220, 0.25, { type: 'sine', gain: 0.15, to: 170 });
+    this.tone(195, 0.09, { type: 'triangle', gain: 0.16, to: 140 });
+    this.tone(155, 0.13, { type: 'sine', gain: 0.15, to: 110, delay: 0.065 });
+    haptic.hungry();
   }
 
+  /** Потеря сегмента от таяния (melt): шипение + нисходящий спад (< 100 мс атака) и вибро. */
   melt(): void {
-    this.tone(600, 0.12, { type: 'sine', gain: 0.12, to: 300 });
+    this.noise(0.08, { gain: 0.22, freq: 1600, type: 'bandpass', q: 2.4 });
+    this.tone(580, 0.11, { type: 'triangle', gain: 0.15, to: 220 });
+    this.tone(240, 0.09, { type: 'sine', gain: 0.13, to: 110, delay: 0.045 });
+    haptic.melt();
   }
 
   reverse(): void {
     this.noise(0.35, { gain: 0.25, freq: 1800, type: 'bandpass', q: 2 });
     this.tone(300, 0.3, { type: 'sawtooth', gain: 0.08, to: 900 });
+    haptic.reverse();
   }
 
+  /** Золотой плод / фрукт (goldenEat, fruitSpawn): яркий сочный перелив (< 100 мс атака) и вибро. */
   fruit(): void {
-    this.tone(520, 0.12, { type: 'sine', gain: 0.2, to: 900 });
+    this.tone(520, 0.11, { type: 'triangle', gain: 0.2, to: 900 });
+    this.tone(1046, 0.09, { type: 'sine', gain: 0.15, to: 1319, delay: 0.035 });
+    this.tone(1568, 0.12, { type: 'sine', gain: 0.11, delay: 0.075 });
+    haptic.fruit();
   }
 
   slow(): void {
     this.tone(700, 0.6, { type: 'sine', gain: 0.18, to: 250 });
+    haptic.slow();
   }
 
   star(): void {
@@ -229,10 +271,15 @@ export class Sound {
 
   rare(): void {
     [523, 659, 784, 1047].forEach((f, k) => this.tone(f, 0.3, { type: 'triangle', gain: 0.18, delay: k * 0.09 }));
+    haptic.rare();
   }
 
+  /** Затмение (eclipse): мгновенная «тень» (шум + нисходящий треугольник для динамика телефона) + низкий гул и вибро. */
   eclipse(): void {
-    this.tone(110, 1.2, { type: 'sine', gain: 0.25, to: 70 });
+    this.noise(0.14, { gain: 0.22, freq: 1100, type: 'bandpass', q: 1.8 });
+    this.tone(440, 0.28, { type: 'triangle', gain: 0.16, to: 185 });
+    this.tone(150, 0.65, { type: 'sine', gain: 0.22, to: 70, delay: 0.03 });
+    haptic.eclipse();
   }
 
   /** Укус жука (bugBite): хруст + резкий нисходящий щелчок челюстей (< 100 мс атака) и вибро. */
@@ -304,6 +351,7 @@ export class Sound {
   /** Прототип B: тихий стук — рядом с головой мина. */
   knock(): void {
     this.tone(180, 0.07, { type: 'sine', gain: 0.1, to: 120 });
+    haptic.knock();
   }
   /** Прототип A: голова упёрлась в песок. */
   press(): void {
@@ -333,16 +381,22 @@ export class Sound {
   bubble(): void {
     this.tone(400, 0.15, { type: 'sine', gain: 0.15, to: 900 });
   }
+  /** Лопнул защитный пузырь (bubblePop): упругий тональный «чпок» вверх + хлёсткий воздушный щелчок (< 100 мс) и вибро. */
   bubblePop(): void {
-    this.noise(0.08, { gain: 0.35, freq: 2500, type: 'bandpass', q: 4 });
+    this.tone(420, 0.065, { type: 'sine', gain: 0.22, to: 1180 });
+    this.noise(0.07, { gain: 0.3, freq: 2600, type: 'bandpass', q: 4, delay: 0.015 });
+    this.tone(920, 0.08, { type: 'triangle', gain: 0.12, to: 620, delay: 0.03 });
+    haptic.bubblePop();
   }
   zap(): void {
     for (let k = 0; k < 4; k++) this.noise(0.05, { gain: 0.3, freq: 4000, type: 'highpass', delay: k * 0.05 });
     this.tone(120, 0.3, { type: 'square', gain: 0.1 });
+    haptic.zap();
   }
   slurp(): void {
     this.tone(200, 0.35, { type: 'sawtooth', gain: 0.12, to: 80 });
     this.noise(0.3, { gain: 0.3, freq: 400 });
+    haptic.slurp();
   }
   swish(): void {
     this.noise(0.25, { gain: 0.2, freq: 1800, type: 'bandpass', q: 1 });
