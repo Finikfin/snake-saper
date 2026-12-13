@@ -8838,13 +8838,13 @@
       "id": "T-589",
       "owner": "ui-dev",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "blocked",
       "priority": 4,
       "duty": 1797107156536,
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Ворота отклонили, исправь:\n\nGATE TIMEOUT: ворота сняты через 60 мин",
+      "note": "Ворота отклонили, исправь:\n- вне allowedPaths: design/shots/perf/t589.after.json\n- вне allowedPaths: design/shots/perf/t589.before.json",
       "title": "Дежурный обход: пройти игру как игрок и исправить самый заметный дефект управления, интерфейса или fps",
       "allowedPaths": [
         "src/arcade/ui/**",
@@ -8854,7 +8854,7 @@
       ],
       "metricTarget": "скрины или замер fps до и после",
       "infra": 5,
-      "attempts": 1
+      "attempts": 2
     },
     {
       "id": "T-590",
@@ -8921,7 +8921,7 @@
       "id": "T-593",
       "owner": "mobile-qa",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797107156546,
       "forbiddenPaths": [
@@ -9011,7 +9011,7 @@
         "tests/**"
       ],
       "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
-      "status": "todo",
+      "status": "done",
       "artifacts": []
     },
     {
@@ -9037,7 +9037,7 @@
       "id": "T-597",
       "owner": "juice-audio",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797113435038,
       "forbiddenPaths": [
@@ -9057,7 +9057,7 @@
       "id": "T-598",
       "owner": "mechanic-writer",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1797113435041,
       "forbiddenPaths": [
@@ -9075,7 +9075,7 @@
       "id": "T-599",
       "owner": "archivist",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1797113435051,
       "forbiddenPaths": [
@@ -9089,6 +9089,66 @@
         "farm/runs/**"
       ],
       "metricTarget": "список правок"
+    },
+    {
+      "id": "T-600",
+      "title": "Мобильный UX: туториал аркады (первый запуск) — поле 8×8 занимает ~345 px из 844 на 390×844 и ~315 из 640 на 360×640, сверху ~275 px и снизу ~300 px пустого фона (на 390×844); клетки и цифры можно сделать крупнее (farm/runs/T-593/p390-late.png, p360-late.png)",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "priority": 4,
+      "status": "pending",
+      "source": "T-593",
+      "allowedPaths": [
+        "src/arcade/**",
+        "src/ui/style.css"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**"
+      ],
+      "metricTarget": "На 390×844 игровое поле в туториале занимает ≥60% высоты области между HUD и низом экрана (клетка ≥48 css px), без наезда на HUD и подсказку; 360×640 без регрессий",
+      "artifacts": [],
+      "attempts": 0
+    },
+    {
+      "id": "T-601",
+      "title": "Мобильный UX: в живой игре аркады на 390×844 поле 8 клеток занимает ~345 из ~710 px тёмной панели — сверху ~57 px и снизу ~55 px пустой панели вокруг поля, клетки можно крупнее (farm/runs/T-056/390x844-e-play2.png; в туториале то же — T-600)",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "priority": 4,
+      "status": "todo",
+      "source": "T-056",
+      "allowedPaths": [
+        "src/arcade/**",
+        "src/ui/style.css"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**"
+      ],
+      "metricTarget": "На 390×844 поле занимает ≥85% высоты панели под полоской эпохи (пустые полосы ≤16 px); 360×640 без регрессий и без наезда на HUD",
+      "artifacts": [],
+      "attempts": 0
+    },
+    {
+      "id": "T-602",
+      "title": "Мобильный UX: главный экран аркады 360×640 — кнопка «Меню» (328×50) тёмная на тёмном размытом поле, пунктирная рамка поля проходит прямо за ней, кнопка почти сливается с фоном и нижний край панели обрезан (farm/runs/T-056/360x640-d-home.png)",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "priority": 4,
+      "status": "todo",
+      "source": "T-056",
+      "allowedPaths": [
+        "src/arcade/**",
+        "src/ui/style.css"
+      ],
+      "forbiddenPaths": [
+        "src/core/**",
+        "server/**"
+      ],
+      "metricTarget": "На 360×640 кнопка «Меню» с видимой плашкой (контраст рамки/заливки к фону ≥3:1), пунктир поля за ней не просвечивает; зона нажатия ≥44 px",
+      "artifacts": [],
+      "attempts": 0
     }
   ]
 }
