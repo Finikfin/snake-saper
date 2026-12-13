@@ -159,6 +159,8 @@ export class ArcadeApp {
     this.ended = false;
     this.paused = false;
     this.logAt = 0;
+    // Кадр обучения не должен переезжать в следующий забег: его done=true заканчивал уровень сразу после старта.
+    this.tutFrame = null;
     const arena = new Arena(this.rules, seed, layout);
     // В аркаде «зёрна в теле» не нужны (HUD — только длина), а при xpNeed=Infinity (бонусов нет в BONUS_TIER) drawPearls зацикливается.
     // Меняем только кэш настройки в памяти, в хранилище не пишем.
