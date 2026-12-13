@@ -9736,7 +9736,7 @@
       "id": "T-629",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797129490649,
       "forbiddenPaths": [
