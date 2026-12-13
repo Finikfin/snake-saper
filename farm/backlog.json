@@ -5883,10 +5883,10 @@
         "tests/**"
       ],
       "metricTarget": "На уровне 60 (alt) timeSec <= 32 с при solvable = true, oracleMoves = 0 и deadSegments = 0",
-      "status": "blocked",
+      "status": "hold",
       "priority": 4,
       "artifacts": [],
-      "note": "Конфликт слияния с main: "
+      "note": "Ухудшает баланс: выигрыш — один пустой отрезок бота на ур.60, а испытания эпох становятся меньше соседних уровней (10 против 11–12)"
     },
     {
       "id": "T-456",
@@ -8203,13 +8203,13 @@
       "id": "T-562",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "blocked",
+      "status": "hold",
       "priority": 4,
       "duty": 1797076511181,
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Конфликт слияния с main: ",
+      "note": "Эффекта нет: одна створка на ур.5 не меняет выживаемость (новичок 20%→20%, средний 87%→90%, 60 прогонов)",
       "title": "Дежурный обход играбельности: найти самое скучное или непроходимое место ботами и исправить одно",
       "allowedPaths": [
         "src/arcade/sim/**",
