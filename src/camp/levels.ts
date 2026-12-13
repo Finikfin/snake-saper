@@ -132,6 +132,7 @@ export function levelParams(epoch: number, i: number, c: CampConfig): { size: nu
     const r = T.epochRamp * g;
     let size = 7 + Math.round(g * 7) + Math.round(r * 2);
     if (i === LEVELS_PER_EPOCH) size += c.challengeExtra;
+    if (T.portalWalled && levelGoals(epoch, i).some((q) => q.type === 'exit')) size = Math.max(8, size);
     size = Math.min(12, size);
     const density = Math.min(0.3, (0.15 + 0.09 * g + 0.05 * r) * T.difficulty);
     const tickMs = 450 - 110 * g - 30 * r;
@@ -429,7 +430,11 @@ function skeleton(epoch: number, i: number, c: CampConfig, rnd: () => number): {
         const by = ey + 2 * dy;
         return q >= 0 && !keep.has(q) && bx >= 0 && by >= 0 && bx < size && by < size && ex + dx >= 0 && ey + dy >= 0 && ex + dx < size && ey + dy < size;
       });
-      const side = sides.length ? sides[Math.floor(rnd() * sides.length)] : null;
+      // Вход к порталу на ранних уровнях (3, 6) — со стороны, наиболее удалённой от старта.
+      if (levelNumber(epoch, i) <= 6) {
+        sides.sort((a, b) => dist(L, cellIndex(L, ex + b[0], ey + b[1]), L.start) - dist(L, cellIndex(L, ex + a[0], ey + a[1]), L.start));
+      }
+      const side = sides.length ? sides[levelNumber(epoch, i) <= 6 ? 0 : Math.floor(rnd() * sides.length)] : null;
       const gap = side ? cellIndex(L, ex + side[0], ey + side[1]) : -1;
       for (const [dx, dy] of N8) {
         const q = cellIndex(L, ex + dx, ey + dy);
@@ -716,13 +721,23 @@ export function resetLevelCache(): void {
   }
 }
 
+/**
+ * Сколько первых честных раскладок уровня пропустить: у них по плейтесту (farm:playtest, режим кампании)
+ * есть мёртвый отрезок дольше 3 с — голова идёт к последней клетке без единого открытия.
+ * Следующая раскладка той же генерации (тот же номер, тот же отбор) такого отрезка не даёт.
+ */
+export const LAYOUT_SKIP: Record<number, number> = { 3: 5, 5: 1, 6: 5, 15: 1, 16: 4, 24: 4, 27: 2, 28: 1, 34: 1, 36: 29, 48: 8, 52: 14, 60: 35 };
+
 /** Найти N честных раскладок уровня (детерминированно от номера). */
 export function findLayouts(n: number, c: CampConfig, count = c.layouts): LevelLayout[] {
   const { epoch, i } = levelPos(n);
   const out: LevelLayout[] = [];
+  let skip = LAYOUT_SKIP[n] ?? 0;
   for (let t = 0; t < 4000 && out.length < count; t++) {
     const L = generateLayout(epoch, i, c, (Math.imul(n, 0x9e3779b1) ^ Math.imul(t + 1, 0x85ebca6b)) | 0);
-    if (L) out.push(L);
+    if (!L) continue;
+    if (skip > 0) { skip--; continue; }
+    out.push(L);
   }
   return out;
 }
@@ -750,7 +765,7 @@ export function buildLevel(n: number, c: CampConfig = loadCampConfig(), mode: Ca
     goals = hand.goals;
   } else {
     goals = levelGoals(epoch, i);
-    const sig = mode === 'alt' ? `${configSig(c)}:alt3:${ALT.groupCap.join()}:${ALT.tries}:${tuneSig()}` : configSig(c);
+    const sig = mode === 'alt' ? `${configSig(c)}:alt4:${ALT.groupCap.join()}:${ALT.tries}:${tuneSig()}` : `${configSig(c)}:live3`;
     const cache = readCache(sig, mode);
     layouts = cache.levels[n] ?? [];
     if (!layouts.length) {

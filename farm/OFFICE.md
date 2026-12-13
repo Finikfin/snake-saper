@@ -7,21 +7,21 @@
 <!-- board:start -->
 | Агент | Движок (Claude/Gemini) | Статус | Стрик (с 1-й попытки) | Всего APPROVED | Последний разбор от Начальника |
 | --- | --- | --- | --- | --- | --- |
-| core-balance | Claude (Claude Code, sonnet) | в работе, T-443/T-449 | 10 | 41 | . Изменений нет. |
-| juice-audio | Claude (Claude Code, sonnet) | свободен | 11 | 13 | .** Код отклика готов и проверен, но в игре он не звучит: подключить его можно т |
+| core-balance | Claude (Claude Code, sonnet) | в работе, T-641 | 0 | 49 | warning: in the working copy of 'farm/experiments.md', LF will be replaced by CR |
+| juice-audio | Claude (Claude Code, sonnet) | в работе, T-636 | 1 | 26 | ** — T-619: событие найдено, но звук для него нельзя подключить из разрешённых п |
 | designer | Gemini (agy, joann) | свободен | 8 | 8 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
-| judge | Claude (Claude Code, sonnet) | свободен | 0 | 14 | - вне allowedPaths: design/shots/ui9/arc-360-0.png |
-| playtester | Gemini (agy, joann) | свободен | 27 | 31 | этой части.** |
-| mobile-qa | Gemini (agy, joann) | свободен | 24 | 24 | — |
-| archivist | Gemini (agy, joann) | свободен | 20 | 20 | — |
+| judge | Claude (Claude Code, sonnet) | в работе, T-642 | 0 | 24 | : нужен websocket-client для покадровой съёмки живой игры |
+| playtester | Gemini (agy, joann) | свободен | 61 | 65 | этой части.** |
+| mobile-qa | Gemini (agy, joann) | свободен | 16 | 54 | **. Повторять запуск не буду, пока вы не ответите на вопрос выше. Сервер на 5199 |
+| archivist | Gemini (agy, joann) | в работе, T-644 | 20 | 50 | агент не сдал: блокер |
 | marketer | Gemini (agy, finik) | Phase 2 — в отпуске | 0 | 0 | — |
 | office-systems | Claude (Claude Code, sonnet) | свободен · floor-0 | 4 | 4 | .** Код готов, но я не смог выполнить пункты 1–2 доказательств из §3 (полный `np |
 | office-rust-optimizer | Claude (Claude Code, sonnet) | свободен · floor-0 | 3 | 3 | — |
 | office-hr | Claude (Claude Code, sonnet) | свободен · floor-0 | 2 | 2 | — |
 | office-product | Gemini (agy, joann) | свободен · floor-0 | 2 | 2 | — |
 | office-designer | Gemini (agy, joann) | свободен · floor-0 | 1 | 1 | — |
-| ui-dev | Claude (Claude Code, sonnet) | в работе, T-459/T-464 | 11 | 39 | - typecheck: |
-| mechanic-writer | Gemini (agy, joann) | свободен | 25 | 25 | — |
+| ui-dev | Claude (Claude Code, sonnet) | в работе, T-631 | 4 | 56 | - вне allowedPaths: design/shots/perf/t589.after.json |
+| mechanic-writer | Gemini (agy, joann) | свободен | 20 | 54 | агент не сдал: блокер |
 <!-- board:end -->
 
 ## Сотрудник смены

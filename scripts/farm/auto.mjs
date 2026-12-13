@@ -107,7 +107,7 @@ const CORE = join(ROOT, 'tools', 'office-core', 'target', 'release', process.pla
 function board(task, type, bubble) {
   if (!existsSync(CORE)) return log(`${task.id}: нет ${CORE}, доска не обновлена (cargo build --release в tools/office-core)`);
   for (const cmd of [['emit', '--agent', task.owner, '--type', type, '--task', task.id, '--bubble', bubble], ['board']]) {
-    const r = spawnSync(CORE, cmd, { cwd: ROOT, encoding: 'utf8' });
+    const r = spawnSync(CORE, cmd, { cwd: ROOT, encoding: 'utf8', windowsHide: true });
     if (r.status !== 0) log(`${task.id}: office-core ${cmd[0]} упал: ${(r.stderr || r.error?.message || '').trim().slice(-300)}`);
   }
 }
@@ -181,7 +181,7 @@ async function acceptNow(task) {
   }
   update(task.id, { status: 'done' });
   board(task, 'approved', task.title);
-  const removed = spawnSync(process.execPath, [join(ROOT, 'scripts', 'farm', 'worktree.mjs'), 'remove', task.id], { cwd: ROOT, encoding: 'utf8' });
+  const removed = spawnSync(process.execPath, [join(ROOT, 'scripts', 'farm', 'worktree.mjs'), 'remove', task.id], { cwd: ROOT, encoding: 'utf8', windowsHide: true });
   if (removed.status !== 0) log(`${task.id}: копию не удалил: ${removed.stderr.trim()}`);
   log(`${task.id}: принято и влито`);
 }
@@ -224,7 +224,7 @@ function start(task) {
   const dir = worktreeDir(task.id);
   if (touchesGame(task) && !existsSync(dir)) {
     commitMain('Ферма: состояние перед новой задачей');
-    const wt = spawnSync(process.execPath, [join(ROOT, 'scripts', 'farm', 'worktree.mjs'), 'add', task.id], { cwd: ROOT, encoding: 'utf8' });
+    const wt = spawnSync(process.execPath, [join(ROOT, 'scripts', 'farm', 'worktree.mjs'), 'add', task.id], { cwd: ROOT, encoding: 'utf8', windowsHide: true });
     if (wt.status !== 0) {
       log(`${task.id}: нет рабочей копии: ${wt.stderr.trim().slice(-300)}`);
       update(task.id, { status: 'blocked', note: wt.stderr.trim().slice(-300) });

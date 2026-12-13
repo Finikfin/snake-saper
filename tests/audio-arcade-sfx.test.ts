@@ -140,6 +140,7 @@ describe('arcade-sfx', () => {
       'unlock',
       'nearMiss',
       'dodge',
+      'bonusBreak',
     ]);
 
     for (const event of ARCADE_SFX_EVENTS) {
@@ -268,5 +269,16 @@ describe('arcade-sfx', () => {
     sfx.setQuiet(false);
     expect(mock.gains[0].gain.value).toBeCloseTo(0.3);
     expect(sfx.berry()).not.toBeNull();
+  });
+});
+
+describe('bonusBreak (T-477)', () => {
+  it('короче 300 мс, старт сразу, число клеток утяжеляет хруст', () => {
+    const one = buildArcadeSfxRecipe('bonusBreak', { combo: 1 });
+    const six = buildArcadeSfxRecipe('bonusBreak', { combo: 6 });
+    expect(six.durationMs).toBeLessThan(300);
+    expect(six.attackMs).toBeLessThan(20);
+    const f = (r: typeof one) => (r.layers[0].kind === 'noise' ? r.layers[0].freq : 0);
+    expect(f(six)).toBeLessThan(f(one));
   });
 });
