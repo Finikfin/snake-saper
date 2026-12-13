@@ -9116,7 +9116,7 @@
       "owner": "ui-dev",
       "floor": "floor-1",
       "priority": 4,
-      "status": "todo",
+      "status": "in_progress",
       "source": "T-056",
       "allowedPaths": [
         "src/arcade/**",
