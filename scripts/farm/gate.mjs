@@ -47,7 +47,7 @@ const failures = [];
 const fail = (msg) => failures.push(msg);
 
 function run(cmd) {
-  const r = spawnSync(cmd, { cwd: dir, shell: true, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  const r = spawnSync(cmd, { cwd: dir, shell: true, windowsHide: true, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   return { ok: r.status === 0, out: `${r.stdout ?? ''}${r.stderr ?? ''}`.replace(/\x1b\[[0-9;]*m/g, '') };
 }
 const tail = (s) => s.trim().split('\n').slice(-25).join('\n');

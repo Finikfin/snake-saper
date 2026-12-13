@@ -23,7 +23,7 @@ const INFRA = 3;
 /** Хватает ли квоты аккаунта на модель: null — да (или узнать не удалось), иначе причина. */
 function quotaProblem(account, model) {
   if (cli !== 'agy') return null;
-  const r = spawnSync('agy', ['usage', '--json'], { encoding: 'utf8', env: accountEnv(account), timeout: 60000, input: '' });
+  const r = spawnSync('agy', ['usage', '--json'], { encoding: 'utf8', windowsHide: true, env: accountEnv(account), timeout: 60000, input: '' });
   let groups;
   try {
     groups = JSON.parse(r.stdout).command.data.groups;
@@ -40,10 +40,10 @@ function quotaProblem(account, model) {
 function check(account) {
   const env = accountEnv(account);
   if (cli === 'gemini') {
-    const r = spawnSync('gemini --version', { shell: true, encoding: 'utf8', env });
+    const r = spawnSync('gemini --version', { shell: true, windowsHide: true, encoding: 'utf8', env });
     return r.status === 0 ? { ok: true, text: `gemini ${r.stdout.trim()}` } : { ok: false, text: 'gemini CLI не найден: npm i -g @google/gemini-cli, затем запусти `gemini` и войди' };
   }
-  const r = spawnSync('agy', ['usage'], { encoding: 'utf8', env, timeout: 60000, input: '' });
+  const r = spawnSync('agy', ['usage'], { encoding: 'utf8', windowsHide: true, env, timeout: 60000, input: '' });
   if (r.error?.code === 'ENOENT') return { ok: false, text: 'agy не найден в PATH. Установи Antigravity CLI или запусти с --cli gemini' };
   const out = `${r.stdout ?? ''}${r.stderr ?? ''}`.trim();
   if (r.status !== 0 || /sign in|not logged/i.test(out)) return { ok: false, text: `Аккаунт «${account}»: нет входа. Выполни: npm run farm:login -- ${account}` };
@@ -88,7 +88,7 @@ const briefFile = join(FARM, 'runs', `${task.id}.brief.md`);
 const exe = officeCore();
 let packed = null;
 if (exe) {
-  const r = spawnSync(exe, ['--root', ROOT, 'pack-context', name, task.id, '--cwd', cwd, '--out', briefFile], { encoding: 'utf8' });
+  const r = spawnSync(exe, ['--root', ROOT, 'pack-context', name, task.id, '--cwd', cwd, '--out', briefFile], { encoding: 'utf8', windowsHide: true });
   if (r.status === 0) packed = JSON.parse(r.stdout);
   else console.error(`office-core pack-context не отработал, собираю по-старому: ${r.stderr?.trim()}`);
 }
@@ -153,10 +153,10 @@ function parseHandoff(text) {
 const claudeEnv = Object.fromEntries(Object.entries(process.env).filter(([k]) => k !== 'CLAUDECODE' && !k.startsWith('CLAUDE_CODE_')));
 const child =
   cli === 'claude'
-    ? spawn('claude', ['-p', '--model', model, '--output-format', 'json', '--permission-mode', 'acceptEdits', '--allowedTools', 'Bash,Read,Edit,Write,Glob,Grep', '--strict-mcp-config', '--add-dir', FARM], { cwd, env: claudeEnv })
+    ? spawn('claude', ['-p', '--model', model, '--output-format', 'json', '--permission-mode', 'acceptEdits', '--allowedTools', 'Bash,Read,Edit,Write,Glob,Grep', '--strict-mcp-config', '--add-dir', FARM], { cwd, env: claudeEnv, windowsHide: true })
     : cli === 'gemini'
-    ? spawn(`gemini --yolo --model ${a.model ?? 'gemini-2.5-pro'}`, { cwd, shell: true, env: accountEnv(account) })
-    : spawn('agy', ['-p', prompt, '--model', model, '--add-dir', FARM, ...(task.repo === 'office-3d' ? ['--add-dir', OFFICE3D] : []), '--dangerously-skip-permissions', '--output-format', 'json', '--print-timeout', '25m'], { cwd, env: accountEnv(account) });
+    ? spawn(`gemini --yolo --model ${a.model ?? 'gemini-2.5-pro'}`, { cwd, shell: true, windowsHide: true, env: accountEnv(account) })
+    : spawn('agy', ['-p', prompt, '--model', model, '--add-dir', FARM, ...(task.repo === 'office-3d' ? ['--add-dir', OFFICE3D] : []), '--dangerously-skip-permissions', '--output-format', 'json', '--print-timeout', '25m'], { cwd, env: accountEnv(account), windowsHide: true });
 child.stdin.end(cli === 'agy' ? '' : prompt);
 
 let out = '';
@@ -197,7 +197,7 @@ child.on('close', (code) => {
   emit({ agent: name, engine, type: 'handoff', targetAgent: 'orchestrator', zone: 'boss_office', taskId: task.id, bubble: failed ? 'Запуск сорвался, смотрите отчёт' : 'Сдаю работу на проверку', tokens });
   if (tokens !== undefined) console.log(`Токенов потрачено: ${tokens}`);
   const core = officeCore();
-  if (core) spawnSync(core, ['--root', ROOT, 'kpi'], { stdio: 'inherit' });
+  if (core) spawnSync(core, ['--root', ROOT, 'kpi'], { stdio: 'inherit', windowsHide: true });
   console.log(`\nОтчёт: ${report}`);
   if (failed) console.error(err.slice(-1500));
   // Пустой ответ — тоже инфраструктура: агент так и не отработал.
