@@ -19,7 +19,7 @@ export function xpNeedFor(level: number): number {
  * Цель уровня (T-317, T-430). Раньше 12 → 21, затем пик 15→14→13 на ур. 4–6 давал провал побед и таймауты новичка
  * одновременно с вводом створок (ур. 5). Теперь кривая ровная: ур. 1 — 11, ур. 2–14 — 12, с 15 — 13.
  */
-const GOAL_TABLE = [11, 11, 12, 12, 12, 12, 12, 10, 10, 10]; // T-470: ур. 8–10 цель 10; T-499: ур. 2 цель 11 (вводятся мины и slow)
+const GOAL_TABLE = [11, 11, 12, 11, 11, 12, 12, 10, 10, 10]; // T-449: ур. 4–5 — 11; T-470: ур. 8–10 цель 10; T-499: ур. 2 цель 11
 /**
  * Лестница ур.1–10 (T-320, T-430, T-438). На ур. 3 сглажен скачок мин 0.02 → 0.05 (до 0.03),
  * на ур. 5 вместе со створками плотность мин сглажена (0.05 → 0.06 на ур. 6).
@@ -39,6 +39,8 @@ export function goalTarget(n: number): number {
 const FEEL_SHIFT: Readonly<Record<number, (r: ArenaRules) => Partial<ArenaRules>>> = {
   2: () => ({ regrowMineChance: 0.05, mineGraceSec: 12, xpNeed: 2 }), // T-499: меньше минных наростов, длиннее пощада и бонус как на ур. 1
   3: () => ({ regrowMineChance: 0.05, hunterLifeSec: 7, hunterBerryDrop: 3, mineGraceSec: 12, hatchSec: 35 }), // T-438: первый охотник мягче (меньше минных наростов, короче погоня, щедрее дроп)
+  4: () => ({ regrowMineChance: 0.05, mineGraceSec: 12, mineDensity: 0.03, xpNeed: 4 }), // T-449: обрыв 65% → 35%: мин и наростов меньше, пощада дольше, бонус раньше
+  5: () => ({ regrowMineChance: 0.08, mineGraceSec: 12, xpNeed: 4, mineDensity: 0.04 }), // T-449: створки + мины одновременно — мины и пощада мягче, бонус раньше
   7: () => ({ regrowIntervalSec: 2.0, mineGraceSec: 6 }), // мятный: трава дышит быстрее, пощада короче
   8: (r) => ({ hatchSec: r.hatchSec - 3, hunterBerryDrop: 3, hunterLifeSec: 7, mineGraceSec: 11, mineDensity: r.mineDensity - 0.02, regrowMineChance: 0.12 }), // метеор: охотники чуть раньше и щедрее, мины и погоня мягче (T-439)
   9: (r) => ({ hatchSec: r.hatchSec - 6, hatchGapSec: 5, hunterLifeSec: 9, hunterBerryDrop: 3, mineGraceSec: 11, mineDensity: r.mineDensity - 0.025, regrowMineChance: 0.12, tickMs: r.tickMs - 20 }), // волна: охотники идут чаще, но мины и погоня мягче (T-439)
