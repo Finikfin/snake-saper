@@ -24,7 +24,7 @@
   box-shadow: 0 10px 30px color-mix(in srgb, var(--hub-accent, #BDF7E2) 30%, transparent);
 }
 .camp-hub-row { display: flex; gap: 10px; width: 100%; max-width: 320px; }
-.camp-hub-row .btn { flex: 1; }
+.camp-hub-row .btn { flex: 1; min-height: 44px; }
 
 /* ---------- всплывающие окна главного экрана ---------- */
 .camp-pop { z-index: 40; }

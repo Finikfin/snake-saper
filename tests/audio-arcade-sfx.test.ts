@@ -119,6 +119,17 @@ function createMockAudioContext() {
 }
 
 describe('arcade-sfx', () => {
+  it('nearMiss и dodge стартуют быстрее 100 мс, короче 300 мс; серия уклонений поднимает высоту', () => {
+    for (const ev of ['nearMiss', 'dodge'] as const) {
+      const r = buildArcadeSfxRecipe(ev);
+      expect(r.attackMs).toBeLessThan(100);
+      expect(r.durationMs).toBeLessThan(300);
+    }
+    const lo = buildArcadeSfxRecipe('dodge', { combo: 0 }).layers[0];
+    const hi = buildArcadeSfxRecipe('dodge', { combo: 9 }).layers[0];
+    expect(hi.kind === 'tone' && lo.kind === 'tone' && hi.freq > lo.freq).toBe(true);
+  });
+
   it('у каждого обязательного события аркады есть звуковой рецепт и длительность в пределах', () => {
     expect(ARCADE_SFX_EVENTS).toEqual([
       'lengthLoss',
@@ -127,6 +138,9 @@ describe('arcade-sfx', () => {
       'wrap',
       'berry',
       'unlock',
+      'nearMiss',
+      'dodge',
+      'bonusBreak',
     ]);
 
     for (const event of ARCADE_SFX_EVENTS) {
@@ -255,5 +269,16 @@ describe('arcade-sfx', () => {
     sfx.setQuiet(false);
     expect(mock.gains[0].gain.value).toBeCloseTo(0.3);
     expect(sfx.berry()).not.toBeNull();
+  });
+});
+
+describe('bonusBreak (T-477)', () => {
+  it('короче 300 мс, старт сразу, число клеток утяжеляет хруст', () => {
+    const one = buildArcadeSfxRecipe('bonusBreak', { combo: 1 });
+    const six = buildArcadeSfxRecipe('bonusBreak', { combo: 6 });
+    expect(six.durationMs).toBeLessThan(300);
+    expect(six.attackMs).toBeLessThan(20);
+    const f = (r: typeof one) => (r.layers[0].kind === 'noise' ? r.layers[0].freq : 0);
+    expect(f(six)).toBeLessThan(f(one));
   });
 });

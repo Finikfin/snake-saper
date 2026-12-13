@@ -11,6 +11,7 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
 
 /** Ягод до бонуса: на 1-м уровне 2 (бонус в первую минуту), к 4-му уровню — 5, как в базе. */
 export function xpNeedFor(level: number): number {
+  if (level >= 8 && level <= 10) return 3; // T-470: первый бонус новичку раньше (было ~8 с, цель ≤ 7 с)
   return clamp(1 + level, 2, 5);
 }
 
@@ -18,12 +19,12 @@ export function xpNeedFor(level: number): number {
  * Цель уровня (T-317, T-430). Раньше 12 → 21, затем пик 15→14→13 на ур. 4–6 давал провал побед и таймауты новичка
  * одновременно с вводом створок (ур. 5). Теперь кривая ровная: ур. 1 — 11, ур. 2–14 — 12, с 15 — 13.
  */
-const GOAL_TABLE = [11, 12, 12, 12, 12, 12, 12, 12, 12, 12];
+const GOAL_TABLE = [11, 11, 12, 12, 12, 12, 12, 10, 10, 10]; // T-470: ур. 8–10 цель 10; T-499: ур. 2 цель 11 (вводятся мины и slow)
 /**
  * Лестница ур.1–10 (T-320, T-430, T-438). На ур. 3 сглажен скачок мин 0.02 → 0.05 (до 0.03),
  * на ур. 5 вместе со створками плотность мин сглажена (0.05 → 0.06 на ур. 6).
  */
-const EARLY_MINES = [0, 0.02, 0.025, 0.04, 0.05, 0.06, 0.08, 0.09, 0.1, 0.11];
+const EARLY_MINES = [0, 0.01, 0.025, 0.04, 0.05, 0.06, 0.08, 0.09, 0.1, 0.11];
 export function goalTarget(n: number): number {
   if (n <= GOAL_TABLE.length) return GOAL_TABLE[n - 1];
   return n <= 14 ? 12 : 13; // T-420: после смены эпохи (поле больше) цель 13 не достигается за 60 с, 11–14 держат 12
@@ -36,18 +37,19 @@ export function goalTarget(n: number): number {
  * Угроза/мин: hatchSec, hatchGapSec, hunterLifeSec, mineDensity, regrowMineChance; темп: tickMs, regrowIntervalSec; мягкость: mineGraceSec, hunterBerryDrop.
  */
 const FEEL_SHIFT: Readonly<Record<number, (r: ArenaRules) => Partial<ArenaRules>>> = {
+  2: () => ({ regrowMineChance: 0.05, mineGraceSec: 12, xpNeed: 2 }), // T-499: меньше минных наростов, длиннее пощада и бонус как на ур. 1
   3: () => ({ regrowMineChance: 0.05, hunterLifeSec: 7, hunterBerryDrop: 3, mineGraceSec: 12, hatchSec: 35 }), // T-438: первый охотник мягче (меньше минных наростов, короче погоня, щедрее дроп)
   7: () => ({ regrowIntervalSec: 2.0, mineGraceSec: 6 }), // мятный: трава дышит быстрее, пощада короче
-  8: (r) => ({ hatchSec: r.hatchSec - 6, hunterBerryDrop: 3, tickMs: r.tickMs - 20 }), // метеор: охотники раньше, но щедрее
-  9: (r) => ({ hatchSec: r.hatchSec - 10, hatchGapSec: 4, hunterLifeSec: 14, tickMs: r.tickMs - 40 }), // волна: охотники идут чаще и гонятся дольше
+  8: (r) => ({ hatchSec: r.hatchSec - 3, hunterBerryDrop: 3, hunterLifeSec: 7, mineGraceSec: 11, mineDensity: r.mineDensity - 0.02, regrowMineChance: 0.12 }), // метеор: охотники чуть раньше и щедрее, мины и погоня мягче (T-439)
+  9: (r) => ({ hatchSec: r.hatchSec - 6, hatchGapSec: 5, hunterLifeSec: 9, hunterBerryDrop: 3, mineGraceSec: 11, mineDensity: r.mineDensity - 0.025, regrowMineChance: 0.12, tickMs: r.tickMs - 20 }), // волна: охотники идут чаще, но мины и погоня мягче (T-439)
   10: (r) => ({ tickMs: r.tickMs - 40, mineGraceSec: 11, mineDensity: 0.08, regrowMineChance: 0.12 }), // янтарный: бодрый темп, мягче мины и пощада в финале эпохи
   16: (r) => ({ mineDensity: r.mineDensity + 0.015 }), // бур: мин больше — есть что бурить
   17: (r) => ({ tickMs: r.tickMs + 14, regrowIntervalSec: 2.0 }), // коралловый: ход спокойнее, трава быстрее
   18: () => ({ regrowMineChance: 0.3 }), // молния: зарастающие клетки чаще с миной
-  19: (r) => ({ hatchSec: r.hatchSec - 18, hatchGapSec: 3, hunterLifeSec: 7, mineDensity: r.mineDensity - 0.025 }), // прилив: охотники часто, но недолго
+  19: (r) => ({ hatchSec: r.hatchSec - 10, hatchGapSec: 5, hunterLifeSec: 7, hunterBerryDrop: 3, mineGraceSec: 11, mineDensity: r.mineDensity - 0.045, regrowMineChance: 0.12 }), // прилив: охотники часто, но недолго; T-529: реже (интервал 5 с, старт 20 с), щедрый дроп, мягче мины — skill 2 был 75%
   20: (r) => ({ tickMs: r.tickMs - 30, regrowIntervalSec: 3.2, hunterBerryDrop: 3 }), // фиолетовый: ход быстрее, охотник щедрее
-  23: (r) => ({ regrowMineChance: 0.14, mineGraceSec: 10, mineDensity: r.mineDensity - 0.02, tickMs: r.tickMs + 18, regrowIntervalSec: 2.4 }), // золотой бонус: безопаснее зарастание
-  24: (r) => ({ hatchSec: r.hatchSec - 6, hatchGapSec: 4 }), // королева: охотники раньше и гуще
+  23: (r) => ({ regrowMineChance: 0.06, mineGraceSec: 12, mineDensity: r.mineDensity - 0.058, tickMs: r.tickMs + 18, regrowIntervalSec: 3.0, hunterLifeSec: 8, hunterBerryDrop: 3, xpNeed: 3 }), // T-493: золотой бонус — безопаснее зарастание, мягче мины и таймауты
+  24: (r) => ({ hatchSec: r.hatchSec - 4, hatchGapSec: 5, hunterLifeSec: 7, hunterBerryDrop: 3, mineDensity: r.mineDensity - 0.054, regrowMineChance: 0.08, mineGraceSec: 12, tickMs: r.tickMs + 14, regrowIntervalSec: 2.8, xpNeed: 3 }), // T-493: королева — охотники чаще, но короче погоня и щедрее дроп, без минного скачка
   26: (r) => ({ mineDensity: r.mineDensity - 0.02 }), // озарение: меньше мин — видно больше
   27: (r) => ({ tickMs: r.tickMs + 16, regrowIntervalSec: 1.8 }), // золотой скин: ход спокойнее, но трава бодрее
   28: (r) => ({ hunterLifeSec: 14, hatchGapSec: 3, hatchSec: r.hatchSec - 8, mineDensity: r.mineDensity + 0.03, tickMs: r.tickMs - 12 }), // шторм: охотники гонятся долго

@@ -22,7 +22,26 @@ const VIBRO: Record<string, number | number[]> = {
   emptyDefuse: [10, 24, 14],
   bite: [18, 28, 26],
   rollback: [24, 32, 16],
+  nearMiss: [8, 20, 8],
+  dodge: 12,
+  knock: [10, 40, 10],
+  melt: [14, 24, 10],
+  hungry: [12, 36, 18],
+  bubblePop: [14, 22, 10],
+  fruit: [12, 24, 18],
+  eclipse: [28, 40, 18],
+  reverse: [12, 24, 12, 24, 24],
+  zap: [8, 14, 8, 14, 8, 14, 22],
+  slurp: [34, 30, 20],
+  slow: [30, 50, 18, 90, 10],
+  shield: [10, 18, 22],
+  meteorWarn: [14, 70, 14, 70, 14],
   pickup: [10, 30, 16],
+  rare: [14, 26, 14, 26, 30],
+  quake: [40, 30, 24, 30, 16, 30, 10],
+  faceBuff: [12, 24, 22],
+  faceDebuff: [26, 36, 18],
+  faceNeutral: 10,
   loss: [60, 40, 90],
   light: 12,
   medium: 22,
@@ -145,6 +164,19 @@ export const haptic = {
     }
   },
 
+  /** «Уровень выше»: восходящая «лесенка» тиков; чем выше tier (1–3), тем длиннее. Уважает reduceMotion. */
+  levelUp(tier = 1): void {
+    if (!this.enabled || this.reducedMotion) return;
+    const t = Math.max(1, Math.min(3, Math.floor(Number.isFinite(tier) ? tier : 1)));
+    try {
+      const h = tg();
+      if (h) h.notificationOccurred('success');
+      else navigator.vibrate?.([10, 30, 14, 30, 18, ...(t >= 2 ? [30, 22] : []), ...(t >= 3 ? [30, 28] : [])]);
+    } catch {
+      /* нет вибрации */
+    }
+  },
+
   /** Раскопка закрытой клетки: мягкий короткий толчок, с троттлингом и уважением reduceMotion. */
   dig(): void {
     if (!this.enabled || this.reducedMotion) return;
@@ -200,6 +232,219 @@ export const haptic = {
       const h = tg();
       if (h) h.impactOccurred('light');
       else navigator.vibrate?.(VIBRO.emptyDefuse);
+    } catch {
+      /* нет вибрации */
+    }
+  },
+
+  /** «На волосок» (near_miss): сухой двойной тик, троттлинг и уважение reduceMotion. */
+  nearMiss(): void {
+    if (!this.enabled || this.reducedMotion) return;
+    const now = performance.now();
+    if (now - last < 70) return;
+    last = now;
+    try {
+      const h = tg();
+      if (h) h.impactOccurred('rigid');
+      else navigator.vibrate?.(VIBRO.nearMiss);
+    } catch {
+      /* нет вибрации */
+    }
+  },
+
+  /** Угроза прошла мимо (dodge): едва заметный мягкий толчок. */
+  dodge(): void {
+    if (!this.enabled || this.reducedMotion) return;
+    const now = performance.now();
+    if (now - last < 70) return;
+    last = now;
+    try {
+      const h = tg();
+      if (h) h.impactOccurred('soft');
+      else navigator.vibrate?.(VIBRO.dodge);
+    } catch {
+      /* нет вибрации */
+    }
+  },
+
+  /** Потеря сегмента от голода/таяния (melt): короткий спадающий двойной толчок, троттлинг и уважение reduceMotion. */
+  melt(): void {
+    if (!this.enabled || this.reducedMotion) return;
+    const now = performance.now();
+    if (now - last < 80) return;
+    last = now;
+    try {
+      const h = tg();
+      if (h) h.impactOccurred('light');
+      else navigator.vibrate?.(VIBRO.melt);
+    } catch {
+      /* нет вибрации */
+    }
+  },
+
+  /** Предупреждение о голоде (hungry): мягкий двойной пульс, троттлинг и уважение reduceMotion. */
+  hungry(): void {
+    if (!this.enabled || this.reducedMotion) return;
+    const now = performance.now();
+    if (now - last < 90) return;
+    last = now;
+    try {
+      const h = tg();
+      if (h) h.impactOccurred('soft');
+      else navigator.vibrate?.(VIBRO.hungry);
+    } catch {
+      /* нет вибрации */
+    }
+  },
+
+  /** Лопнул защитный пузырь (bubblePop): упругий короткий двойной щелчок, троттлинг и уважение reduceMotion. */
+  bubblePop(): void {
+    if (!this.enabled || this.reducedMotion) return;
+    const now = performance.now();
+    if (now - last < 70) return;
+    last = now;
+    try {
+      const h = tg();
+      if (h) h.impactOccurred('medium');
+      else navigator.vibrate?.(VIBRO.bubblePop);
+    } catch {
+      /* нет вибрации */
+    }
+  },
+
+  /** Золотой плод / фрукт (goldenEat, fruitSpawn): яркий двойной импульс, троттлинг и уважение reduceMotion. */
+  fruit(): void {
+    if (!this.enabled || this.reducedMotion) return;
+    const now = performance.now();
+    if (now - last < 70) return;
+    last = now;
+    try {
+      const h = tg();
+      if (h) h.impactOccurred('medium');
+      else navigator.vibrate?.(VIBRO.fruit);
+    } catch {
+      /* нет вибрации */
+    }
+  },
+
+  /** Редкий бросок кубика (rare): восходящая «дробь» из трёх толчков под четыре ноты; троттлинг и reduceMotion. */
+  rare(): void {
+    this.tick('rigid', VIBRO.rare);
+  },
+
+  /** Затмение (eclipse): плотный угасающий двойной импульс, троттлинг и уважение reduceMotion. */
+  eclipse(): void {
+    if (!this.enabled || this.reducedMotion) return;
+    const now = performance.now();
+    if (now - last < 90) return;
+    last = now;
+    try {
+      const h = tg();
+      if (h) h.notificationOccurred('warning');
+      else navigator.vibrate?.(VIBRO.eclipse);
+    } catch {
+      /* нет вибрации */
+    }
+  },
+
+  /** Разворот управления (reversed): нарастающая «пружина» из трёх толчков; троттлинг и уважение reduceMotion. */
+  reverse(): void {
+    if (!this.enabled || this.reducedMotion) return;
+    const now = performance.now();
+    if (now - last < 90) return;
+    last = now;
+    try {
+      const h = tg();
+      if (h) h.notificationOccurred('warning');
+      else navigator.vibrate?.(VIBRO.reverse);
+    } catch {
+      /* нет вибрации */
+    }
+  },
+
+  /** Удар угря (eelStrike): частая «электрическая» дробь; троттлинг и уважение reduceMotion. */
+  zap(): void {
+    if (!this.enabled || this.reducedMotion) return;
+    const now = performance.now();
+    if (now - last < 90) return;
+    last = now;
+    try {
+      const h = tg();
+      if (h) h.impactOccurred('rigid');
+      else navigator.vibrate?.(VIBRO.zap);
+    } catch {
+      /* нет вибрации */
+    }
+  },
+
+  /** Щупальце схватило (tentacleStrike): тяжёлый «присос» и затухающий хвост; троттлинг и уважение reduceMotion. */
+  slurp(): void {
+    if (!this.enabled || this.reducedMotion) return;
+    const now = performance.now();
+    if (now - last < 90) return;
+    last = now;
+    try {
+      const h = tg();
+      if (h) h.impactOccurred('heavy');
+      else navigator.vibrate?.(VIBRO.slurp);
+    } catch {
+      /* нет вибрации */
+    }
+  },
+
+  /** Съеден фрукт-замедление (fruitEaten): тяжёлый удар и затухающий «вязкий» хвост; троттлинг и reduceMotion. */
+  slow(): void {
+    this.tick('medium', VIBRO.slow);
+  },
+
+  /** Щит получен (shieldGained): короткий твёрдый «щелчок-щелчок»; троттлинг и reduceMotion. */
+  shield(): void {
+    this.tick('rigid', VIBRO.shield);
+  },
+
+  /** Свист метеорита (meteorTargets): три ровных предупреждающих тика за ~1,8 с до удара; троттлинг и reduceMotion. */
+  meteorWarn(): void {
+    this.tick('light', VIBRO.meteorWarn);
+  },
+
+  /** Землетрясение (face quake): резкий толчок и затухающая дрожь, до 200 мс; троттлинг и reduceMotion. */
+  quake(): void {
+    this.tick('heavy', VIBRO.quake);
+  },
+
+  /** Выпавшая грань кубика (diceFace): бодрый двойной импульс на бафф, плотный спад на дебафф, мягкий тик на нейтраль. */
+  face(good: boolean | null): void {
+    if (!this.enabled || this.reducedMotion) return;
+    const now = performance.now();
+    if (now - last < 80) return;
+    last = now;
+    try {
+      const h = tg();
+      if (h) {
+        if (good === null) h.impactOccurred('light');
+        else h.notificationOccurred(good ? 'success' : 'warning');
+      } else {
+        navigator.vibrate?.(good === null ? VIBRO.faceNeutral : good ? VIBRO.faceBuff : VIBRO.faceDebuff);
+      }
+    } catch {
+      /* нет вибрации */
+    }
+  },
+
+  /** Рядом с головой мина (sense / knock): тихий «тук-тук»; троттлинг и уважение reduceMotion. */
+  knock(): void {
+    this.tick('soft', VIBRO.knock);
+  },
+
+  tick(impact: Impact, pattern: number | number[]): void {
+    if (!this.enabled || this.reducedMotion) return;
+    const now = performance.now();
+    if (now - last < 90) return;
+    last = now;
+    try {
+      const h = tg();
+      if (h) h.impactOccurred(impact);
+      else navigator.vibrate?.(pattern);
     } catch {
       /* нет вибрации */
     }
