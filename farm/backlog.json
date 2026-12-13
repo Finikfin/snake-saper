@@ -9756,7 +9756,7 @@
       "id": "T-630",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797130056915,
       "forbiddenPaths": [
