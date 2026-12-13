@@ -258,6 +258,7 @@ export class Sound {
 
   rare(): void {
     [523, 659, 784, 1047].forEach((f, k) => this.tone(f, 0.3, { type: 'triangle', gain: 0.18, delay: k * 0.09 }));
+    haptic.rare();
   }
 
   /** Затмение (eclipse): мгновенная «тень» (шум + нисходящий треугольник для динамика телефона) + низкий гул и вибро. */
