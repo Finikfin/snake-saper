@@ -9116,7 +9116,7 @@
       "owner": "ui-dev",
       "floor": "floor-1",
       "priority": 4,
-      "status": "in_progress",
+      "status": "done",
       "source": "T-056",
       "allowedPaths": [
         "src/arcade/**",
@@ -9364,6 +9364,26 @@
         "design/shots/auto/**"
       ],
       "metricTarget": "скрины до и после"
+    },
+    {
+      "id": "T-612",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797125710803,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный обход: пройти игру как игрок и исправить самый заметный дефект управления, интерфейса или fps",
+      "allowedPaths": [
+        "src/arcade/ui/**",
+        "src/alt/**",
+        "tests/**",
+        "design/shots/auto/**"
+      ],
+      "metricTarget": "скрины или замер fps до и после"
     }
   ]
 }

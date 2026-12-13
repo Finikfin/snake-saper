@@ -20,7 +20,7 @@
 | office-hr | Claude (Claude Code, sonnet) | свободен · floor-0 | 2 | 2 | — |
 | office-product | Gemini (agy, joann) | свободен · floor-0 | 2 | 2 | — |
 | office-designer | Gemini (agy, joann) | свободен · floor-0 | 1 | 1 | — |
-| ui-dev | Claude (Claude Code, sonnet) | в работе, T-601 | 1 | 53 | - вне allowedPaths: design/shots/perf/t589.after.json |
+| ui-dev | Claude (Claude Code, sonnet) | свободен | 2 | 54 | - вне allowedPaths: design/shots/perf/t589.after.json |
 | mechanic-writer | Gemini (agy, joann) | свободен | 15 | 49 | агент не сдал: блокер |
 <!-- board:end -->
 
