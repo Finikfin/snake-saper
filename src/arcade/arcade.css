@@ -91,3 +91,7 @@
 /* T-520: подложки под таймер и шкалу этапов, чтобы не сливались с анимированным фоном. */
 .arcade-screen .arc-time:not([hidden]) { min-width: 56px; height: 40px; padding: 0 10px; display: grid; place-items: center; border-radius: 20px; background: var(--mid); box-shadow: inset 0 0 0 2px var(--kerb), 0 0 0 2px var(--seam); box-sizing: border-box; }
 .arcade-screen .arc-epoch:not([hidden]) { margin: 0 12px 6px; padding: 5px 8px; border-radius: 14px; background: rgba(20, 12, 30, .82); box-shadow: 0 0 0 2px var(--seam); }
+
+/* T-590: блик на тёмно-сиреневых кнопках «Эпохи»/«Облик» налезал на верх букв — делаем его тоньше и выше текста. */
+#screen-home #camp-hub .btn.ghost::before { top: 5px; height: 5px; width: 26%; }
+#screen-home #camp-hub .btn.ghost { padding-top: 6px; }
