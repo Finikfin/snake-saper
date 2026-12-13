@@ -14,7 +14,7 @@ permissions:
 
 env:
   ITCH_TARGET: mikluhamaklaha/snake-saper
-  VITE_API: https://snake.nezy.ru:1337/api
+  VITE_API: https://snake.nezy.ru:1339/api
 
 jobs:
   publish:
