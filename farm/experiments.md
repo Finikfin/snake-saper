@@ -761,3 +761,7 @@ problems: только ур.4 bot-boxed (слабость бота, не обв�
 ## T-623 — дежурный плейтест уровней 1–10 (playtester)
 - `farm:playtest --levels 10 --from 1` (alt): flowScore 90, solvable 100%, botWin 90%, avgTime 8.1 с, каскады 2.7, мёртвых отрезков 0, угадываний 0 — идентично T-614/T-604. Отчёт: `farm/runs/T-623.playtest.json`.
 - Проблема одна: ур. 4 `bot-boxed` (`solvable: true`, слабость бота). Живых забегов в runs.json только 8 — для выводов об удержании мало. Новых тикетов: 0 (дублей не плодил).
+
+## T-632 — дежурный плейтест уровней 1–10 (playtester)
+- `farm:playtest --levels 10 --from 1` (alt): flowScore 90, solvable 100%, botWin 90%, avgTime 8.1 с, каскады 2.7, мёртвых отрезков 0, угадываний 0 — идентично T-623/T-614/T-604. Отчёт: `farm/runs/T-632.playtest.json`.
+- Проблема одна: ур. 4 `bot-boxed` (`solvable: true`, слабость бота). Новых тикетов: 0 (дублей не плодил; провал побед новичка на ур. 4–5 уже в T-449).

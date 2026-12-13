@@ -9775,7 +9775,7 @@
       "id": "T-631",
       "owner": "ui-dev",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797130056916,
       "forbiddenPaths": [
@@ -9795,7 +9795,7 @@
       "id": "T-632",
       "owner": "playtester",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797130057398,
       "forbiddenPaths": [
@@ -9814,7 +9814,7 @@
       "id": "T-633",
       "owner": "mobile-qa",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797130057399,
       "forbiddenPaths": [
