@@ -164,6 +164,17 @@ export class Sound {
     this.noise(0.3, { gain: 0.4, freq: 3000, type: 'highpass' });
     this.tone(1046, 0.3, { type: 'sine', gain: 0.15, to: 300 });
   }
+  /**
+   * Взрыв мины под головой (момент хитстопа): резкий широкополосный хлопок + глубокий «бум» и звон осколков.
+   * Атака ≤ 8 мс, вся фраза ~0,45 с; дальше идёт общий звук поражения. Вибро — один тяжёлый удар.
+   */
+  blast(): void {
+    this.noise(0.22, { gain: 0.6, freq: 2400, type: 'lowpass', q: 0.8 });
+    this.tone(120, 0.3, { type: 'sine', gain: 0.38, to: 38 });
+    this.tone(260, 0.1, { type: 'sawtooth', gain: 0.14, to: 90 });
+    this.noise(0.12, { gain: 0.16, freq: 4200, type: 'highpass', delay: 0.05 });
+    haptic.blast();
+  }
   /** Поражение: низкое падение, затем тихий восходящий «зов» ре→соль — подталкивает нажать «Ещё раз». */
   death(): void {
     this.tone(160, 0.9, { type: 'sawtooth', gain: 0.18, to: 50 });

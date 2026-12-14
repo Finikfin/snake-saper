@@ -28,7 +28,16 @@ function star(ctx: CanvasRenderingContext2D, r: number, n: number, inner: number
  * Взрыв мины под головой. t — мс с наезда: первый же кадр — полный взрыв (без нарастания),
  * держится на время заморозки, потом расходится и тает, открывая змейку.
  */
+let blastLastT = Infinity;
+/** Один раз на взрыв: t идёт вверх, а новый взрыв начинается с малого t (повторный вызов в кадре — тот же t). */
+export function blastStarted(t: number): boolean {
+  const fresh = t < blastLastT;
+  blastLastT = t;
+  return fresh;
+}
+
 export function drawBlast(ctx: CanvasRenderingContext2D, x: number, y: number, c: number, t: number, seed: number, frameAt: (i: number) => HTMLImageElement | null): void {
+  if (t >= 0 && blastStarted(t)) sound.blast();
   const u0 = (v: number) => Math.max(0, Math.min(1, v));
   ctx.save();
   ctx.translate(x, y);
