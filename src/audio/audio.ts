@@ -313,8 +313,11 @@ export class Sound {
     for (let k = 0; k < 3; k++) this.tone(120 + k * 18, 0.13, { type: 'sawtooth', gain: 0.09, to: 85, delay: k * 0.14 });
   }
 
+  /** Путевая точка (waypoint): яркий восходящий «динь» из двух нот (старт сразу, < 100 мс) и короткое вибро. */
   waypoint(): void {
-    this.tone(1200, 0.12, { type: 'triangle', gain: 0.18 });
+    this.tone(1200, 0.1, { type: 'triangle', gain: 0.18 });
+    this.tone(1800, 0.14, { type: 'sine', gain: 0.12, delay: 0.06 });
+    haptic.waypoint();
   }
 
   // ---------- океан и обучение (16.8) ----------

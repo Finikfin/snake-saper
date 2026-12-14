@@ -25,6 +25,7 @@ const VIBRO: Record<string, number | number[]> = {
   nearMiss: [8, 20, 8],
   dodge: 12,
   knock: [10, 40, 10],
+  waypoint: [10, 30, 16],
   melt: [14, 24, 10],
   hungry: [12, 36, 18],
   bubblePop: [14, 22, 10],
@@ -452,6 +453,11 @@ export const haptic = {
   /** Рядом с головой мина (sense / knock): тихий «тук-тук»; троттлинг и уважение reduceMotion. */
   knock(): void {
     this.tick('soft', VIBRO.knock);
+  },
+
+  /** Путевая точка достигнута (waypoint): короткий бодрый «тик-тик»; троттлинг и уважение reduceMotion. */
+  waypoint(): void {
+    this.tick('rigid', VIBRO.waypoint);
   },
 
   tick(impact: Impact, pattern: number | number[]): void {
