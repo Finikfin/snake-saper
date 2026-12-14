@@ -187,7 +187,10 @@ body.menu-live .arcade-screen .arc-top, body.menu-live .arcade-screen .arc-epoch
 .hm-plate .ep-badge { margin-top: 12px; min-height: 0; }
 .hm-gap { flex: 1; min-height: 120px; }
 .hm-actions { gap: 10px; }
-.arc-home button.ghost { min-height: 50px; border-radius: 16px; background: rgba(42, 29, 54, .94); color: var(--foam); box-shadow: 0 0 0 3px var(--seam); text-shadow: none; }
+/* T-602: «Меню» — непрозрачная плашка со светлой рамкой (как у плашки эпохи): пунктир поля за ней не просвечивает */
+.hm-actions .ghost, .arc-home button.ghost { background: #3a2a47; }
+.arc-home button.ghost { min-height: 50px; border-radius: 16px; color: var(--foam); box-shadow: inset 0 0 0 3px var(--kerb), 0 0 0 3px var(--seam); text-shadow: none; }
+.arc-home .hm-actions { padding-bottom: 20px; }
 .camp-hub-plate { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 22px 14px; border-radius: 20px; box-shadow: inset 0 0 0 3px var(--kerb), 0 0 0 3px var(--seam); }
 .camp-hub-plate .camp-hub-ep { color: var(--foam); text-shadow: none; font-size: 20px; }
 .camp-hub-plate .camp-hub-prog { color: var(--gold); text-shadow: none; }
