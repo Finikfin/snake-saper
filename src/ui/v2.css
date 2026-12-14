@@ -953,7 +953,7 @@ body.reduce-motion .isl-map-ocean * { animation: none !important; }
 }
 
 /* Модалка ника */
-#nick-modal.modal { background: rgba(11, 26, 34, 0.86); backdrop-filter: blur(6px); bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); }
+#nick-modal.modal { background: rgba(18, 12, 30, 0.86); backdrop-filter: blur(6px); bottom: 0; z-index: 20; }
 #nick-modal .panel {
   background: #14303a; border: 2px solid rgba(127, 224, 224, 0.26);
   border-radius: 28px; padding: 26px 22px 22px; gap: 12px;
@@ -1092,27 +1092,27 @@ body.reduce-motion .isl-map-ocean * { animation: none !important; }
 #tab-modes .mw-next { color: var(--foam); font-size: 14px; }
 #tab-modes .mw-pts { color: var(--teal); font-weight: 800; }
 
-/* T-611: окно «Эпохи» в одном стиле с остальными окнами (бирюзовая палитра, крупные зоны нажатия) */
-#camp-pop.modal { background: rgba(11, 26, 34, 0.86); backdrop-filter: blur(6px); bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); }
+/* T-611 / T-670: окно «Эпохи» в единой палитре с остальными окнами мира */
+#camp-pop.modal { background: rgba(18, 12, 30, 0.86); backdrop-filter: blur(6px); bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); }
 #camp-pop .panel {
-  background: #14303a; border: 2px solid rgba(127, 224, 224, 0.26); border-radius: 28px;
+  background: var(--mid); border: 2px solid var(--kerb); border-radius: 28px;
   padding: 22px 14px 14px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55); max-height: 92%;
 }
-#camp-pop h2 { font: 700 22px/1.15 var(--font-display); color: #eaf6f2; margin: 0 0 2px; text-align: center; }
-#camp-pop .evo-sub { color: #FFC978; font-weight: 700; margin: 0 0 8px; text-align: center; }
-#camp-pop .camp-pop-x { background: rgba(127, 224, 224, 0.14); color: #eaf6f2; top: 12px; right: 12px; }
+#camp-pop h2 { font: 700 22px/1.15 var(--font-display); color: var(--foam); margin: 0 0 2px; text-align: center; }
+#camp-pop .evo-sub { color: var(--gold); font-weight: 700; margin: 0 0 8px; text-align: center; }
+#camp-pop .camp-pop-x { background: rgba(185, 189, 224, 0.16); color: var(--foam); top: 12px; right: 12px; }
 #camp-pop .camp-timeline { gap: 8px; }
 #camp-pop .camp-ep {
   min-height: 52px; padding: 8px 12px; border-radius: 18px; text-align: left;
-  border: 2px solid rgba(127, 224, 224, 0.16); background: #1b3d49; color: #eaf6f2;
+  border: 2px solid var(--seam); background: var(--deep); color: var(--foam);
 }
-#camp-pop .camp-ep.current { border-color: var(--ep-c, #7fe0e0); background: #204a58; }
+#camp-pop .camp-ep.current { border-color: var(--ep-c, var(--teal)); background: #3b305c; }
 #camp-pop .camp-ep-name { font: 700 12px/1.2 var(--font-display); }
-#camp-pop .camp-ep-meta { color: #8fb3b5; opacity: 1; font-size: 12px; }
+#camp-pop .camp-ep-meta { color: var(--haze); opacity: 1; font-size: 12px; }
 #camp-pop .camp-ep { gap: 8px; }
-#camp-pop .camp-ep:disabled { opacity: 0.55; filter: none; background: #10252e; }
+#camp-pop .camp-ep:disabled { opacity: 0.55; filter: none; background: #1c152b; }
 #camp-pop .camp-lv-grid { gap: 8px; padding: 2px 0 8px; }
-#camp-pop .camp-lv { min-height: 54px; border-radius: 14px; border: 2px solid rgba(127, 224, 224, 0.16); background: #183a46; color: #eaf6f2; justify-content: center; }
+#camp-pop .camp-lv { min-height: 54px; border-radius: 14px; border: 2px solid var(--seam); background: var(--deep); color: var(--foam); justify-content: center; }
 #camp-pop .camp-lv b { font: 700 16px var(--font-display); }
-#camp-pop .camp-lv.now { border-color: #7fe0e0; background: #1f5560; }
-#camp-pop .camp-lv:disabled { opacity: 0.5; background: #10252e; }
+#camp-pop .camp-lv.now { border-color: var(--teal); background: #2d4c5c; }
+#camp-pop .camp-lv:disabled { opacity: 0.5; background: #1c152b; }
