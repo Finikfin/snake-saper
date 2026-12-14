@@ -7,12 +7,12 @@
 <!-- board:start -->
 | Агент | Движок (Claude/Gemini) | Статус | Стрик (с 1-й попытки) | Всего APPROVED | Последний разбор от Начальника |
 | --- | --- | --- | --- | --- | --- |
-| core-balance | Claude (Claude Code, sonnet) | в работе, T-654/T-656 | 3 | 57 | warning: in the working copy of 'farm/experiments.md', LF will be replaced by CR |
+| core-balance | Claude (Claude Code, sonnet) | в работе, T-656 | 3 | 57 | GATE TIMEOUT: ворота сняты через 60 мин |
 | juice-audio | Claude (Claude Code, sonnet) | в работе, T-679 | 1 | 27 | GATE TIMEOUT: ворота сняты через 60 мин |
 | designer | Gemini (agy, joann) | свободен | 8 | 8 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
 | judge | Claude (Claude Code, sonnet) | в работе, T-670 | 0 | 25 | **. |
-| playtester | Gemini (agy, joann) | в работе, T-681 | 69 | 73 | этой части.** |
-| mobile-qa | Gemini (agy, joann) | свободен | 19 | 57 | .** Скриншотов нет, тикеты не заведены. Запись о блокере и вопрос к оператору ле |
+| playtester | Gemini (agy, joann) | свободен | 70 | 74 | этой части.** |
+| mobile-qa | Gemini (agy, joann) | в работе, T-684 | 19 | 57 | .** Скриншотов нет, тикеты не заведены. Запись о блокере и вопрос к оператору ле |
 | archivist | Gemini (agy, joann) | свободен | 30 | 60 | агент не сдал: блокер |
 | marketer | Gemini (agy, finik) | Phase 2 — в отпуске | 0 | 0 | — |
 | office-systems | Claude (Claude Code, sonnet) | свободен · floor-0 | 4 | 4 | .** Код готов, но я не смог выполнить пункты 1–2 доказательств из §3 (полный `np |
@@ -20,8 +20,8 @@
 | office-hr | Claude (Claude Code, sonnet) | свободен · floor-0 | 2 | 2 | — |
 | office-product | Gemini (agy, joann) | свободен · floor-0 | 2 | 2 | — |
 | office-designer | Gemini (agy, joann) | свободен · floor-0 | 1 | 1 | — |
-| ui-dev | Claude (Claude Code, sonnet) | в работе, T-618/T-631 | 5 | 58 | :** нет скриншота 360×640 с тапом по «←». Код и проверки готовы, но по правилам |
-| mechanic-writer | Gemini (agy, joann) | в работе, T-682 | 32 | 66 | агент не сдал: блокер |
+| ui-dev | Claude (Claude Code, sonnet) | свободен | 6 | 59 | GATE TIMEOUT: ворота сняты через 60 мин |
+| mechanic-writer | Gemini (agy, joann) | свободен | 33 | 67 | агент не сдал: блокер |
 <!-- board:end -->
 
 ## Сотрудник смены
