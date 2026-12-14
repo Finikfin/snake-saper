@@ -10913,7 +10913,7 @@
       "id": "T-679",
       "owner": "juice-audio",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797206711491,
       "forbiddenPaths": [
@@ -10933,7 +10933,7 @@
       "id": "T-680",
       "owner": "mobile-qa",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1797206711496,
       "forbiddenPaths": [
