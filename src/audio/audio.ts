@@ -160,9 +160,11 @@ export class Sound {
     this.tone(1568, 0.5, { type: 'sine', gain: 0.1, delay: 0.05 });
     haptic.shield();
   }
+  /** Щит принял удар и лопнул: хруст + падающий звон, атака сразу, и вибро-«треск». */
   shieldBreak(): void {
     this.noise(0.3, { gain: 0.4, freq: 3000, type: 'highpass' });
     this.tone(1046, 0.3, { type: 'sine', gain: 0.15, to: 300 });
+    haptic.shieldBreak();
   }
   /**
    * Взрыв мины под головой (момент хитстопа): резкий широкополосный хлопок + глубокий «бум» и звон осколков.
