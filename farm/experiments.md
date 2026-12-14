@@ -20,6 +20,18 @@
 - GIF / скриншоты: — (headless-аудит, код игры и UI не менялись).
 - Решение: 2 новых тикета `T-674` и `T-675` (`owner: core-balance`, `status: todo`) в `farm/backlog.json`.
 
+### `T-066` — Новый обход мобильного UX (360×640 и 390×844)
+
+- Гипотеза: прогнать живую игру (туториал, свайпы, пауза, главный экран, меню, модалка «Облик», вкладка «Рейтинг») на `360×640` и `390×844` через headless Chrome CDP с тач-эмуляцией и моком `Telegram.WebApp`, проверить читаемость цифр, hit-targets (`≥44×44`), перекрытия HUD, свайпы и защиту от закрытия в Telegram Mini App.
+- Метрика и наблюдения (`farm/runs/T-066/audit.json`, `audit-menu.json`, `audit-tabs.json`):
+  - Hit-targets: `0` кнопок меньше `44×44 px` на всех проверенных экранах (`#arc-pause`/`#arc-exit` `46×46`, меню, пауза, «Облик», «Рейтинг»); `horizontalOverflow: false`, `clipped: 0`.
+  - Цифры сапёра (`p360-3-play.png`, `p390-3-play.png`): яркие голубые с чёрной обводкой, читаются чётко; редкое наползание цифры в углу клетки на ягоду (`p390-5-home.png`) уже покрыто `T-523`.
+  - Свайпы и подсказка: свайпы по `#arc-canvas` работают, подсказка «Обвей мину — лопнет» уходит вниз при движении змейки.
+  - Telegram Mini App (`p360-1-tut.png`, `p390-1-tut.png`): `overscrollBehavior: "none"` задан, но `Telegram.WebApp.ready()`, `expand()`, `disableVerticalSwipes()` **не вызываются** (`isVerticalSwipesEnabled: true`), `touchmove` на поле не вызывает `preventDefault()` (`touchMovePrevented: 0`), а `#arc-pause`/`#arc-exit` остаются на `y = 10 px` при `contentSafeAreaInset.top = 56`.
+  - Известные открытые дефекты, подтверждённые на скриншотах (дубли не заводились): `T-600`, `T-602`, `T-608`, `T-609`, `T-523`.
+- Скриншоты: `farm/runs/T-066/p360-1-tut.png`, `p360-3-play.png`, `p360-5-home.png`, `m360-pause.png`, `m360-menu.png`, `t360-oblik.png`, `t360-rating.png`, `p390-1-tut.png`, `p390-3-play.png`, `m390-pause.png`, `m390-menu.png`, `t390-oblik.png`, `t390-rating.png`.
+- Решение: заведён 1 новый тикет `T-674` (`owner: ui-dev`, `status: todo`) в `farm/backlog.json`.
+
 ### `T-574` — Дежурный плейтест уровней 1–10 (удержание и играбельность нового игрока)
 
 - Гипотеза: прогнать `alt` (1–10 и 1–50 против `farm/baseline.playtest.json`), `arcade` (`farm:playtest --mode arcade` 1–10) и `scripts/arcade-playtest.ts --perLevel --from 1 --to 10 --levels 20` (навыки 0/1/2), сверить с `farm/backlog.json` и завести до 3 новых тикетов без дублей на места, где новый игрок скучает или сдаётся.
@@ -870,3 +882,6 @@ flowScore 90, solvable 100%, бот выигрывает 90%, среднее 8.1
 
 ## T-669 плейтест уровней 1–10 (alt)
 flowScore 90, solvable 100%, botWin 90%, avg 8.1 с, каскады 2.7, мёртвых отрезков 0. Короткие: ур.3 (3.6 с, 9 кл.), ур.9 (3.1 с, 9 кл.) — ведёт T-354; ур.4 boxed (2.7 с) → T-670; ур.7 пауза 2.65 с, ур.10 1 каскад → T-671. Данные: farm/runs/T-669.playtest.json.
+
+## T-676 плейтест уровней 1–10 (alt)
+flowScore 90, solvable 100%, botWin 90%, avg 8.1 с, каскады 2.7, мёртвых отрезков 0 — совпадает с T-669. Единственная проблема: ур.4 bot-boxed (уже в T-670). Ур.3/9 короткие (T-354), ур.7 пауза 2.65 с и ур.10 (T-671). Новых тикетов 0 (дубли). Данные: farm/runs/T-676.playtest.json.
