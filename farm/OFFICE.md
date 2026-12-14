@@ -8,12 +8,12 @@
 | Агент | Движок (Claude/Gemini) | Статус | Стрик (с 1-й попытки) | Всего APPROVED | Последний разбор от Начальника |
 | --- | --- | --- | --- | --- | --- |
 | core-balance | Claude (Claude Code, sonnet) | в работе, T-656 | 3 | 57 | агент не сдал: блокер |
-| juice-audio | Claude (Claude Code, sonnet) | свободен | 2 | 28 | GATE TIMEOUT: ворота сняты через 60 мин |
+| juice-audio | Claude (Claude Code, sonnet) | в работе, T-690 | 2 | 28 | GATE TIMEOUT: ворота сняты через 60 мин |
 | designer | Gemini (agy, joann) | свободен | 8 | 8 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
 | judge | Claude (Claude Code, sonnet) | в работе, T-689 | 1 | 26 | **. |
-| playtester | Gemini (agy, joann) | свободен | 71 | 75 | этой части.** |
-| mobile-qa | Gemini (agy, joann) | в работе, T-684 | 19 | 57 | .** Скриншотов нет, тикеты не заведены. Запись о блокере и вопрос к оператору ле |
-| archivist | Gemini (agy, joann) | свободен | 31 | 61 | агент не сдал: блокер |
+| playtester | Gemini (agy, joann) | свободен | 72 | 76 | этой части.** |
+| mobile-qa | Gemini (agy, joann) | в работе, T-068 | 20 | 58 | .** Скриншотов нет, тикеты не заведены. Запись о блокере и вопрос к оператору ле |
+| archivist | Gemini (agy, joann) | свободен | 32 | 62 | агент не сдал: блокер |
 | marketer | Gemini (agy, finik) | Phase 2 — в отпуске | 0 | 0 | — |
 | office-systems | Claude (Claude Code, sonnet) | свободен · floor-0 | 4 | 4 | .** Код готов, но я не смог выполнить пункты 1–2 доказательств из §3 (полный `np |
 | office-rust-optimizer | Claude (Claude Code, sonnet) | свободен · floor-0 | 3 | 3 | — |
@@ -21,7 +21,7 @@
 | office-product | Gemini (agy, joann) | свободен · floor-0 | 2 | 2 | — |
 | office-designer | Gemini (agy, joann) | свободен · floor-0 | 1 | 1 | — |
 | ui-dev | Claude (Claude Code, sonnet) | в работе, T-685 | 6 | 59 | GATE TIMEOUT: ворота сняты через 60 мин |
-| mechanic-writer | Gemini (agy, joann) | свободен | 34 | 68 | агент не сдал: блокер |
+| mechanic-writer | Gemini (agy, joann) | свободен | 35 | 69 | агент не сдал: блокер |
 <!-- board:end -->
 
 ## Сотрудник смены

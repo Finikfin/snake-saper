@@ -11009,7 +11009,7 @@
       "id": "T-684",
       "owner": "mobile-qa",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797209111239,
       "forbiddenPaths": [
@@ -11120,7 +11120,7 @@
         "tests/**"
       ],
       "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
-      "status": "todo",
+      "status": "done",
       "artifacts": []
     },
     {
@@ -11140,7 +11140,7 @@
         "tests/**"
       ],
       "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
-      "status": "todo",
+      "status": "in_progress",
       "artifacts": []
     },
     {
@@ -11166,7 +11166,7 @@
       "id": "T-690",
       "owner": "juice-audio",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797219913909,
       "forbiddenPaths": [
@@ -11199,7 +11199,7 @@
         "tests/**"
       ],
       "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
-      "status": "todo",
+      "status": "in_progress",
       "artifacts": []
     },
     {
@@ -11381,6 +11381,97 @@
       "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
       "status": "todo",
       "artifacts": []
+    },
+    {
+      "id": "T-691",
+      "owner": "mechanic-writer",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797244513171,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "R&D: взять одну идею удержания, изучить, как это решено в известных играх, взвесить за и против для нашей; без случайных идей",
+      "allowedPaths": [
+        "farm/proposals/**",
+        "farm/runs/**"
+      ],
+      "metricTarget": "разбор одной идеи с источниками, ценой и риском"
+    },
+    {
+      "id": "T-692",
+      "owner": "archivist",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797244513174,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный архив: сверить farm/CLIENT_DISLIKES.md и design/STYLE.md с отчётами и убрать противоречия",
+      "allowedPaths": [
+        "farm/CLIENT_DISLIKES.md",
+        "design/STYLE.md",
+        "farm/runs/**"
+      ],
+      "metricTarget": "список правок"
+    },
+    {
+      "id": "T-693",
+      "owner": "core-balance",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 3,
+      "title": "Уровень 18 (сундуки) в playtest: бот «boxed» на 4.75 с (открыто 8 клеток, 1 каскад) — проверить раскладку",
+      "note": "Источник farm/runs/T-067.playtest.json. Похоже на ур.4 (T-670): сундуки-уровни упираются рано. Сначала проверь раскладку: слабость бота или тупик новичка; если настоящий — исправить.",
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "allowedPaths": [
+        "src/core/**",
+        "tests/**",
+        "farm/runs/**"
+      ],
+      "metricTarget": "playtest: уровень не boxed, бот выигрывает; ДО → ПОСЛЕ"
+    },
+    {
+      "id": "T-694",
+      "owner": "core-balance",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 3,
+      "title": "Уровень 16 (clear) в playtest: бот «boxed» на 11.3 с (открыто 32, 4 каскада) — проверить раскладку",
+      "note": "Источник farm/runs/T-067.playtest.json. Бот не умеет обвивать мину: проверь, есть ли у новичка безопасный ход; если тупик настоящий — исправить.",
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "allowedPaths": [
+        "src/core/**",
+        "tests/**",
+        "farm/runs/**"
+      ],
+      "metricTarget": "playtest: уровень не boxed, бот выигрывает; ДО → ПОСЛЕ"
+    },
+    {
+      "id": "T-695",
+      "owner": "core-balance",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 3,
+      "title": "Уровень 12 (clear+chests) в playtest: бот «boxed» на 24.5 с после 73 открытых клеток",
+      "note": "Источник farm/runs/T-067.playtest.json. Боксуется поздно, вероятно оставшийся сундук за миной; проверь раскладку, исправить только если тупик настоящий.",
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "allowedPaths": [
+        "src/core/**",
+        "tests/**",
+        "farm/runs/**"
+      ],
+      "metricTarget": "playtest: уровень не boxed, бот выигрывает; ДО → ПОСЛЕ"
     }
   ]
 }
