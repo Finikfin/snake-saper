@@ -13,7 +13,8 @@ export type SeedPolicy = 'perAttempt' | 'perDay';
 export type ArenaGoal =
   | { kind: 'length'; target: number } // дорасти до длины
   | { kind: 'none' } // цели нет, живём пока можем
-  | { kind: 'maxLength' }; // очки — максимальная длина за время
+  | { kind: 'maxLength' } // очки — максимальная длина за время
+  | { kind: 'depth' }; // «Выживание»: рекорд — глубина (сколько рядов ушло вниз), docs/mechanics/mode-survival.md
 
 /** Клапаны (T-215): стенки-створки по 2 клетки, меняются в противофазе; закрываясь на теле, режут хвост. */
 export interface ValveRules {
@@ -55,6 +56,21 @@ export interface BushRules {
   growSec: number;
   /** Сколько ягод даёт куст за раз (на клетке куста и открытых клетках вокруг). */
   yield: number;
+}
+
+/**
+ * «Выживание» (T-656): поле едет вниз. Каждые everyTicks тиков нижний ряд уходит за край (хвост в нём отрезается,
+ * голова в нём — смерть), сверху въезжает новый ряд закрытых клеток. Меняет одну систему — заменяет зарастание.
+ */
+export interface ScrollRules {
+  /** Через сколько тиков поле сдвигается на ряд (меняется по таблице глубины). */
+  everyTicks: number;
+  /** За сколько секунд нижний ряд краснеет перед сдвигом. */
+  warnSec: number;
+  /** Глубины-вехи: золотая вспышка и ягода-награда. */
+  milestones: number[];
+  /** Первые столько въезжающих рядов без мин (обучение первой партии). */
+  safeRows: number;
 }
 
 export interface ArenaRules {
@@ -113,6 +129,8 @@ export interface ArenaRules {
   /** Элемент «ягодный куст»; null — нет. */
   bush: BushRules | null;
   goal: ArenaGoal;
+  /** «Выживание»: бегущее вниз поле; null — поле стоит (все остальные режимы). */
+  scroll: ScrollRules | null;
   /** Длительность, с; 0 — без лимита. */
   durationSec: number;
   seedPolicy: SeedPolicy;
@@ -155,6 +173,7 @@ const BASE: ArenaRules = {
   blight: null,
   bush: null,
   goal: { kind: 'length', target: 15 },
+  scroll: null,
   durationSec: 90,
   seedPolicy: 'perAttempt',
   modifier: null,
@@ -192,6 +211,7 @@ export function arenaRules(mode: ArenaModeId, over: Partial<ArenaRules> = {}): A
     blight: p.blight ? { ...p.blight } : null,
     bush: p.bush ? { ...p.bush } : null,
     goal: { ...p.goal } as ArenaGoal,
+    scroll: p.scroll ? { ...p.scroll, milestones: [...p.scroll.milestones] } : null,
     ...over,
   };
 }

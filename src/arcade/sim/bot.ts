@@ -47,6 +47,9 @@ export class ArenaBot {
       solveLocal(): { safe: Set<number>; mines: Set<number> };
     };
     const mod = (v: number, n: number) => ((v % n) + n) % n;
+    // «Выживание»: поле без сквозных краёв (край — стена) и бегущее вниз.
+    const sv = a.scrollView;
+    const wrap = a.layout.wrap || !sv;
     const head = run.head;
     const body = new Map<number, number>(); // клетка → индекс в змейке
     run.snake.forEach((p, i) => body.set(mod(p.y, h) * w + mod(p.x, w), i));
@@ -80,19 +83,22 @@ export class ArenaBot {
 
     // Цель: ближайшая ягода (с учётом переноса через край); иначе — ближайшая закрытая клетка.
     const dist = (x: number, y: number, tx: number, ty: number) => {
+      if (!wrap) return Math.abs(x - tx) + Math.abs(y - ty);
       const dx = Math.abs(mod(x - tx, w));
       const dy = Math.abs(mod(y - ty, h));
       return Math.min(dx, w - dx) + Math.min(dy, h - dy);
     };
+    // «Выживание»: цели выше по полю дешевле — змейка лезет вверх, а не сидит у края.
+    const lift = sv && this.skill >= 1 ? (this.skill >= 2 ? 0.9 : 0.6) : 0;
     const berries = [...run.level!.alt!.berries];
     let closed: [number, number][] | null = null;
     const target = (x: number, y: number): number => {
       let best = Infinity;
       if (berries.length) {
-        for (const k of berries) best = Math.min(best, dist(x, y, kx(k), ky(k)));
+        for (const k of berries) best = Math.min(best, dist(x, y, kx(k), ky(k)) + lift * ky(k));
         // T-319: мастер по дороге копает клетку, которую цифры доказали безопасной, если ягода далеко (иначе паузы >3 с).
         if (solved && best > 4) {
-          for (const k of solved.safe) if (!world.isOpen(kx(k), ky(k)) && !world.isWall(kx(k), ky(k))) best = Math.min(best, dist(x, y, kx(k), ky(k)) + 3);
+          for (const k of solved.safe) if (!world.isOpen(kx(k), ky(k)) && !world.isWall(kx(k), ky(k))) best = Math.min(best, dist(x, y, kx(k), ky(k)) + 3 + lift * ky(k));
         }
         return best;
       }
@@ -105,10 +111,17 @@ export class ArenaBot {
           if (!world.isOpen(cx, cy) && !world.isWall(cx, cy)) closed.push([cx, cy]);
         }
       }
-      for (const [cx, cy] of closed) best = Math.min(best, dist(x, y, cx, cy));
+      for (const [cx, cy] of closed) best = Math.min(best, dist(x, y, cx, cy) + lift * cy);
       return best === Infinity ? 0 : best;
     };
 
+    /** Бегущее вниз поле: нижний ряд скоро уйдёт; чем он ближе к краю и чем ближе сдвиг, тем дороже клетка. Тянет вверх. */
+    const scrollPressure = (ny: number, warning: boolean, ticksLeft: number): number => {
+      const above = h - 1 - ny; // 0 — нижний ряд
+      const urgent = warning ? 1 : ticksLeft <= 2 * 3 ? 0.5 : 0.15;
+      const edge = above === 0 ? 24 : above === 1 ? 5 : 0;
+      return edge * urgent * (this.skill >= 2 ? 1.5 : 1) + ny * (this.skill >= 2 ? 0.5 : 0.3);
+    };
     const valves = a.valves;
     const blight = a.blight;
     // T-319: после упора в стену run.dir — это направление в стену, а не последнего шага; «назад» — на шею (сегмент 1),
@@ -122,9 +135,15 @@ export class ArenaBot {
     let bestDir = opts[0];
     let bestScore = Infinity;
     for (const d of opts) {
-      const nx = mod(head.x + DX[d], w);
-      const ny = mod(head.y + DY[d], h);
+      const rx = head.x + DX[d];
+      const ry = head.y + DY[d];
+      const outside = !wrap && (rx < 0 || ry < 0 || rx >= w || ry >= h);
+      const nx = mod(rx, w);
+      const ny = mod(ry, h);
       let score = target(nx, ny);
+      // Край без сквозного прохода — стена: упираться бессмысленно.
+      if (outside) score += 1000;
+      if (sv && this.skill >= 1) score += scrollPressure(ny, sv.warning, sv.ticksLeft);
       // Закрытая створка — стена: упираться в неё бессмысленно.
       if (world.isWall(nx, ny)) score += 1000;
       // Створка готовится закрыться: опытные боты не лезут в проём (хвост останется в створке).

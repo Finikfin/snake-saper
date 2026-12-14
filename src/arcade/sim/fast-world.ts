@@ -23,6 +23,7 @@ interface Internals {
   defused: Set<number>;
   added: Set<number>;
   removed: Set<number>;
+  exposed: Set<number>;
 }
 
 /** Множество, которое сообщает, какой ключ изменился. */
@@ -108,6 +109,52 @@ export class FastLevelWorld extends LevelWorld {
     else mine = m.mineSet.has(i);
     g.mine[i] = mine ? 1 : 0;
     g.open[i] = m.opened.has(k) || m.defused.has(k) || (m.pocket.has(i) && !mine) ? 1 : 0;
+  }
+
+  /**
+   * «Выживание»: поле едет на ряд вниз. Нижний ряд уходит за край, всё остальное сдвигается, сверху — пустой закрытый ряд
+   * (мины в него добавляет арена через rowMineOn). Индексы клеток растут на w, ключи — на 1 по y.
+   */
+  scrollDown(): void {
+    const m = this as unknown as Internals;
+    const { w, h } = this.L;
+    const n = w * h;
+    const downIdx = (set: Set<number>): void => {
+      const next = [...set].filter((i) => i + w < n).map((i) => i + w);
+      Set.prototype.clear.call(set);
+      for (const i of next) super_add(set, i);
+    };
+    const downKey = (set: Set<number>): void => {
+      const next = [...set].filter((k) => ky(k) + 1 < h).map((k) => key(kx(k), ky(k) + 1));
+      Set.prototype.clear.call(set);
+      for (const k of next) super_add(set, k);
+    };
+    downIdx(m.wallSet);
+    downIdx(m.mineSet);
+    downIdx(m.pocket);
+    downKey(m.opened);
+    downKey(m.defused);
+    downKey(m.added);
+    downKey(m.removed);
+    downKey(m.exposed);
+    this.refreshAll();
+    this.ver++;
+  }
+
+  /** «Выживание»: мина в клетке i нового ряда. */
+  rowMineOn(i: number): void {
+    (this as unknown as Internals).mineSet.add(i);
+    this.refresh(i);
+    this.gen++;
+    this.ver++;
+  }
+
+  /** «Выживание»: снять мину (откат пробы правила окна). */
+  rowMineOff(i: number): void {
+    (this as unknown as Internals).mineSet.delete(i);
+    this.refresh(i);
+    this.gen++;
+    this.ver++;
   }
 
   /** Клапан арены: закрыть (стена) или открыть клетку i. Только для клеток внутри поля. */

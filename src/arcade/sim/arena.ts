@@ -16,8 +16,9 @@ import { FastLevelWorld } from './fast-world';
 import { loadConfig } from '../../evo/config';
 import { BONUS_TIER, Run, type ArenaHooks, type BonusKind, type Dir, type LevelRunSpec } from '../../evo/run';
 import { around } from '../../alt/clues';
-import { kx, ky, MAX_AREA } from '../../evo/world';
+import { key, kx, ky, MAX_AREA } from '../../evo/world';
 import type { ArenaRules } from './rules';
+import { applyDepth } from './survival';
 import { computeLevelMetrics, type ArenaEvent, type ArenaEventType, type LevelMetrics } from './metrics';
 
 export type ArenaOutcome = 'playing' | 'won' | 'dead' | 'timeout';
@@ -52,7 +53,7 @@ export function arenaLayout(rules: ArenaRules, seed: number): ArenaLayout {
   const { width: w, height: h } = rules;
   const sx = Math.max(rules.startLength - 1, w >> 1) % w;
   const sy = h >> 1;
-  const L: ArenaLayout = { w, h, wrap: true, walls: [], start: sy * w + sx, exit: -1, chests: [], mines: [] };
+  const L: ArenaLayout = { w, h, wrap: !rules.scroll, walls: [], start: sy * w + sx, exit: -1, chests: [], mines: [] };
   const pocket = new Set(startPocket(L));
   // Зона без мин: карман, тело змейки и кольцо вокруг (по x от хвоста до +1 за головой, по y ±2).
   const banned = new Set(pocket);
@@ -63,7 +64,7 @@ export function arenaLayout(rules: ArenaRules, seed: number): ArenaLayout {
   const g = {
     w,
     h,
-    wrap: true,
+    wrap: !rules.scroll,
     wall: new Uint8Array(w * h),
     mine: new Uint8Array(w * h),
     open: new Uint8Array(w * h),
@@ -244,6 +245,18 @@ interface NestState {
   warned: boolean;
 }
 
+/** «Выживание»: состояние бегущего поля для рисования и бота. */
+export interface ScrollView {
+  /** Сколько рядов ушло вниз. */
+  depth: number;
+  /** Тиков до сдвига. */
+  ticksLeft: number;
+  /** Идёт предупреждение: нижний ряд краснеет. */
+  warning: boolean;
+  /** Ряд, который уйдёт (y нижнего ряда). */
+  edgeY: number;
+}
+
 export class Arena implements ArenaHooks {
   readonly run: Run;
   readonly log: ArenaEvent[] = [];
@@ -292,12 +305,25 @@ export class Arena implements ArenaHooks {
   private nextBlightAt = 0;
   private blightEdge = 0;
 
+  /** «Выживание»: глубина (рядов ушло вниз), тик последнего сдвига, предупреждение показано, сид рядов. */
+  depth = 0;
+  private lastScrollAt = 0;
+  private scrollWarned = false;
+  private readonly seed: number;
+  readonly rules: ArenaRules;
+
   constructor(
-    readonly rules: ArenaRules,
+    rulesIn: ArenaRules,
     seed: number,
     /** Своя раскладка (тесты, обучающий уровень); по умолчанию — генератор. */
-    layout: LevelLayout = arenaLayout(rules, seed),
+    layout: LevelLayout = arenaLayout(rulesIn, seed),
   ) {
+    this.seed = seed;
+    // Давление «Выживания» растёт с глубиной и пишется в правила партии: у партии своя копия, пресет не портится.
+    const rules: ArenaRules = rulesIn.scroll
+      ? { ...rulesIn, threats: [...rulesIn.threats], scroll: { ...rulesIn.scroll, milestones: [...rulesIn.scroll.milestones] } }
+      : rulesIn;
+    this.rules = rules;
     this.layout = layout;
     const L = this.layout;
     const world = new FastLevelWorld(loadConfig(), 0, seed, L, 'ocean' as never);
@@ -533,6 +559,10 @@ export class Arena implements ArenaHooks {
     this.regrowStep();
     this.skirtCheck(prevIdx);
     this.nearMissStep();
+    if (this.rules.scroll) {
+      this.scrollStep();
+      if (this.isDead) return true;
+    }
     const after = this.nearestBerry(run.head.x, run.head.y);
     this.record('move', { x: run.head.x, y: run.head.y }, { toward: progress || (before !== null && after !== null && after < before) });
     this.maxLength = Math.max(this.maxLength, run.snake.length);
@@ -633,6 +663,224 @@ export class Arena implements ArenaHooks {
         this.log.push({ tick: this.tickCount, type: 'death', cell: { x: this.run.head.x, y: this.run.head.y }, length: this.run.snake.length, cause: 'time' });
       }
     }
+  }
+
+  // ---------- «Выживание»: поле едет вниз (T-656) ----------
+
+  /** Бегущее поле: глубина, тиков до сдвига, идёт ли предупреждение. null — поле стоит. */
+  get scrollView(): ScrollView | null {
+    const sc = this.rules.scroll;
+    if (!sc) return null;
+    const ticksLeft = Math.max(0, this.lastScrollAt + sc.everyTicks - this.tickCount);
+    return { depth: this.depth, ticksLeft, warning: ticksLeft <= this.secTicks(sc.warnSec), edgeY: this.layout.h - 1 };
+  }
+
+  private scrollStep(): void {
+    const sc = this.rules.scroll;
+    if (!sc || this.outcome !== 'playing') return;
+    const left = this.lastScrollAt + sc.everyTicks - this.tickCount;
+    if (left > 0) {
+      if (!this.scrollWarned && left <= this.secTicks(sc.warnSec)) {
+        this.scrollWarned = true;
+        this.record('threat', { x: this.layout.w >> 1, y: this.layout.h - 1 }, { kind: 'scroll' });
+      }
+      return;
+    }
+    this.doScroll();
+  }
+
+  /** Нижний ряд уходит за край (хвост в нём отрезается, голова — смерть), поле едет вниз, сверху въезжает новый ряд. */
+  private doScroll(): void {
+    const { w, h } = this.layout;
+    const run = this.run;
+    const world = this.fw;
+    const A = run.level!.alt!;
+    const bottom = h - 1;
+    const snake = run.snake;
+    let cutAt = snake.findIndex((p) => p.y === bottom);
+    // Милость, как у мины: пока длина выше порога, край режет не глубже minLength (добивает только голова за краем или удар на пороге).
+    if (cutAt > 0 && cutAt < this.rules.minLength && snake.length > this.rules.minLength) cutAt = this.rules.minLength;
+    if (cutAt === 0) {
+      this.kill('edge', world.k(snake[0].x, snake[0].y), snake.length, 0);
+      return;
+    }
+    let cut = false;
+    if (cutAt > 0) {
+      const lost = snake.length - cutAt;
+      const at = world.k(snake[cutAt].x, snake[cutAt].y);
+      if (cutAt < this.rules.minLength) {
+        this.kill('edge', at, lost, cutAt);
+        return;
+      }
+      run.arenaCut(cutAt);
+      this.damageTaken += lost;
+      this.logHit('edge', at, cutAt + run.pendingGrow);
+      cut = true;
+    }
+    // Охотник и мина за краем пропадают: это бесплатный способ избавиться от угрозы.
+    for (const hn of [...this.hunterList]) {
+      if (ky(hn.k) !== bottom) continue;
+      this.hunterList.splice(this.hunterList.indexOf(hn), 1);
+      this.record('dodge', this.xy(hn.k), { kind: 'hunter' });
+    }
+    if (!cut) this.record('dodge', { x: w >> 1, y: bottom }, { kind: 'scroll' });
+    const down = (k: number): number => key(kx(k), ky(k) + 1);
+    const keep = (k: number): boolean => ky(k) + 1 < h;
+    world.scrollDown();
+    for (const p of snake) p.y++;
+    const inner = run as unknown as { history: { x: number; y: number }[][] };
+    for (const hs of inner.history) for (const p of hs) p.y++;
+    if (run.daughter) run.daughter.y++;
+    const moved = (set: Set<number>): void => {
+      const next = [...set].filter(keep).map(down);
+      set.clear();
+      for (const k of next) set.add(k);
+    };
+    moved(A.berries);
+    moved(A.found);
+    A.fresh = A.fresh.filter(keep).map(down);
+    if (A.golden !== undefined && A.golden >= 0) A.golden = keep(A.golden) ? down(A.golden) : -1;
+    const movedMap = <V>(m: Map<number, V>): void => {
+      const next = [...m].filter(([k]) => keep(k)).map(([k, v]) => [down(k), v] as [number, V]);
+      m.clear();
+      for (const [k, v] of next) m.set(k, v);
+    };
+    movedMap(this.mineSince);
+    movedMap(this.hatching);
+    movedMap(this.scattered);
+    moved(this.grownMines);
+    for (const hn of this.hunterList) {
+      hn.k = down(hn.k);
+      hn.k0 = down(hn.k0);
+    }
+    const nextSkirt = [...this.skirted].filter((i) => i + w < w * h).map((i) => i + w);
+    this.skirted.clear();
+    for (const i of nextSkirt) this.skirted.add(i);
+
+    this.depth++;
+    this.lastScrollAt = this.tickCount;
+    this.scrollWarned = false;
+    applyDepth(this.rules, this.depth);
+    run.level!.spec.tickMs = this.rules.tickMs;
+    this.newRow();
+    this.record('scroll', { x: 0, y: 0 }, { kind: `depth${this.depth}` });
+    if (this.rules.scroll!.milestones.includes(this.depth)) this.milestone();
+  }
+
+  /** Новый верхний ряд: мины по плотности глубины (правило окна и «не больше 2 подряд»), ягода с шансом 0,6, золотая каждые 10 рядов. */
+  private newRow(): void {
+    const { w } = this.layout;
+    const sc = this.rules.scroll!;
+    const rnd = rngOf((this.seed ^ 0x51ed270b) + Math.imul(this.depth, 0x9e3779b1));
+    const world = this.fw;
+    const A = this.run.level!.alt!;
+    const order = Array.from({ length: w }, (_, i) => i);
+    for (let i = w - 1; i > 0; i--) {
+      const j = Math.floor(rnd() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    const mines = new Set<number>();
+    const want = this.depth <= sc.safeRows ? 0 : Math.round(w * this.rules.mineDensity);
+    const g = world.clueGrid();
+    // Верх запечатан старыми минами (лесенка по диагонали): снимаем самые дешёвые мины на пути, чтобы безопасный путь был всегда.
+    if (!this.topReachable(g)) this.unseal(g);
+    for (const c of order) {
+      if (mines.size >= want) break;
+      if ((mines.has(c - 1) && mines.has(c - 2)) || (mines.has(c + 1) && mines.has(c + 2)) || (mines.has(c - 1) && mines.has(c + 1))) continue;
+      world.rowMineOn(c);
+      // Правило окна: новая мина не должна запечатать верх от открытой клетки.
+      if (!this.topReachable(g)) {
+        world.rowMineOff(c);
+        continue;
+      }
+      mines.add(c);
+    }
+    this.rowFair = this.topReachable(g);
+    if (!this.rowFair) this.unfairRows++;
+    const rest = order.filter((c) => !mines.has(c));
+    if (rest.length && rnd() < 0.6) A.berries.add(world.k(rest.shift() as number, 0));
+    if (this.depth % 10 === 0 && rest.length && (A.golden === undefined || A.golden < 0)) A.golden = world.k(rest.shift() as number, 0);
+  }
+
+  /** Самый дешёвый путь от открытой клетки к верхнему ряду: мины на нём снимаются (случается редко, ~1 ряд из 500). */
+  private unseal(g: { w: number; h: number; wall: Uint8Array; mine: Uint8Array; open: Uint8Array }): void {
+    const { w, h } = g;
+    const n = w * h;
+    const cost = new Int32Array(n).fill(1 << 20);
+    const from = new Int32Array(n).fill(-1);
+    const dq: number[] = [];
+    for (let i = 0; i < n; i++) {
+      if (g.open[i] && !g.wall[i]) {
+        cost[i] = 0;
+        dq.push(i);
+      }
+    }
+    // Дейкстра на малом поле: стоимость шага — мина в клетке.
+    const done = new Uint8Array(n);
+    for (;;) {
+      let best = -1;
+      for (const i of dq) if (!done[i] && (best < 0 || cost[i] < cost[best])) best = i;
+      if (best < 0) return;
+      done[best] = 1;
+      const x = best % w;
+      for (const j of [best - w, best + w, x > 0 ? best - 1 : -1, x < w - 1 ? best + 1 : -1]) {
+        if (j < 0 || j >= n || g.wall[j] || done[j]) continue;
+        const c = cost[best] + (g.mine[j] ? 1 : 0);
+        if (c < cost[j]) {
+          cost[j] = c;
+          from[j] = best;
+          dq.push(j);
+        }
+      }
+      if (best < w) {
+        for (let i = best; i >= 0; i = from[i]) if (g.mine[i]) this.fw.rowMineOff(i);
+        return;
+      }
+    }
+  }
+
+  /** Есть ли безопасный путь (по клеткам без мин) от открытой клетки до верхнего ряда: новый ряд его не запечатал. */
+  private topReachable(g: { w: number; h: number; wall: Uint8Array; mine: Uint8Array; open: Uint8Array }): boolean {
+    const { w, h } = g;
+    const seen = new Uint8Array(w * h);
+    const q: number[] = [];
+    for (let i = 0; i < w * h; i++) {
+      if (g.open[i] && !g.wall[i] && !g.mine[i]) {
+        seen[i] = 1;
+        q.push(i);
+      }
+    }
+    for (let n = 0; n < q.length; n++) {
+      const i = q[n];
+      if (i < w) return true;
+      const x = i % w;
+      for (const j of [i - w, i + w, x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1]) {
+        if (j < 0 || j >= w * h || seen[j] || g.wall[j] || g.mine[j]) continue;
+        seen[j] = 1;
+        q.push(j);
+      }
+    }
+    return h === 0;
+  }
+
+  /** «Выживание»: безопасный путь к верху после последнего ряда есть (метрика честности). */
+  rowFair = true;
+  /** «Выживание»: сколько рядов въехало с нарушенным правилом окна. */
+  unfairRows = 0;
+
+  /** Веха глубины: золотая вспышка (событие unlock) и ягода-награда на свободной открытой клетке. */
+  private milestone(): void {
+    const A = this.run.level!.alt!;
+    const w = this.run.world as LevelWorld;
+    const head = this.run.head;
+    const body = this.run.occupancy();
+    const free = w.gladeCells(head.x, head.y).filter((k) => !body.has(k) && !A.berries.has(k));
+    if (free.length) {
+      const born = free[Math.floor(rngOf(this.seed ^ this.depth)() * free.length)];
+      A.berries.add(born);
+      this.run.fx.push({ t: 'berrySpawn', keys: [born] });
+    }
+    this.record('unlock', { x: head.x, y: head.y }, { kind: `milestone${this.depth}` });
   }
 
   // ---------- охотник из мины (T-205) ----------
