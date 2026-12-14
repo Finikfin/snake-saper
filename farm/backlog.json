@@ -10362,7 +10362,7 @@
     {
       "floor": "floor-1",
       "branch": null,
-      "status": "in_progress",
+      "status": "done",
       "priority": 2,
       "dependsOn": [
         "T-655"
@@ -11362,7 +11362,7 @@
         "tests/**"
       ],
       "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
-      "status": "in_progress",
+      "status": "done",
       "artifacts": []
     },
     {
@@ -11605,6 +11605,43 @@
         "farm/runs/**"
       ],
       "metricTarget": "список правок"
+    },
+    {
+      "id": "T-703",
+      "owner": "mechanic-writer",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797254711636,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "R&D: взять одну идею удержания, изучить, как это решено в известных играх, взвесить за и против для нашей; без случайных идей",
+      "allowedPaths": [
+        "farm/proposals/**",
+        "farm/runs/**"
+      ],
+      "metricTarget": "разбор одной идеи с источниками, ценой и риском"
+    },
+    {
+      "id": "T-704",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797255311921,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный плейтест: где новый игрок на уровнях 1–10 скучает или сдаётся; до 3 тикетов без дублей",
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "metricTarget": "цифры по уровням и тикеты"
     }
   ]
 }

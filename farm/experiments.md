@@ -900,3 +900,6 @@ playtest ур. 1–20: flowScore 80, botWin 80%, deadSegments 0, avg 10.1 с, 3.
 
 ## T-075 обход (2026-12-14)
 playtest ур. 1–20: flowScore 80, botWin 80%, deadSegments 0, avg 10.1 с, 3.3 каскада. Проблемы: ур. 4, 12, 16, 18 (bot-boxed) — уже в бэклоге (T-670, T-695, T-694, T-693); ур. 7 (пауза 2.65 с) и 10 — T-671. Новых тикетов 0 (дубли). T-077 — дубль этой же задачи. Запись: farm/runs/T-075.playtest.json.
+
+### T-077 playtester
+playtest ур. 1–20: flowScore 80, botWin 80%, deadSegments 0, avg 10.1 с, 3.3 каскада. Проблемы: ур. 4, 12, 16, 18 (bot-boxed) — уже в бэклоге (T-670, T-695, T-694, T-693); ур. 7 пауза 2.65 с — T-671. Новых тикетов 0 (дубли). Запись: farm/runs/T-077.playtest.json.
