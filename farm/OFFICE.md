@@ -7,12 +7,12 @@
 <!-- board:start -->
 | Агент | Движок (Claude/Gemini) | Статус | Стрик (с 1-й попытки) | Всего APPROVED | Последний разбор от Начальника |
 | --- | --- | --- | --- | --- | --- |
-| core-balance | Claude (Claude Code, sonnet) | в работе, T-656 | 3 | 57 | GATE TIMEOUT: ворота сняты через 60 мин |
+| core-balance | Claude (Claude Code, sonnet) | свободен | 3 | 57 | GATE TIMEOUT: ворота сняты через 60 мин |
 | juice-audio | Claude (Claude Code, sonnet) | в работе, T-679 | 1 | 27 | GATE TIMEOUT: ворота сняты через 60 мин |
 | designer | Gemini (agy, joann) | свободен | 8 | 8 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
-| judge | Claude (Claude Code, sonnet) | в работе, T-670 | 0 | 25 | **. |
+| judge | Claude (Claude Code, sonnet) | свободен | 1 | 26 | **. |
 | playtester | Gemini (agy, joann) | свободен | 70 | 74 | этой части.** |
-| mobile-qa | Gemini (agy, joann) | в работе, T-684 | 19 | 57 | .** Скриншотов нет, тикеты не заведены. Запись о блокере и вопрос к оператору ле |
+| mobile-qa | Gemini (agy, joann) | свободен | 19 | 57 | .** Скриншотов нет, тикеты не заведены. Запись о блокере и вопрос к оператору ле |
 | archivist | Gemini (agy, joann) | свободен | 30 | 60 | агент не сдал: блокер |
 | marketer | Gemini (agy, finik) | Phase 2 — в отпуске | 0 | 0 | — |
 | office-systems | Claude (Claude Code, sonnet) | свободен · floor-0 | 4 | 4 | .** Код готов, но я не смог выполнить пункты 1–2 доказательств из §3 (полный `np |

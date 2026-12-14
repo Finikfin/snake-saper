@@ -10332,7 +10332,7 @@
       ],
       "metricTarget": "Режим «Пазл» реализован в симе по гдд, тесты на его правила и бот-прогон по метрикам из гдд зелёные",
       "note": "Ворота отклонили, исправь:\n\nGATE TIMEOUT: ворота сняты через 60 мин",
-      "infra": 8,
+      "infra": 9,
       "attempts": 1
     },
     {
@@ -10707,7 +10707,7 @@
       "id": "T-670",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797204312681,
       "forbiddenPaths": [
@@ -11022,7 +11022,7 @@
         "farm/backlog.json"
       ],
       "metricTarget": "скрины и тикеты",
-      "infra": 5
+      "infra": 6
     },
     {
       "id": "T-685",
@@ -11043,7 +11043,7 @@
         "design/shots/auto/**"
       ],
       "metricTarget": "скрины или замер fps до и после",
-      "infra": 5
+      "infra": 6
     },
     {
       "id": "T-686",
@@ -11063,7 +11063,7 @@
         "farm/experiments.md"
       ],
       "metricTarget": "цифры по уровням и тикеты",
-      "infra": 5
+      "infra": 6
     },
     {
       "id": "T-687",
@@ -11082,7 +11082,7 @@
         "farm/runs/**"
       ],
       "metricTarget": "разбор одной идеи с источниками, ценой и риском",
-      "infra": 5
+      "infra": 6
     },
     {
       "id": "T-688",
