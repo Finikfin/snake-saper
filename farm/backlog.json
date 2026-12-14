@@ -11088,7 +11088,7 @@
       "id": "T-688",
       "owner": "archivist",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797217652119,
       "forbiddenPaths": [
@@ -11147,7 +11147,7 @@
       "id": "T-689",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797219913908,
       "forbiddenPaths": [
