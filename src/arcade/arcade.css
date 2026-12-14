@@ -78,7 +78,7 @@
 /* T-471: обучающее поле — квадрат 8×8, а холст рисует тёмную плиту на всю высоту (на 390×844 по ~280 px глухой пустоты сверху и снизу).
    Обрезаем холсты по полю (сторона = 8/8.7 ширины рамки), вокруг виден живой мир; облачко-подсказка плавает на нём. */
 .arcade-screen:has(#arc-epoch[hidden]) .arc-box { container-type: size; background: transparent; }
-.arcade-screen:has(#arc-epoch[hidden]) .arc-box canvas { clip-path: inset(calc(50% - 46cqw) 0 round 16px); }
+.arcade-screen:has(#arc-epoch[hidden]) .arc-box canvas { clip-path: inset(calc(50% - 45cqw) 3.6cqw round 16px); }
 
 /* T-512: обход судьи — убираем глухую тёмную рамку .arc-box, повышаем читаемость полосы длины и значка следующей формы. */
 .arcade-screen .arc-box { background: transparent; }
