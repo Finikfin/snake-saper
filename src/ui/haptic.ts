@@ -164,6 +164,18 @@ export const haptic = {
     }
   },
 
+  /** Взрыв мины под головой: один тяжёлый удар в первый кадр хитстопа и короткий затухающий хвост. */
+  blast(): void {
+    if (!this.enabled || this.reducedMotion) return;
+    try {
+      const h = tg();
+      if (h) h.impactOccurred('heavy');
+      else navigator.vibrate?.([45, 24, 16, 24, 8]);
+    } catch {
+      /* нет вибрации */
+    }
+  },
+
   /** «Уровень выше»: восходящая «лесенка» тиков; чем выше tier (1–3), тем длиннее. Уважает reduceMotion. */
   levelUp(tier = 1): void {
     if (!this.enabled || this.reducedMotion) return;
