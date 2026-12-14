@@ -60,7 +60,12 @@
     radial-gradient(ellipse 120% 40% at 50% 112%, rgba(255,107,94,.22), transparent 70%),
     linear-gradient(180deg, #0c1d26 0%, #0b1a22 58%, #0a161d 100%);
 }
-.arcade-screen .arc-modal { background: rgba(30, 20, 44, 0.84); }
+/* T-618: итог/пауза непрозрачны — поле и мина не просвечивают под текстом; контент сжимается по высоте, не залезая на HUD. */
+.arcade-screen .arc-modal { background-color: #3a2a47; background-image: var(--world-tile, none); background-size: cover; background-position: center top; overflow: hidden; padding-top: 8px; gap: 6px; }
+.arcade-screen .arc-modal::before { width: min(60vw, 230px, 26vh); height: min(60vw, 230px, 26vh); margin: 4px 0 6px; }
+.arcade-screen .arc-modal h2 { font-size: min(34px, 5.4vh); }
+.arcade-screen .arc-modal .row { margin-top: min(20px, 2.5vh); }
+.arcade-screen .arc-modal .arc-best { color: var(--foam); font-weight: 600; text-shadow: 0 2px 0 var(--seam, #2a1d36), 0 0 6px var(--seam, #2a1d36); }
 .arcade-screen .arc-home .ep-hero { filter: drop-shadow(0 10px 18px rgba(0,0,0,.35)); }
 /* Шкала и связки эпох читаются на подсвеченном фоне. */
 .arcade-screen .epoch-path .ep-bar i { background: #1f4452; }
