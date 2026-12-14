@@ -35,6 +35,7 @@ const VIBRO: Record<string, number | number[]> = {
   slurp: [34, 30, 20],
   slow: [30, 50, 18, 90, 10],
   shield: [10, 18, 22],
+  shieldBreak: [26, 20, 12, 20, 8],
   meteorWarn: [14, 70, 14, 70, 14],
   pickup: [10, 30, 16],
   rare: [14, 26, 14, 26, 30],
@@ -412,6 +413,11 @@ export const haptic = {
   /** Щит получен (shieldGained): короткий твёрдый «щелчок-щелчок»; троттлинг и reduceMotion. */
   shield(): void {
     this.tick('rigid', VIBRO.shield);
+  },
+
+  /** Щит лопнул, приняв удар (shieldBreak): резкий «треск» и затухающая дробь; троттлинг и reduceMotion. */
+  shieldBreak(): void {
+    this.tick('rigid', VIBRO.shieldBreak);
   },
 
   /** Свист метеорита (meteorTargets): три ровных предупреждающих тика за ~1,8 с до удара; троттлинг и reduceMotion. */
