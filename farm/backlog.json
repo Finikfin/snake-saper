@@ -10332,7 +10332,7 @@
       ],
       "metricTarget": "Режим «Пазл» реализован в симе по гдд, тесты на его правила и бот-прогон по метрикам из гдд зелёные",
       "note": "Ворота отклонили, исправь:\n\nGATE TIMEOUT: ворота сняты через 60 мин",
-      "infra": 4,
+      "infra": 8,
       "attempts": 1
     },
     {
@@ -10362,7 +10362,7 @@
     {
       "floor": "floor-1",
       "branch": null,
-      "status": "in_progress",
+      "status": "todo",
       "priority": 2,
       "dependsOn": [
         "T-655"
@@ -10382,7 +10382,8 @@
         "public/**"
       ],
       "metricTarget": "Режим «Аркада-выживание» реализован в симе по гдд, тесты на его правила и бот-прогон по метрикам из гдд зелёные",
-      "note": "Прочитай farm/briefs/2026-12-08-client.md, раздел II (пункты 0–6) — это задание клиента; пункты 2–6 раньше потерялись. Где farm/DESIGN_DECISIONS.md противоречит II.2–6, главнее задание клиента. "
+      "note": "Прочитай farm/briefs/2026-12-08-client.md, раздел II (пункты 0–6) — это задание клиента; пункты 2–6 раньше потерялись. Где farm/DESIGN_DECISIONS.md противоречит II.2–6, главнее задание клиента. ",
+      "infra": 1
     },
     {
       "floor": "floor-1",
@@ -11008,7 +11009,7 @@
       "id": "T-684",
       "owner": "mobile-qa",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "todo",
       "priority": 4,
       "duty": 1797209111239,
       "forbiddenPaths": [
@@ -11020,7 +11021,8 @@
         "farm/runs/**",
         "farm/backlog.json"
       ],
-      "metricTarget": "скрины и тикеты"
+      "metricTarget": "скрины и тикеты",
+      "infra": 5
     },
     {
       "id": "T-685",
@@ -11040,7 +11042,8 @@
         "tests/**",
         "design/shots/auto/**"
       ],
-      "metricTarget": "скрины или замер fps до и после"
+      "metricTarget": "скрины или замер fps до и после",
+      "infra": 5
     },
     {
       "id": "T-686",
@@ -11059,7 +11062,8 @@
         "farm/backlog.json",
         "farm/experiments.md"
       ],
-      "metricTarget": "цифры по уровням и тикеты"
+      "metricTarget": "цифры по уровням и тикеты",
+      "infra": 5
     },
     {
       "id": "T-687",
@@ -11077,7 +11081,8 @@
         "farm/proposals/**",
         "farm/runs/**"
       ],
-      "metricTarget": "разбор одной идеи с источниками, ценой и риском"
+      "metricTarget": "разбор одной идеи с источниками, ценой и риском",
+      "infra": 5
     },
     {
       "id": "T-688",
@@ -11097,6 +11102,46 @@
         "farm/runs/**"
       ],
       "metricTarget": "список правок"
+    },
+    {
+      "id": "T-067",
+      "title": "Новый обход: скучные и непроходимые места",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
+      "status": "todo",
+      "artifacts": []
+    },
+    {
+      "id": "T-068",
+      "title": "Новый обход мобильного UX",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
+      "status": "todo",
+      "artifacts": []
     }
   ]
 }

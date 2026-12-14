@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T00:39:36.518Z",
+  "updated": "2026-12-14T03:34:05.511Z",
   "definitions": {
     "firstTryApprovalRate": "% принятых задач без единого возврата",
     "avgTokensPerTask": "оценка токенов собранного контекста на задачу (не биллинг)",
@@ -10,14 +10,14 @@
   },
   "sprintStart": null,
   "office": {
-    "approved": 420,
-    "firstTryApprovalRate": 90.95,
-    "avgTokensPerTask": 4264.21,
-    "contextBytesPerRun": 9598.18,
+    "approved": 421,
+    "firstTryApprovalRate": 90.97,
+    "avgTokensPerTask": 4335.59,
+    "contextBytesPerRun": 9599.45,
     "avgGateDurationMs": 554985.65,
-    "reworkLoops": 110,
-    "totalTokens": 44320724,
-    "avgTokensPerRun": 52637.44
+    "reworkLoops": 112,
+    "totalTokens": 44631903,
+    "avgTokensPerRun": 51597.58
   },
   "floors": {
     "floor-0": {
@@ -31,20 +31,20 @@
       "avgTokensPerRun": 86192.54
     },
     "floor-1": {
-      "approved": 417,
-      "firstTryApprovalRate": 91.13,
-      "avgTokensPerTask": 4205.95,
-      "contextBytesPerRun": 9467.83,
+      "approved": 418,
+      "firstTryApprovalRate": 91.15,
+      "avgTokensPerTask": 4279.86,
+      "contextBytesPerRun": 9472.36,
       "avgGateDurationMs": 554765.49,
-      "reworkLoops": 105,
-      "totalTokens": 42252103,
-      "avgTokensPerRun": 51652.94
+      "reworkLoops": 107,
+      "totalTokens": 42563282,
+      "avgTokensPerRun": 50610.32
     }
   },
   "selfImprovementDelta": 3,
   "floor0Budget": {
     "limitPct": 20.0,
-    "usedPctOfFloor1": 4.9,
+    "usedPctOfFloor1": 4.86,
     "overLimit": false
   },
   "brokenEventLines": 0,
@@ -132,12 +132,12 @@
     "core-balance": {
       "approved": 48,
       "firstTryApprovalRate": 81.25,
-      "avgTokensPerTask": 4776.71,
-      "contextBytesPerRun": 9020.46,
+      "avgTokensPerTask": 4871.95,
+      "contextBytesPerRun": 9030.56,
       "avgGateDurationMs": 475146.56,
-      "reworkLoops": 32,
-      "totalTokens": 7665244,
-      "avgTokensPerRun": 53603.1,
+      "reworkLoops": 33,
+      "totalTokens": 7949684,
+      "avgTokensPerRun": 54079.48,
       "floor": "floor-1",
       "streak": 3
     },
@@ -178,26 +178,26 @@
       "streak": 8
     },
     "playtester": {
-      "approved": 70,
-      "firstTryApprovalRate": 98.57,
-      "avgTokensPerTask": 3443.68,
-      "contextBytesPerRun": 8884.7,
+      "approved": 71,
+      "firstTryApprovalRate": 98.59,
+      "avgTokensPerTask": 3549.05,
+      "contextBytesPerRun": 8893.54,
       "avgGateDurationMs": null,
       "reworkLoops": 1,
       "totalTokens": 5277702,
-      "avgTokensPerRun": 47122.34,
+      "avgTokensPerRun": 45108.56,
       "floor": "floor-1",
-      "streak": 69
+      "streak": 70
     },
     "mobile-qa": {
       "approved": 54,
       "firstTryApprovalRate": 96.3,
-      "avgTokensPerTask": 3217.98,
-      "contextBytesPerRun": 8795.95,
+      "avgTokensPerTask": 3312.38,
+      "contextBytesPerRun": 8804.48,
       "avgGateDurationMs": null,
       "reworkLoops": 6,
-      "totalTokens": 5747521,
-      "avgTokensPerRun": 66831.64,
+      "totalTokens": 5774260,
+      "avgTokensPerRun": 64158.44,
       "floor": "floor-1",
       "streak": 19
     },
@@ -288,24 +288,24 @@
     "ui-dev": {
       "approved": 56,
       "firstTryApprovalRate": 82.14,
-      "avgTokensPerTask": 5260.03,
-      "contextBytesPerRun": 9692.55,
+      "avgTokensPerTask": 5355.53,
+      "contextBytesPerRun": 9700.63,
       "avgGateDurationMs": 661715.36,
-      "reworkLoops": 29,
+      "reworkLoops": 30,
       "totalTokens": 7468051,
-      "avgTokensPerRun": 49787.01,
+      "avgTokensPerRun": 48180.97,
       "floor": "floor-1",
       "streak": 6
     },
     "mechanic-writer": {
       "approved": 65,
       "firstTryApprovalRate": 98.46,
-      "avgTokensPerTask": 3194.24,
-      "contextBytesPerRun": 9733.66,
+      "avgTokensPerTask": 3341.69,
+      "contextBytesPerRun": 9773.52,
       "avgGateDurationMs": null,
       "reworkLoops": 1,
       "totalTokens": 4610434,
-      "avgTokensPerRun": 54240.4,
+      "avgTokensPerRun": 51227.04,
       "floor": "floor-1",
       "streak": 33
     },
