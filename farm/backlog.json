@@ -9294,7 +9294,7 @@
       "id": "T-610",
       "owner": "juice-audio",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797124735253,
       "forbiddenPaths": [
@@ -10908,6 +10908,44 @@
         "farm/runs/**"
       ],
       "metricTarget": "список правок"
+    },
+    {
+      "id": "T-679",
+      "owner": "juice-audio",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797206711491,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный обход отклика: найти игровое событие без внятного звука или вибрации и сделать его",
+      "allowedPaths": [
+        "src/audio/**",
+        "src/alt/juice.ts",
+        "src/ui/haptic.ts",
+        "tests/**"
+      ],
+      "metricTarget": "названо событие и новый отклик; fps не упал"
+    },
+    {
+      "id": "T-680",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797206711496,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный обход мобильного UX на 360×640 и 390×844; до 3 тикетов без дублей",
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json"
+      ],
+      "metricTarget": "скрины и тикеты"
     }
   ]
 }

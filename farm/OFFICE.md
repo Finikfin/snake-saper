@@ -8,7 +8,7 @@
 | Агент | Движок (Claude/Gemini) | Статус | Стрик (с 1-й попытки) | Всего APPROVED | Последний разбор от Начальника |
 | --- | --- | --- | --- | --- | --- |
 | core-balance | Claude (Claude Code, sonnet) | в работе, T-654/T-656 | 3 | 57 | warning: in the working copy of 'farm/experiments.md', LF will be replaced by CR |
-| juice-audio | Claude (Claude Code, sonnet) | в работе, T-610 | 1 | 26 | GATE TIMEOUT: ворота сняты через 60 мин |
+| juice-audio | Claude (Claude Code, sonnet) | свободен | 1 | 27 | GATE TIMEOUT: ворота сняты через 60 мин |
 | designer | Gemini (agy, joann) | свободен | 8 | 8 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
 | judge | Claude (Claude Code, sonnet) | в работе, T-670 | 0 | 25 | **. |
 | playtester | Gemini (agy, joann) | свободен | 69 | 73 | этой части.** |
