@@ -25,7 +25,7 @@ const log = (msg) => {
 };
 
 function run(cmd, args, opts = {}) {
-  const r = spawnSync(cmd, args, { encoding: 'utf8', windowsHide: true, maxBuffer: 1 << 26, timeout: 15 * 60_000, ...opts });
+  const r = spawnSync(cmd, args, { encoding: 'utf8', windowsHide: true, maxBuffer: 1 << 26, timeout: 45 * 60_000, ...opts });
   if (r.status !== 0) throw new Error(`${cmd} ${args.join(' ')}: ${`${r.stdout ?? ''}\n${r.stderr ?? ''}${r.error ?? ''}`.trim().slice(-1500)}`);
   return r.stdout;
 }
