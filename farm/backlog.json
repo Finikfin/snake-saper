@@ -10311,8 +10311,8 @@
     {
       "floor": "floor-1",
       "branch": null,
-      "status": "blocked",
-      "priority": 2,
+      "status": "in_progress",
+      "priority": 1,
       "dependsOn": [
         "T-653"
       ],
@@ -10333,7 +10333,7 @@
       "metricTarget": "Режим «Пазл» реализован в симе по гдд, тесты на его правила и бот-прогон по метрикам из гдд зелёные",
       "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
       "infra": 18,
-      "attempts": 2
+      "attempts": 0
     },
     {
       "floor": "floor-1",
@@ -10412,8 +10412,8 @@
     {
       "floor": "floor-1",
       "branch": null,
-      "status": "in_progress",
-      "priority": 2,
+      "status": "todo",
+      "priority": 1,
       "dependsOn": [
         "T-657"
       ],
@@ -10432,13 +10432,14 @@
         "public/**"
       ],
       "metricTarget": "Режим «Гибрид» реализован в симе по гдд, тесты на его правила и бот-прогон по метрикам из гдд зелёные",
-      "note": "Прочитай farm/briefs/2026-12-08-client.md, раздел II (пункты 0–6) — это задание клиента; пункты 2–6 раньше потерялись. Где farm/DESIGN_DECISIONS.md противоречит II.2–6, главнее задание клиента. "
+      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
+      "attempts": 1
     },
     {
       "floor": "floor-1",
       "branch": null,
       "status": "todo",
-      "priority": 2,
+      "priority": 1,
       "dependsOn": [
         "T-654",
         "T-656",
@@ -11028,7 +11029,7 @@
       "id": "T-685",
       "owner": "ui-dev",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "blocked",
       "priority": 4,
       "duty": 1797217652105,
       "forbiddenPaths": [
@@ -11044,7 +11045,7 @@
       ],
       "metricTarget": "скрины или замер fps до и после",
       "infra": 29,
-      "attempts": 1
+      "attempts": 2
     },
     {
       "id": "T-686",
@@ -11154,14 +11155,15 @@
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
       "title": "Дежурный обход судьи: живая игра на 360×640 и 390×844, исправить всё некрасивое, пустое и сломанное",
       "allowedPaths": [
         "src/ui/**",
         "src/arcade/arcade.css",
         "design/shots/auto/**"
       ],
-      "metricTarget": "скрины до и после"
+      "metricTarget": "скрины до и после",
+      "attempts": 1
     },
     {
       "id": "T-690",
@@ -11220,7 +11222,7 @@
         "tests/**"
       ],
       "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
-      "status": "in_progress",
+      "status": "done",
       "artifacts": [],
       "attempts": 1,
       "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths."
@@ -11262,7 +11264,7 @@
         "tests/**"
       ],
       "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
-      "status": "todo",
+      "status": "done",
       "artifacts": []
     },
     {
@@ -11302,7 +11304,7 @@
         "tests/**"
       ],
       "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
-      "status": "todo",
+      "status": "done",
       "artifacts": []
     },
     {
@@ -11342,7 +11344,7 @@
         "tests/**"
       ],
       "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
-      "status": "todo",
+      "status": "done",
       "artifacts": []
     },
     {
@@ -11382,7 +11384,7 @@
         "tests/**"
       ],
       "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
-      "status": "todo",
+      "status": "in_progress",
       "artifacts": []
     },
     {
@@ -11429,7 +11431,7 @@
       "status": "todo",
       "priority": 3,
       "title": "Уровень 18 (сундуки) в playtest: бот «boxed» на 4.75 с (открыто 8 клеток, 1 каскад) — проверить раскладку",
-      "note": "Источник farm/runs/T-067.playtest.json. Похоже на ур.4 (T-670): сундуки-уровни упираются рано. Сначала проверь раскладку: слабость бота или тупик новичка; если настоящий — исправить.",
+      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
       "forbiddenPaths": [
         "server/**"
       ],
@@ -11438,7 +11440,8 @@
         "tests/**",
         "farm/runs/**"
       ],
-      "metricTarget": "playtest: уровень не boxed, бот выигрывает; ДО → ПОСЛЕ"
+      "metricTarget": "playtest: уровень не boxed, бот выигрывает; ДО → ПОСЛЕ",
+      "attempts": 1
     },
     {
       "id": "T-694",
@@ -11628,7 +11631,7 @@
       "id": "T-704",
       "owner": "playtester",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1797255311921,
       "forbiddenPaths": [
@@ -11642,6 +11645,156 @@
         "farm/experiments.md"
       ],
       "metricTarget": "цифры по уровням и тикеты"
+    },
+    {
+      "id": "T-705",
+      "owner": "core-balance",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "title": "Уровни 3 и 9 (exit) плоские: проходятся за 3.1–3.6 с, открыто по 9 клеток, 1–2 каскада — добавить объём/событие, чтобы выход был не пробежкой",
+      "note": "playtest T-704: ур.3 3.6 с/9 клеток/2 каскада, ур.9 3.1 с/9 клеток/1 каскад (среднее по 1–10 = 8.1 с). Не дубль T-671 (ур. 7 и 10). Не ломать детерминизм replay.",
+      "allowedPaths": [
+        "src/core/**",
+        "src/camp/tune.ts",
+        "tests/**"
+      ],
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "metricTarget": "ур.3 и 9: время бота ≥6 с, открыто ≥15 клеток, win-rate бота не ниже baseline"
+    },
+    {
+      "id": "T-706",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797432313396,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный плейтест: где новый игрок на уровнях 1–10 скучает или сдаётся; до 3 тикетов без дублей",
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "metricTarget": "цифры по уровням и тикеты"
+    },
+    {
+      "id": "T-707",
+      "owner": "mechanic-writer",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797432313832,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "R&D: взять одну идею удержания, изучить, как это решено в известных играх, взвесить за и против для нашей; без случайных идей",
+      "allowedPaths": [
+        "farm/proposals/**",
+        "farm/runs/**"
+      ],
+      "metricTarget": "разбор одной идеи с источниками, ценой и риском"
+    },
+    {
+      "id": "T-708",
+      "owner": "archivist",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797432313833,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный архив: сверить farm/CLIENT_DISLIKES.md и design/STYLE.md с отчётами и убрать противоречия",
+      "allowedPaths": [
+        "farm/CLIENT_DISLIKES.md",
+        "design/STYLE.md",
+        "farm/runs/**"
+      ],
+      "metricTarget": "список правок"
+    },
+    {
+      "id": "T-709",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "status": "in_progress",
+      "priority": 4,
+      "duty": 1797434121757,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный плейтест: где новый игрок на уровнях 1–10 скучает или сдаётся; до 3 тикетов без дублей",
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "metricTarget": "цифры по уровням и тикеты"
+    },
+    {
+      "id": "T-710",
+      "owner": "mechanic-writer",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797434121839,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "R&D: взять одну идею удержания, изучить, как это решено в известных играх, взвесить за и против для нашей; без случайных идей",
+      "allowedPaths": [
+        "farm/proposals/**",
+        "farm/runs/**"
+      ],
+      "metricTarget": "разбор одной идеи с источниками, ценой и риском"
+    },
+    {
+      "id": "T-711",
+      "owner": "archivist",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797434121842,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный архив: сверить farm/CLIENT_DISLIKES.md и design/STYLE.md с отчётами и убрать противоречия",
+      "allowedPaths": [
+        "farm/CLIENT_DISLIKES.md",
+        "design/STYLE.md",
+        "farm/runs/**"
+      ],
+      "metricTarget": "список правок"
+    },
+    {
+      "id": "T-712",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797435913110,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный обход: пройти игру как игрок и исправить самый заметный дефект управления, интерфейса или fps",
+      "allowedPaths": [
+        "src/arcade/ui/**",
+        "src/alt/**",
+        "tests/**",
+        "design/shots/auto/**"
+      ],
+      "metricTarget": "скрины или замер fps до и после"
     }
   ]
 }
