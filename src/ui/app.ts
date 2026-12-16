@@ -35,7 +35,8 @@ import { totalStars as campStars } from '../camp/progress';
 import type { ProtoVariant } from '../core/level';
 import { ArcadeApp } from '../arcade/ui/arcade-app';
 import { loadLevel } from '../arcade/ui/epoch-path';
-import { isLegacy, launchPlan, setLegacy } from '../arcade/ui/launch';
+import { arcadeIntroSeen, isLegacy, launchPlan, markArcadeIntroSeen, setLegacy, type LaunchPlan } from '../arcade/ui/launch';
+import { markIntroSeen, playIntro } from '../evo/intro';
 import { modesHtml, todayKey } from '../arcade/ui/modes-window';
 import { loadMeta } from '../arcade/sim/meta';
 import { arenaRules, seedFor, type ArenaModeId } from '../arcade/sim/rules';
@@ -281,8 +282,7 @@ export class App {
     this.show('home');
     // T-225: новый игрок сразу в «Первую минуту», вернувшийся — на экран «Играть»; старый режим — из настроек.
     const plan = launchPlan();
-    if (plan === 'tutorial') this.arcadeApp().playTutorial();
-    else if (plan === 'home') this.arcadeApp().home();
+    if (plan !== 'legacy') void this.launchArcade(plan);
     $('welcome-tutorial').addEventListener('click', () => {
       sound.unlock();
       $('welcome-modal').classList.remove('show');
@@ -326,6 +326,17 @@ export class App {
     return this.camp;
   }
   private arcade: ArcadeApp | null = null;
+
+  /** Первый запуск: мультик приземления метеорита (можно пропустить), потом обучение или «Играть». */
+  private async launchArcade(plan: LaunchPlan): Promise<void> {
+    if (!arcadeIntroSeen()) {
+      await playIntro($('app'));
+      markArcadeIntroSeen();
+      markIntroSeen();
+    }
+    if (plan === 'tutorial') this.arcadeApp().playTutorial();
+    else this.arcadeApp().home();
+  }
 
   /** Аркада (прототип): свой экран создаётся при первом запуске. */
   private arcadeApp(): ArcadeApp {
