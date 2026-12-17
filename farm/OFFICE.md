@@ -7,12 +7,12 @@
 <!-- board:start -->
 | Агент | Движок (Claude/Gemini) | Статус | Стрик (с 1-й попытки) | Всего APPROVED | Последний разбор от Начальника |
 | --- | --- | --- | --- | --- | --- |
-| core-balance | Claude (Claude Code, sonnet) | в работе, T-654/T-658 | 4 | 58 | .** Режим «Гибрид» работает и проходит тесты, но метрики ГДД §8 не выполнены. Гл |
-| juice-audio | Claude (Claude Code, sonnet) | в работе, T-698 | 3 | 29 | GATE TIMEOUT: ворота сняты через 60 мин |
+| core-balance | Claude (Claude Code, sonnet) | в работе, T-654 | 4 | 58 | .** Режим «Гибрид» работает и проходит тесты, но метрики ГДД §8 не выполнены. Гл |
+| juice-audio | Claude (Claude Code, sonnet) | свободен | 3 | 29 | - tests: |
 | designer | Gemini (agy, joann) | свободен | 8 | 8 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
-| judge | Claude (Claude Code, sonnet) | свободен | 1 | 26 | , решение за Начальником (кто правит `src/alt/broth.ts` и `src/camp/tune.ts`). |
-| playtester | Gemini (agy, joann) | свободен | 83 | 87 | этой части.** |
-| mobile-qa | Gemini (agy, joann) | в работе, T-080 | 4 | 64 | . |
+| judge | Claude (Claude Code, sonnet) | свободен | 1 | 26 | агент не сдал: блокер |
+| playtester | Gemini (agy, joann) | свободен | 83 | 87 | агент не сдал: блокер |
+| mobile-qa | Gemini (agy, joann) | свободен | 4 | 64 | агент не сдал: блокер |
 | archivist | Gemini (agy, joann) | свободен | 38 | 68 | агент не сдал: блокер |
 | marketer | Gemini (agy, finik) | Phase 2 — в отпуске | 0 | 0 | — |
 | office-systems | Claude (Claude Code, sonnet) | свободен · floor-0 | 4 | 4 | .** Код готов, но я не смог выполнить пункты 1–2 доказательств из §3 (полный `np |
