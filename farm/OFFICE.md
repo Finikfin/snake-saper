@@ -7,13 +7,13 @@
 <!-- board:start -->
 | Агент | Движок (Claude/Gemini) | Статус | Стрик (с 1-й попытки) | Всего APPROVED | Последний разбор от Начальника |
 | --- | --- | --- | --- | --- | --- |
-| core-balance | Claude (Claude Code, sonnet) | в работе, T-695 | 5 | 59 | .** Настоящего тупика в раскладке уровня 12 нет, поэтому core я не менял. Причин |
+| core-balance | Claude (Claude Code, sonnet) | в работе, T-695/T-696 | 5 | 59 | .** Настоящего тупика в раскладке уровня 12 нет, поэтому core я не менял. Причин |
 | juice-audio | Claude (Claude Code, sonnet) | в работе, T-722 | 3 | 29 | - tests: |
 | designer | Gemini (agy, joann) | свободен | 8 | 8 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
 | judge | Claude (Claude Code, sonnet) | в работе, T-726 | 0 | 27 | агент не сдал: блокер |
 | playtester | Gemini (agy, joann) | свободен | 2 | 90 | агент не сдал: блокер |
-| mobile-qa | Gemini (agy, joann) | свободен | 3 | 68 | агент не сдал: блокер |
-| archivist | Gemini (agy, joann) | свободен | 39 | 69 | агент не сдал: блокер |
+| mobile-qa | Gemini (agy, joann) | свободен | 4 | 69 | агент не сдал: блокер |
+| archivist | Gemini (agy, joann) | свободен | 40 | 70 | агент не сдал: блокер |
 | marketer | Gemini (agy, finik) | Phase 2 — в отпуске | 0 | 0 | — |
 | office-systems | Claude (Claude Code, sonnet) | свободен · floor-0 | 4 | 4 | .** Код готов, но я не смог выполнить пункты 1–2 доказательств из §3 (полный `np |
 | office-rust-optimizer | Claude (Claude Code, sonnet) | свободен · floor-0 | 3 | 3 | — |

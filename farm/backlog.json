@@ -11490,7 +11490,7 @@
       "id": "T-696",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 3,
       "title": "Уровни 23 и 24 (exit) в playtest: бот «boxed» на 3.0 с (ур. 23: открыто 15 клеток, 1 каскад)",
       "note": "Источник farm/runs/T-069.playtest.json. Сначала проверь раскладку: если это слабость бота (не умеет обвести мину) — тикет закрыть без правок; исправлять только настоящий тупик новичка.",
@@ -12251,7 +12251,7 @@
       "id": "T-730",
       "owner": "archivist",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1797525313341,
       "forbiddenPaths": [
@@ -12265,6 +12265,24 @@
         "farm/runs/**"
       ],
       "metricTarget": "список правок"
+    },
+    {
+      "id": "T-731",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797526511869,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный обход мобильного UX на 360×640 и 390×844; до 3 тикетов без дублей",
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json"
+      ],
+      "metricTarget": "скрины и тикеты"
     }
   ]
 }
