@@ -22,7 +22,7 @@ export interface TutorialStep {
 
 /** Порядок: цвет клеток → ягода (длина) → цифры → обвивание. Удар по мине — отдельная реакция (REACT). */
 export const STEPS: readonly TutorialStep[] = [
-  { skill: 'dig0', text: 'Копай голубую клетку', ring: 'ahead' },
+  { skill: 'dig0', text: 'Копай клетку в рамке', ring: 'ahead' },
   { skill: 'berry', text: 'Ягода — длина растёт', ring: 'berry' },
   { skill: 'readNumber', text: 'Цифра — мины рядом', ring: null },
   { skill: 'wrapMine', text: 'Обвей мину — лопнет', ring: null },

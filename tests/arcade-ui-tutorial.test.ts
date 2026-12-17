@@ -46,7 +46,7 @@ describe('аркада: обучение «Первая минута»', () => {
     expect(all.filter((t) => /мин/i.test(t)).length).toBeLessThanOrEqual(2);
     expect(new Set(all).size).toBe(all.length);
     expect(T.STEPS[0].text.toLowerCase()).not.toContain('трав');
-    expect(T.STEPS[0].text.toLowerCase()).toContain('голуб');
+    expect(T.STEPS[0].text.toLowerCase()).toContain('рамк');
   });
 
   it('первый шаг — копать; шаг открывается только после факта', () => {
