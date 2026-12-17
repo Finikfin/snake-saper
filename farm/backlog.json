@@ -10708,13 +10708,13 @@
       "id": "T-670",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "done",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797204312681,
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "note": "Агент сдал работу без единого изменения.",
       "title": "Дежурный обход судьи: живая игра на 360×640 и 390×844, исправить всё некрасивое, пустое и сломанное",
       "allowedPaths": [
         "src/ui/**",
@@ -11660,10 +11660,10 @@
       "id": "T-705",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "blocked",
       "priority": 4,
       "title": "Уровни 3 и 9 (exit) плоские: проходятся за 3.1–3.6 с, открыто по 9 клеток, 1–2 каскада — добавить объём/событие, чтобы выход был не пробежкой",
-      "note": "В основном репозитории есть незакоммиченные изменения (3 файлов). Сначала коммит — решает владелец репозитория.",
+      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
       "allowedPaths": [
         "src/core/**",
         "src/camp/tune.ts",
@@ -11673,7 +11673,7 @@
         "server/**"
       ],
       "metricTarget": "ур.3 и 9: время бота ≥6 с, открыто ≥15 клеток, win-rate бота не ниже baseline",
-      "attempts": 0
+      "attempts": 2
     },
     {
       "id": "T-706",
@@ -12468,7 +12468,7 @@
       "id": "T-737",
       "owner": "mobile-qa",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797529513861,
       "forbiddenPaths": [
@@ -12486,7 +12486,7 @@
       "id": "T-738",
       "owner": "mechanic-writer",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1797529513861,
       "forbiddenPaths": [
@@ -12504,7 +12504,7 @@
       "id": "T-739",
       "owner": "archivist",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1797529513862,
       "forbiddenPaths": [
@@ -12518,6 +12518,25 @@
         "farm/runs/**"
       ],
       "metricTarget": "список правок"
+    },
+    {
+      "id": "T-740",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "title": "Мобильный UX: на поле кампании 390×844 (8×19) мина в крайнем правом столбце обрезана краем поля — шипы и красное свечение срезаны по пунктирной границе, мина читается как «огрызок» (design/shots/t737/390-g2.png, x≈697 px при DPR 2); дать полям отступ/не клипать спрайты мин и ягод по рамке поля",
+      "allowedPaths": [
+        "src/ui/**",
+        "src/render/**",
+        "src/arcade/**"
+      ],
+      "forbiddenPaths": [
+        "server/**",
+        "src/core/**"
+      ],
+      "metricTarget": "скриншот 390×844 с миной в крайнем столбце без среза спрайта",
+      "attempts": 0
     }
   ]
 }
