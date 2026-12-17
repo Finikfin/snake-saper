@@ -1296,9 +1296,10 @@ export function playIntro(host: HTMLElement): Promise<void> {
 
       if (t > 11.35) {
         const out = easeInOutCubic(smooth(11.35, 11.98, t));
-        ctx.fillStyle = rgba('#140D2B', out * 0.65);
+        // Уходим в сплошной цвет, а не в прозрачность: иначе сквозь ролик просвечивает экран под ним.
+        ctx.fillStyle = rgba('#140D2B', out);
         ctx.fillRect(0, 0, W, H);
-        if (!el.classList.contains('fading')) el.classList.add('fading');
+        skipBtn.style.visibility = 'hidden';
       }
 
       const cue = CAPTIONS.find((c) => t >= c.from && t <= c.to);
