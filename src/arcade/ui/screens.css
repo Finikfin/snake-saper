@@ -28,3 +28,6 @@
 .arc-home button.ep-play { min-height: 72px; font-size: 24px; font-weight: 700; color: #08333a; background: center / 100% 100% no-repeat; }
 .arc-home button.ep-play:active { transform: scale(.97); }
 .arc-home button.ghost { min-height: 48px; background: transparent; color: var(--haze); font-size: 15px; font-weight: 500; }
+
+/* T-732: «Пропустить» в интро — цель касания ≥44px (было 28px); визуально капсула прежняя. */
+button.evo-intro-skip { min-height: 44px; min-width: 120px; padding: 0 18px; display: inline-flex; align-items: center; justify-content: center; top: max(8px, env(safe-area-inset-top)); right: 8px; }
