@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T21:14:16.723Z",
+  "updated": "2026-12-17T21:25:40.231Z",
   "definitions": {
     "firstTryApprovalRate": "% принятых задач без единого возврата",
     "avgTokensPerTask": "оценка токенов собранного контекста на задачу (не биллинг)",
@@ -10,14 +10,14 @@
   },
   "sprintStart": null,
   "office": {
-    "approved": 496,
-    "firstTryApprovalRate": 90.93,
-    "avgTokensPerTask": 4909.5,
-    "contextBytesPerRun": 9669.55,
-    "avgGateDurationMs": 589771.11,
+    "approved": 497,
+    "firstTryApprovalRate": 90.74,
+    "avgTokensPerTask": 4913.62,
+    "contextBytesPerRun": 9669.56,
+    "avgGateDurationMs": 587945.39,
     "reworkLoops": 136,
     "totalTokens": 49434195,
-    "avgTokensPerRun": 43477.74
+    "avgTokensPerRun": 43439.54
   },
   "floors": {
     "floor-0": {
@@ -31,14 +31,14 @@
       "avgTokensPerRun": 86192.54
     },
     "floor-1": {
-      "approved": 493,
-      "firstTryApprovalRate": 91.08,
-      "avgTokensPerTask": 4875.9,
-      "contextBytesPerRun": 9574.65,
-      "avgGateDurationMs": 590986.94,
+      "approved": 494,
+      "firstTryApprovalRate": 90.89,
+      "avgTokensPerTask": 4880.12,
+      "contextBytesPerRun": 9574.74,
+      "avgGateDurationMs": 589077.46,
       "reworkLoops": 131,
       "totalTokens": 47365574,
-      "avgTokensPerRun": 42556.67
+      "avgTokensPerRun": 42518.47
     }
   },
   "selfImprovementDelta": 3,
@@ -132,12 +132,12 @@
     "core-balance": {
       "approved": 52,
       "firstTryApprovalRate": 78.85,
-      "avgTokensPerTask": 6567.65,
-      "contextBytesPerRun": 9177.6,
-      "avgGateDurationMs": 504083.29,
+      "avgTokensPerTask": 6596.72,
+      "contextBytesPerRun": 9179.93,
+      "avgGateDurationMs": 502405.75,
       "reworkLoops": 45,
       "totalTokens": 9222440,
-      "avgTokensPerRun": 45882.79,
+      "avgTokensPerRun": 45655.64,
       "floor": "floor-1",
       "streak": 0
     },
@@ -286,11 +286,11 @@
       "streak": 1
     },
     "ui-dev": {
-      "approved": 62,
-      "firstTryApprovalRate": 83.87,
+      "approved": 63,
+      "firstTryApprovalRate": 82.54,
       "avgTokensPerTask": 6227.23,
       "contextBytesPerRun": 9748.02,
-      "avgGateDurationMs": 709666.49,
+      "avgGateDurationMs": 705191.05,
       "reworkLoops": 33,
       "totalTokens": 7786388,
       "avgTokensPerRun": 40554.1,
