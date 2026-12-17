@@ -217,6 +217,33 @@ export class ArcadeApp {
     this.root.addEventListener('touchend', () => (tracking = false));
     // Системный жест или звонок отменяет касание: без этого свайп «залипал» и змея поворачивала сама.
     this.root.addEventListener('touchcancel', () => (tracking = false));
+    // Мышь и перо: тот же «свайп» зажатой кнопкой (раньше на ПК без клавиатурных стрелок управления не было вовсе).
+    // Касание остаётся на touch-событиях выше, чтобы повороты не удваивались.
+    let dragId = -1;
+    this.root.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch' || e.button !== 0 || (e.target as HTMLElement).closest('button')) return;
+      e.preventDefault(); // без выделения текста при протяжке
+      dragId = e.pointerId;
+      sx = e.clientX;
+      sy = e.clientY;
+    });
+    this.root.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== dragId) return;
+      if (e.buttons === 0) { dragId = -1; return; }
+      const dx = e.clientX - sx;
+      const dy = e.clientY - sy;
+      const ax = Math.abs(dx);
+      const ay = Math.abs(dy);
+      if (Math.max(ax, ay) < 16) return;
+      this.dir(ax > ay ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up');
+      sx = e.clientX;
+      sy = e.clientY;
+    });
+    const dragEnd = (e: PointerEvent) => {
+      if (e.pointerId === dragId) dragId = -1;
+    };
+    this.root.addEventListener('pointerup', dragEnd);
+    this.root.addEventListener('pointercancel', dragEnd);
     window.addEventListener('keydown', (e) => {
       if (!this.active) return;
       // Ctrl/Cmd/Alt+W/A/S/D — это сочетания браузера (сохранить, найти...), а не повороты.
