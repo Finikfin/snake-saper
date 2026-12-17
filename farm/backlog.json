@@ -11474,7 +11474,7 @@
       "status": "todo",
       "priority": 3,
       "title": "Уровень 12 (clear+chests) в playtest: бот «boxed» на 24.5 с после 73 открытых клеток",
-      "note": "Источник farm/runs/T-067.playtest.json. Боксуется поздно, вероятно оставшийся сундук за миной; проверь раскладку, исправить только если тупик настоящий.",
+      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
       "forbiddenPaths": [
         "server/**"
       ],
@@ -11483,7 +11483,8 @@
         "tests/**",
         "farm/runs/**"
       ],
-      "metricTarget": "playtest: уровень не boxed, бот выигрывает; ДО → ПОСЛЕ"
+      "metricTarget": "playtest: уровень не boxed, бот выигрывает; ДО → ПОСЛЕ",
+      "attempts": 1
     },
     {
       "id": "T-696",
@@ -11962,7 +11963,7 @@
         "tests/**"
       ],
       "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
-      "status": "in_progress",
+      "status": "done",
       "artifacts": []
     },
     {
