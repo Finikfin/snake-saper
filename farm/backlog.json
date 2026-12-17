@@ -11452,10 +11452,10 @@
       "id": "T-694",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "blocked",
       "priority": 3,
       "title": "Уровень 16 (clear) в playtest: бот «boxed» на 11.3 с (открыто 32, 4 каскада) — проверить раскладку",
-      "note": "Источник farm/runs/T-067.playtest.json. Бот не умеет обвивать мину: проверь, есть ли у новичка безопасный ход; если тупик настоящий — исправить.",
+      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
       "forbiddenPaths": [
         "server/**"
       ],
@@ -11464,7 +11464,8 @@
         "tests/**",
         "farm/runs/**"
       ],
-      "metricTarget": "playtest: уровень не boxed, бот выигрывает; ДО → ПОСЛЕ"
+      "metricTarget": "playtest: уровень не boxed, бот выигрывает; ДО → ПОСЛЕ",
+      "attempts": 2
     },
     {
       "id": "T-695",
@@ -11961,7 +11962,7 @@
         "tests/**"
       ],
       "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
-      "status": "todo",
+      "status": "in_progress",
       "artifacts": []
     },
     {
@@ -12099,7 +12100,7 @@
       "id": "T-722",
       "owner": "juice-audio",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797523511290,
       "forbiddenPaths": [
@@ -12119,7 +12120,7 @@
       "id": "T-723",
       "owner": "playtester",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1797523511290,
       "forbiddenPaths": [
@@ -12138,7 +12139,7 @@
       "id": "T-724",
       "owner": "mechanic-writer",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1797523511292,
       "forbiddenPaths": [
@@ -12156,7 +12157,7 @@
       "id": "T-725",
       "owner": "archivist",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1797523511293,
       "forbiddenPaths": [

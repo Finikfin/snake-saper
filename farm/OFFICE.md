@@ -7,13 +7,13 @@
 <!-- board:start -->
 | Агент | Движок (Claude/Gemini) | Статус | Стрик (с 1-й попытки) | Всего APPROVED | Последний разбор от Начальника |
 | --- | --- | --- | --- | --- | --- |
-| core-balance | Claude (Claude Code, sonnet) | в работе, T-694 | 5 | 59 | .** Уровень 18 я не починил: причина лежит в `src/camp/levels.ts`, а он вне `all |
-| juice-audio | Claude (Claude Code, sonnet) | свободен | 3 | 29 | - tests: |
+| core-balance | Claude (Claude Code, sonnet) | свободен | 5 | 59 | .** Причина найдена, но правка лежит вне `allowedPaths` (`src/core/**`, `tests/* |
+| juice-audio | Claude (Claude Code, sonnet) | в работе, T-722 | 3 | 29 | - tests: |
 | designer | Gemini (agy, joann) | свободен | 8 | 8 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
 | judge | Claude (Claude Code, sonnet) | в работе, T-719 | 1 | 26 | агент не сдал: блокер |
-| playtester | Gemini (agy, joann) | свободен | 0 | 88 | агент не сдал: блокер |
-| mobile-qa | Gemini (agy, joann) | свободен | 1 | 66 | агент не сдал: блокер |
-| archivist | Gemini (agy, joann) | свободен | 38 | 68 | агент не сдал: блокер |
+| playtester | Gemini (agy, joann) | свободен | 1 | 89 | агент не сдал: блокер |
+| mobile-qa | Gemini (agy, joann) | в работе, T-084 | 1 | 66 | агент не сдал: блокер |
+| archivist | Gemini (agy, joann) | свободен | 39 | 69 | агент не сдал: блокер |
 | marketer | Gemini (agy, finik) | Phase 2 — в отпуске | 0 | 0 | — |
 | office-systems | Claude (Claude Code, sonnet) | свободен · floor-0 | 4 | 4 | .** Код готов, но я не смог выполнить пункты 1–2 доказательств из §3 (полный `np |
 | office-rust-optimizer | Claude (Claude Code, sonnet) | свободен · floor-0 | 3 | 3 | — |
@@ -21,7 +21,7 @@
 | office-product | Gemini (agy, joann) | свободен · floor-0 | 2 | 2 | — |
 | office-designer | Gemini (agy, joann) | свободен · floor-0 | 1 | 1 | — |
 | ui-dev | Claude (Claude Code, sonnet) | в работе, T-721 | 9 | 62 | GATE TIMEOUT: ворота сняты через 60 мин |
-| mechanic-writer | Gemini (agy, joann) | свободен | 42 | 76 | агент не сдал: блокер |
+| mechanic-writer | Gemini (agy, joann) | свободен | 43 | 77 | агент не сдал: блокер |
 <!-- board:end -->
 
 ## Сотрудник смены
