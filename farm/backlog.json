@@ -9156,13 +9156,13 @@
       "id": "T-603",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "blocked",
       "priority": 4,
       "duty": 1797123916973,
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Ворота отклонили, исправь:\nwarning: in the working copy of 'farm/experiments.md', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'src/arcade/sim/levels.ts', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'src/arcade/sim/levels.ts', LF will be replaced by CRLF the next time Git touches it\n\nGATE TIMEOUT: ворота сняты через 60 мин",
+      "note": "Конфликт слияния с main: warning: in the working copy of 'docs/GDD.md', LF will be replaced by CRLF the next time Git touches it\n",
       "title": "Дежурный обход играбельности: найти самое скучное или непроходимое место ботами и исправить одно",
       "allowedPaths": [
         "src/arcade/sim/**",
