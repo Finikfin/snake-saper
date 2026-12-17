@@ -10708,7 +10708,7 @@
       "id": "T-670",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "todo",
       "priority": 4,
       "duty": 1797204312681,
       "forbiddenPaths": [
@@ -11521,7 +11521,7 @@
         "farm/runs/**"
       ],
       "metricTarget": "playtest: уровень не boxed, бот выигрывает; ДО → ПОСЛЕ",
-      "infra": 2,
+      "infra": 3,
       "attempts": 1
     },
     {
@@ -12391,10 +12391,10 @@
       "id": "T-735",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "todo",
       "priority": 4,
       "title": "Уровни 15 (chests) и 20 (exit) плоские: ур. 20 проходится за 3.0 с (11 клеток, 1 каскад), ур. 15 — 18 клеток, 1 каскад за 7.4 с; добавить объём/событие",
-      "note": "В основном репозитории есть незакоммиченные изменения (3 файлов). Сначала коммит — решает владелец репозитория.",
+      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
       "allowedPaths": [
         "src/core/**",
         "src/camp/tune.ts",
@@ -12404,7 +12404,8 @@
         "server/**"
       ],
       "metricTarget": "ур.3 и 9: время бота ≥6 с, открыто ≥15 клеток, win-rate бота не ниже baseline",
-      "attempts": 0
+      "attempts": 1,
+      "infra": 1
     },
     {
       "id": "T-736",
@@ -12562,7 +12563,7 @@
       "id": "T-742",
       "owner": "playtester",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797539256331,
       "forbiddenPaths": [
@@ -12581,7 +12582,7 @@
       "id": "T-743",
       "owner": "mobile-qa",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797539256384,
       "forbiddenPaths": [
@@ -12642,14 +12643,94 @@
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Из T-742: farm/runs/T-742.playtest.json. Не дублирует T-670/T-671. Проверь раскладку уровней 3 и 9 (цель exit) перед правкой.",
+      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
       "title": "Уровни 3 и 9 (exit) в playtest проходятся за 3.6 и 3.1 с (9 открытых клеток, 1–2 каскада): слишком легко и без события — добавить препятствие или объём, не ломая обучение",
       "allowedPaths": [
         "src/core/**",
         "src/camp/tune.ts",
         "tests/**"
       ],
-      "metricTarget": "время уровней 3 и 9 в playtest >= 6 с, solvable 100%"
+      "metricTarget": "время уровней 3 и 9 в playtest >= 6 с, solvable 100%",
+      "attempts": 1,
+      "infra": 1
+    },
+    {
+      "id": "T-747",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "title": "Мобильный UX: экран «Готово! Длина: 5» в обучении/первом забеге (390×844) появляется через ~60 с простоя без объяснения причины — праздничный заголовок на провале по времени, нет «Время вышло», новичок не понимает, что сделал не так (design/shots/t743/390-a3.png; повтор идеи T-301 для обучения)",
+      "allowedPaths": [
+        "src/ui/**",
+        "src/render/**",
+        "src/arcade/**"
+      ],
+      "forbiddenPaths": [
+        "server/**",
+        "src/core/**"
+      ],
+      "metricTarget": "скриншот 390×844 экрана конца по таймеру с причиной и нейтральным заголовком",
+      "attempts": 0
+    },
+    {
+      "id": "T-748",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "title": "Мобильный UX: аркада 360×640 — после старта нет ни подсказки, ни рамки цели; 14 тапов по полю и 60 с простоя ничего не меняют (таймер 1:30 стоит, длина 5/15), а верхние 4 ряда поля — пустая стена (design/shots/t743/360-a2.png, 360-a3.png); дать видимый отклик на тап по недоступной клетке и мягкую подсказку через ~5 с простоя",
+      "allowedPaths": [
+        "src/ui/**",
+        "src/render/**",
+        "src/arcade/**"
+      ],
+      "forbiddenPaths": [
+        "server/**",
+        "src/core/**"
+      ],
+      "metricTarget": "GIF/скриншот 360×640: подсказка или подсветка клетки после 5 с простоя и отклик на тап по стене",
+      "attempts": 0
+    },
+    {
+      "id": "T-087",
+      "title": "Новый обход: скучные и непроходимые места",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
+      "status": "todo",
+      "artifacts": []
+    },
+    {
+      "id": "T-088",
+      "title": "Новый обход мобильного UX",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
+      "status": "todo",
+      "artifacts": []
     }
   ]
 }
