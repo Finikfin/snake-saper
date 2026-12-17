@@ -11508,7 +11508,7 @@
       "id": "T-697",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "todo",
       "priority": 3,
       "title": "Уровень 32 (chests) в playtest: бот «boxed» на 2.1 с (открыто 8 клеток, 2 каскада)",
       "note": "Источник farm/runs/T-069.playtest.json. Проверь раскладку: исправить только настоящий тупик; слабость бота — закрыть без правок. Ур. 34 (timeout 1212 с) уже ведёт T-491, не дублировать.",
@@ -11520,7 +11520,8 @@
         "tests/**",
         "farm/runs/**"
       ],
-      "metricTarget": "playtest: уровень не boxed, бот выигрывает; ДО → ПОСЛЕ"
+      "metricTarget": "playtest: уровень не boxed, бот выигрывает; ДО → ПОСЛЕ",
+      "infra": 2
     },
     {
       "id": "T-698",
@@ -12177,7 +12178,7 @@
       "id": "T-726",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "todo",
       "priority": 4,
       "duty": 1797524711082,
       "forbiddenPaths": [
@@ -12190,7 +12191,8 @@
         "src/arcade/arcade.css",
         "design/shots/auto/**"
       ],
-      "metricTarget": "скрины до и после"
+      "metricTarget": "скрины до и после",
+      "infra": 2
     },
     {
       "id": "T-727",
@@ -12302,7 +12304,48 @@
         "tests/**",
         "design/shots/auto/**"
       ],
-      "metricTarget": "скрины или замер fps до и после"
+      "metricTarget": "скрины или замер fps до и после",
+      "infra": 2
+    },
+    {
+      "id": "T-085",
+      "title": "Новый обход: скучные и непроходимые места",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
+      "status": "todo",
+      "artifacts": []
+    },
+    {
+      "id": "T-086",
+      "title": "Новый обход мобильного UX",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
+      "status": "todo",
+      "artifacts": []
     }
   ]
 }
