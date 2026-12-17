@@ -336,7 +336,7 @@ export class Arena implements ArenaHooks {
       goals: [{ type: 'exit' }],
       diceSec: 0,
       events: [],
-      tickMs: rules.tickMs,
+      tickMs: rules.tickMs || 420, // «Пазл»: tickMs 0 — Run нужен номинальный шаг, змейку двигает move()
       alt: {
         ...ALT,
         minLength: rules.minLength,
@@ -358,7 +358,7 @@ export class Arena implements ArenaHooks {
     const keyOf = (i: number) => world.k(i % L.w, Math.floor(i / L.w));
     const vr = rules.valves;
     if (vr) {
-      const cycle = this.secTicks(vr.cycleSec);
+      const cycle = this.byMoves ? this.rules.valveMoves : this.secTicks(vr.cycleSec);
       (AL.valves ?? []).slice(0, vr.count).forEach((idx, gi) => {
         const v: ValveState = { idx, keys: idx.map(keyOf), closed: gi % 2 === 1, due: cycle, pending: false, waited: 0, warned: false, passed: false };
         if (v.closed) for (const i of idx) world.setValveWall(i, true);
@@ -382,8 +382,38 @@ export class Arena implements ArenaHooks {
     }
   }
 
+  /** «Пазл»: часы мира считают ходы игрока, а не секунды (docs/mechanics/mode-puzzle.md). */
+  get byMoves(): boolean {
+    return this.rules.clock === 'moves';
+  }
+
   private secTicks(sec: number): number {
+    if (this.byMoves) return Math.max(1, Math.round(sec));
     return Math.max(1, Math.round((sec * 1000) / this.rules.tickMs));
+  }
+
+  /** Секунды Классики или ходы «Пазла» → тики арены. */
+  private units(sec: number, moves: number): number {
+    return this.byMoves ? Math.max(1, Math.ceil(moves)) : Math.ceil((sec * 1000) / this.rules.tickMs);
+  }
+
+  /** «Пазл»: один ход игрока: свайп + шаг мира. false — змейка упёрлась и ход не состоялся (счётчик не тратится). */
+  move(d: Dir): boolean {
+    if (this.outcome !== 'playing') return false;
+    this.run.input(d);
+    return this.tick();
+  }
+
+  /** «Пазл»: осталось ходов (Infinity — без лимита). */
+  get movesLeft(): number {
+    return this.rules.moveLimit > 0 ? Math.max(0, this.rules.moveLimit - this.tickCount) : Infinity;
+  }
+
+  /** «Пазл»: звёзды уровня (0 — не пройден): 1 — цель; +1 — уложился в par; +1 — без потерянной длины. */
+  get stars(): number {
+    if (this.outcome !== 'won') return 0;
+    const { par } = this.rules;
+    return 1 + (par > 0 && this.tickCount <= par ? 1 : 0) + (this.damageTaken === 0 ? 1 : 0);
   }
 
   get length(): number {
@@ -454,7 +484,7 @@ export class Arena implements ArenaHooks {
       this.mineHitTick = this.tickCount;
       this.grownMines.delete(cell);
     }
-    this.mineGraceUntil = this.tickCount + Math.ceil((this.rules.mineGraceSec * 1000) / this.rules.tickMs);
+    this.mineGraceUntil = this.tickCount + this.units(this.rules.mineGraceSec, this.rules.mineGraceMoves);
     this.logHit(kind, cell, keep + this.run.pendingGrow);
     this.scatter(lost, cell);
     return true;
@@ -463,7 +493,7 @@ export class Arena implements ArenaHooks {
   /** T-322: потерянная длина падает ягодами рядом с ударом и тает через scatterLoss секунд. */
   private scatter(lost: number, cell: number): void {
     const sec = this.rules.scatterLoss;
-    if (sec <= 0 || lost <= 0) return;
+    if (sec <= 0 || lost <= 0 || this.byMoves) return;
     const w = this.run.world as LevelWorld;
     const born = this.dropBerries(w, cell, [], this.run.occupancy(), lost);
     const due = this.tickCount + Math.ceil((sec * 1000) / this.rules.tickMs);
@@ -653,6 +683,13 @@ export class Arena implements ArenaHooks {
     if (g.kind === 'length' && this.run.snake.length >= g.target) {
       this.outcome = 'won';
       this.run.arenaWin();
+      return;
+    }
+    if (this.rules.moveLimit > 0 && this.tickCount >= this.rules.moveLimit) {
+      // «Пазл»: ходы кончились, а цели нет — попытка проиграна (поле то же, перезапуск мгновенный).
+      this.outcome = 'timeout';
+      this.run.arenaDie('moves');
+      this.log.push({ tick: this.tickCount, type: 'death', cell: { x: this.run.head.x, y: this.run.head.y }, length: this.run.snake.length, cause: 'moves' });
       return;
     }
     if (this.rules.durationSec > 0 && (this.tickCount * this.rules.tickMs) / 1000 >= this.rules.durationSec) {
@@ -896,10 +933,16 @@ export class Arena implements ArenaHooks {
   }
 
   private get hatchTicks(): number {
-    return Math.max(1, Math.round((this.rules.hatchSec * 1000) / this.rules.tickMs));
+    return this.byMoves ? Math.max(1, this.rules.hatchMoves) : Math.max(1, Math.round((this.rules.hatchSec * 1000) / this.rules.tickMs));
+  }
+
+  /** Вылупление включено: секунды Классики или ходы «Пазла». */
+  private get hatchOn(): boolean {
+    return this.byMoves ? this.rules.hatchMoves > 0 : this.rules.hatchSec > 0;
   }
 
   private get hatchWarnTicks(): number {
+    if (this.byMoves) return Math.max(1, Math.min(this.rules.warnMoves, this.rules.hatchMoves));
     return Math.max(1, Math.ceil((Math.min(this.rules.hatchWarnSec, this.rules.hatchSec) * 1000) / this.rules.tickMs));
   }
 
@@ -910,7 +953,7 @@ export class Arena implements ArenaHooks {
 
   private hunterStep(): void {
     const r = this.rules;
-    if (r.maxHunters <= 0 || (r.hatchSec <= 0 && this.nestList.length === 0)) return;
+    if (r.maxHunters <= 0 || (!this.hatchOn && this.nestList.length === 0)) return;
     const w = this.run.world as LevelWorld;
     // Возраст мин и отмена вылупления, если мину обвили (или убрали).
     const mines = new Set<number>();
@@ -943,8 +986,8 @@ export class Arena implements ArenaHooks {
     // Охотники: укус, обвивание, шаг.
     if (this.checkHunters(w)) return;
     // T-313: охотник, не догнавший хвост за hunterLifeSec, выдыхается: змейка ушла от погони.
-    if (r.hunterLifeSec > 0) {
-      const life = Math.ceil((r.hunterLifeSec * 1000) / r.tickMs);
+    if (this.byMoves ? r.hunterLifeMoves > 0 : r.hunterLifeSec > 0) {
+      const life = this.units(r.hunterLifeSec, r.hunterLifeMoves);
       for (const h of [...this.hunterList]) {
         if (this.tickCount - h.born < life) continue;
         this.hunterList.splice(this.hunterList.indexOf(h), 1);
@@ -952,14 +995,14 @@ export class Arena implements ArenaHooks {
       }
     }
     // I.9: пока змейка на пороге длины, охотники замирают: укус на пороге смертелен, а обойти охотника вплотную нельзя.
-    if (this.tickCount >= this.biteGraceUntil && this.run.snake.length > r.minLength && this.tickCount % Math.max(1, r.hunterStepTicks) === 0) {
+    if (this.tickCount >= this.biteGraceUntil && this.run.snake.length > r.minLength && this.tickCount % Math.max(1, this.byMoves ? r.hunterStepEvery : r.hunterStepTicks) === 0) {
       for (const h of this.hunterList) h.k = this.stepHunter(w, h.k);
       if (this.checkHunters(w)) return;
     }
     // Новая трещина: самая старая нетронутая мина у открытой травы.
-    if (r.hatchSec <= 0) return;
+    if (!this.hatchOn) return;
     if (this.hunterList.length + this.hatching.size >= r.maxHunters) return;
-    if (this.tickCount - this.lastHatchAt < Math.ceil((r.hatchGapSec * 1000) / r.tickMs)) return;
+    if (this.tickCount - this.lastHatchAt < this.units(r.hatchGapSec, r.hatchGapMoves)) return;
     const ripe = this.hatchTicks - this.hatchWarnTicks;
     let best: number | null = null;
     for (const [k, since] of this.mineSince) {
@@ -1004,7 +1047,7 @@ export class Arena implements ArenaHooks {
       if (body.has(h.k)) {
         // Охотник и тело в одной клетке: укус, охотник выдохся; остальные замирают.
         this.hunterList.splice(this.hunterList.indexOf(h), 1);
-        this.biteGraceUntil = this.tickCount + Math.ceil((this.rules.biteGraceSec * 1000) / this.rules.tickMs);
+        this.biteGraceUntil = this.tickCount + this.units(this.rules.biteGraceSec, this.rules.hunterBiteCooldownMoves);
         if (!this.hurt('hunter', h.k)) return true;
         continue;
       }
@@ -1075,13 +1118,14 @@ export class Arena implements ArenaHooks {
   }
 
   private get valveTele(): number {
-    return this.rules.valves ? this.secTicks(this.rules.valves.telegraphSec) : 0;
+    if (!this.rules.valves) return 0;
+    return this.byMoves ? this.rules.warnMoves : this.secTicks(this.rules.valves.telegraphSec);
   }
 
   private valveStep(): void {
     const vr = this.rules.valves;
     if (!vr || !this.valveList.length) return;
-    const cycle = this.secTicks(vr.cycleSec);
+    const cycle = this.byMoves ? this.rules.valveMoves : this.secTicks(vr.cycleSec);
     const tele = this.valveTele;
     const hi = this.headIdx();
     for (const v of this.valveList) {
@@ -1378,6 +1422,7 @@ export class Arena implements ArenaHooks {
 
   private get regrowIntervalTicks(): number {
     const r = this.rules;
+    if (this.byMoves) return Math.max(1, r.regrowEveryMoves);
     return Math.max(1, Math.round((r.regrowIntervalSec * 1000) / (r.tickMs * Math.max(0.01, r.regrowSpeed))));
   }
 
@@ -1393,7 +1438,7 @@ export class Arena implements ArenaHooks {
 
   private regrowStep(): void {
     const r = this.rules;
-    if (r.regrowIntervalSec <= 0) return;
+    if (this.byMoves ? r.regrowEveryMoves <= 0 : r.regrowIntervalSec <= 0) return;
     // Созревшие предупреждения.
     for (const [k, v] of [...this.regrowing]) {
       if (v.due > this.tickCount) continue;
@@ -1411,7 +1456,7 @@ export class Arena implements ArenaHooks {
     if (k === null) return;
     this.nextRegrowAt = this.tickCount + this.regrowIntervalTicks;
     const mine = this.regrowRnd() < r.regrowMineChance;
-    this.regrowing.set(k, { due: this.tickCount + Math.max(1, Math.ceil((r.regrowWarnSec * 1000) / r.tickMs)), mine });
+    this.regrowing.set(k, { due: this.tickCount + this.units(r.regrowWarnSec, r.warnMoves), mine });
     // T-313: красная зона и событие есть всегда, но в счёт угроз идёт только зарастание с миной: пустая трава никому не вредит.
     this.record('threat', this.xy(k), mine ? { kind: 'regrow' } : { kind: 'regrow', harmless: true });
   }
@@ -1487,7 +1532,7 @@ export class Arena implements ArenaHooks {
   /** Метрики уровня из журнала (I.4). */
   metrics(): LevelMetrics {
     return computeLevelMetrics(this.log, {
-      tickMs: this.rules.tickMs,
+      tickMs: this.rules.tickMs || 420,
       startLength: this.rules.startLength,
       closedCells: this.closedCells,
       durationTicks: this.tickCount,

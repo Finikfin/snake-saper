@@ -5,10 +5,13 @@
  */
 import { ALT } from '../../camp/config';
 
-export type ArenaModeId = 'classic' | 'endless' | 'blitz' | 'daily';
+export type ArenaModeId = 'classic' | 'endless' | 'blitz' | 'daily' | 'puzzle';
 
 /** Политика сида (§3): каждая попытка новая, либо один сид на дату. */
-export type SeedPolicy = 'perAttempt' | 'perDay';
+export type SeedPolicy = 'perAttempt' | 'perDay' | 'perLevel';
+
+/** Единицы времени мира: тики (секунды, Классика) или ходы игрока («Пазл»). */
+export type ArenaClock = 'ticks' | 'moves';
 
 export type ArenaGoal =
   | { kind: 'length'; target: number } // дорасти до длины
@@ -76,8 +79,34 @@ export interface ScrollRules {
 export interface ArenaRules {
   width: number;
   height: number;
-  /** Тик змейки, мс. */
+  /** Тик змейки, мс; 0 — змейка шагает только по свайпу («Пазл»). */
   tickMs: number;
+  /** Единицы часов мира: 'ticks' — секунды/тики (по умолчанию), 'moves' — ходы игрока («Пазл», docs/mechanics/mode-puzzle.md). */
+  clock: ArenaClock;
+  /** «Пазл»: лимит ходов (0 — без лимита). Заменяет durationSec. */
+  moveLimit: number;
+  /** «Пазл»: эталонный результат в ходах (считает решатель уровня); от него звёзды. 0 — не задан. */
+  par: number;
+  /** «Пазл»: поправка к сиду уровня (подобрана так, чтобы поле решалось без угадываний). */
+  levelSalt: number;
+  /** «Пазл»: зарастание — одна клетка раз в N ходов; 0 — выкл. */
+  regrowEveryMoves: number;
+  /** «Пазл»: нетронутая мина вылупляется через N ходов; 0 — не вылупляется. */
+  hatchMoves: number;
+  /** «Пазл»: пауза между двумя вылуплениями, ходов. */
+  hatchGapMoves: number;
+  /** «Пазл»: охотник делает шаг раз в N ходов игрока. */
+  hunterStepEvery: number;
+  /** «Пазл»: передышка охотников после укуса, ходов. */
+  hunterBiteCooldownMoves: number;
+  /** «Пазл»: сколько ходов охотник гонится, прежде чем выдохнуться; 0 — гонится вечно. */
+  hunterLifeMoves: number;
+  /** «Пазл»: створки клапанов меняют фазу раз в N ходов. */
+  valveMoves: number;
+  /** «Пазл»: ходов неуязвимости к минам после удара. */
+  mineGraceMoves: number;
+  /** «Пазл»: за сколько ходов мир предупреждает о событии (мигание, трещина, красная зона). */
+  warnMoves: number;
   /** Доля закрытых клеток с минами (0–1). */
   mineDensity: number;
   /** Во сколько раз быстрее зарастает трава (1 — база). */
@@ -148,6 +177,19 @@ const BASE: ArenaRules = {
   width: 8,
   height: 8,
   tickMs: 420,
+  clock: 'ticks',
+  moveLimit: 0,
+  par: 0,
+  levelSalt: 0,
+  regrowEveryMoves: 0,
+  hatchMoves: 0,
+  hatchGapMoves: 4,
+  hunterStepEvery: 2,
+  hunterBiteCooldownMoves: 3,
+  hunterLifeMoves: 20,
+  valveMoves: 8,
+  mineGraceMoves: 4,
+  warnMoves: 2,
   mineDensity: 0.09, // T-305: было 0.14; меньше мин — classic навык 1 доживает до цели 15 (победа 0.1 → 0.4), longestQuiet не растёт
   regrowSpeed: 1,
   regrowIntervalSec: 2.5,
@@ -194,9 +236,28 @@ export const ARENA_PRESETS: Readonly<Record<ArenaModeId, ArenaRules>> = {
     durationSec: 90,
   },
   daily: { ...BASE, seedPolicy: 'perDay', modifier: 'daily' },
+  /**
+   * «Пазл» (docs/mechanics/mode-puzzle.md): мир ходит только вместе с игроком, цель — длина за лимит ходов,
+   * поле одно на уровень. Часы мира — в ходах (поля *Moves); секундные поля Классики тут не читаются.
+   */
+  puzzle: {
+    ...BASE,
+    tickMs: 0,
+    clock: 'moves',
+    durationSec: 0,
+    moveLimit: 30,
+    seedPolicy: 'perLevel',
+    goal: { kind: 'length', target: 8 },
+    regrowEveryMoves: 6,
+    hatchMoves: 14,
+    maxHunters: 1,
+    threats: ['mine', 'hunter'],
+    bonuses: ['bubble', 'slow'],
+    elements: ['wall', 'regrow', 'valves'],
+  },
 };
 
-export const ARENA_MODES = Object.keys(ARENA_PRESETS) as ArenaModeId[];
+export const ARENA_MODES = ['classic', 'endless', 'blitz', 'daily'] as const;
 
 /** Копия пресета с точечными правками полей (уровни эпох). */
 export function arenaRules(mode: ArenaModeId, over: Partial<ArenaRules> = {}): ArenaRules {
@@ -219,6 +280,8 @@ export function arenaRules(mode: ArenaModeId, over: Partial<ArenaRules> = {}): A
 export interface SeedContext {
   /** Дата YYYY-MM-DD для испытания дня. */
   date: string;
+  /** Номер уровня («Пазл»: поле одно на уровень). */
+  levelId?: number;
   /** Случайное число попытки, 32 бита (даёт вызывающий: Date.now, crypto). */
   entropy: number;
 }
@@ -235,5 +298,6 @@ export function hashSeed(s: string): number {
 
 /** §3: perDay — один сид на дату (и модификатор), perAttempt — свежий сид на каждую попытку. */
 export function seedFor(rules: ArenaRules, ctx: SeedContext): number {
+  if (rules.seedPolicy === 'perLevel') return hashSeed(`puzzle:${ctx.levelId ?? 1}:${rules.levelSalt}`);
   return rules.seedPolicy === 'perDay' ? hashSeed(`arena:${ctx.date}`) : ctx.entropy >>> 0;
 }
