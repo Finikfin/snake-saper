@@ -77,3 +77,9 @@ export function endInfo(arena: Arena): EndInfo {
   const missing = g.kind === 'length' ? Math.max(1, g.target - Math.max(arena.maxLength, length)) : null;
   return { title: 'Конец', length, best, reason: CAUSE_TEXT[cause] ?? 'Змейка погибла', missing };
 }
+
+/** Пробел/Enter на итоге забега берут первую кнопку, только когда плашка видна и прошла защита от случайного нажатия на бегу. */
+export const CONFIRM_GUARD_MS = 450;
+export function confirmKeyOk(modalShown: boolean, ageMs: number): boolean {
+  return modalShown && ageMs > CONFIRM_GUARD_MS;
+}

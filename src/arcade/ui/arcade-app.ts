@@ -20,7 +20,7 @@ import { arenaRules, seedFor, type ArenaModeId, type ArenaRules } from '../sim/r
 import { loadMeta, recordRun, saveMeta } from '../sim/meta';
 import { todayKey } from './modes-window';
 import type { ArenaEvent } from '../sim/metrics';
-import { drainArenaEvents, endInfo, formatClock, lengthBar, timeLeftSec, TUTORIAL_TARGET } from './hud';
+import { confirmKeyOk, drainArenaEvents, endInfo, formatClock, lengthBar, timeLeftSec, TUTORIAL_TARGET } from './hud';
 import { drawFieldNumbers, fieldNumbers } from './numbers';
 import { CARD_MS, discoveryFor, epochStrip } from './discovery';
 import { creatureSnapshot, hydrateCreatures, setCreatureVar } from './creature';
@@ -222,6 +222,16 @@ export class ArcadeApp {
       // Ctrl/Cmd/Alt+W/A/S/D — это сочетания браузера (сохранить, найти...), а не повороты.
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const map: Record<string, Dir> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right' };
+      if (this.ended && (e.code === 'Enter' || e.code === 'Space') && !e.repeat) {
+        // Итог забега: Пробел/Enter = первая кнопка («Ещё раз» / «Играть»), мышь не нужна. Фокус на кнопке — её родной клик.
+        const m = $(this.root, '#arc-modal');
+        const first = confirmKeyOk(m.classList.contains('show'), performance.now() - this.modalAt) ? m.querySelector<HTMLElement>('[data-a]') : null;
+        if (first && !(e.target as HTMLElement | null)?.closest?.('button')) {
+          e.preventDefault();
+          first.click();
+        }
+        return;
+      }
       if (map[e.code]) {
         e.preventDefault();
         this.dir(map[e.code]);
@@ -387,6 +397,7 @@ export class ArcadeApp {
     const m = $(this.root, '#arc-modal');
     m.innerHTML = html;
     m.classList.add('show');
+    this.modalAt = performance.now();
     this.root.querySelectorAll<HTMLElement>('#arc-modal [data-a]').forEach((b) =>
       b.addEventListener('click', () => {
         const act = b.dataset.a;
@@ -448,6 +459,7 @@ export class ArcadeApp {
     cb?.();
   }
   private afterCard: (() => void) | null = null;
+  private modalAt = 0;
 
   /** Карточка «Новое!» (иконка + ≤4 слова) на ≤2 с, тап пропускает; затем cb. */
   private showCard(level: number, cb: () => void): void {
