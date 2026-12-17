@@ -9398,7 +9398,7 @@
       "id": "T-613",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797126310813,
       "forbiddenPaths": [
@@ -10064,7 +10064,7 @@
       "id": "T-641",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797168911110,
       "forbiddenPaths": [
@@ -11660,7 +11660,7 @@
       "id": "T-705",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "title": "Уровни 3 и 9 (exit) плоские: проходятся за 3.1–3.6 с, открыто по 9 клеток, 1–2 каскада — добавить объём/событие, чтобы выход был не пробежкой",
       "note": "В основном репозитории есть незакоммиченные изменения (3 файлов). Сначала коммит — решает владелец репозитория.",
@@ -12468,7 +12468,7 @@
       "id": "T-737",
       "owner": "mobile-qa",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797529513861,
       "forbiddenPaths": [
