@@ -928,3 +928,6 @@ alt 1–20: flowScore 80, solvable 100%, botWin 80%, avg 10.1 с, каскады
 
 ## T-081 · playtester · обход ур. 1–40 (2026-12-17)
 alt 1–40: flowScore 23.2, solvable 100%, botWin 80%, avg 42.7 с (раздут ур. 34), каскады 4.1, мёртвых отрезков 1 (ур. 34, 1212.2 с, bot-timeout). Problems: bot-boxed на ур. 4, 12, 16, 18, 23, 24, 32 — все в бэклоге (T-670, T-695, T-694, T-693, T-696, T-697). Ур. 34 timeout воспроизводится, но тикет T-491 уже есть (status blocked) — не дублировал. Новых тикетов 0. Данные: farm/runs/T-081.playtest.json.
+
+## T-083 · playtester · обход ур. 1–20 (2026-12-17)
+alt 1–20: flowScore 80, solvable 100%, botWin 80%, avg 10.1 с, каскады 3.3, мёртвых отрезков 0, guess 0. Problems: bot-boxed на ур. 4, 12, 16, 18 — уже в бэклоге (T-670, T-695, T-694, T-693), результат идентичен T-079. Новых тикетов 0 (дубли). Данные: farm/runs/T-083.playtest.json.
