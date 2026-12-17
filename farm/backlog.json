@@ -11508,7 +11508,7 @@
       "id": "T-697",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 3,
       "title": "Уровень 32 (chests) в playtest: бот «boxed» на 2.1 с (открыто 8 клеток, 2 каскада)",
       "note": "Источник farm/runs/T-069.playtest.json. Проверь раскладку: исправить только настоящий тупик; слабость бота — закрыть без правок. Ур. 34 (timeout 1212 с) уже ведёт T-491, не дублировать.",
@@ -12283,6 +12283,26 @@
         "farm/backlog.json"
       ],
       "metricTarget": "скрины и тикеты"
+    },
+    {
+      "id": "T-732",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797527112511,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный обход: пройти игру как игрок и исправить самый заметный дефект управления, интерфейса или fps",
+      "allowedPaths": [
+        "src/arcade/ui/**",
+        "src/alt/**",
+        "tests/**",
+        "design/shots/auto/**"
+      ],
+      "metricTarget": "скрины или замер fps до и после"
     }
   ]
 }
