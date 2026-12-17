@@ -11921,7 +11921,7 @@
         "tests/**"
       ],
       "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
-      "status": "in_progress",
+      "status": "done",
       "artifacts": []
     },
     {
@@ -12079,7 +12079,7 @@
       "id": "T-721",
       "owner": "ui-dev",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797523511289,
       "forbiddenPaths": [
