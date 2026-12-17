@@ -20,7 +20,7 @@
 | office-hr | Claude (Claude Code, sonnet) | свободен · floor-0 | 2 | 2 | — |
 | office-product | Gemini (agy, joann) | свободен · floor-0 | 2 | 2 | — |
 | office-designer | Gemini (agy, joann) | свободен · floor-0 | 1 | 1 | — |
-| ui-dev | Claude (Claude Code, sonnet) | в работе, T-712/T-715/T-716 | 6 | 59 | GATE TIMEOUT: ворота сняты через 60 мин |
+| ui-dev | Claude (Claude Code, sonnet) | в работе, T-715/T-716 | 7 | 60 | GATE TIMEOUT: ворота сняты через 60 мин |
 | mechanic-writer | Gemini (agy, joann) | свободен | 42 | 76 | агент не сдал: блокер |
 <!-- board:end -->
 

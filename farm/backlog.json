@@ -11788,7 +11788,7 @@
       "id": "T-712",
       "owner": "ui-dev",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797435913110,
       "forbiddenPaths": [
