@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T12:33:48.505Z",
+  "updated": "2026-12-17T12:38:37.902Z",
   "definitions": {
     "firstTryApprovalRate": "% принятых задач без единого возврата",
     "avgTokensPerTask": "оценка токенов собранного контекста на задачу (не биллинг)",
@@ -10,14 +10,14 @@
   },
   "sprintStart": null,
   "office": {
-    "approved": 457,
-    "firstTryApprovalRate": 91.47,
-    "avgTokensPerTask": 4919.04,
-    "contextBytesPerRun": 9613.02,
+    "approved": 460,
+    "firstTryApprovalRate": 91.52,
+    "avgTokensPerTask": 4900.1,
+    "contextBytesPerRun": 9612.22,
     "avgGateDurationMs": 562415.29,
     "reworkLoops": 120,
-    "totalTokens": 46668529,
-    "avgTokensPerRun": 44319.59
+    "totalTokens": 46773211,
+    "avgTokensPerRun": 44250.91
   },
   "floors": {
     "floor-0": {
@@ -31,20 +31,20 @@
       "avgTokensPerRun": 86192.54
     },
     "floor-1": {
-      "approved": 454,
-      "firstTryApprovalRate": 91.63,
-      "avgTokensPerTask": 4882.75,
-      "contextBytesPerRun": 9509.36,
+      "approved": 457,
+      "firstTryApprovalRate": 91.68,
+      "avgTokensPerTask": 4863.59,
+      "contextBytesPerRun": 9508.93,
       "avgGateDurationMs": 562520.58,
       "reworkLoops": 115,
-      "totalTokens": 44599908,
-      "avgTokensPerRun": 43342.96
+      "totalTokens": 44704590,
+      "avgTokensPerRun": 43276.47
     }
   },
   "selfImprovementDelta": 3,
   "floor0Budget": {
     "limitPct": 20.0,
-    "usedPctOfFloor1": 4.64,
+    "usedPctOfFloor1": 4.63,
     "overLimit": false
   },
   "brokenEventLines": 0,
@@ -178,38 +178,38 @@
       "streak": 8
     },
     "playtester": {
-      "approved": 82,
-      "firstTryApprovalRate": 98.78,
+      "approved": 83,
+      "firstTryApprovalRate": 98.8,
       "avgTokensPerTask": 4165.14,
       "contextBytesPerRun": 8920.2,
       "avgGateDurationMs": null,
       "reworkLoops": 1,
-      "totalTokens": 5535194,
-      "avgTokensPerRun": 35482.01,
+      "totalTokens": 5559974,
+      "avgTokensPerRun": 35413.85,
       "floor": "floor-1",
-      "streak": 81
+      "streak": 82
     },
     "mobile-qa": {
-      "approved": 60,
-      "firstTryApprovalRate": 95.0,
-      "avgTokensPerTask": 4140.33,
-      "contextBytesPerRun": 8825.32,
+      "approved": 61,
+      "firstTryApprovalRate": 95.08,
+      "avgTokensPerTask": 4110.46,
+      "contextBytesPerRun": 8822.39,
       "avgGateDurationMs": null,
       "reworkLoops": 7,
       "totalTokens": 6146536,
       "avgTokensPerRun": 50381.44,
       "floor": "floor-1",
-      "streak": 3
+      "streak": 4
     },
     "archivist": {
       "approved": 66,
       "firstTryApprovalRate": 98.48,
-      "avgTokensPerTask": 2498.46,
-      "contextBytesPerRun": 8713.77,
+      "avgTokensPerTask": 2495.35,
+      "contextBytesPerRun": 8719.58,
       "avgGateDurationMs": null,
       "reworkLoops": 1,
-      "totalTokens": 1763474,
-      "avgTokensPerRun": 24157.18,
+      "totalTokens": 1782709,
+      "avgTokensPerRun": 24090.66,
       "floor": "floor-1",
       "streak": 37
     },
@@ -288,26 +288,26 @@
     "ui-dev": {
       "approved": 56,
       "firstTryApprovalRate": 82.14,
-      "avgTokensPerTask": 6366.59,
-      "contextBytesPerRun": 9747.89,
+      "avgTokensPerTask": 6314.61,
+      "contextBytesPerRun": 9746.54,
       "avgGateDurationMs": 661715.36,
       "reworkLoops": 32,
-      "totalTokens": 7619881,
-      "avgTokensPerRun": 40748.03,
+      "totalTokens": 7640967,
+      "avgTokensPerRun": 40643.44,
       "floor": "floor-1",
       "streak": 6
     },
     "mechanic-writer": {
-      "approved": 73,
-      "firstTryApprovalRate": 98.63,
-      "avgTokensPerTask": 4156.69,
-      "contextBytesPerRun": 9954.58,
+      "approved": 74,
+      "firstTryApprovalRate": 98.65,
+      "avgTokensPerTask": 4136.11,
+      "contextBytesPerRun": 9958.68,
       "avgGateDurationMs": null,
       "reworkLoops": 1,
-      "totalTokens": 4914728,
-      "avgTokensPerRun": 40284.66,
+      "totalTokens": 4954309,
+      "avgTokensPerRun": 40278.93,
       "floor": "floor-1",
-      "streak": 41
+      "streak": 42
     },
     "ui-designer": {
       "approved": 6,
