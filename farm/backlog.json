@@ -11978,7 +11978,7 @@
         "server/**"
       ],
       "metricTarget": "Скриншот 360×640 и 390×844 до/после, дефект не воспроизводится",
-      "status": "in_progress",
+      "status": "done",
       "artifacts": []
     },
     {
