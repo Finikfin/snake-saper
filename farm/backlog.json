@@ -11433,7 +11433,7 @@
       "id": "T-693",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "blocked",
       "priority": 3,
       "title": "Уровень 18 (сундуки) в playtest: бот «boxed» на 4.75 с (открыто 8 клеток, 1 каскад) — проверить раскладку",
       "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
@@ -11446,7 +11446,7 @@
         "farm/runs/**"
       ],
       "metricTarget": "playtest: уровень не boxed, бот выигрывает; ДО → ПОСЛЕ",
-      "attempts": 1
+      "attempts": 2
     },
     {
       "id": "T-694",
@@ -11879,7 +11879,7 @@
         "tests/**"
       ],
       "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
-      "status": "todo",
+      "status": "in_progress",
       "artifacts": [],
       "attempts": 1,
       "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths."
@@ -11995,7 +11995,7 @@
         "server/**"
       ],
       "metricTarget": "Скриншот 360×640 и 390×844 до/после, дефект не воспроизводится",
-      "status": "in_progress",
+      "status": "done",
       "artifacts": []
     },
     {
@@ -12039,7 +12039,7 @@
       "id": "T-719",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797511512339,
       "forbiddenPaths": [
@@ -12059,7 +12059,7 @@
       "id": "T-720",
       "owner": "playtester",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1797511512340,
       "forbiddenPaths": [
