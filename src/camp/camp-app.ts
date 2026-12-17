@@ -200,29 +200,29 @@ export class CampApp {
     return el;
   }
 
-  /** Линия времени эпох: пройденные, текущая, закрытые силуэтом; у открытых — 20 уровней со звёздами. */
+  /** Эпохи: полосы цветами своего мира; у открытой — тропа из 12 камней-уровней со звёздами. */
   private showEpochs(host: HTMLElement, openEpoch = levelPos(loadProgress(this.mode).current).epoch): void {
     const p = loadProgress(this.mode);
     const cur = levelPos(p.current).epoch;
+    const closed = EPOCHS.map((ep, e) => ({ ep, e })).filter(({ e }) => !epochOpen(p, e));
     const items = EPOCHS.map((ep, e) => {
       const open = epochOpen(p, e);
-      const done = e < cur;
-      const cls = open ? (done ? 'done' : e === cur ? 'current' : '') : 'locked';
-      const head = `<button class="camp-ep ${cls}" data-ep="${e}" ${open ? '' : 'disabled'} style="--ep-c:${ep.pal.head}">
-          <i class="camp-ep-dot"></i>
-          <span class="camp-ep-name">${open ? `${e}. ${ep.name}` : `${e}. ???`}</span>
-          <span class="camp-ep-meta">${open ? `${epochPassed(p, e)}/${LEVELS_PER_EPOCH} · ★ ${epochStars(p, e)}` : 'закрыто'}</span>
-        </button>`;
-      if (!open || e !== openEpoch) return head;
-      const grid = Array.from({ length: LEVELS_PER_EPOCH }, (_, k) => {
-        const n = levelNumber(e, k + 1);
-        const st = p.stars[n] ?? 0;
-        const ok = levelPlayable(p, n);
-        return `<button class="camp-lv${n === p.current ? ' now' : ''}${st ? ' passed' : ''}" data-n="${n}" ${ok ? '' : 'disabled'}><b>${ok ? n : '🔒'}</b><small>${'★'.repeat(st)}${'☆'.repeat(st ? 3 - st : 0)}</small></button>`;
-      }).join('');
-      return head + `<div class="camp-lv-grid">${grid}</div>`;
+      if (!open) return '';
+      const cls = open ? (e < cur ? 'done' : e === cur ? 'current' : '') : 'locked';
+      const sub = open ? `${epochPassed(p, e)} из ${LEVELS_PER_EPOCH}${epochStars(p, e) ? ` · ★ ${epochStars(p, e)}` : ''}` : 'закрыта';
+      const head = `<button class="ep-head" data-ep="${e}" ${open ? '' : 'disabled'}><span class="ep-name">${open ? ep.name : 'Неизвестная эпоха'}</span><span class="ep-sub">${sub}</span></button>`;
+      const path =
+        open && e === openEpoch
+          ? `<div class="ep-path">${Array.from({ length: LEVELS_PER_EPOCH }, (_, k) => {
+              const n = levelNumber(e, k + 1);
+              const st = p.stars[n] ?? 0;
+              const ok = levelPlayable(p, n);
+              return `<button class="lv${n === p.current ? ' now' : ''}${st ? ' passed' : ''}" data-n="${n}" ${ok ? '' : 'disabled'} aria-label="Уровень ${n}"><b>${n}</b><span class="lv-st">${'<i></i>'.repeat(st)}</span></button>`;
+            }).join('')}</div>`
+          : '';
+      return `<section class="ep ${cls}" style="--ep-bg:${ep.pal.bg};--ep-open:${ep.pal.open};--ep-hd:${ep.pal.head};--ep-bd:${ep.pal.body}">${head}${path}</section>`;
     }).join('');
-    const el = this.pop(host, `<h2>Эпохи</h2><p class="evo-sub">★ ${totalStars(p)}</p><div class="camp-timeline">${items}</div>`);
+    const el = this.pop(host, `<h2>Эпохи</h2><p class="evo-sub">★ ${totalStars(p)}</p><div class="camp-timeline">${items}${closed.length ? `<div class="ep-fog"><span class="ep-fog-strip">${closed.map(({ ep }) => `<i style="background:${ep.pal.head}"></i>`).join('')}</span><span>Впереди ещё ${closed.length} ${closed.length === 1 ? 'эпоха' : closed.length < 5 ? 'эпохи' : 'эпох'}</span></div>` : ''}</div>`);
     el.querySelectorAll<HTMLElement>('[data-ep]').forEach((b) => b.addEventListener('click', () => this.showEpochs(host, Number(b.dataset.ep))));
     el.querySelectorAll<HTMLElement>('[data-n]').forEach((b) =>
       b.addEventListener('click', () => {
@@ -231,25 +231,27 @@ export class CampApp {
         this.play(Number(b.dataset.n));
       }),
     );
-    el.querySelector('.camp-ep.current, .camp-lv.now')?.scrollIntoView({ block: 'center' });
+    el.querySelector('.ep.current, .lv.now')?.scrollIntoView({ block: 'center' });
   }
 
-  /** Облики эпохи: открытые можно выбрать, закрытые — с подсказкой, как открыть. */
+  /** Облики эпохи: открытые можно выбрать, закрытые — тёмным силуэтом с подсказкой, как открыть. */
   private showSkins(host: HTMLElement, epoch: number): void {
     const p = loadProgress(this.mode);
+    const ep = EPOCHS[epoch];
     const all = SKINS.filter((s) => s.epoch === epoch);
     if (!all.length) {
-      this.pop(host, `<h2>Облик</h2><p class="evo-sub">У эпохи «${EPOCHS[epoch].name}» пока одна форма.</p>`);
+      this.pop(host, `<h2>Облик</h2><p class="evo-sub">У эпохи «${ep.name}» пока одна форма.</p>`);
       return;
     }
     const cur = chosenSkin(p, epoch);
     const el = this.pop(
       host,
-      `<h2>Облик</h2><p class="evo-sub">${EPOCHS[epoch].name} · ★ ${epochStars(p, epoch)}. Облики открываются за эволюцию, биомы и звёзды.</p>
-      <div class="evo-skins">${all
+      `<h2>Облик</h2><p class="evo-sub">${ep.name}</p>
+      <div class="evo-skins" style="--ep-bg:${ep.pal.bg};--ep-open:${ep.pal.open};--ep-hd:${ep.pal.head}">${all
         .map((sk) => {
           const st = skinStatus(p, sk);
-          return `<button class="evo-skin${sk.id === cur ? ' on' : ''}${st.open ? '' : ' locked'}" data-id="${sk.id}" ${st.open ? '' : 'disabled'}><canvas width="132" height="72" data-skin="${sk.id}"></canvas><b>${st.open ? sk.name : '???'}</b><small>${st.open ? '' : st.how}</small></button>`;
+          const on = sk.id === cur;
+          return `<button class="evo-skin${on ? ' on' : ''}${st.open ? '' : ' locked'}" data-id="${sk.id}" ${st.open ? '' : 'disabled'}><canvas width="132" height="72" data-skin="${sk.id}"></canvas><span class="sk-text"><b>${st.open ? sk.name : st.how}</b><small>${st.open ? (on ? 'Надет' : 'Надеть') : 'Закрыт'}</small></span></button>`;
         })
         .join('')}</div>`,
     );
