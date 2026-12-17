@@ -10,7 +10,7 @@
 | core-balance | Claude (Claude Code, sonnet) | свободен | 0 | 61 | .** Правок нет, дерево чистое. Нужное изменение лежит в `src/camp/levels.ts`, а |
 | juice-audio | Claude (Claude Code, sonnet) | в работе, T-722 | 3 | 29 | - tests: |
 | designer | Gemini (agy, joann) | свободен | 8 | 8 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
-| judge | Claude (Claude Code, sonnet) | свободен | 0 | 27 | . Код не менял: ничего сломанного или некрасивого не нашёл. Но полного обхода то |
+| judge | Claude (Claude Code, sonnet) | свободен | 0 | 28 | . Код не менял: ничего сломанного или некрасивого не нашёл. Но полного обхода то |
 | playtester | Gemini (agy, joann) | свободен | 6 | 94 | агент не сдал: блокер |
 | mobile-qa | Gemini (agy, joann) | свободен | 7 | 72 | агент не сдал: блокер |
 | archivist | Gemini (agy, joann) | свободен | 43 | 73 | агент не сдал: блокер |
