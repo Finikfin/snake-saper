@@ -9398,13 +9398,13 @@
       "id": "T-613",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "blocked",
       "priority": 4,
       "duty": 1797126310813,
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "В основном репозитории есть незакоммиченные изменения (5 файлов). Сначала коммит — решает владелец репозитория.",
+      "note": "Конфликт слияния с main: warning: in the working copy of 'docs/GDD.md', LF will be replaced by CRLF the next time Git touches it\n",
       "title": "Дежурный обход играбельности: найти самое скучное или непроходимое место ботами и исправить одно",
       "allowedPaths": [
         "src/arcade/sim/**",
@@ -10722,7 +10722,7 @@
         "design/shots/auto/**"
       ],
       "metricTarget": "скрины до и после",
-      "infra": 2
+      "infra": 4
     },
     {
       "id": "T-671",
@@ -11521,7 +11521,7 @@
         "farm/runs/**"
       ],
       "metricTarget": "playtest: уровень не boxed, бот выигрывает; ДО → ПОСЛЕ",
-      "infra": 3,
+      "infra": 5,
       "attempts": 1
     },
     {
@@ -12710,7 +12710,8 @@
       ],
       "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
       "status": "todo",
-      "artifacts": []
+      "artifacts": [],
+      "infra": 2
     },
     {
       "id": "T-088",
@@ -12730,7 +12731,8 @@
       ],
       "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
       "status": "todo",
-      "artifacts": []
+      "artifacts": [],
+      "infra": 2
     }
   ]
 }
