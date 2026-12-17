@@ -10722,7 +10722,7 @@
         "design/shots/auto/**"
       ],
       "metricTarget": "скрины до и после",
-      "infra": 4
+      "infra": 6
     },
     {
       "id": "T-671",
@@ -11521,7 +11521,7 @@
         "farm/runs/**"
       ],
       "metricTarget": "playtest: уровень не boxed, бот выигрывает; ДО → ПОСЛЕ",
-      "infra": 5,
+      "infra": 7,
       "attempts": 1
     },
     {
@@ -12180,7 +12180,7 @@
       "id": "T-726",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797524711082,
       "forbiddenPaths": [
@@ -12750,7 +12750,8 @@
         "farm/proposals/**",
         "farm/runs/**"
       ],
-      "metricTarget": "разбор одной идеи с источниками, ценой и риском"
+      "metricTarget": "разбор одной идеи с источниками, ценой и риском",
+      "infra": 2
     },
     {
       "id": "T-750",
@@ -12769,7 +12770,8 @@
         "design/STYLE.md",
         "farm/runs/**"
       ],
-      "metricTarget": "список правок"
+      "metricTarget": "список правок",
+      "infra": 2
     }
   ]
 }
