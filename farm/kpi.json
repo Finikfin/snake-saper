@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16T15:44:55.057Z",
+  "updated": "2026-12-17T12:33:48.505Z",
   "definitions": {
     "firstTryApprovalRate": "% принятых задач без единого возврата",
     "avgTokensPerTask": "оценка токенов собранного контекста на задачу (не биллинг)",
@@ -10,14 +10,14 @@
   },
   "sprintStart": null,
   "office": {
-    "approved": 453,
-    "firstTryApprovalRate": 91.39,
-    "avgTokensPerTask": 4817.91,
-    "contextBytesPerRun": 9596.84,
+    "approved": 457,
+    "firstTryApprovalRate": 91.47,
+    "avgTokensPerTask": 4919.04,
+    "contextBytesPerRun": 9613.02,
     "avgGateDurationMs": 562415.29,
-    "reworkLoops": 119,
-    "totalTokens": 46473487,
-    "avgTokensPerRun": 45295.8
+    "reworkLoops": 120,
+    "totalTokens": 46668529,
+    "avgTokensPerRun": 44319.59
   },
   "floors": {
     "floor-0": {
@@ -31,20 +31,20 @@
       "avgTokensPerRun": 86192.54
     },
     "floor-1": {
-      "approved": 450,
-      "firstTryApprovalRate": 91.56,
-      "avgTokensPerTask": 4778.56,
-      "contextBytesPerRun": 9489.75,
+      "approved": 454,
+      "firstTryApprovalRate": 91.63,
+      "avgTokensPerTask": 4882.75,
+      "contextBytesPerRun": 9509.36,
       "avgGateDurationMs": 562520.58,
-      "reworkLoops": 114,
-      "totalTokens": 44404866,
-      "avgTokensPerRun": 44316.23
+      "reworkLoops": 115,
+      "totalTokens": 44599908,
+      "avgTokensPerRun": 43342.96
     }
   },
   "selfImprovementDelta": 3,
   "floor0Budget": {
     "limitPct": 20.0,
-    "usedPctOfFloor1": 4.66,
+    "usedPctOfFloor1": 4.64,
     "overLimit": false
   },
   "brokenEventLines": 0,
@@ -132,36 +132,36 @@
     "core-balance": {
       "approved": 50,
       "firstTryApprovalRate": 82.0,
-      "avgTokensPerTask": 5631.31,
-      "contextBytesPerRun": 9093.81,
+      "avgTokensPerTask": 5790.86,
+      "contextBytesPerRun": 9113.65,
       "avgGateDurationMs": 491702.14,
       "reworkLoops": 36,
       "totalTokens": 8365127,
-      "avgTokensPerRun": 48075.44,
+      "avgTokensPerRun": 46995.1,
       "floor": "floor-1",
       "streak": 4
     },
     "juice-audio": {
       "approved": 29,
       "firstTryApprovalRate": 86.21,
-      "avgTokensPerTask": 5278.26,
-      "contextBytesPerRun": 9261.28,
+      "avgTokensPerTask": 5623.06,
+      "contextBytesPerRun": 9285.38,
       "avgGateDurationMs": 634173.6,
-      "reworkLoops": 15,
-      "totalTokens": 2894030,
-      "avgTokensPerRun": 38079.34,
+      "reworkLoops": 16,
+      "totalTokens": 2912430,
+      "avgTokensPerRun": 35955.93,
       "floor": "floor-1",
       "streak": 3
     },
     "judge": {
       "approved": 24,
       "firstTryApprovalRate": 70.83,
-      "avgTokensPerTask": 8832.14,
-      "contextBytesPerRun": 11816.36,
+      "avgTokensPerTask": 9411.17,
+      "contextBytesPerRun": 11902.71,
       "avgGateDurationMs": 569903.41,
       "reworkLoops": 14,
       "totalTokens": 4394123,
-      "avgTokensPerRun": 52941.24,
+      "avgTokensPerRun": 50507.16,
       "floor": "floor-1",
       "streak": 1
     },
@@ -178,40 +178,40 @@
       "streak": 8
     },
     "playtester": {
-      "approved": 80,
-      "firstTryApprovalRate": 98.75,
-      "avgTokensPerTask": 4078.25,
-      "contextBytesPerRun": 8918.81,
+      "approved": 82,
+      "firstTryApprovalRate": 98.78,
+      "avgTokensPerTask": 4165.14,
+      "contextBytesPerRun": 8920.2,
       "avgGateDurationMs": null,
       "reworkLoops": 1,
-      "totalTokens": 5489581,
-      "avgTokensPerRun": 36597.21,
+      "totalTokens": 5535194,
+      "avgTokensPerRun": 35482.01,
       "floor": "floor-1",
-      "streak": 79
+      "streak": 81
     },
     "mobile-qa": {
       "approved": 60,
       "firstTryApprovalRate": 95.0,
-      "avgTokensPerTask": 4108.85,
-      "contextBytesPerRun": 8828.3,
+      "avgTokensPerTask": 4140.33,
+      "contextBytesPerRun": 8825.32,
       "avgGateDurationMs": null,
       "reworkLoops": 7,
-      "totalTokens": 6107074,
-      "avgTokensPerRun": 50471.69,
+      "totalTokens": 6146536,
+      "avgTokensPerRun": 50381.44,
       "floor": "floor-1",
       "streak": 3
     },
     "archivist": {
-      "approved": 65,
-      "firstTryApprovalRate": 98.46,
-      "avgTokensPerTask": 2501.67,
-      "contextBytesPerRun": 8707.8,
+      "approved": 66,
+      "firstTryApprovalRate": 98.48,
+      "avgTokensPerTask": 2498.46,
+      "contextBytesPerRun": 8713.77,
       "avgGateDurationMs": null,
       "reworkLoops": 1,
-      "totalTokens": 1762132,
-      "avgTokensPerRun": 24474.06,
+      "totalTokens": 1763474,
+      "avgTokensPerRun": 24157.18,
       "floor": "floor-1",
-      "streak": 36
+      "streak": 37
     },
     "marketer": {
       "approved": 0,
@@ -288,26 +288,26 @@
     "ui-dev": {
       "approved": 56,
       "firstTryApprovalRate": 82.14,
-      "avgTokensPerTask": 6252.61,
-      "contextBytesPerRun": 9741.15,
+      "avgTokensPerTask": 6366.59,
+      "contextBytesPerRun": 9747.89,
       "avgGateDurationMs": 661715.36,
       "reworkLoops": 32,
-      "totalTokens": 7569906,
-      "avgTokensPerRun": 41592.89,
+      "totalTokens": 7619881,
+      "avgTokensPerRun": 40748.03,
       "floor": "floor-1",
       "streak": 6
     },
     "mechanic-writer": {
-      "approved": 72,
-      "firstTryApprovalRate": 98.61,
-      "avgTokensPerTask": 4177.82,
-      "contextBytesPerRun": 9950.37,
+      "approved": 73,
+      "firstTryApprovalRate": 98.63,
+      "avgTokensPerTask": 4156.69,
+      "contextBytesPerRun": 9954.58,
       "avgGateDurationMs": null,
       "reworkLoops": 1,
-      "totalTokens": 4874478,
-      "avgTokensPerRun": 40284.94,
+      "totalTokens": 4914728,
+      "avgTokensPerRun": 40284.66,
       "floor": "floor-1",
-      "streak": 40
+      "streak": 41
     },
     "ui-designer": {
       "approved": 6,

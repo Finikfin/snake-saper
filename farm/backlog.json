@@ -10332,7 +10332,7 @@
       ],
       "metricTarget": "Режим «Пазл» реализован в симе по гдд, тесты на его правила и бот-прогон по метрикам из гдд зелёные",
       "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
-      "infra": 18,
+      "infra": 26,
       "attempts": 0
     },
     {
@@ -11163,7 +11163,8 @@
         "design/shots/auto/**"
       ],
       "metricTarget": "скрины до и после",
-      "attempts": 1
+      "attempts": 1,
+      "infra": 8
     },
     {
       "id": "T-690",
@@ -11384,8 +11385,12 @@
         "tests/**"
       ],
       "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
-      "status": "in_progress",
-      "artifacts": []
+      "status": "done",
+      "artifacts": [
+        "farm/runs/T-078/360x640-b-menu.png",
+        "farm/runs/T-078/360x640-b-menu2.png",
+        "farm/runs/T-078/390x844-b-menu.png"
+      ]
     },
     {
       "id": "T-691",
@@ -11525,7 +11530,7 @@
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "note": "Ворота отклонили, исправь:\n\nGATE TIMEOUT: ворота сняты через 60 мин",
       "title": "Дежурный обход отклика: найти игровое событие без внятного звука или вибрации и сделать его",
       "allowedPaths": [
         "src/audio/**",
@@ -11533,7 +11538,9 @@
         "src/ui/haptic.ts",
         "tests/**"
       ],
-      "metricTarget": "названо событие и новый отклик; fps не упал"
+      "metricTarget": "названо событие и новый отклик; fps не упал",
+      "attempts": 1,
+      "infra": 8
     },
     {
       "id": "T-699",
@@ -11724,7 +11731,7 @@
       "id": "T-709",
       "owner": "playtester",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797434121757,
       "forbiddenPaths": [
@@ -11737,7 +11744,8 @@
         "farm/backlog.json",
         "farm/experiments.md"
       ],
-      "metricTarget": "цифры по уровням и тикеты"
+      "metricTarget": "цифры по уровням и тикеты",
+      "infra": 8
     },
     {
       "id": "T-710",
@@ -11780,7 +11788,7 @@
       "id": "T-712",
       "owner": "ui-dev",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797435913110,
       "forbiddenPaths": [
@@ -11794,7 +11802,199 @@
         "tests/**",
         "design/shots/auto/**"
       ],
-      "metricTarget": "скрины или замер fps до и после"
+      "metricTarget": "скрины или замер fps до и после",
+      "infra": 8
+    },
+    {
+      "id": "T-713",
+      "owner": "mechanic-writer",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797500654586,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "R&D: взять одну идею удержания, изучить, как это решено в известных играх, взвесить за и против для нашей; без случайных идей",
+      "allowedPaths": [
+        "farm/proposals/**",
+        "farm/runs/**"
+      ],
+      "metricTarget": "разбор одной идеи с источниками, ценой и риском"
+    },
+    {
+      "id": "T-714",
+      "owner": "archivist",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797500654588,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный архив: сверить farm/CLIENT_DISLIKES.md и design/STYLE.md с отчётами и убрать противоречия",
+      "allowedPaths": [
+        "farm/CLIENT_DISLIKES.md",
+        "design/STYLE.md",
+        "farm/runs/**"
+      ],
+      "metricTarget": "список правок"
+    },
+    {
+      "id": "T-079",
+      "title": "Новый обход: скучные и непроходимые места",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
+      "status": "done",
+      "artifacts": []
+    },
+    {
+      "id": "T-080",
+      "title": "Новый обход мобильного UX",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
+      "status": "in_progress",
+      "artifacts": []
+    },
+    {
+      "id": "T-081",
+      "title": "Новый обход: скучные и непроходимые места",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
+      "status": "in_progress",
+      "artifacts": []
+    },
+    {
+      "id": "T-082",
+      "title": "Новый обход мобильного UX",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
+      "status": "todo",
+      "artifacts": []
+    },
+    {
+      "id": "T-083",
+      "title": "Новый обход: скучные и непроходимые места",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
+      "status": "todo",
+      "artifacts": []
+    },
+    {
+      "id": "T-084",
+      "title": "Новый обход мобильного UX",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
+      "status": "todo",
+      "artifacts": []
+    },
+    {
+      "id": "T-715",
+      "title": "Мобильный UX: туториал аркады — подсказка «Копай голубую клетку», но все открытые клетки одинаково бледно-сиреневые, цель отличается только оранжевой рамкой; назвать цвет рамки («в рамке») или подсветить цель голубым (360×640 и 390×844; farm/runs/T-078/360x640-b-menu2.png, 390x844-b-menu.png)",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "src/**",
+        "tests/**"
+      ],
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "metricTarget": "Скриншот 360×640 и 390×844 до/после, дефект не воспроизводится",
+      "status": "todo",
+      "artifacts": []
+    },
+    {
+      "id": "T-716",
+      "title": "Мобильный UX: при выходе из интро на меню через ~1 с экран меню полупрозрачный — под шапкой видна кнопка «Пропустить», сквозь карточки просвечивает поле аркады (360×640; farm/runs/T-078/360x640-b-menu.png) — убрать наслоение экранов на переходе",
+      "owner": "ui-dev",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "src/**",
+        "tests/**"
+      ],
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "metricTarget": "Скриншот 360×640 и 390×844 до/после, дефект не воспроизводится",
+      "status": "todo",
+      "artifacts": []
     }
   ]
 }
