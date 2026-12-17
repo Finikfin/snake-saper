@@ -307,9 +307,8 @@ body.reduce-motion .bg-fx.land * { animation: none !important; }
 /* Вступительный мультик «Эволюции» */
 .evo-intro {
   position: absolute; inset: 0; z-index: 50; overflow: hidden;
-  background: #040812; opacity: 1; transition: opacity 0.45s ease-out;
+  background: #040812; opacity: 1;
 }
-.evo-intro.fading { opacity: 0; pointer-events: none; }
 .evo-intro-canvas { display: block; width: 100%; height: 100%; }
 .evo-intro-cap {
   position: absolute; left: 50%; bottom: max(12vh, 52px); transform: translate(-50%, 6px);
