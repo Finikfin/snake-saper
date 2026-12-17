@@ -11660,7 +11660,7 @@
       "id": "T-705",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "blocked",
+      "status": "todo",
       "priority": 4,
       "title": "Уровни 3 и 9 (exit) плоские: проходятся за 3.1–3.6 с, открыто по 9 клеток, 1–2 каскада — добавить объём/событие, чтобы выход был не пробежкой",
       "note": "В основном репозитории есть незакоммиченные изменения (3 файлов). Сначала коммит — решает владелец репозитория.",
@@ -11672,7 +11672,8 @@
       "forbiddenPaths": [
         "server/**"
       ],
-      "metricTarget": "ур.3 и 9: время бота ≥6 с, открыто ≥15 клеток, win-rate бота не ниже baseline"
+      "metricTarget": "ур.3 и 9: время бота ≥6 с, открыто ≥15 клеток, win-rate бота не ниже baseline",
+      "attempts": 0
     },
     {
       "id": "T-706",
@@ -12389,7 +12390,7 @@
       "id": "T-735",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "blocked",
+      "status": "in_progress",
       "priority": 4,
       "title": "Уровни 15 (chests) и 20 (exit) плоские: ур. 20 проходится за 3.0 с (11 клеток, 1 каскад), ур. 15 — 18 клеток, 1 каскад за 7.4 с; добавить объём/событие",
       "note": "В основном репозитории есть незакоммиченные изменения (3 файлов). Сначала коммит — решает владелец репозитория.",
@@ -12401,7 +12402,8 @@
       "forbiddenPaths": [
         "server/**"
       ],
-      "metricTarget": "ур.3 и 9: время бота ≥6 с, открыто ≥15 клеток, win-rate бота не ниже baseline"
+      "metricTarget": "ур.3 и 9: время бота ≥6 с, открыто ≥15 клеток, win-rate бота не ниже baseline",
+      "attempts": 0
     },
     {
       "id": "T-736",
@@ -12461,6 +12463,61 @@
       "metricTarget": "После смерти в кампании через ≤2 с виден экран поражения с кнопками «Заново» и «Меню» на 360×640 и 390×844; скриншот до/после",
       "artifacts": [],
       "attempts": 0
+    },
+    {
+      "id": "T-737",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797529513861,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный обход мобильного UX на 360×640 и 390×844; до 3 тикетов без дублей",
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json"
+      ],
+      "metricTarget": "скрины и тикеты"
+    },
+    {
+      "id": "T-738",
+      "owner": "mechanic-writer",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797529513861,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "R&D: взять одну идею удержания, изучить, как это решено в известных играх, взвесить за и против для нашей; без случайных идей",
+      "allowedPaths": [
+        "farm/proposals/**",
+        "farm/runs/**"
+      ],
+      "metricTarget": "разбор одной идеи с источниками, ценой и риском"
+    },
+    {
+      "id": "T-739",
+      "owner": "archivist",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797529513862,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный архив: сверить farm/CLIENT_DISLIKES.md и design/STYLE.md с отчётами и убрать противоречия",
+      "allowedPaths": [
+        "farm/CLIENT_DISLIKES.md",
+        "design/STYLE.md",
+        "farm/runs/**"
+      ],
+      "metricTarget": "список правок"
     }
   ]
 }
