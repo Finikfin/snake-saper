@@ -60,7 +60,7 @@ If you need data from the core, add a renderer API and list what the UI must cal
    - The dev server is ALREADY running at http://localhost:5199.
    - NEVER start servers or background processes.
 3. Take a screenshot and look at it:
-   `"C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --mute-audio --disable-gpu --hide-scrollbars --window-size=420,900 --virtual-time-budget=4000 --screenshot=design\shots\<name>.png http://localhost:5199/design/lab/<task>.html`
+   `"C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --mute-audio --user-data-dir=%TEMP%\chrome-agent-<имя> --disable-gpu --hide-scrollbars --window-size=420,900 --virtual-time-budget=4000 --screenshot=design\shots\<name>.png http://localhost:5199/design/lab/<task>.html`
 4. Do at most 2–3 iterations. Each time, critique the screenshot against STYLE.md like a strict
    art director.
 5. Report in 10 lines or fewer: what changed, the files, the screenshot paths, open questions.
