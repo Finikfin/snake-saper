@@ -7,7 +7,7 @@
 <!-- board:start -->
 | Агент | Движок (Claude/Gemini) | Статус | Стрик (с 1-й попытки) | Всего APPROVED | Последний разбор от Начальника |
 | --- | --- | --- | --- | --- | --- |
-| core-balance | Claude (Claude Code, sonnet) | свободен | 0 | 60 | .** Правок нет, дерево чистое. Нужное изменение лежит в `src/camp/levels.ts`, а |
+| core-balance | Claude (Claude Code, sonnet) | свободен | 0 | 61 | .** Правок нет, дерево чистое. Нужное изменение лежит в `src/camp/levels.ts`, а |
 | juice-audio | Claude (Claude Code, sonnet) | в работе, T-722 | 3 | 29 | - tests: |
 | designer | Gemini (agy, joann) | свободен | 8 | 8 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
 | judge | Claude (Claude Code, sonnet) | свободен | 0 | 27 | . Код не менял: ничего сломанного или некрасивого не нашёл. Но полного обхода то |
