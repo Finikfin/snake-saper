@@ -1089,7 +1089,7 @@ export class EvoApp {
 }
 
 /** Превью облика: живой герой на фоне своего биома. */
-export function drawSkinPreview(cv: HTMLCanvasElement, sk: Skin, epoch: number): void {
+export function drawSkinPreview(cv: HTMLCanvasElement, sk: Skin, epoch: number, bare = false): void {
   const W = 132;
   const H = 72;
   const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -1130,15 +1130,19 @@ export function drawSkinPreview(cv: HTMLCanvasElement, sk: Skin, epoch: number):
 
   const render = (now: number) => {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = pal.open;
-    ctx.fillRect(0, 0, W, H);
+    if (bare) {
+      ctx.clearRect(0, 0, W, H);
+    } else {
+      ctx.fillStyle = pal.open;
+      ctx.fillRect(0, 0, W, H);
 
-    // Мягкий фоновый градиент биома для глубины карточки.
-    const bgGrad = ctx.createRadialGradient(W * 0.58, H * 0.45, 6, W * 0.5, H * 0.5, W * 0.68);
-    bgGrad.addColorStop(0, 'rgba(255, 255, 255, 0.07)');
-    bgGrad.addColorStop(1, 'rgba(4, 6, 14, 0.34)');
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, W, H);
+      // Мягкий фоновый градиент биома для глубины карточки.
+      const bgGrad = ctx.createRadialGradient(W * 0.58, H * 0.45, 6, W * 0.5, H * 0.5, W * 0.68);
+      bgGrad.addColorStop(0, 'rgba(255, 255, 255, 0.07)');
+      bgGrad.addColorStop(1, 'rgba(4, 6, 14, 0.34)');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+    }
 
     if (sk.variant) {
       drawCreature({

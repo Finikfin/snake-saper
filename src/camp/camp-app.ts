@@ -200,29 +200,43 @@ export class CampApp {
     return el;
   }
 
-  /** Эпохи: полосы цветами своего мира; у открытой — тропа из 12 камней-уровней со звёздами. */
+  /** Эпохи как слои глубины: выбранная — небо с тропой из 12 уровней, остальные — плоские векторные пласты с волнистым краем. */
   private showEpochs(host: HTMLElement, openEpoch = levelPos(loadProgress(this.mode).current).epoch): void {
     const p = loadProgress(this.mode);
     const cur = levelPos(p.current).epoch;
-    const closed = EPOCHS.map((ep, e) => ({ ep, e })).filter(({ e }) => !epochOpen(p, e));
+    const wave = (k: number) => `<svg class="ep-wave" viewBox="0 0 360 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 11 Q45 ${k % 2 ? 0 : 22} 90 11 T180 11 T270 11 T360 11 V22 H0Z"/></svg>`;
+    const trail = (e: number) => {
+      const X = (i: number) => 14 + (i * 302) / (LEVELS_PER_EPOCH - 1);
+      const Y = (i: number) => 38 + Math.sin(i * 0.95) * 17;
+      let d = `M${X(0).toFixed(1)} ${Y(0).toFixed(1)}`;
+      for (let i = 1; i < LEVELS_PER_EPOCH; i++) {
+        const mx = (X(i - 1) + X(i)) / 2;
+        d += ` C${mx.toFixed(1)} ${Y(i - 1).toFixed(1)} ${mx.toFixed(1)} ${Y(i).toFixed(1)} ${X(i).toFixed(1)} ${Y(i).toFixed(1)}`;
+      }
+      const nodes = Array.from({ length: LEVELS_PER_EPOCH }, (_, k) => {
+        const n = levelNumber(e, k + 1);
+        const st = p.stars[n] ?? 0;
+        const ok = levelPlayable(p, n);
+        return `<button class="lv${n === p.current ? ' now' : ''}${st ? ' passed' : ''}" data-n="${n}" ${ok ? '' : 'disabled'} aria-label="Уровень ${n}" style="left:${((X(k) / 330) * 100).toFixed(2)}%;top:${Y(k).toFixed(1)}px"><i></i><b>${n}</b></button>`;
+      }).join('');
+      return `<div class="ep-trail"><svg viewBox="0 0 330 76" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/></svg>${nodes}</div>`;
+    };
+    const closed = EPOCHS.filter((_, e) => !epochOpen(p, e));
     const items = EPOCHS.map((ep, e) => {
-      const open = epochOpen(p, e);
-      if (!open) return '';
-      const cls = open ? (e < cur ? 'done' : e === cur ? 'current' : '') : 'locked';
-      const sub = open ? `${epochPassed(p, e)} из ${LEVELS_PER_EPOCH}${epochStars(p, e) ? ` · ★ ${epochStars(p, e)}` : ''}` : 'закрыта';
-      const head = `<button class="ep-head" data-ep="${e}" ${open ? '' : 'disabled'}><span class="ep-name">${open ? ep.name : 'Неизвестная эпоха'}</span><span class="ep-sub">${sub}</span></button>`;
-      const path =
-        open && e === openEpoch
-          ? `<div class="ep-path">${Array.from({ length: LEVELS_PER_EPOCH }, (_, k) => {
-              const n = levelNumber(e, k + 1);
-              const st = p.stars[n] ?? 0;
-              const ok = levelPlayable(p, n);
-              return `<button class="lv${n === p.current ? ' now' : ''}${st ? ' passed' : ''}" data-n="${n}" ${ok ? '' : 'disabled'} aria-label="Уровень ${n}"><b>${n}</b><span class="lv-st">${'<i></i>'.repeat(st)}</span></button>`;
-            }).join('')}</div>`
-          : '';
-      return `<section class="ep ${cls}" style="--ep-bg:${ep.pal.bg};--ep-open:${ep.pal.open};--ep-hd:${ep.pal.head};--ep-bd:${ep.pal.body}">${head}${path}</section>`;
+      if (!epochOpen(p, e)) return '';
+      const vars = `--ep-bg:${ep.pal.bg};--ep-open:${ep.pal.open};--ep-hd:${ep.pal.head}`;
+      const sub = `${epochPassed(p, e)} из ${LEVELS_PER_EPOCH}${epochStars(p, e) ? ` · ★ ${epochStars(p, e)}` : ''}`;
+      if (e === openEpoch)
+        return `<section class="ep sky${e === cur ? ' current' : ''}" style="${vars}"><div class="ep-title"><b>${ep.name}</b><span>${sub}</span></div>${trail(e)}</section>`;
+      return `<button class="ep strat" data-ep="${e}" style="${vars}">${wave(e)}<span class="ep-title"><b>${ep.name}</b><span>${sub}</span></span></button>`;
     }).join('');
-    const el = this.pop(host, `<h2>Эпохи</h2><p class="evo-sub">★ ${totalStars(p)}</p><div class="camp-timeline">${items}${closed.length ? `<div class="ep-fog"><span class="ep-fog-strip">${closed.map(({ ep }) => `<i style="background:${ep.pal.head}"></i>`).join('')}</span><span>Впереди ещё ${closed.length} ${closed.length === 1 ? 'эпоха' : closed.length < 5 ? 'эпохи' : 'эпох'}</span></div>` : ''}</div>`);
+    const fog = closed
+      .map((ep, k) => `<div class="ep strat fog" style="--ep-open:${ep.pal.open};--ep-bg:${ep.pal.bg}">${wave(k + 1)}</div>`)
+      .join('');
+    const el = this.pop(
+      host,
+      `<div class="ep-top"><h2>Эпохи</h2><span class="ep-total">★ ${totalStars(p)}</span></div><div class="camp-timeline">${items}${fog}</div>${closed.length ? `<p class="ep-more">Впереди ещё ${closed.length} ${closed.length === 1 ? 'эпоха' : closed.length < 5 ? 'эпохи' : 'эпох'}</p>` : ''}`,
+    );
     el.querySelectorAll<HTMLElement>('[data-ep]').forEach((b) => b.addEventListener('click', () => this.showEpochs(host, Number(b.dataset.ep))));
     el.querySelectorAll<HTMLElement>('[data-n]').forEach((b) =>
       b.addEventListener('click', () => {
@@ -231,7 +245,6 @@ export class CampApp {
         this.play(Number(b.dataset.n));
       }),
     );
-    el.querySelector('.ep.current, .lv.now')?.scrollIntoView({ block: 'center' });
   }
 
   /** Облики эпохи: открытые можно выбрать, закрытые — тёмным силуэтом с подсказкой, как открыть. */
@@ -246,7 +259,7 @@ export class CampApp {
     const cur = chosenSkin(p, epoch);
     const el = this.pop(
       host,
-      `<h2>Облик</h2><p class="evo-sub">${ep.name}</p>
+      `<div class="ep-top"><h2>Облик</h2><span class="ep-total">${ep.name}</span></div>
       <div class="evo-skins" style="--ep-bg:${ep.pal.bg};--ep-open:${ep.pal.open};--ep-hd:${ep.pal.head}">${all
         .map((sk) => {
           const st = skinStatus(p, sk);
@@ -255,7 +268,7 @@ export class CampApp {
         })
         .join('')}</div>`,
     );
-    el.querySelectorAll<HTMLCanvasElement>('canvas[data-skin]').forEach((cv) => drawSkinPreview(cv, skinById(cv.dataset.skin!)!, epoch));
+    el.querySelectorAll<HTMLCanvasElement>('canvas[data-skin]').forEach((cv) => drawSkinPreview(cv, skinById(cv.dataset.skin!)!, epoch, true));
     el.querySelectorAll<HTMLElement>('[data-id]').forEach((b) =>
       b.addEventListener('click', () => {
         const pp = loadProgress(this.mode);
