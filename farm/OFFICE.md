@@ -10,7 +10,7 @@
 | core-balance | Claude (Claude Code, sonnet) | свободен | 5 | 59 | .** Настоящего тупика в раскладке уровня 12 нет, поэтому core я не менял. Причин |
 | juice-audio | Claude (Claude Code, sonnet) | в работе, T-722 | 3 | 29 | - tests: |
 | designer | Gemini (agy, joann) | свободен | 8 | 8 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
-| judge | Claude (Claude Code, sonnet) | в работе, T-719 | 1 | 26 | агент не сдал: блокер |
+| judge | Claude (Claude Code, sonnet) | свободен | 0 | 27 | агент не сдал: блокер |
 | playtester | Gemini (agy, joann) | свободен | 1 | 89 | агент не сдал: блокер |
 | mobile-qa | Gemini (agy, joann) | свободен | 2 | 67 | агент не сдал: блокер |
 | archivist | Gemini (agy, joann) | свободен | 39 | 69 | агент не сдал: блокер |
