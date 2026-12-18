@@ -7,13 +7,13 @@
 <!-- board:start -->
 | Агент | Движок (Claude/Gemini) | Статус | Стрик (с 1-й попытки) | Всего APPROVED | Последний разбор от Начальника |
 | --- | --- | --- | --- | --- | --- |
-| core-balance | Claude (Claude Code, sonnet) | свободен | 0 | 61 | .** Правок нет, дерево чистое. Нужное изменение лежит в `src/camp/levels.ts`, а |
+| core-balance | Claude (Claude Code, sonnet) | в работе, T-735 | 0 | 60 | агент не сдал: блокер |
 | juice-audio | Claude (Claude Code, sonnet) | в работе, T-722 | 3 | 29 | - tests: |
 | designer | Gemini (agy, joann) | свободен | 8 | 8 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
-| judge | Claude (Claude Code, sonnet) | свободен | 0 | 28 | . Код не менял: ничего сломанного или некрасивого не нашёл. Но полного обхода то |
+| judge | Claude (Claude Code, sonnet) | в работе, T-751 | 0 | 28 | . Код не менял: ничего сломанного или некрасивого не нашёл. Но полного обхода то |
 | playtester | Gemini (agy, joann) | свободен | 6 | 94 | агент не сдал: блокер |
 | mobile-qa | Gemini (agy, joann) | свободен | 7 | 72 | агент не сдал: блокер |
-| archivist | Gemini (agy, joann) | свободен | 43 | 73 | агент не сдал: блокер |
+| archivist | Gemini (agy, joann) | в работе, T-752 | 44 | 74 | агент не сдал: блокер |
 | marketer | Gemini (agy, finik) | Phase 2 — в отпуске | 0 | 0 | — |
 | office-systems | Claude (Claude Code, sonnet) | свободен · floor-0 | 4 | 4 | .** Код готов, но я не смог выполнить пункты 1–2 доказательств из §3 (полный `np |
 | office-rust-optimizer | Claude (Claude Code, sonnet) | свободен · floor-0 | 3 | 3 | — |
@@ -21,7 +21,7 @@
 | office-product | Gemini (agy, joann) | свободен · floor-0 | 2 | 2 | — |
 | office-designer | Gemini (agy, joann) | свободен · floor-0 | 1 | 1 | — |
 | ui-dev | Claude (Claude Code, sonnet) | свободен | 11 | 64 | по частичной цели.** Уровни 15 и 20 исправлены. Уровни 3 и 9 (цель metricTarget) |
-| mechanic-writer | Gemini (agy, joann) | свободен | 47 | 81 | агент не сдал: блокер |
+| mechanic-writer | Gemini (agy, joann) | свободен | 48 | 82 | агент не сдал: блокер |
 <!-- board:end -->
 
 ## Сотрудник смены
