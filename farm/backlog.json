@@ -10722,7 +10722,7 @@
         "design/shots/auto/**"
       ],
       "metricTarget": "скрины до и после",
-      "infra": 1
+      "infra": 3
     },
     {
       "id": "T-671",
@@ -10741,7 +10741,7 @@
         "farm/runs/**"
       ],
       "metricTarget": "разбор одной идеи с источниками, ценой и риском",
-      "infra": 1
+      "infra": 2
     },
     {
       "id": "T-672",
@@ -12104,7 +12104,7 @@
       "id": "T-722",
       "owner": "juice-audio",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "todo",
       "priority": 4,
       "duty": 1797523511290,
       "forbiddenPaths": [
@@ -12119,7 +12119,7 @@
         "tests/**"
       ],
       "metricTarget": "названо событие и новый отклик; fps не упал",
-      "infra": 31
+      "infra": 32
     },
     {
       "id": "T-723",
@@ -12392,7 +12392,7 @@
       "id": "T-735",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "todo",
       "priority": 4,
       "title": "Уровни 15 (chests) и 20 (exit) плоские: ур. 20 проходится за 3.0 с (11 клеток, 1 каскад), ур. 15 — 18 клеток, 1 каскад за 7.4 с; добавить объём/событие",
       "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
@@ -12406,13 +12406,13 @@
       ],
       "metricTarget": "ур.3 и 9: время бота ≥6 с, открыто ≥15 клеток, win-rate бота не ниже baseline",
       "attempts": 1,
-      "infra": 2
+      "infra": 3
     },
     {
       "id": "T-736",
       "owner": "playtester",
       "floor": "floor-1",
-      "status": "done",
+      "status": "todo",
       "priority": 4,
       "duty": 1797528313343,
       "forbiddenPaths": [
@@ -12425,7 +12425,8 @@
         "farm/backlog.json",
         "farm/experiments.md"
       ],
-      "metricTarget": "цифры по уровням и тикеты"
+      "metricTarget": "цифры по уровням и тикеты",
+      "infra": 1
     },
     {
       "id": "T-735",
@@ -13054,6 +13055,46 @@
     },
     {
       "id": "T-100",
+      "title": "Новый обход мобильного UX",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
+      "status": "todo",
+      "artifacts": []
+    },
+    {
+      "id": "T-100",
+      "title": "Новый обход: скучные и непроходимые места",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
+      "status": "todo",
+      "artifacts": []
+    },
+    {
+      "id": "T-101",
       "title": "Новый обход мобильного UX",
       "owner": "mobile-qa",
       "floor": "floor-1",
