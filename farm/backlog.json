@@ -10722,7 +10722,7 @@
         "design/shots/auto/**"
       ],
       "metricTarget": "скрины до и после",
-      "infra": 5,
+      "infra": 8,
       "attempts": 2
     },
     {
@@ -10742,7 +10742,7 @@
         "farm/runs/**"
       ],
       "metricTarget": "разбор одной идеи с источниками, ценой и риском",
-      "infra": 66,
+      "infra": 68,
       "attempts": 5
     },
     {
@@ -10845,7 +10845,7 @@
       "id": "T-675",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "allowedPaths": [
         "src/arcade/sim/**",
@@ -10858,7 +10858,8 @@
       ],
       "title": "Аркада-сим ур. 8–9: новичок (skill 0) побеждает в 45% (30% смертей на минах, 8.7–8.8 угроз/мин)",
       "metricTarget": "L8–L9 skill 0: survival >= 0.65, dead <= 3/20, hits <= 2.5 без регрессии skill 1/2",
-      "note": "Данные: farm/runs/T-669.arcade-1-10.json (T-470 закрыт, но на ур. 8–9 у skill 0 осталось по 6/20 смертей на минах и 3.45–3.6 попаданий). Читай farm/CLIENT_DISLIKES.md."
+      "note": "Данные: farm/runs/T-669.arcade-1-10.json (T-470 закрыт, но на ур. 8–9 у skill 0 осталось по 6/20 смертей на минах и 3.45–3.6 попаданий). Читай farm/CLIENT_DISLIKES.md.",
+      "infra": 2
     },
     {
       "id": "T-676",
@@ -12410,7 +12411,7 @@
         "server/**"
       ],
       "metricTarget": "ур.3 и 9: время бота ≥6 с, открыто ≥15 клеток, win-rate бота не ниже baseline",
-      "attempts": 2,
+      "attempts": 1,
       "infra": 1
     },
     {
@@ -12423,7 +12424,7 @@
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "note": "Ворота отклонили, исправь:\n\nGATE TIMEOUT: ворота сняты через 60 мин",
       "title": "Дежурный плейтест: где новый игрок на уровнях 1–10 скучает или сдаётся; до 3 тикетов без дублей",
       "allowedPaths": [
         "farm/runs/**",
@@ -12431,7 +12432,8 @@
         "farm/experiments.md"
       ],
       "metricTarget": "цифры по уровням и тикеты",
-      "infra": 3
+      "infra": 3,
+      "attempts": 1
     },
     {
       "id": "T-735",
@@ -12844,7 +12846,7 @@
       "id": "T-752",
       "owner": "archivist",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1797579911460,
       "forbiddenPaths": [
@@ -12858,7 +12860,7 @@
         "farm/runs/**"
       ],
       "metricTarget": "список правок",
-      "infra": 29
+      "infra": 30
     },
     {
       "id": "T-091",
@@ -15136,6 +15138,46 @@
       "title": "Аркада-сим ур. 6–7: новичок (skill 0) побеждает в 55% / 45% (7–8/20 таймаутов, 32.7–35.5 с, первый бонус на 7.11–7.18 с)",
       "metricTarget": "L6–L7 skill 0: survival >= 0.65, avgSeconds <= 28, timeToFirstBonusSec <= 5.5, hits <= 2.5 без регрессии L1–L5, L8–L10 и skill 1/2",
       "note": "Данные: farm/runs/T-736.arcade-1-10.json (T-460 закрыт при 35%, но у skill 0 на L6 55% / 7 timeout / 2 dead / 3.2 hits и на L7 45% / 8 timeout / 3 dead / 3.05 hits, xpNeed=4 даёт первый бонус только на 7.1 с). Читай farm/CLIENT_DISLIKES.md."
+    },
+    {
+      "id": "T-100",
+      "title": "Новый обход: скучные и непроходимые места",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
+      "status": "todo",
+      "artifacts": []
+    },
+    {
+      "id": "T-101",
+      "title": "Новый обход мобильного UX",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
+      "status": "todo",
+      "artifacts": []
     },
     {
       "id": "T-100",
