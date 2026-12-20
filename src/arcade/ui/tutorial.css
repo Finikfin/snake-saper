@@ -1,0 +1,30 @@
+
+/* Обучение «Первая минута» (T-210): облачко ≤4 слов и кольцо подсветки */
+.arc-hint { position: absolute; z-index: 3; left: 50%; bottom: 22px; transform: translateX(-50%); max-width: calc(100% - 32px); padding: 12px 20px; border-radius: 22px; background: #eaf6f2; color: #0b1a22; font: 700 16px/1.15 'Unbounded', 'Segoe UI', system-ui, sans-serif; pointer-events: none; text-align: center; transition: transform .2s; }
+.arc-hint[hidden], .arc-ring[hidden] { display: none; }
+.arc-hint.top { bottom: auto; }
+.arc-hint.slow { transform: translateX(-50%) scale(1.08); }
+.arc-ring { position: absolute; z-index: 2; border: 3px solid #ffc978; border-radius: 12px; pointer-events: none; animation: arc-pulse .5s infinite alternate; }
+
+/* Карточка «Новое!» и полоса пути эпохи (T-212) */
+.arc-epoch[hidden] { display: none; }
+.arc-epoch { display: flex; align-items: center; gap: 8px; padding: 0 12px 6px; position: relative; z-index: 1; }
+.arc-epoch-cells { flex: 1; display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
+.arc-epoch-cells i { height: 10px; border-radius: 5px; background: #14303a; }
+.arc-epoch-cells i.done { background: #7fe0e0; }
+.arc-epoch-cells i.cur { background: #ffc978; }
+.arc-form { width: 36px; height: 36px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #14303a; }
+.arc-form img { width: 28px; height: 28px; object-fit: contain; opacity: .85; }
+.arc-form span { font: 800 18px system-ui, sans-serif; color: rgba(255,255,255,.5); }
+.arc-card { position: absolute; z-index: 4; left: 50%; bottom: 6px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 12px 22px; border-radius: 26px; background: #14303a; color: #eaf6f2; font: 700 17px/1.15 'Unbounded', 'Segoe UI', system-ui, sans-serif; box-shadow: inset 0 0 0 3px #7fe0e0; max-width: calc(100% - 32px); min-height: 56px; white-space: nowrap; animation: arc-card-in .25s ease-out; cursor: pointer; }
+.arc-card[hidden] { display: none; }
+.arc-card small { display: block; font-size: 12px; font-weight: 500; color: #ffc978; }
+.arc-card-ic { width: 44px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: #0b1a22; color: #ffc978; font-size: 26px; }
+.arc-card-ic img { width: 40px; height: 40px; object-fit: contain; }
+@keyframes arc-card-in { from { opacity: 0; transform: translateX(-50%) translateY(12px) scale(.9); } }
+
+/* T-327: на узких экранах плашка компактная, в одну строку, полупрозрачная — не закрывает клетки поля */
+@media (max-width: 480px) {
+  .arc-hint { padding: 6px 12px; border-radius: 14px; font-size: 13px; white-space: nowrap; background: rgba(234, 246, 242, .82); max-width: calc(100% - 16px); }
+  .arc-hint.top { top: 6px; }
+}
