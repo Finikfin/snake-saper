@@ -29,6 +29,7 @@ const VIBRO: Record<string, number | number[]> = {
   melt: [14, 24, 10],
   hungry: [12, 36, 18],
   bubblePop: [14, 22, 10],
+  bubble: [10, 20, 16],
   fruit: [12, 24, 18],
   eclipse: [28, 40, 18],
   reverse: [12, 24, 12, 24, 24],
@@ -324,6 +325,11 @@ export const haptic = {
     } catch {
       /* нет вибрации */
     }
+  },
+
+  /** Защитный пузырь получен (bubbleGained): мягкий двойной импульс формирования и «запечатывания», троттлинг и reduceMotion. */
+  bubble(): void {
+    this.tick('soft', VIBRO.bubble);
   },
 
   /** Золотой плод / фрукт (goldenEat, fruitSpawn): яркий двойной импульс, троттлинг и уважение reduceMotion. */
