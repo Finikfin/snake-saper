@@ -10722,7 +10722,7 @@
         "design/shots/auto/**"
       ],
       "metricTarget": "скрины до и после",
-      "infra": 13,
+      "infra": 15,
       "attempts": 2
     },
     {
@@ -12411,8 +12411,8 @@
         "server/**"
       ],
       "metricTarget": "ур.3 и 9: время бота ≥6 с, открыто ≥15 клеток, win-rate бота не ниже baseline",
-      "attempts": 2,
-      "infra": 3
+      "attempts": 3,
+      "infra": 2
     },
     {
       "id": "T-736",
@@ -12662,13 +12662,13 @@
       ],
       "metricTarget": "время уровней 3 и 9 в playtest >= 6 с, solvable 100%",
       "attempts": 1,
-      "infra": 5
+      "infra": 6
     },
     {
       "id": "T-747",
       "owner": "ui-dev",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "title": "Мобильный UX: экран «Готово! Длина: 5» в обучении/первом забеге (390×844) появляется через ~60 с простоя без объяснения причины — праздничный заголовок на провале по времени, нет «Время вышло», новичок не понимает, что сделал не так (design/shots/t743/390-a3.png; повтор идеи T-301 для обучения)",
       "allowedPaths": [
@@ -12681,7 +12681,8 @@
         "src/core/**"
       ],
       "metricTarget": "скриншот 390×844 экрана конца по таймеру с причиной и нейтральным заголовком",
-      "attempts": 0
+      "attempts": 0,
+      "infra": 1
     },
     {
       "id": "T-748",
@@ -12920,7 +12921,7 @@
         "farm/runs/**"
       ],
       "metricTarget": "разбор одной идеи с источниками, ценой и риском",
-      "infra": 2
+      "infra": 4
     },
     {
       "id": "T-093",
@@ -15344,7 +15345,7 @@
       "id": "T-757",
       "owner": "archivist",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1797812113351,
       "forbiddenPaths": [
@@ -15358,7 +15359,7 @@
         "farm/runs/**"
       ],
       "metricTarget": "список правок",
-      "infra": 1
+      "infra": 2
     },
     {
       "id": "T-100",
@@ -15399,6 +15400,25 @@
       "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
       "status": "todo",
       "artifacts": []
+    },
+    {
+      "id": "T-758",
+      "owner": "archivist",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797815111601,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный архив: сверить farm/CLIENT_DISLIKES.md и design/STYLE.md с отчётами и убрать противоречия",
+      "allowedPaths": [
+        "farm/CLIENT_DISLIKES.md",
+        "design/STYLE.md",
+        "farm/runs/**"
+      ],
+      "metricTarget": "список правок"
     }
   ]
 }
