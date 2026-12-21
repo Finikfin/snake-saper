@@ -10,8 +10,8 @@
 | core-balance | Claude (Claude Code, sonnet) | свободен | 0 | 61 | **. |
 | juice-audio | Claude (Claude Code, sonnet) | в работе, T-756 | 3 | 29 | - вне allowedPaths: .agents/skills/frontend-design/SKILL.md |
 | designer | Gemini (agy, joann) | свободен | 8 | 8 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
-| judge | Claude (Claude Code, sonnet) | в работе, T-670 | 0 | 27 | **: рабочая копия `sdvgsaper-wt\T-670` не содержит репозитория и исходников. |
-| playtester | Gemini (agy, joann) | в работе, T-736 | 5 | 93 | GATE TIMEOUT: ворота сняты через 60 мин |
+| judge | Claude (Claude Code, sonnet) | свободен | 0 | 27 | **: рабочая копия `sdvgsaper-wt\T-670` не содержит репозитория и исходников. |
+| playtester | Gemini (agy, joann) | свободен | 5 | 93 | - вне allowedPaths: .agents/skills/frontend-design/SKILL.md |
 | mobile-qa | Gemini (agy, joann) | свободен | 7 | 72 | агент не сдал: блокер |
 | archivist | Gemini (agy, joann) | свободен | 47 | 77 | агент не сдал: блокер |
 | marketer | Gemini (agy, finik) | Phase 2 — в отпуске | 0 | 0 | — |
@@ -20,8 +20,8 @@
 | office-hr | Claude (Claude Code, sonnet) | свободен · floor-0 | 2 | 2 | — |
 | office-product | Gemini (agy, joann) | свободен · floor-0 | 2 | 2 | — |
 | office-designer | Gemini (agy, joann) | свободен · floor-0 | 1 | 1 | — |
-| ui-dev | Claude (Claude Code, sonnet) | в работе, T-740/T-747 | 11 | 64 | ** в пределах `allowedPaths` (`src/core/**`, `src/camp/tune.ts`, `tests/**`). |
-| mechanic-writer | Gemini (agy, joann) | в работе, T-671 | 47 | 81 | агент не сдал: блокер |
+| ui-dev | Claude (Claude Code, sonnet) | в работе, T-747 | 11 | 64 | - вне allowedPaths: .codex/agents/core-balance.toml |
+| mechanic-writer | Gemini (agy, joann) | свободен | 47 | 81 | warning: in the working copy of 'farm/proposals/T-671-skip-wall-epoch-window.md' |
 <!-- board:end -->
 
 ## Сотрудник смены
