@@ -10729,7 +10729,7 @@
       "id": "T-671",
       "owner": "mechanic-writer",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1797204312701,
       "forbiddenPaths": [
