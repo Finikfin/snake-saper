@@ -306,7 +306,10 @@ export class App {
       if (this.tab === 'campaign') this.campApp().renderHub($('camp-hub'));
       if (features.oldMap) requestAnimationFrame(() => this.buildMap());
     }
-    if (screen === 'settings') this.campApp().mountSettings($('camp-settings'));
+    if (screen === 'settings') {
+      if (this.debug) this.campApp().mountSettings($('camp-settings'));
+      else $('camp-settings').innerHTML = '';
+    }
     if (screen === 'game') requestAnimationFrame(() => this.layout());
   }
 
