@@ -10722,7 +10722,7 @@
         "design/shots/auto/**"
       ],
       "metricTarget": "скрины до и после",
-      "infra": 8,
+      "infra": 13,
       "attempts": 2
     },
     {
@@ -10742,7 +10742,7 @@
         "farm/runs/**"
       ],
       "metricTarget": "разбор одной идеи с источниками, ценой и риском",
-      "infra": 68,
+      "infra": 1,
       "attempts": 5
     },
     {
@@ -10824,7 +10824,7 @@
       "id": "T-674",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "blocked",
       "priority": 4,
       "allowedPaths": [
         "src/arcade/sim/**",
@@ -10837,9 +10837,9 @@
       ],
       "title": "Аркада-сим ур. 5: новичок (skill 0) побеждает лишь в 40% (10/20 таймаутов, 40.76 с, первый бонус на 7.19 с)",
       "metricTarget": "L5 skill 0: survival >= 0.65, avgSeconds <= 28, timeToFirstBonusSec <= 5.0 без регрессии L1–L4 и skill 1/2",
-      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
+      "note": "Ворота отклонили, исправь:\n- вне allowedPaths: .agents/skills/frontend-design/SKILL.md\n- вне allowedPaths: .agents/skills/game-ui-frontend/SKILL.md\n- вне allowedPaths: .agents/skills/ui-no-slop/SKILL.md\n- вне allowedPaths: .codex/agents/core-balance.toml\n- вне allowedPaths: .codex/agents/judge.toml\n- вне allowedPaths: .codex/agents/juice-audio.toml\n- вне allowedPaths: .codex/agents/office-hr.toml\n- вне allowedPaths: .codex/agents/office-rust-optimizer.toml\n- вне allowedPaths: .codex/agents/office-systems.toml\n- вне allowedPaths: .codex/agents/orchestrator.toml",
       "infra": 259,
-      "attempts": 1
+      "attempts": 2
     },
     {
       "id": "T-675",
@@ -12109,13 +12109,13 @@
       "id": "T-722",
       "owner": "juice-audio",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "blocked",
       "priority": 4,
       "duty": 1797523511290,
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Ворота отклонили, исправь:\nwarning: in the working copy of 'tests/audio-meteor-boom-feedback.test.ts', LF will be replaced by CRLF the next time Git touches it\n\nGATE TIMEOUT: ворота сняты через 60 мин",
+      "note": "Ворота отклонили, исправь:\n- вне allowedPaths: .agents/skills/frontend-design/SKILL.md\n- вне allowedPaths: .agents/skills/game-ui-frontend/SKILL.md\n- вне allowedPaths: .agents/skills/ui-no-slop/SKILL.md\n- вне allowedPaths: .codex/agents/core-balance.toml\n- вне allowedPaths: .codex/agents/judge.toml\n- вне allowedPaths: .codex/agents/juice-audio.toml\n- вне allowedPaths: .codex/agents/office-hr.toml\n- вне allowedPaths: .codex/agents/office-rust-optimizer.toml\n- вне allowedPaths: .codex/agents/office-systems.toml\n- вне allowedPaths: .codex/agents/orchestrator.toml\n- tests:\n ✓ tests/alt-broth-tint.test.ts  (2 tests) 2137ms\n   ✓ broth makeTint == прежний mix(mix()) > совпадает на сетке риск × волна 2055ms\n ✓ tests/juice-blast-sound.test.ts  (2 tests) 1193ms\n   ✓ звук взрыва мины > без аудио-контекста молчит, но вибро не падает; reduceMotion глушит вибро 972ms\n ✓ tests/haptic-bonus-break.test.ts  (2 tests) 48ms\n ✓ tests/",
       "title": "Дежурный обход отклика: найти игровое событие без внятного звука или вибрации и сделать его",
       "allowedPaths": [
         "src/audio/**",
@@ -12125,7 +12125,7 @@
       ],
       "metricTarget": "названо событие и новый отклик; fps не упал",
       "infra": 296,
-      "attempts": 1
+      "attempts": 2
     },
     {
       "id": "T-723",
@@ -12411,7 +12411,7 @@
         "server/**"
       ],
       "metricTarget": "ур.3 и 9: время бота ≥6 с, открыто ≥15 клеток, win-rate бота не ниже baseline",
-      "attempts": 1,
+      "attempts": 2,
       "infra": 1
     },
     {
@@ -12432,7 +12432,7 @@
         "farm/experiments.md"
       ],
       "metricTarget": "цифры по уровням и тикеты",
-      "infra": 3,
+      "infra": 4,
       "attempts": 1
     },
     {
@@ -12534,7 +12534,7 @@
       "id": "T-740",
       "owner": "ui-dev",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "title": "Мобильный UX: на поле кампании 390×844 (8×19) мина в крайнем правом столбце обрезана краем поля — шипы и красное свечение срезаны по пунктирной границе, мина читается как «огрызок» (design/shots/t737/390-g2.png, x≈697 px при DPR 2); дать полям отступ/не клипать спрайты мин и ягод по рамке поля",
       "allowedPaths": [
@@ -12547,7 +12547,8 @@
         "src/core/**"
       ],
       "metricTarget": "скриншот 390×844 с миной в крайнем столбце без среза спрайта",
-      "attempts": 0
+      "attempts": 0,
+      "infra": 5
     },
     {
       "id": "T-741",
@@ -12661,7 +12662,7 @@
       ],
       "metricTarget": "время уровней 3 и 9 в playtest >= 6 с, solvable 100%",
       "attempts": 1,
-      "infra": 2
+      "infra": 5
     },
     {
       "id": "T-747",
@@ -12918,7 +12919,8 @@
         "farm/proposals/**",
         "farm/runs/**"
       ],
-      "metricTarget": "разбор одной идеи с источниками, ценой и риском"
+      "metricTarget": "разбор одной идеи с источниками, ценой и риском",
+      "infra": 2
     },
     {
       "id": "T-093",
@@ -15218,6 +15220,144 @@
       "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
       "status": "todo",
       "artifacts": []
+    },
+    {
+      "id": "T-100",
+      "title": "Новый обход: скучные и непроходимые места",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
+      "status": "todo",
+      "artifacts": []
+    },
+    {
+      "id": "T-101",
+      "title": "Новый обход мобильного UX",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
+      "status": "todo",
+      "artifacts": []
+    },
+    {
+      "id": "T-755",
+      "owner": "archivist",
+      "floor": "floor-1",
+      "status": "done",
+      "priority": 4,
+      "duty": 1797809111481,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный архив: сверить farm/CLIENT_DISLIKES.md и design/STYLE.md с отчётами и убрать противоречия",
+      "allowedPaths": [
+        "farm/CLIENT_DISLIKES.md",
+        "design/STYLE.md",
+        "farm/runs/**"
+      ],
+      "metricTarget": "список правок"
+    },
+    {
+      "id": "T-100",
+      "title": "Новый обход: скучные и непроходимые места",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
+      "status": "todo",
+      "artifacts": []
+    },
+    {
+      "id": "T-101",
+      "title": "Новый обход мобильного UX",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
+      "status": "todo",
+      "artifacts": []
+    },
+    {
+      "id": "T-756",
+      "owner": "juice-audio",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797812113346,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный обход отклика: найти игровое событие без внятного звука или вибрации и сделать его",
+      "allowedPaths": [
+        "src/audio/**",
+        "src/alt/juice.ts",
+        "src/ui/haptic.ts",
+        "tests/**"
+      ],
+      "metricTarget": "названо событие и новый отклик; fps не упал"
+    },
+    {
+      "id": "T-757",
+      "owner": "archivist",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797812113351,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный архив: сверить farm/CLIENT_DISLIKES.md и design/STYLE.md с отчётами и убрать противоречия",
+      "allowedPaths": [
+        "farm/CLIENT_DISLIKES.md",
+        "design/STYLE.md",
+        "farm/runs/**"
+      ],
+      "metricTarget": "список правок"
     },
     {
       "id": "T-100",
