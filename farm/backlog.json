@@ -10708,13 +10708,13 @@
       "id": "T-670",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "blocked",
       "priority": 4,
       "duty": 1797204312681,
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Ворота отклонили, исправь:\n- вне allowedPaths: .agents/skills/frontend-design/SKILL.md\n- вне allowedPaths: .agents/skills/game-ui-frontend/SKILL.md\n- вне allowedPaths: .agents/skills/ui-no-slop/SKILL.md\n- вне allowedPaths: .codex/agents/core-balance.toml\n- вне allowedPaths: .codex/agents/judge.toml\n- вне allowedPaths: .codex/agents/juice-audio.toml\n- вне allowedPaths: .codex/agents/office-hr.toml\n- вне allowedPaths: .codex/agents/office-rust-optimizer.toml\n- вне allowedPaths: .codex/agents/office-systems.toml\n- вне allowedPaths: .codex/agents/orchestrator.toml\n- вне allowedPaths: .vite/deps_temp_7925a238/package.json\n- вне allowedPaths: .vite/deps_temp_a29bb108/package.json",
+      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
       "title": "Дежурный обход судьи: живая игра на 360×640 и 390×844, исправить всё некрасивое, пустое и сломанное",
       "allowedPaths": [
         "src/ui/**",
@@ -10722,14 +10722,14 @@
         "design/shots/auto/**"
       ],
       "metricTarget": "скрины до и после",
-      "infra": 5,
-      "attempts": 3
+      "infra": 8,
+      "attempts": 4
     },
     {
       "id": "T-671",
       "owner": "mechanic-writer",
       "floor": "floor-1",
-      "status": "done",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797204312701,
       "forbiddenPaths": [
@@ -10742,7 +10742,7 @@
         "farm/runs/**"
       ],
       "metricTarget": "разбор одной идеи с источниками, ценой и риском",
-      "infra": 3,
+      "infra": 1,
       "attempts": 7
     },
     {
@@ -12412,7 +12412,7 @@
       ],
       "metricTarget": "ур.3 и 9: время бота ≥6 с, открыто ≥15 клеток, win-rate бота не ниже baseline",
       "attempts": 4,
-      "infra": 5
+      "infra": 9
     },
     {
       "id": "T-736",
@@ -12432,7 +12432,7 @@
         "farm/experiments.md"
       ],
       "metricTarget": "цифры по уровням и тикеты",
-      "infra": 19,
+      "infra": 22,
       "attempts": 2
     },
     {
@@ -12548,7 +12548,7 @@
       ],
       "metricTarget": "скриншот 390×844 с миной в крайнем столбце без среза спрайта",
       "attempts": 1,
-      "infra": 20,
+      "infra": 24,
       "note": "Ворота отклонили, исправь:\n- вне allowedPaths: .codex/agents/core-balance.toml\n- вне allowedPaths: .codex/agents/judge.toml\n- вне allowedPaths: .codex/agents/juice-audio.toml\n- вне allowedPaths: .codex/agents/office-hr.toml\n- вне allowedPaths: .codex/agents/office-rust-optimizer.toml\n- вне allowedPaths: .codex/agents/office-systems.toml\n- вне allowedPaths: .codex/agents/orchestrator.toml"
     },
     {
