@@ -984,3 +984,8 @@ flowScore 90, solvable 100%, botWin 90%, avg 8,1 с, каскады 2,7, мёр�
 
 ## T-742 плейтест ур. 1–10 (2026-12-17)
 flow 90, solvable 100%, bot-win 90%, avg 8.1 с, мёртвых отрезков 0. Проблемы: ур.4 boxed (уже T-670), ур.7/10 плоские (T-671), ур.3/9 за ~3 с (новый T-746). Файл: farm/runs/T-742.playtest.json
+
+## T-736 · playtester · дежурный плейтест ур. 1–10 (2026-12-21)
+alt 1–10 (farm/runs/T-736.levels1-10.json): flowScore 90, solvable 100%, botWin 90%, avg 8.2 с, каскады 2.8, мёртвых отрезков 0. Проблемы: ур. 4 bot-boxed (дубль T-670), ур. 3/9 за 3.6/3.1 с и 9 кл. (дубль T-705/T-746), ур. 7 пауза 2.63 с / ур. 10 (дубль T-671).
+alt 1–50 vs baseline (farm/runs/T-736.after.json): flowScore 26.1→87.6, botWinPct 84→88, avgTimeSec 37.9→16, avgCascades 4.5→6, deadSegments 303→1, deadTimePct 68.9→0.5.
+arcade 1–10 (farm/runs/T-736.arcade-1-10.json): flowScore 55.5, solvable 100%, botWin 60%, avg 10 с, deadSegments 2 (7.5 с на ур. 6, longestDeadMs 4425), boxed на ур. 4, 6, 7 (1.3 с, 1 кл., 0 каскадов), 8. Покрыто существующими тикетами (T-670, T-671, T-746, T-754); новых тикетов 0 (без дублей).
