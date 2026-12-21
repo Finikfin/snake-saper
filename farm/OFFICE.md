@@ -7,7 +7,7 @@
 <!-- board:start -->
 | Агент | Движок (Claude/Gemini) | Статус | Стрик (с 1-й попытки) | Всего APPROVED | Последний разбор от Начальника |
 | --- | --- | --- | --- | --- | --- |
-| core-balance | Claude (Claude Code, sonnet) | свободен | 0 | 61 | .** В пределах `allowedPaths` (`src/core/**`, `src/camp/tune.ts`, `tests/**`) не |
+| core-balance | Claude (Claude Code, sonnet) | свободен | 0 | 61 | ** — в пределах `allowedPaths` (`src/core/**`, `src/camp/tune.ts`, `tests/**`) н |
 | juice-audio | Claude (Claude Code, sonnet) | свободен | 4 | 30 | - вне allowedPaths: .agents/skills/frontend-design/SKILL.md |
 | designer | Gemini (agy, joann) | свободен | 8 | 8 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
 | judge | Claude (Claude Code, sonnet) | свободен | 0 | 27 | **. |
@@ -20,7 +20,7 @@
 | office-hr | Claude (Claude Code, sonnet) | свободен · floor-0 | 2 | 2 | — |
 | office-product | Gemini (agy, joann) | свободен · floor-0 | 2 | 2 | — |
 | office-designer | Gemini (agy, joann) | свободен · floor-0 | 1 | 1 | — |
-| ui-dev | Claude (Claude Code, sonnet) | в работе, T-740 | 11 | 64 | GATE TIMEOUT: ворота сняты через 60 мин |
+| ui-dev | Claude (Claude Code, sonnet) | свободен | 0 | 65 | GATE TIMEOUT: ворота сняты через 60 мин |
 | mechanic-writer | Gemini (agy, joann) | свободен | 47 | 81 | - вне allowedPaths: .agents/skills/frontend-design/SKILL.md |
 <!-- board:end -->
 
