@@ -394,8 +394,12 @@ export class Sound {
   fanfare(): void {
     [523, 659, 784, 1046, 1318].forEach((f, k) => this.tone(f, 0.18, { type: 'triangle', gain: 0.16, delay: k * 0.09 }));
   }
+  /** Защитный пузырь получен (bubbleGained): мягкий воздушный вдох + упругий подъём и звон «запечатывания» (< 100 мс) и вибро. */
   bubble(): void {
-    this.tone(400, 0.15, { type: 'sine', gain: 0.15, to: 900 });
+    this.noise(0.055, { gain: 0.14, freq: 1400, type: 'bandpass', q: 2.2 });
+    this.tone(400, 0.13, { type: 'sine', gain: 0.18, to: 900 });
+    this.tone(1046, 0.1, { type: 'triangle', gain: 0.12, to: 1319, delay: 0.045 });
+    haptic.bubble();
   }
   /** Лопнул защитный пузырь (bubblePop): упругий тональный «чпок» вверх + хлёсткий воздушный щелчок (< 100 мс) и вибро. */
   bubblePop(): void {
