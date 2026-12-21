@@ -83,13 +83,13 @@
 /* T-471: обучающее поле — квадрат 8×8, а холст рисует тёмную плиту на всю высоту (на 390×844 по ~280 px глухой пустоты сверху и снизу).
    Обрезаем холсты по полю (сторона = 8/8.7 ширины рамки), вокруг виден живой мир; облачко-подсказка плавает на нём. */
 .arcade-screen:has(#arc-epoch[hidden]) .arc-box { container-type: size; background: transparent; }
-.arcade-screen:has(#arc-epoch[hidden]) .arc-box canvas { clip-path: inset(calc(50% - 45cqw) 3.6cqw round 16px); }
+.arcade-screen:has(#arc-epoch[hidden]) .arc-box canvas { clip-path: inset(calc(50% - 48.5cqw) 0.5cqw round 16px); }
 
 /* T-512: обход судьи — убираем глухую тёмную рамку .arc-box, повышаем читаемость полосы длины и значка следующей формы. */
 .arcade-screen .arc-box { background: transparent; }
 .arcade-screen .arc-fill { box-shadow: inset 0 3px 0 rgba(255, 255, 255, .35); }
-.arcade-screen .arc-num { justify-content: space-between; padding: 0 12px; -webkit-text-stroke: 4px #1d1a38; paint-order: stroke fill; text-shadow: 0 2px 0 #1d1a38; }
-.arcade-screen .arc-lbl { -webkit-text-stroke: 3px #1d1a38; paint-order: stroke fill; }
+.arcade-screen .arc-num { justify-content: space-between; padding: 0 12px; -webkit-text-stroke: 3px #1d1a38; paint-order: stroke fill; text-shadow: 0 2px 0 #1d1a38; }
+.arcade-screen .arc-lbl { -webkit-text-stroke: 2px #1d1a38; paint-order: stroke fill; letter-spacing: .06em; text-shadow: 0 1px 0 #1d1a38; }
 .arcade-screen .arc-form { width: 38px; height: 32px; border-radius: 10px; background: var(--mid); box-shadow: inset 0 0 0 2px var(--kerb), 0 0 0 2px var(--seam); }
 .arcade-screen .arc-form img { width: 32px; height: 26px; opacity: .92; }
 

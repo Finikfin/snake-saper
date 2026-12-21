@@ -16,4 +16,17 @@ describe('T-386: маска вокруг поля аркады', () => {
       [360, 140, 40, 320],
     ]);
   });
+
+  it('с отступом pad не обрезает края спрайтов по рамке поля', () => {
+    const rects: [number, number, number, number][] = [];
+    const ctx = { fillStyle: '', fillRect: (x: number, y: number, w: number, h: number) => rects.push([x, y, w, h]) } as unknown as CanvasRenderingContext2D;
+    const cell = 40;
+    maskOutsideField(ctx, 400, 600, (x, y) => ({ x: 60 + x * cell, y: 160 + y * cell }), cell, { w: 8, h: 8 }, 12);
+    expect(rects).toEqual([
+      [0, 0, 400, 128],
+      [0, 472, 400, 128],
+      [0, 128, 28, 344],
+      [372, 128, 28, 344],
+    ]);
+  });
 });
