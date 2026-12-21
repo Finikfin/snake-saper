@@ -10714,7 +10714,7 @@
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
+      "note": "Ворота отклонили, исправь:\n- вне allowedPaths: .vite/deps_temp_040deb2b/package.json\n- вне allowedPaths: .vite/deps_temp_068ce219/package.json\n- вне allowedPaths: .vite/deps_temp_24ea401f/package.json",
       "title": "Дежурный обход судьи: живая игра на 360×640 и 390×844, исправить всё некрасивое, пустое и сломанное",
       "allowedPaths": [
         "src/ui/**",
@@ -10722,28 +10722,28 @@
         "design/shots/auto/**"
       ],
       "metricTarget": "скрины до и после",
-      "infra": 19,
-      "attempts": 5
+      "infra": 5,
+      "attempts": 6
     },
     {
       "id": "T-671",
       "owner": "mechanic-writer",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "blocked",
       "priority": 4,
       "duty": 1797204312701,
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Ошибка приёмки: Command failed: git -c core.quotepath=false status --porcelain -- . :!node_modules\nfatal: not a git repository (or any of the parent directories): .git\n",
+      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
       "title": "R&D: взять одну идею удержания, изучить, как это решено в известных играх, взвесить за и против для нашей; без случайных идей",
       "allowedPaths": [
         "farm/proposals/**",
         "farm/runs/**"
       ],
       "metricTarget": "разбор одной идеи с источниками, ценой и риском",
-      "infra": 26,
-      "attempts": 7
+      "infra": 38,
+      "attempts": 8
     },
     {
       "id": "T-672",
@@ -12411,14 +12411,14 @@
         "server/**"
       ],
       "metricTarget": "ур.3 и 9: время бота ≥6 с, открыто ≥15 клеток, win-rate бота не ниже baseline",
-      "attempts": 7,
-      "infra": 1
+      "attempts": 9,
+      "infra": 3
     },
     {
       "id": "T-736",
       "owner": "playtester",
       "floor": "floor-1",
-      "status": "done",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797528313343,
       "forbiddenPaths": [
@@ -12432,7 +12432,7 @@
         "farm/experiments.md"
       ],
       "metricTarget": "цифры по уровням и тикеты",
-      "infra": 3,
+      "infra": 13,
       "attempts": 2
     },
     {
@@ -12663,13 +12663,13 @@
       ],
       "metricTarget": "время уровней 3 и 9 в playtest >= 6 с, solvable 100%",
       "attempts": 1,
-      "infra": 10
+      "infra": 12
     },
     {
       "id": "T-747",
       "owner": "ui-dev",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "title": "Мобильный UX: экран «Готово! Длина: 5» в обучении/первом забеге (390×844) появляется через ~60 с простоя без объяснения причины — праздничный заголовок на провале по времени, нет «Время вышло», новичок не понимает, что сделал не так (design/shots/t743/390-a3.png; повтор идеи T-301 для обучения)",
       "allowedPaths": [
@@ -12683,7 +12683,7 @@
       ],
       "metricTarget": "скриншот 390×844 экрана конца по таймеру с причиной и нейтральным заголовком",
       "attempts": 1,
-      "infra": 19,
+      "infra": 29,
       "note": "Ворота отклонили, исправь:\n\nGATE TIMEOUT: ворота сняты через 60 мин"
     },
     {
@@ -12831,7 +12831,7 @@
       "id": "T-751",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797542712351,
       "forbiddenPaths": [
@@ -15422,7 +15422,7 @@
         "farm/runs/**"
       ],
       "metricTarget": "список правок",
-      "infra": 6
+      "infra": 7
     },
     {
       "id": "T-100",
@@ -15483,6 +15483,126 @@
         "tests/**"
       ],
       "metricTarget": "названо событие и новый отклик; fps не упал"
+    },
+    {
+      "id": "T-100",
+      "title": "Новый обход: скучные и непроходимые места",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
+      "status": "todo",
+      "artifacts": []
+    },
+    {
+      "id": "T-101",
+      "title": "Новый обход мобильного UX",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
+      "status": "todo",
+      "artifacts": []
+    },
+    {
+      "id": "T-100",
+      "title": "Новый обход: скучные и непроходимые места",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
+      "status": "todo",
+      "artifacts": []
+    },
+    {
+      "id": "T-101",
+      "title": "Новый обход мобильного UX",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
+      "status": "todo",
+      "artifacts": []
+    },
+    {
+      "id": "T-100",
+      "title": "Новый обход: скучные и непроходимые места",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
+      "status": "todo",
+      "artifacts": []
+    },
+    {
+      "id": "T-101",
+      "title": "Новый обход мобильного UX",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
+      "status": "todo",
+      "artifacts": []
     },
     {
       "id": "T-100",
