@@ -1,10 +1,19 @@
 
 /* Обучение «Первая минута» (T-210): облачко ≤4 слов и кольцо подсветки */
 .arc-hint { position: absolute; z-index: 3; left: 50%; bottom: 22px; transform: translateX(-50%); max-width: calc(100% - 32px); padding: 12px 20px; border-radius: 22px; background: #eaf6f2; color: #0b1a22; font: 700 16px/1.15 'Unbounded', 'Segoe UI', system-ui, sans-serif; pointer-events: none; text-align: center; transition: transform .2s; }
-.arc-hint[hidden], .arc-ring[hidden] { display: none; }
+.arc-hint[hidden], .arc-ring[hidden], .arc-reject[hidden] { display: none; }
 .arc-hint.top { bottom: auto; }
 .arc-hint.slow { transform: translateX(-50%) scale(1.08); }
-.arc-ring { position: absolute; z-index: 2; border: 3px solid #ffc978; border-radius: 12px; pointer-events: none; animation: arc-pulse .5s infinite alternate; }
+.arc-hint.soft { background: rgba(234, 246, 242, .9); box-shadow: 0 4px 14px rgba(11, 26, 34, .35); }
+.arc-ring { position: absolute; z-index: 2; border: 3px solid #ffc978; border-radius: 12px; pointer-events: none; animation: arc-pulse .5s infinite alternate; box-sizing: border-box; }
+.arc-ring.soft { border-color: #7fe0e0; box-shadow: 0 0 12px rgba(127, 224, 224, .45); }
+.arc-reject { position: absolute; z-index: 2; border: 3px solid #ff6b5e; border-radius: 12px; background: rgba(255, 107, 94, .26); box-shadow: 0 0 10px rgba(255, 107, 94, .45); pointer-events: none; box-sizing: border-box; animation: arc-reject .36s ease-out; }
+@keyframes arc-reject {
+  0% { transform: scale(.85); opacity: .95; }
+  30% { transform: translateX(-4px) scale(1.04); }
+  60% { transform: translateX(4px) scale(1.02); }
+  100% { transform: translateX(0) scale(1); opacity: 1; }
+}
 
 /* Карточка «Новое!» и полоса пути эпохи (T-212) */
 .arc-epoch[hidden] { display: none; }
