@@ -994,3 +994,8 @@ arcade 1–10 (farm/runs/T-736.arcade-1-10.json): flowScore 55.5, solvable 100%,
 alt 1–10 (farm/runs/T-736.playtest.json): flowScore 90, solvable 100%, botWin 90%, avg 8.2 с, каскады 2.8, deadSegments 0, guessMoves 0. Проблемы: ур. 4 bot-boxed (2.68 с, 13 кл., 1 каскад — T-670), ур. 3/9 за 3.58/3.05 с и 9 кл. (T-705/T-746), ур. 7 пауза 2.63 с / ур. 10 (T-671).
 arcade 1–10 (farm/runs/T-736.arcade.playtest.json): flowScore 55.5, solvable 100%, botWin 60%, avg 10 с, каскады 2, deadSegments 2 (7.5%, 7.5 с на ур. 6, longestDeadMs 4425), boxed на ур. 4 (T-670/T-760), 6 (T-754), 7 (1.33 с, 1 кл., 0 каскадов — T-754), 8 (T-675 done).
 alt 1–50 vs baseline (farm/runs/T-736.after.json): flowScore 26.1→87.6, botWinPct 84→88, avgTimeSec 37.9→16, avgCascades 4.5→6, deadSegments 303→1, deadTimePct 68.9→0.5. Новых тикетов 0 (все проблемные места покрыты T-670, T-671, T-705, T-746, T-754, T-760, T-761, T-675).
+
+## T-736 · playtester · дежурный плейтест ур. 1–10 (2026-12-22, повтор)
+alt 1–10 (farm/runs/T-736.playtest.json): flowScore 90, solvable 100%, botWin 90%, avg 8.2 с, каскады 2.8, deadSegments 0, guessMoves 0. Проблемы: ур. 4 bot-boxed (2.68 с, 13 кл. — T-670), ур. 3/9 за 3.58/3.05 с (9 кл. — T-705/T-746), ур. 7 пауза 2.63 с / ур. 10 (T-671).
+arcade 1–10 (farm/runs/T-736.arcade.playtest.json): flowScore 55.5, solvable 100%, botWin 60%, avg 10 с, каскады 2, deadSegments 2 (7.5%, 7.5 с на ур. 6, longestDeadMs 4425), boxed на ур. 4 (T-670/T-760), 6 (заведено T-763: выход E(0,0) замурован тремя # и миной M(1,0)), 7 (1.33 с, 1 кл. — T-754), 8 (T-675 done).
+Новый тикет: T-763 в farm/backlog.json.
