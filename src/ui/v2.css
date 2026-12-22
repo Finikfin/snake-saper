@@ -1095,9 +1095,25 @@ body.reduce-motion .isl-map-ocean * { animation: none !important; }
 /* Окна «Эпохи» и «Облик»: плоские векторные слои цветами самих эпох, без карточек и рамок */
 #camp-pop.modal { background: rgba(6, 12, 16, 0.7); backdrop-filter: blur(3px); bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); align-items: flex-end; }
 #camp-pop .panel { background: var(--deep); border: 0; border-radius: 22px 22px 0 0; padding: 18px 14px 0; box-shadow: none; max-height: 88%; width: min(100vw, 480px); overflow-x: hidden; }
-#camp-pop .ep-top { display: flex; align-items: baseline; justify-content: space-between; padding: 0 44px 12px 4px; }
+#camp-pop .ep-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 0 36px 12px 4px; }
 #camp-pop h2 { font: 700 22px/1.1 var(--font-display); color: var(--foam); margin: 0; }
-#camp-pop .ep-total { font: 600 14px/1 var(--font-display); color: var(--gold); }
+#camp-pop .ep-total { font: 600 clamp(12px, 3.3vw, 14px)/1 var(--font-display); color: var(--gold); white-space: nowrap; }
+
+/* T-670: на 360×640 вкладка «Поле дня» (Испытание дня) со стриком не должна обрезать кнопку «Играть» */
+@media (max-height: 700px) {
+  #tab-modes .page { margin: 8px 14px; padding: 12px 14px 14px; }
+  #tab-modes .tab-title { font-size: 22px; margin: 0 0 8px; }
+  #tab-modes .mw { gap: 8px; }
+  #tab-modes .mw-tab { min-height: 44px; padding: 4px 8px; }
+  #tab-modes .mw-panel { gap: 8px; padding-top: 0; }
+  #tab-modes .mw-title { font-size: 22px; }
+  #tab-modes .mw-blurb { margin-top: -4px; }
+  #tab-modes .mw-rn b { font-size: 34px; }
+  #tab-modes .mw-stat b { font-size: 20px; }
+  #tab-modes .mw-daily { gap: 6px; }
+  #tab-modes .mw-days i { height: 16px; }
+  #tab-modes .mw-play { min-height: 52px; font-size: 20px; }
+}
 #camp-pop .camp-pop-x { background: transparent; color: var(--haze); top: 8px; right: 6px; font-size: 20px; }
 #camp-pop .camp-timeline { display: flex; flex-direction: column; gap: 0; margin: 0 -14px; }
 #camp-pop .ep { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: 0; background: none; color: var(--foam); text-align: left; font: inherit; }
@@ -1117,7 +1133,7 @@ body.reduce-motion .isl-map-ocean * { animation: none !important; }
 #camp-pop .lv.now b { color: var(--foam); font-size: 13px; }
 #camp-pop .lv:disabled { cursor: default; opacity: 0.35; }
 #camp-pop .ep.strat { margin-top: -1px; padding: 14px 18px 12px; background: var(--ep-open); cursor: pointer; }
-#camp-pop .ep.strat.fog { background: color-mix(in srgb, var(--ep-open) 30%, var(--deep)); height: 30px; padding: 0; cursor: default; }
+#camp-pop .ep.strat.fog { background: color-mix(in srgb, var(--ep-open) 30%, var(--deep)); height: 18px; padding: 0; cursor: default; }
 #camp-pop .ep.strat.fog .ep-wave path { fill: color-mix(in srgb, var(--ep-open) 30%, var(--deep)); }
 #camp-pop .ep-wave { position: absolute; left: 0; top: -20px; width: 100%; height: 21px; display: block; pointer-events: none; }
 #camp-pop .ep-wave path { fill: var(--ep-open); }
