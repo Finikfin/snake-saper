@@ -10,7 +10,7 @@
 | core-balance | Claude (Claude Code, sonnet) | свободен | 0 | 61 | **: уровни 15 и 20 уже соответствуют цели, но `metricTarget` по уровням 3 и 9 (` |
 | juice-audio | Claude (Claude Code, sonnet) | свободен | 4 | 30 | - вне allowedPaths: .agents/skills/frontend-design/SKILL.md |
 | designer | Gemini (agy, joann) | свободен | 8 | 8 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
-| judge | Claude (Claude Code, sonnet) | в работе, T-670 | 0 | 27 | **: рабочая копия `C:\Users\finik\проекты vsc\sdvgsaper-wt\T-670` отсутствует/ра |
+| judge | Claude (Claude Code, sonnet) | свободен | 0 | 28 | **: рабочая копия `C:\Users\finik\проекты vsc\sdvgsaper-wt\T-670` отсутствует/ра |
 | playtester | Gemini (agy, joann) | свободен | 5 | 93 | - вне allowedPaths: .agents/skills/frontend-design/SKILL.md |
 | mobile-qa | Gemini (agy, joann) | свободен | 7 | 72 | агент не сдал: блокер |
 | archivist | Gemini (agy, joann) | свободен | 47 | 77 | агент не сдал: блокер |
@@ -20,8 +20,8 @@
 | office-hr | Claude (Claude Code, sonnet) | свободен · floor-0 | 2 | 2 | — |
 | office-product | Gemini (agy, joann) | свободен · floor-0 | 2 | 2 | — |
 | office-designer | Gemini (agy, joann) | свободен · floor-0 | 1 | 1 | — |
-| ui-dev | Claude (Claude Code, sonnet) | свободен | 0 | 65 | GATE TIMEOUT: ворота сняты через 60 мин |
-| mechanic-writer | Gemini (agy, joann) | свободен | 47 | 81 | **: рабочая папка `C:\Users\finik\проекты vsc\sdvgsaper-wt\T-671` не является gi |
+| ui-dev | Claude (Claude Code, sonnet) | в работе, T-747 | 0 | 65 | GATE TIMEOUT: ворота сняты через 60 мин |
+| mechanic-writer | Gemini (agy, joann) | свободен | 47 | 81 | **: рабочая копия `C:/Users/finik/проекты vsc/sdvgsaper-wt/T-671` не является gi |
 <!-- board:end -->
 
 ## Сотрудник смены

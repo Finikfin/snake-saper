@@ -10708,7 +10708,7 @@
       "id": "T-670",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1797204312681,
       "forbiddenPaths": [
@@ -10729,7 +10729,7 @@
       "id": "T-671",
       "owner": "mechanic-writer",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "blocked",
       "priority": 4,
       "duty": 1797204312701,
       "forbiddenPaths": [
@@ -10743,7 +10743,7 @@
       ],
       "metricTarget": "разбор одной идеи с источниками, ценой и риском",
       "infra": 24,
-      "attempts": 8
+      "attempts": 9
     },
     {
       "id": "T-672",
