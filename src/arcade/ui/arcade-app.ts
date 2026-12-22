@@ -20,7 +20,7 @@ import { arenaRules, seedFor, type ArenaModeId, type ArenaRules } from '../sim/r
 import { loadMeta, recordRun, saveMeta } from '../sim/meta';
 import { todayKey } from './modes-window';
 import type { ArenaEvent } from '../sim/metrics';
-import { confirmKeyOk, drainArenaEvents, endInfo, formatClock, lengthBar, timeLeftSec, TUTORIAL_TARGET } from './hud';
+import { confirmKeyOk, drainArenaEvents, endInfo, formatClock, lengthBar, timeLeftSec, TUTORIAL_TARGET, tutorialEndInfo } from './hud';
 import { drawFieldNumbers, fieldNumbers } from './numbers';
 import { CARD_MS, discoveryFor, epochStrip } from './discovery';
 import { creatureSnapshot, hydrateCreatures, setCreatureVar } from './creature';
@@ -521,8 +521,14 @@ export class ArcadeApp {
   private result2(a: Arena): void {
     this.runEndFeedback(a.outcome === 'won');
     if (this.tutorial && a.outcome !== 'dead') {
-      markTutorialDone();
-      this.showModal(`<h2>Готово!</h2><div id="arc-len">Длина: ${a.length}</div><div class="row"><button data-a="play">Играть</button><button class="ghost" data-a="exit">Меню</button></div>`);
+      const timedOut = a.outcome === 'timeout' || !!this.tutFrame?.timedOut;
+      if (!timedOut) markTutorialDone();
+      const e = tutorialEndInfo(a, timedOut);
+      const act = timedOut ? 'again' : 'play';
+      const label = timedOut ? 'Ещё раз' : 'Играть';
+      this.showModal(
+        `<h2>${e.title}</h2>${e.reason ? `<div class="arc-reason" id="arc-reason">${e.reason}</div>` : ''}<div id="arc-len">Длина: ${e.length}</div><div class="row"><button data-a="${act}">${label}</button><button class="ghost" data-a="exit">Меню</button></div>`,
+      );
       return;
     }
     const e = endInfo(a);
