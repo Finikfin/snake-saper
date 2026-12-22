@@ -10,8 +10,8 @@
 | core-balance | Claude (Claude Code, sonnet) | свободен | 0 | 61 | .** Уровни 15 и 20 уже проходят пороги (ур. 15: 7225 мс, 31 клетка, 3 каскада; у |
 | juice-audio | Claude (Claude Code, sonnet) | свободен | 4 | 30 | - вне allowedPaths: .agents/skills/frontend-design/SKILL.md |
 | designer | Gemini (agy, joann) | свободен | 8 | 8 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
-| judge | Claude (Claude Code, sonnet) | свободен | 0 | 27 | ** — рабочая копия `C:\Users\finik\проекты vsc\sdvgsaper-wt\T-670` отсутствует/р |
-| playtester | Gemini (agy, joann) | свободен | 2 | 94 | - вне allowedPaths: .agents/skills/frontend-design/SKILL.md |
+| judge | Claude (Claude Code, sonnet) | в работе, T-670 | 0 | 27 | ** — рабочая копия `C:\Users\finik\проекты vsc\sdvgsaper-wt\T-670` отсутствует/р |
+| playtester | Gemini (agy, joann) | свободен | 5 | 93 | - вне allowedPaths: .agents/skills/frontend-design/SKILL.md |
 | mobile-qa | Gemini (agy, joann) | свободен | 7 | 72 | агент не сдал: блокер |
 | archivist | Gemini (agy, joann) | свободен | 47 | 77 | агент не сдал: блокер |
 | marketer | Gemini (agy, finik) | Phase 2 — в отпуске | 0 | 0 | — |
@@ -20,7 +20,7 @@
 | office-hr | Claude (Claude Code, sonnet) | свободен · floor-0 | 2 | 2 | — |
 | office-product | Gemini (agy, joann) | свободен · floor-0 | 2 | 2 | — |
 | office-designer | Gemini (agy, joann) | свободен · floor-0 | 1 | 1 | — |
-| ui-dev | Claude (Claude Code, sonnet) | свободен | 0 | 66 | - вне allowedPaths: tests/arcade-ui-tap-hint.test.ts |
+| ui-dev | Claude (Claude Code, sonnet) | в работе, T-748 | 0 | 66 | - вне allowedPaths: tests/arcade-ui-tap-hint.test.ts |
 | mechanic-writer | Gemini (agy, joann) | свободен | 47 | 81 | **: рабочая копия `C:/Users/finik/проекты vsc/sdvgsaper-wt/T-671` не является gi |
 <!-- board:end -->
 

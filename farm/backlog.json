@@ -10729,7 +10729,7 @@
       "id": "T-671",
       "owner": "mechanic-writer",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "blocked",
       "priority": 4,
       "duty": 1797204312701,
       "forbiddenPaths": [
@@ -10742,8 +10742,8 @@
         "farm/runs/**"
       ],
       "metricTarget": "разбор одной идеи с источниками, ценой и риском",
-      "infra": 4,
-      "attempts": 13
+      "infra": 9,
+      "attempts": 14
     },
     {
       "id": "T-672",
@@ -12398,7 +12398,7 @@
       "id": "T-735",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "todo",
       "priority": 4,
       "title": "Уровни 15 (chests) и 20 (exit) плоские: ур. 20 проходится за 3.0 с (11 клеток, 1 каскад), ур. 15 — 18 клеток, 1 каскад за 7.4 с; добавить объём/событие",
       "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
@@ -12412,19 +12412,19 @@
       ],
       "metricTarget": "ур.3 и 9: время бота ≥6 с, открыто ≥15 клеток, win-rate бота не ниже baseline",
       "attempts": 12,
-      "infra": 16
+      "infra": 22
     },
     {
       "id": "T-736",
       "owner": "playtester",
       "floor": "floor-1",
-      "status": "done",
+      "status": "todo",
       "priority": 4,
       "duty": 1797528313343,
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Конфликт слияния с main: warning: in the working copy of 'docs/GDD.md', LF will be replaced by CRLF the next time Git touches it\n",
+      "note": "Агент сдал работу без единого изменения.",
       "title": "Дежурный плейтест: где новый игрок на уровнях 1–10 скучает или сдаётся; до 3 тикетов без дублей",
       "allowedPaths": [
         "farm/runs/**",
@@ -12432,7 +12432,7 @@
         "farm/experiments.md"
       ],
       "metricTarget": "цифры по уровням и тикеты",
-      "infra": 9,
+      "infra": 4,
       "attempts": 2
     },
     {
@@ -12690,7 +12690,7 @@
       "id": "T-748",
       "owner": "ui-dev",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "title": "Мобильный UX: аркада 360×640 — после старта нет ни подсказки, ни рамки цели; 14 тапов по полю и 60 с простоя ничего не меняют (таймер 1:30 стоит, длина 5/15), а верхние 4 ряда поля — пустая стена (design/shots/t743/360-a2.png, 360-a3.png); дать видимый отклик на тап по недоступной клетке и мягкую подсказку через ~5 с простоя",
       "allowedPaths": [
@@ -12704,7 +12704,7 @@
       ],
       "metricTarget": "GIF/скриншот 360×640: подсказка или подсветка клетки после 5 с простоя и отклик на тап по стене",
       "attempts": 1,
-      "infra": 20,
+      "infra": 21,
       "note": "Ворота отклонили, исправь:\n- вне allowedPaths: tests/arcade-ui-tap-hint.test.ts"
     },
     {
@@ -12846,7 +12846,7 @@
         "design/shots/auto/**"
       ],
       "metricTarget": "скрины до и после",
-      "infra": 41
+      "infra": 42
     },
     {
       "id": "T-752",
@@ -15423,7 +15423,7 @@
         "farm/runs/**"
       ],
       "metricTarget": "список правок",
-      "infra": 9
+      "infra": 12
     },
     {
       "id": "T-100",
