@@ -27,6 +27,7 @@ import { creatureSnapshot, hydrateCreatures, setCreatureVar } from './creature';
 import { FORM_COUNT, epochPath, formSrc, homeHtml, loadLevel, saveLevel } from './epoch-path';
 import { Tutorial, tutorialLevel, type TutorialFrame } from './tutorial';
 import { markTutorialDone } from './launch';
+import { IDLE_HINT_MS, resolveCellTap, suggestCell, TAP_HINT_MS, TAP_REJECT_MS } from './tap-hint';
 
 /** Предел строк поля при подгонке под высоту экрана. */
 const MAX_FIT_ROWS = 20;
@@ -67,6 +68,10 @@ export class ArcadeApp {
   /** Режим текущего забега (для меты). */
   private mode: ArenaModeId = 'classic';
   private cardTimer = 0;
+  private idleAt = 0;
+  private rejectCell: { x: number; y: number } | null = null;
+  private rejectUntil = 0;
+  private tapHintUntil = 0;
 
   constructor(
     private root: HTMLElement,
@@ -83,7 +88,7 @@ export class ArcadeApp {
       </header>
       <div class="arc-epoch" id="arc-epoch" aria-label="Путь эпохи"><div class="arc-epoch-cells" id="arc-cells"></div><div class="arc-form" id="arc-form"></div></div>
       <div class="arc-play"><div class="arc-box" id="arc-box"><canvas id="arc-canvas"></canvas><canvas class="arc-nums" id="arc-nums"></canvas><canvas class="arc-nums" id="arc-scatter"></canvas></div></div>
-      <div class="arc-hint" id="arc-hint" hidden></div><div class="arc-ring" id="arc-ring" hidden></div>
+      <div class="arc-hint" id="arc-hint" hidden></div><div class="arc-ring" id="arc-ring" hidden></div><div class="arc-reject" id="arc-reject" hidden></div>
       <div class="arc-card" id="arc-card" hidden></div>
       <div class="arc-modal" id="arc-modal"></div>
       <div class="arc-home" id="arc-home" hidden></div>`;
@@ -189,6 +194,10 @@ export class ArcadeApp {
     this.hud();
     requestAnimationFrame(() => this.active && this.view.resize());
     this.lastT = performance.now();
+    this.idleAt = this.lastT;
+    this.rejectCell = null;
+    this.rejectUntil = 0;
+    this.tapHintUntil = 0;
     cancelAnimationFrame(this.raf);
     this.raf = requestAnimationFrame((t) => this.frame(t));
   }
@@ -197,9 +206,11 @@ export class ArcadeApp {
     let sx = 0;
     let sy = 0;
     let tracking = false;
+    let swiped = false;
     this.root.addEventListener('touchstart', (e) => {
       if ((e.target as HTMLElement).closest('button')) return;
       tracking = true;
+      swiped = false;
       sx = e.touches[0].clientX;
       sy = e.touches[0].clientY;
     }, { passive: true });
@@ -210,20 +221,26 @@ export class ArcadeApp {
       const ax = Math.abs(dx);
       const ay = Math.abs(dy);
       if (Math.max(ax, ay) < 16) return;
+      swiped = true;
       this.dir(ax > ay ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up');
       sx = e.touches[0].clientX;
       sy = e.touches[0].clientY;
     }, { passive: true });
-    this.root.addEventListener('touchend', () => (tracking = false));
+    this.root.addEventListener('touchend', () => {
+      if (tracking && !swiped) this.handleTap(sx, sy);
+      tracking = false;
+    });
     // Системный жест или звонок отменяет касание: без этого свайп «залипал» и змея поворачивала сама.
     this.root.addEventListener('touchcancel', () => (tracking = false));
     // Мышь и перо: тот же «свайп» зажатой кнопкой (раньше на ПК без клавиатурных стрелок управления не было вовсе).
     // Касание остаётся на touch-событиях выше, чтобы повороты не удваивались.
     let dragId = -1;
+    let dragMoved = false;
     this.root.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'touch' || e.button !== 0 || (e.target as HTMLElement).closest('button')) return;
       e.preventDefault(); // без выделения текста при протяжке
       dragId = e.pointerId;
+      dragMoved = false;
       sx = e.clientX;
       sy = e.clientY;
     });
@@ -235,15 +252,19 @@ export class ArcadeApp {
       const ax = Math.abs(dx);
       const ay = Math.abs(dy);
       if (Math.max(ax, ay) < 16) return;
+      dragMoved = true;
       this.dir(ax > ay ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up');
       sx = e.clientX;
       sy = e.clientY;
     });
-    const dragEnd = (e: PointerEvent) => {
+    this.root.addEventListener('pointerup', (e) => {
+      if (e.pointerId !== dragId) return;
+      dragId = -1;
+      if (!dragMoved) this.handleTap(e.clientX, e.clientY);
+    });
+    this.root.addEventListener('pointercancel', (e) => {
       if (e.pointerId === dragId) dragId = -1;
-    };
-    this.root.addEventListener('pointerup', dragEnd);
-    this.root.addEventListener('pointercancel', dragEnd);
+    });
     window.addEventListener('keydown', (e) => {
       if (!this.active) return;
       // Ctrl/Cmd/Alt+W/A/S/D — это сочетания браузера (сохранить, найти...), а не повороты.
@@ -271,7 +292,32 @@ export class ArcadeApp {
   }
 
   private dir(d: Dir): void {
-    if (this.arena && !this.paused && !this.ended) this.arena.input(d);
+    if (!this.arena || this.paused || this.ended) return;
+    this.arena.input(d);
+    this.idleAt = performance.now();
+    this.rejectUntil = 0;
+    this.tapHintUntil = 0;
+  }
+
+  private handleTap(clientX: number, clientY: number): void {
+    if (!this.active || !this.arena || this.paused || this.ended) return;
+    const cv = $(this.root, '#arc-canvas').getBoundingClientRect();
+    if (clientX < cv.left || clientX > cv.right || clientY < cv.top || clientY > cv.bottom) return;
+    const cell = Math.min(cv.width / (this.rules.width + 0.7), cv.height / (this.rules.height + 0.7));
+    if (cell <= 0) return;
+    const o = this.view.toScreen(0, 0);
+    const gx = Math.round((clientX - cv.left - o.x) / cell);
+    const gy = Math.round((clientY - cv.top - o.y) / cell);
+    const res = resolveCellTap(this.arena, gx, gy);
+    if (res.kind === 'move') {
+      this.dir(res.dir);
+      return;
+    }
+    const now = performance.now();
+    this.rejectCell = res.cell;
+    this.rejectUntil = now + TAP_REJECT_MS;
+    this.tapHintUntil = now + TAP_HINT_MS;
+    if (!storage.loadSettings().reduceMotion) haptic.tap();
   }
 
   private frame(t: number): void {
@@ -342,15 +388,58 @@ export class ArcadeApp {
     drawScatter($(this.root, '#arc-scatter') as HTMLCanvasElement, a, (x, y) => this.view.toScreen(x, y), cell, t);
   }
 
-  /** Облачко (≤4 слов) и кольцо подсветки клетки. */
+  private placeRing(ring: HTMLElement, cell: { x: number; y: number }): void {
+    const canvas = $(this.root, '#arc-canvas').getBoundingClientRect();
+    const host = this.root.getBoundingClientRect();
+    const p = this.view.toScreen(cell.x, cell.y);
+    const size = Math.min(canvas.width / (this.rules.width + 0.7), canvas.height / (this.rules.height + 0.7));
+    ring.hidden = false;
+    ring.style.width = ring.style.height = `${Math.round(size)}px`;
+    ring.style.left = `${Math.round(canvas.left - host.left + p.x - size / 2)}px`;
+    ring.style.top = `${Math.round(canvas.top - host.top + p.y - size / 2)}px`;
+  }
+
+  /** Облачко (≤4 слов), кольцо подсветки клетки и отклик на тап по недоступной клетке. */
   private hint(): void {
     const el = $(this.root, '#arc-hint');
     const ring = $(this.root, '#arc-ring');
-    const f = this.tutFrame;
-    const text = this.tutorial && f && !this.ended ? f.text : null;
+    const reject = $(this.root, '#arc-reject');
+    const now = performance.now();
+
+    let text: string | null = null;
+    let ringCell: { x: number; y: number } | null = null;
+    let soft = false;
+    let slow = false;
+
+    if (this.tutorial) {
+      const f = this.tutFrame;
+      text = f && !this.ended ? f.text : null;
+      ringCell = f && f.ring && text ? f.ring : null;
+      slow = !!f && f.timeScale < 1;
+      reject.hidden = true;
+    } else if (this.arena && !this.ended && !this.paused) {
+      if (this.rejectCell && now < this.rejectUntil) {
+        this.placeRing(reject, this.rejectCell);
+      } else {
+        reject.hidden = true;
+      }
+      const showSoft = now < this.tapHintUntil || (this.arena.run.state === 'ready' && now - this.idleAt >= IDLE_HINT_MS);
+      if (showSoft) {
+        const s = suggestCell(this.arena);
+        if (s) {
+          text = s.text;
+          ringCell = { x: s.x, y: s.y };
+          soft = true;
+        }
+      }
+    } else {
+      reject.hidden = true;
+    }
+
     el.hidden = !text;
+    el.classList.toggle('slow', slow);
+    el.classList.toggle('soft', soft);
     if (text && el.textContent !== text) el.textContent = text;
-    el.classList.toggle('slow', !!f && f.timeScale < 1);
     if (text && this.arena) {
       // Облачко уходит в ту половину поля, где нет головы змейки.
       const cvr = $(this.root, '#arc-canvas').getBoundingClientRect();
@@ -359,18 +448,12 @@ export class ArcadeApp {
       el.classList.toggle('top', top);
       el.style.top = top ? `${Math.round(cvr.top - this.root.getBoundingClientRect().top + 6)}px` : '';
     }
-    if (!f || !f.ring || !text) {
+    ring.classList.toggle('soft', soft);
+    if (!ringCell || !text) {
       ring.hidden = true;
       return;
     }
-    const canvas = $(this.root, '#arc-canvas').getBoundingClientRect();
-    const host = this.root.getBoundingClientRect();
-    const p = this.view.toScreen(f.ring.x, f.ring.y);
-    const size = (canvas.width / (this.rules.width + 0.7)) * 1.0;
-    ring.hidden = false;
-    ring.style.width = ring.style.height = `${Math.round(size)}px`;
-    ring.style.left = `${Math.round(canvas.left - host.left + p.x - size / 2)}px`;
-    ring.style.top = `${Math.round(canvas.top - host.top + p.y - size / 2)}px`;
+    this.placeRing(ring, ringCell);
   }
 
   /** Время идёт плавно (для интерполяции вида); ход, который заканчивается в этом кадре, делает arena.tick(). */
@@ -382,7 +465,7 @@ export class ArcadeApp {
     }
     const left = r.tickMs * (1 - r.tickProgress);
     if (dt < left - 1) r.update(dt);
-    else a.tick();
+    else if (a.tick()) this.idleAt = performance.now();
   }
 
   /** События Run — в слой вида, журнал арены — в fx. */
@@ -452,6 +535,10 @@ export class ArcadeApp {
     this.paused = false;
     this.closeModal();
     this.lastT = performance.now();
+    this.idleAt = this.lastT;
+    this.rejectCell = null;
+    this.rejectUntil = 0;
+    this.tapHintUntil = 0;
   }
 
   /** Полоса пути эпохи: 10 клеток и силуэт следующей формы (силуэты — кит sprites/ui/evo-N.png). */
@@ -475,7 +562,9 @@ export class ArcadeApp {
   }
 
   private hideHints(): void {
-    for (const id of ['#arc-hint', '#arc-ring']) $(this.root, id).hidden = true;
+    for (const id of ['#arc-hint', '#arc-ring', '#arc-reject']) $(this.root, id).hidden = true;
+    this.rejectUntil = 0;
+    this.tapHintUntil = 0;
   }
 
   private hideCard(): void {
