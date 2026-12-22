@@ -10708,7 +10708,7 @@
       "id": "T-670",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "blocked",
       "priority": 4,
       "duty": 1797204312681,
       "forbiddenPaths": [
@@ -10723,7 +10723,7 @@
       ],
       "metricTarget": "скрины до и после",
       "infra": 1,
-      "attempts": 8
+      "attempts": 9
     },
     {
       "id": "T-671",
@@ -10742,7 +10742,7 @@
         "farm/runs/**"
       ],
       "metricTarget": "разбор одной идеи с источниками, ценой и риском",
-      "infra": 2,
+      "infra": 4,
       "attempts": 13
     },
     {
@@ -12412,13 +12412,13 @@
       ],
       "metricTarget": "ур.3 и 9: время бота ≥6 с, открыто ≥15 клеток, win-rate бота не ниже baseline",
       "attempts": 12,
-      "infra": 14
+      "infra": 16
     },
     {
       "id": "T-736",
       "owner": "playtester",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797528313343,
       "forbiddenPaths": [
@@ -12432,7 +12432,7 @@
         "farm/experiments.md"
       ],
       "metricTarget": "цифры по уровням и тикеты",
-      "infra": 8,
+      "infra": 9,
       "attempts": 2
     },
     {
@@ -12704,7 +12704,7 @@
       ],
       "metricTarget": "GIF/скриншот 360×640: подсказка или подсветка клетки после 5 с простоя и отклик на тап по стене",
       "attempts": 1,
-      "infra": 18,
+      "infra": 20,
       "note": "Ворота отклонили, исправь:\n- вне allowedPaths: tests/arcade-ui-tap-hint.test.ts"
     },
     {
