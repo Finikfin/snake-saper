@@ -418,8 +418,12 @@ export class Sound {
     this.noise(0.3, { gain: 0.3, freq: 400 });
     haptic.slurp();
   }
+  /** Рывок мальков / проводка лоцмана (fryOut, pilotPath): быстрый водяной свист + мягкий восходящий перелив (< 100 мс атака) и вибро. */
   swish(): void {
-    this.noise(0.25, { gain: 0.2, freq: 1800, type: 'bandpass', q: 1 });
+    this.noise(0.16, { gain: 0.22, freq: 1900, type: 'bandpass', q: 1.8 });
+    this.tone(480, 0.09, { type: 'sine', gain: 0.12, to: 960 });
+    this.tone(720, 0.08, { type: 'triangle', gain: 0.09, to: 1280, delay: 0.035 });
+    haptic.swish();
   }
 }
 

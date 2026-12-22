@@ -35,6 +35,7 @@ const VIBRO: Record<string, number | number[]> = {
   reverse: [12, 24, 12, 24, 24],
   zap: [8, 14, 8, 14, 8, 14, 22],
   slurp: [34, 30, 20],
+  swish: [10, 22, 16],
   slow: [30, 50, 18, 90, 10],
   shield: [10, 18, 22],
   shieldBreak: [26, 20, 12, 20, 8],
@@ -464,6 +465,11 @@ export const haptic = {
   /** Путевая точка достигнута (waypoint): короткий бодрый «тик-тик»; троттлинг и уважение reduceMotion. */
   waypoint(): void {
     this.tick('rigid', VIBRO.waypoint);
+  },
+
+  /** Рывок/пролёт мальков и лоцмана (fryOut, pilotPath): лёгкий двойной «взмах»; троттлинг и уважение reduceMotion. */
+  swish(): void {
+    this.tick('light', VIBRO.swish);
   },
 
   tick(impact: Impact, pattern: number | number[]): void {
