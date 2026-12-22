@@ -10708,7 +10708,7 @@
       "id": "T-670",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "blocked",
       "priority": 4,
       "duty": 1797204312681,
       "forbiddenPaths": [
@@ -10722,8 +10722,8 @@
         "design/shots/auto/**"
       ],
       "metricTarget": "скрины до и после",
-      "infra": 6,
-      "attempts": 12
+      "infra": 9,
+      "attempts": 13
     },
     {
       "id": "T-671",
@@ -10742,7 +10742,7 @@
         "farm/runs/**"
       ],
       "metricTarget": "разбор одной идеи с источниками, ценой и риском",
-      "infra": 2,
+      "infra": 6,
       "attempts": 16
     },
     {
@@ -12398,7 +12398,7 @@
       "id": "T-735",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "title": "Уровни 15 (chests) и 20 (exit) плоские: ур. 20 проходится за 3.0 с (11 клеток, 1 каскад), ур. 15 — 18 клеток, 1 каскад за 7.4 с; добавить объём/событие",
       "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
@@ -12411,14 +12411,14 @@
         "server/**"
       ],
       "metricTarget": "ур.3 и 9: время бота ≥6 с, открыто ≥15 клеток, win-rate бота не ниже baseline",
-      "attempts": 14,
-      "infra": 4
+      "attempts": 1,
+      "infra": 2
     },
     {
       "id": "T-736",
       "owner": "playtester",
       "floor": "floor-1",
-      "status": "blocked",
+      "status": "todo",
       "priority": 4,
       "duty": 1797528313343,
       "forbiddenPaths": [
@@ -12432,7 +12432,7 @@
         "farm/experiments.md"
       ],
       "metricTarget": "цифры по уровням и тикеты",
-      "infra": 7,
+      "infra": 2,
       "attempts": 2
     },
     {
@@ -16489,7 +16489,7 @@
       "id": "T-763",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 3,
       "forbiddenPaths": [
         "server/**"
@@ -16500,7 +16500,8 @@
       ],
       "title": "Уровень 6 (camp/arcade, exit) в playtest: выход E(0,0) замурован стенами #(0,1),(7,0),(0,7) и миной M(1,0) — deadSegments 2 (7.5 с) и bot-boxed",
       "metricTarget": "arcade/camp L6: result won, deadSegments 0, путь к выходу открыт",
-      "note": "Данные: farm/runs/T-736.arcade.playtest.json (deadSegments 2, deadMs 7500, longestDeadMs 4425, boxed на 17.65 с, opened 34). Раскладка проверена через buildLevel(6, undefined, camp): вокруг E(0,0) три стены # и мина M(1,0)."
+      "note": "Данные: farm/runs/T-736.arcade.playtest.json (deadSegments 2, deadMs 7500, longestDeadMs 4425, boxed на 17.65 с, opened 34). Раскладка проверена через buildLevel(6, undefined, camp): вокруг E(0,0) три стены # и мина M(1,0).",
+      "infra": 1
     },
     {
       "id": "T-100",
