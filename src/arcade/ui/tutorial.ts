@@ -48,6 +48,8 @@ export interface TutorialFrame {
   timeScale: number;
   /** Обучение пройдено. */
   done: boolean;
+  /** Закончилось по таймауту шагов без прохождения. */
+  timedOut: boolean;
 }
 
 export const wordCount = (s: string): number => s.trim().split(/\s+/).filter((w) => w !== '' && !/^[—–-]$/.test(w)).length;
@@ -67,6 +69,7 @@ export class Tutorial {
   private reactAt = -1;
   private reacted = false;
   private doneAt = -1;
+  private skipped = 0;
   private hitCell: { x: number; y: number } | null = null;
 
   constructor(tickMs: number) {
@@ -103,6 +106,7 @@ export class Tutorial {
     }
     if (this.idx < STEPS.length && this.shownAt >= 0 && now - this.shownAt > STEP_PATIENCE_MS) {
       this.idx++;
+      this.skipped++;
       this.shownAt = -1;
     }
     if (this.idx >= STEPS.length && this.doneAt < 0) this.doneAt = now;
@@ -112,9 +116,11 @@ export class Tutorial {
     }
 
     const done = this.doneAt >= 0 && now - this.doneAt >= DONE_DELAY_MS;
+    const learnedCount = STEPS.filter((s) => this.tracker.has(s.skill)).length;
+    const timedOut = done && (learnedCount === 0 || (learnedCount <= 1 && this.skipped >= STEPS.length - 1));
     const slow = this.slowFrom >= 0 && now - this.slowFrom < SLOW_MS;
     if (this.reactAt >= 0 && now - this.reactAt < REACT_MS) {
-      return { text: REACT.text, ring: this.hitCell, timeScale: slow ? SLOW_FACTOR : 1, done };
+      return { text: REACT.text, ring: this.hitCell, timeScale: slow ? SLOW_FACTOR : 1, done, timedOut };
     }
     const step = STEPS[this.idx];
     return {
@@ -122,6 +128,7 @@ export class Tutorial {
       ring: step ? this.ringFor(step, a) : null,
       timeScale: slow ? SLOW_FACTOR : 1,
       done,
+      timedOut,
     };
   }
 

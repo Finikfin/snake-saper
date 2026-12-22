@@ -78,6 +78,13 @@ export function endInfo(arena: Arena): EndInfo {
   return { title: 'Конец', length, best, reason: CAUSE_TEXT[cause] ?? 'Змейка погибла', missing };
 }
 
+/** Итог обучения «Первая минута»: при простое по таймеру — нейтральный заголовок и «Время вышло». */
+export function tutorialEndInfo(arena: Arena, timedOut: boolean): EndInfo {
+  const length = arena.length;
+  if (timedOut) return { title: 'Конец', length, best: null, reason: CAUSE_TEXT.time, missing: null };
+  return { title: 'Готово!', length, best: null, reason: null, missing: null };
+}
+
 /** Пробел/Enter на итоге забега берут первую кнопку, только когда плашка видна и прошла защита от случайного нажатия на бегу. */
 export const CONFIRM_GUARD_MS = 450;
 export function confirmKeyOk(modalShown: boolean, ageMs: number): boolean {
