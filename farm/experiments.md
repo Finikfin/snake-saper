@@ -995,7 +995,7 @@ alt 1–10 (farm/runs/T-736.playtest.json): flowScore 90, solvable 100%, botWin 
 arcade 1–10 (farm/runs/T-736.arcade.playtest.json): flowScore 55.5, solvable 100%, botWin 60%, avg 10 с, каскады 2, deadSegments 2 (7.5%, 7.5 с на ур. 6, longestDeadMs 4425), boxed на ур. 4 (T-670/T-760), 6 (T-754), 7 (1.33 с, 1 кл., 0 каскадов — T-754), 8 (T-675 done).
 alt 1–50 vs baseline (farm/runs/T-736.after.json): flowScore 26.1→87.6, botWinPct 84→88, avgTimeSec 37.9→16, avgCascades 4.5→6, deadSegments 303→1, deadTimePct 68.9→0.5. Новых тикетов 0 (все проблемные места покрыты T-670, T-671, T-705, T-746, T-754, T-760, T-761, T-675).
 
-## T-736 · playtester · дежурный плейтест ур. 1–10 (2026-12-22, повтор)
-alt 1–10 (farm/runs/T-736.playtest.json): flowScore 90, solvable 100%, botWin 90%, avg 8.2 с, каскады 2.8, deadSegments 0, guessMoves 0. Проблемы: ур. 4 bot-boxed (2.68 с, 13 кл. — T-670), ур. 3/9 за 3.58/3.05 с (9 кл. — T-705/T-746), ур. 7 пауза 2.63 с / ур. 10 (T-671).
-arcade 1–10 (farm/runs/T-736.arcade.playtest.json): flowScore 55.5, solvable 100%, botWin 60%, avg 10 с, каскады 2, deadSegments 2 (7.5%, 7.5 с на ур. 6, longestDeadMs 4425), boxed на ур. 4 (T-670/T-760), 6 (заведено T-763: выход E(0,0) замурован тремя # и миной M(1,0)), 7 (1.33 с, 1 кл. — T-754), 8 (T-675 done).
-Новый тикет: T-763 в farm/backlog.json.
+## T-736 · playtester · дежурный плейтест ур. 1–10 (2026-12-22, после слияния с main)
+alt 1–10 (`farm/runs/T-736.playtest.json`): flowScore 4.3, solvable 100%, botWin 70%, avg 138.1 с, каскады 2.8, deadSegments 298 (93.9%, всё на ур. 9). Проблемы по раскладкам: ур. 4 bot-boxed (2.68 с, 13 кл., 1 каскад — T-670), ур. 6 bot-boxed (3.98 с, 17 кл., выход E(5,7) открыт через (5,6) — слабость бота), ур. 9 bot-timeout (1305 с, 20 кл., 298 deadSegments, выход E(0,0) открыт через (2,1)→(2,0)→(1,0) — зацикливание бота).
+arcade 1–10 (`farm/runs/T-736.arcade.playtest.json`): flowScore 70, solvable 100%, botWin 70%, avg 8.2 с, каскады 1.8, deadSegments 0; ур. 6 пройден за 3.1 с (T-763), boxed на ур. 4 (T-670/T-760), 7 (1.33 с, 1 кл., 0 каскадов — T-754), 8 (16.18 с, 29 кл. — T-675).
+alt 1–50 vs baseline (`farm/runs/T-736.after.json`): flowScore 26.1→32.9, botWinPct 84→86, avgTimeSec 37.9→42.1, avgCascades 4.5→5.9, deadSegments 303→299, deadTimePct 68.9→61.8. Новых тикетов 0 (без дублей T-670, T-671, T-675, T-705, T-746, T-754, T-760, T-763).
