@@ -10722,7 +10722,7 @@
         "design/shots/auto/**"
       ],
       "metricTarget": "скрины до и после",
-      "infra": 2,
+      "infra": 4,
       "attempts": 10
     },
     {
@@ -10742,7 +10742,7 @@
         "farm/runs/**"
       ],
       "metricTarget": "разбор одной идеи с источниками, ценой и риском",
-      "infra": 10,
+      "infra": 12,
       "attempts": 15
     },
     {
@@ -12412,13 +12412,13 @@
       ],
       "metricTarget": "ур.3 и 9: время бота ≥6 с, открыто ≥15 клеток, win-rate бота не ниже baseline",
       "attempts": 13,
-      "infra": 12
+      "infra": 14
     },
     {
       "id": "T-736",
       "owner": "playtester",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797528313343,
       "forbiddenPaths": [
@@ -12432,7 +12432,7 @@
         "farm/experiments.md"
       ],
       "metricTarget": "цифры по уровням и тикеты",
-      "infra": 4,
+      "infra": 5,
       "attempts": 2
     },
     {
@@ -15469,7 +15469,7 @@
       "id": "T-759",
       "owner": "juice-audio",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797848737047,
       "forbiddenPaths": [
@@ -15722,8 +15722,9 @@
       ],
       "title": "Аркада-сим ур. 10: после L9 (75%, 0 смертей) выживаемость новичка падает до 65% (3/20 смертей, 4/20 таймаутов, hits 2.6)",
       "metricTarget": "L10 skill 0: survival >= 0.75, dead <= 1/20, hits <= 2.1 без регрессии L1–L9 и skill 1/2",
-      "note": "Данные: farm/runs/T-736.arcade-1-10.json; в src/arcade/sim/levels.ts FEEL_SHIFT[10] резко поднимает mineDensity 0.045->0.08 и regrowMineChance 0.04->0.12 при mineGraceSec 13->11 и возврате базовых hunterLifeSec/hunterBerryDrop.",
-      "artifacts": []
+      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
+      "artifacts": [],
+      "attempts": 1
     },
     {
       "id": "T-100",
@@ -16423,6 +16424,26 @@
       "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
       "status": "todo",
       "artifacts": []
+    },
+    {
+      "id": "T-762",
+      "owner": "juice-audio",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1797944710977,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный обход отклика: найти игровое событие без внятного звука или вибрации и сделать его",
+      "allowedPaths": [
+        "src/audio/**",
+        "src/alt/juice.ts",
+        "src/ui/haptic.ts",
+        "tests/**"
+      ],
+      "metricTarget": "названо событие и новый отклик; fps не упал"
     }
   ]
 }
