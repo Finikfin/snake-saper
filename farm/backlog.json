@@ -10714,7 +10714,7 @@
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
+      "note": "Ворота отклонили, исправь:\n- вне allowedPaths: .vite/deps_temp_f619fc52/package.json",
       "title": "Дежурный обход судьи: живая игра на 360×640 и 390×844, исправить всё некрасивое, пустое и сломанное",
       "allowedPaths": [
         "src/ui/**",
@@ -10722,14 +10722,14 @@
         "design/shots/auto/**"
       ],
       "metricTarget": "скрины до и после",
-      "infra": 1,
-      "attempts": 9
+      "infra": 2,
+      "attempts": 10
     },
     {
       "id": "T-671",
       "owner": "mechanic-writer",
       "floor": "floor-1",
-      "status": "blocked",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797204312701,
       "forbiddenPaths": [
@@ -10742,8 +10742,8 @@
         "farm/runs/**"
       ],
       "metricTarget": "разбор одной идеи с источниками, ценой и риском",
-      "infra": 9,
-      "attempts": 14
+      "infra": 4,
+      "attempts": 15
     },
     {
       "id": "T-672",
@@ -12398,7 +12398,7 @@
       "id": "T-735",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "title": "Уровни 15 (chests) и 20 (exit) плоские: ур. 20 проходится за 3.0 с (11 клеток, 1 каскад), ур. 15 — 18 клеток, 1 каскад за 7.4 с; добавить объём/событие",
       "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
@@ -12411,14 +12411,14 @@
         "server/**"
       ],
       "metricTarget": "ур.3 и 9: время бота ≥6 с, открыто ≥15 клеток, win-rate бота не ниже baseline",
-      "attempts": 12,
-      "infra": 22
+      "attempts": 13,
+      "infra": 6
     },
     {
       "id": "T-736",
       "owner": "playtester",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797528313343,
       "forbiddenPaths": [
@@ -12432,7 +12432,7 @@
         "farm/experiments.md"
       ],
       "metricTarget": "цифры по уровням и тикеты",
-      "infra": 4,
+      "infra": 1,
       "attempts": 2
     },
     {
@@ -12663,7 +12663,7 @@
       ],
       "metricTarget": "время уровней 3 и 9 в playtest >= 6 с, solvable 100%",
       "attempts": 1,
-      "infra": 15
+      "infra": 16
     },
     {
       "id": "T-747",
@@ -12690,7 +12690,7 @@
       "id": "T-748",
       "owner": "ui-dev",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "title": "Мобильный UX: аркада 360×640 — после старта нет ни подсказки, ни рамки цели; 14 тапов по полю и 60 с простоя ничего не меняют (таймер 1:30 стоит, длина 5/15), а верхние 4 ряда поля — пустая стена (design/shots/t743/360-a2.png, 360-a3.png); дать видимый отклик на тап по недоступной клетке и мягкую подсказку через ~5 с простоя",
       "allowedPaths": [
@@ -12846,7 +12846,7 @@
         "design/shots/auto/**"
       ],
       "metricTarget": "скрины до и после",
-      "infra": 42
+      "infra": 44
     },
     {
       "id": "T-752",
@@ -12925,7 +12925,7 @@
         "farm/runs/**"
       ],
       "metricTarget": "разбор одной идеи с источниками, ценой и риском",
-      "infra": 6
+      "infra": 7
     },
     {
       "id": "T-093",
@@ -15409,7 +15409,7 @@
       "id": "T-758",
       "owner": "archivist",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "done",
       "priority": 4,
       "duty": 1797815111601,
       "forbiddenPaths": [
@@ -15423,7 +15423,7 @@
         "farm/runs/**"
       ],
       "metricTarget": "список правок",
-      "infra": 12
+      "infra": 15
     },
     {
       "id": "T-100",
@@ -15703,6 +15703,86 @@
       "title": "Аркада-сим ур. 4: новичок (skill 0) побеждает лишь в 50% (8/20 таймаутов, 2/20 смертей, 34.05 с, hits 2.95)",
       "metricTarget": "L4 skill 0: survival >= 0.65, avgSeconds <= 28, hits <= 2.4 без регрессии L1–L3, L5–L10 и skill 1/2",
       "note": "Данные: farm/runs/T-736.arcade-1-10.json (после T-449 выживаемость L4 осталась 50% при 8/20 timeout, 2/20 dead и lengthDamage=9; даже skill 2 — 95% / 11.42 с)."
+    },
+    {
+      "id": "T-100",
+      "title": "Новый обход: скучные и непроходимые места",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
+      "status": "todo",
+      "artifacts": []
+    },
+    {
+      "id": "T-101",
+      "title": "Новый обход мобильного UX",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
+      "status": "todo",
+      "artifacts": []
+    },
+    {
+      "id": "T-100",
+      "title": "Новый обход: скучные и непроходимые места",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
+      "status": "todo",
+      "artifacts": []
+    },
+    {
+      "id": "T-101",
+      "title": "Новый обход мобильного UX",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
+      "status": "todo",
+      "artifacts": []
     },
     {
       "id": "T-100",
