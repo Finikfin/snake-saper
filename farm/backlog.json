@@ -15683,6 +15683,25 @@
       "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
       "status": "todo",
       "artifacts": []
+    },
+    {
+      "id": "T-760",
+      "owner": "core-balance",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "allowedPaths": [
+        "src/arcade/sim/**",
+        "tests/arcade-sim*.test.ts",
+        "farm/experiments.md",
+        "farm/runs/**"
+      ],
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "title": "Аркада-сим ур. 4: новичок (skill 0) побеждает лишь в 50% (8/20 таймаутов, 2/20 смертей, 34.05 с, hits 2.95)",
+      "metricTarget": "L4 skill 0: survival >= 0.65, avgSeconds <= 28, hits <= 2.4 без регрессии L1–L3, L5–L10 и skill 1/2",
+      "note": "Данные: farm/runs/T-736.arcade-1-10.json (после T-449 выживаемость L4 осталась 50% при 8/20 timeout, 2/20 dead и lengthDamage=9; даже skill 2 — 95% / 11.42 с)."
     }
   ]
 }
