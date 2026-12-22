@@ -382,6 +382,20 @@ describe('патч 2: баланс', () => {
     }
     expect(planned).toBeGreaterThan(0);
   }, 120000);
+
+  it('T-763: выход на уровнях camp (включая ур. 6) достижим без мин в проходе', async () => {
+    const { flood } = await import('../src/alt/clues');
+    for (const n of [6, 9, 12, 15, 18, 21]) {
+      const lv = L.buildLevel(n, cfg, 'camp');
+      if (!lv.goals.some((g) => g.type === 'exit')) continue;
+      for (const lay of lv.layouts) {
+        expect(lay.exit).toBeGreaterThanOrEqual(0);
+        const g = L.clueGrid(lay);
+        const reach = flood(g, lay.start, (q) => !g.mine[q] && !g.wall[q]);
+        expect(reach[lay.exit], `уровень ${n}\n${L.layoutRows(lay).join('\n')}`).toBe(1);
+      }
+    }
+  });
 });
 
 // Неиспользуемые импорты для типов.
