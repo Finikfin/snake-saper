@@ -413,6 +413,7 @@ function skeleton(epoch: number, i: number, c: CampConfig, rnd: () => number): {
   const pocketSet = new Set(pocket);
   const all: number[] = [];
   for (let q = 0; q < size * size; q++) all.push(q);
+  const portalClear: number[] = [];
   // Выход — среди самых далёких от старта клеток (или в самом дальнем углу).
   if (goals.some((g) => g.type === 'exit')) {
     const cand = all.filter(free).sort((a, b) => dist(L, b, L.start) - dist(L, a, L.start));
@@ -435,14 +436,17 @@ function skeleton(epoch: number, i: number, c: CampConfig, rnd: () => number): {
         sides.sort((a, b) => dist(L, cellIndex(L, ex + b[0], ey + b[1]), L.start) - dist(L, cellIndex(L, ex + a[0], ey + a[1]), L.start));
       }
       const side = sides.length ? sides[levelNumber(epoch, i) <= 6 ? 0 : Math.floor(rnd() * sides.length)] : null;
-      const gap = side ? cellIndex(L, ex + side[0], ey + side[1]) : -1;
+      if (!side) return null;
+      const gap = cellIndex(L, ex + side[0], ey + side[1]);
+      const beyond = cellIndex(L, ex + 2 * side[0], ey + 2 * side[1]);
       for (const [dx, dy] of N8) {
         const q = cellIndex(L, ex + dx, ey + dy);
         if (q < 0 || q === gap || keep.has(q) || crust.has(q)) continue;
         walls.add(q);
       }
-      // Проход наружу от щели не замуровывать: клетка за щелью — без стены.
-      if (side) walls.delete(cellIndex(L, ex + 2 * side[0], ey + 2 * side[1]));
+      // Проход наружу от щели не замуровывать: щель и клетка за ней — без стен и без мин.
+      walls.delete(beyond);
+      portalClear.push(gap, beyond);
       L.walls = [...walls];
     }
   }
@@ -464,7 +468,7 @@ function skeleton(epoch: number, i: number, c: CampConfig, rnd: () => number): {
     }
     if (L.chests.length < chestGoal.n) return null;
   }
-  const busy = new Set<number>(keep);
+  const busy = new Set<number>([...keep, ...portalClear]);
   for (const ch of L.chests) for (const p of L.buried ? [ch] : chestPocket(L, ch)) busy.add(p);
   if (L.exit >= 0) busy.add(L.exit);
   // Внутри ловушки мин нет: там змейка копает, чтобы набрать ягод на прорыв.
@@ -518,6 +522,10 @@ export function generateLayout(epoch: number, i: number, c: CampConfig, seed: nu
   // Цель «сапёр»: нужно столько одиночных мин, которые можно обвить.
   const def = goals.find((g) => g.type === 'defuse');
   if (def && def.type === 'defuse' && wrappable(L) < def.n) return null;
+  // До каждой клетки без мины (сундуки, выход) можно доползти.
+  const g = clueGrid(L);
+  const safe = flood(g, L.start, (q) => !g.mine[q] && !g.wall[q]);
+  for (let q = 0; q < safe.length; q++) if (!safe[q] && !g.mine[q] && !g.wall[q]) return null;
   const st = solveStats(L, epoch);
   if (st.rounds < 0) return null;
   // Цель «сапёр»: змейка должна успеть дорасти до длины, нужной для обвивания.
