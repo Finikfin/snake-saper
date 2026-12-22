@@ -1133,7 +1133,7 @@ body.reduce-motion .isl-map-ocean * { animation: none !important; }
 #camp-pop .lv.now b { color: var(--foam); font-size: 13px; }
 #camp-pop .lv:disabled { cursor: default; opacity: 0.35; }
 #camp-pop .ep.strat { margin-top: -1px; padding: 14px 18px 12px; background: var(--ep-open); cursor: pointer; }
-#camp-pop .ep.strat.fog { background: color-mix(in srgb, var(--ep-open) 30%, var(--deep)); height: 30px; padding: 0; cursor: default; }
+#camp-pop .ep.strat.fog { background: color-mix(in srgb, var(--ep-open) 30%, var(--deep)); height: 18px; padding: 0; cursor: default; }
 #camp-pop .ep.strat.fog .ep-wave path { fill: color-mix(in srgb, var(--ep-open) 30%, var(--deep)); }
 #camp-pop .ep-wave { position: absolute; left: 0; top: -20px; width: 100%; height: 21px; display: block; pointer-events: none; }
 #camp-pop .ep-wave path { fill: var(--ep-open); }
