@@ -15706,6 +15706,26 @@
       "note": "Данные: farm/runs/T-736.arcade-1-10.json (после T-449 выживаемость L4 осталась 50% при 8/20 timeout, 2/20 dead и lengthDamage=9; даже skill 2 — 95% / 11.42 с)."
     },
     {
+      "id": "T-761",
+      "owner": "core-balance",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "allowedPaths": [
+        "src/arcade/sim/**",
+        "tests/arcade-sim*.test.ts",
+        "farm/experiments.md",
+        "farm/runs/**"
+      ],
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "title": "Аркада-сим ур. 10: после L9 (75%, 0 смертей) выживаемость новичка падает до 65% (3/20 смертей, 4/20 таймаутов, hits 2.6)",
+      "metricTarget": "L10 skill 0: survival >= 0.75, dead <= 1/20, hits <= 2.1 без регрессии L1–L9 и skill 1/2",
+      "note": "Данные: farm/runs/T-736.arcade-1-10.json; в src/arcade/sim/levels.ts FEEL_SHIFT[10] резко поднимает mineDensity 0.045->0.08 и regrowMineChance 0.04->0.12 при mineGraceSec 13->11 и возврате базовых hunterLifeSec/hunterBerryDrop.",
+      "artifacts": []
+    },
+    {
       "id": "T-100",
       "title": "Новый обход: скучные и непроходимые места",
       "owner": "playtester",
