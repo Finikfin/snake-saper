@@ -1,0 +1,204 @@
+{
+  "360": {
+    "viewport": "360x640",
+    "screens": {
+      "arc-home": {
+        "vw": 360,
+        "vh": 640,
+        "overflowX": false,
+        "clipped": []
+      },
+      "home": {
+        "vw": 360,
+        "vh": 640,
+        "overflowX": false,
+        "clipped": []
+      },
+      "modes": {
+        "vw": 360,
+        "vh": 640,
+        "overflowX": false,
+        "clipped": []
+      },
+      "rating": {
+        "vw": 360,
+        "vh": 640,
+        "overflowX": false,
+        "clipped": []
+      },
+      "profile": {
+        "vw": 360,
+        "vh": 640,
+        "overflowX": false,
+        "clipped": []
+      },
+      "campaign": {
+        "vw": 360,
+        "vh": 640,
+        "overflowX": false,
+        "clipped": []
+      },
+      "evo": {
+        "vw": 360,
+        "vh": 640,
+        "overflowX": false,
+        "clipped": []
+      },
+      "settings": {
+        "vw": 360,
+        "vh": 640,
+        "overflowX": false,
+        "clipped": []
+      },
+      "howto": {
+        "vw": 360,
+        "vh": 640,
+        "overflowX": false,
+        "clipped": []
+      },
+      "game0": {
+        "vw": 360,
+        "vh": 640,
+        "overflowX": false,
+        "clipped": []
+      },
+      "pause": {
+        "vw": 360,
+        "vh": 640,
+        "overflowX": false,
+        "clipped": []
+      }
+    },
+    "errors": [],
+    "wall_check": {
+      "frames_compared": 30,
+      "points": {
+        "86,448": {
+          "base": [
+            61,
+            48,
+            107
+          ],
+          "changes": 11
+        },
+        "633,448": {
+          "base": [
+            77,
+            68,
+            110
+          ],
+          "changes": 28
+        },
+        "86,832": {
+          "base": [
+            17,
+            17,
+            34
+          ],
+          "changes": 21
+        }
+      }
+    }
+  },
+  "390": {
+    "viewport": "390x844",
+    "screens": {
+      "arc-home": {
+        "vw": 390,
+        "vh": 844,
+        "overflowX": false,
+        "clipped": []
+      },
+      "home": {
+        "vw": 390,
+        "vh": 844,
+        "overflowX": false,
+        "clipped": []
+      },
+      "modes": {
+        "vw": 390,
+        "vh": 844,
+        "overflowX": false,
+        "clipped": []
+      },
+      "rating": {
+        "vw": 390,
+        "vh": 844,
+        "overflowX": false,
+        "clipped": []
+      },
+      "profile": {
+        "vw": 390,
+        "vh": 844,
+        "overflowX": false,
+        "clipped": []
+      },
+      "campaign": {
+        "vw": 390,
+        "vh": 844,
+        "overflowX": false,
+        "clipped": []
+      },
+      "evo": {
+        "vw": 390,
+        "vh": 844,
+        "overflowX": false,
+        "clipped": []
+      },
+      "settings": {
+        "vw": 390,
+        "vh": 844,
+        "overflowX": false,
+        "clipped": []
+      },
+      "howto": {
+        "vw": 390,
+        "vh": 844,
+        "overflowX": false,
+        "clipped": []
+      },
+      "game0": {
+        "vw": 390,
+        "vh": 844,
+        "overflowX": false,
+        "clipped": []
+      },
+      "pause": {
+        "vw": 390,
+        "vh": 844,
+        "overflowX": false,
+        "clipped": []
+      }
+    },
+    "errors": [],
+    "wall_check": {
+      "frames_compared": 30,
+      "points": {
+        "93,590": {
+          "base": [
+            58,
+            50,
+            90
+          ],
+          "changes": 26
+        },
+        "686,590": {
+          "base": [
+            56,
+            49,
+            90
+          ],
+          "changes": 27
+        },
+        "93,1097": {
+          "base": [
+            18,
+            16,
+            35
+          ],
+          "changes": 24
+        }
+      }
+    }
+  }
+}

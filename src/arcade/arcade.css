@@ -61,9 +61,9 @@
     linear-gradient(180deg, #0c1d26 0%, #0b1a22 58%, #0a161d 100%);
 }
 /* T-618: итог/пауза непрозрачны — поле и мина не просвечивают под текстом; контент сжимается по высоте, не залезая на HUD. */
-.arcade-screen .arc-modal { background-color: #3a2a47; background-image: var(--world-tile, none); background-size: cover; background-position: center top; overflow: hidden; padding-top: 8px; gap: 6px; }
+.arcade-screen .arc-modal { background-color: #3a2a47; background-image: linear-gradient(180deg, rgba(16, 12, 28, 0.72) 0%, rgba(16, 12, 28, 0.84) 100%), var(--world-tile, none); background-size: cover; background-position: center top; overflow: hidden; padding-top: 8px; gap: 6px; }
 .arcade-screen .arc-modal::before { width: min(60vw, 230px, 26vh); height: min(60vw, 230px, 26vh); margin: 4px 0 6px; }
-.arcade-screen .arc-modal h2 { font-size: min(34px, 5.4vh); }
+.arcade-screen .arc-modal h2 { font-size: min(34px, 5.4vh); text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65); }
 .arcade-screen .arc-modal .row { margin-top: min(20px, 2.5vh); }
 .arcade-screen .arc-modal .arc-best { color: var(--foam); font-weight: 600; text-shadow: 0 2px 0 var(--seam, #2a1d36), 0 0 6px var(--seam, #2a1d36); }
 .arcade-screen .arc-home .ep-hero { filter: drop-shadow(0 10px 18px rgba(0,0,0,.35)); }

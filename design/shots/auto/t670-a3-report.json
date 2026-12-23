@@ -1,0 +1,148 @@
+{
+  "360": {
+    "viewport": "360x640",
+    "screens": {
+      "home": {
+        "vw": 360,
+        "vh": 640,
+        "overflowX": false,
+        "clipped": []
+      },
+      "modes": {
+        "vw": 360,
+        "vh": 640,
+        "overflowX": false,
+        "clipped": []
+      },
+      "rating": {
+        "vw": 360,
+        "vh": 640,
+        "overflowX": false,
+        "clipped": []
+      },
+      "profile": {
+        "vw": 360,
+        "vh": 640,
+        "overflowX": false,
+        "clipped": []
+      },
+      "game0": {
+        "vw": 360,
+        "vh": 640,
+        "overflowX": false,
+        "clipped": []
+      }
+    },
+    "errors": [],
+    "wall_check": {
+      "frames_compared": 30,
+      "points": {
+        "28,155": {
+          "base": [
+            66,
+            51,
+            76
+          ],
+          "changes": 29
+        },
+        "331,155": {
+          "base": [
+            69,
+            54,
+            79
+          ],
+          "changes": 29
+        },
+        "28,586": {
+          "base": [
+            74,
+            60,
+            81
+          ],
+          "changes": 0
+        }
+      }
+    },
+    "modal_style": {
+      "bg": "rgb(58, 42, 71)",
+      "bgImg": "url(\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAkkAAATyC",
+      "opacity": "1",
+      "zIndex": "5",
+      "padTop": "8px",
+      "topBottom": 66
+    }
+  },
+  "390": {
+    "viewport": "390x844",
+    "screens": {
+      "home": {
+        "vw": 390,
+        "vh": 844,
+        "overflowX": false,
+        "clipped": []
+      },
+      "modes": {
+        "vw": 390,
+        "vh": 844,
+        "overflowX": false,
+        "clipped": []
+      },
+      "rating": {
+        "vw": 390,
+        "vh": 844,
+        "overflowX": false,
+        "clipped": []
+      },
+      "profile": {
+        "vw": 390,
+        "vh": 844,
+        "overflowX": false,
+        "clipped": []
+      },
+      "game0": {
+        "vw": 390,
+        "vh": 844,
+        "overflowX": false,
+        "clipped": []
+      }
+    },
+    "errors": [],
+    "wall_check": {
+      "frames_compared": 30,
+      "points": {
+        "30,171": {
+          "base": [
+            75,
+            63,
+            84
+          ],
+          "changes": 14
+        },
+        "359,171": {
+          "base": [
+            76,
+            64,
+            86
+          ],
+          "changes": 11
+        },
+        "30,774": {
+          "base": [
+            67,
+            51,
+            77
+          ],
+          "changes": 15
+        }
+      }
+    },
+    "modal_style": {
+      "bg": "rgb(58, 42, 71)",
+      "bgImg": "url(\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAkkAAATyC",
+      "opacity": "1",
+      "zIndex": "5",
+      "padTop": "8px",
+      "topBottom": 66
+    }
+  }
+}
