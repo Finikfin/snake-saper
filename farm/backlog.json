@@ -10722,7 +10722,7 @@
         "design/shots/auto/**"
       ],
       "metricTarget": "скрины до и после",
-      "infra": 20,
+      "infra": 25,
       "attempts": 17
     },
     {
@@ -10742,7 +10742,7 @@
         "farm/runs/**"
       ],
       "metricTarget": "разбор одной идеи с источниками, ценой и риском",
-      "infra": 8,
+      "infra": 13,
       "attempts": 8
     },
     {
@@ -12412,13 +12412,13 @@
       ],
       "metricTarget": "ур.3 и 9: время бота ≥6 с, открыто ≥15 клеток, win-rate бота не ниже baseline",
       "attempts": 3,
-      "infra": 71
+      "infra": 75
     },
     {
       "id": "T-736",
       "owner": "playtester",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797528313343,
       "forbiddenPaths": [
@@ -12432,7 +12432,7 @@
         "farm/experiments.md"
       ],
       "metricTarget": "цифры по уровням и тикеты",
-      "infra": 3,
+      "infra": 5,
       "attempts": 2
     },
     {
@@ -15709,7 +15709,7 @@
       "id": "T-761",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "todo",
       "priority": 4,
       "allowedPaths": [
         "src/arcade/sim/**",
