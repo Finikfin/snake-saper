@@ -388,8 +388,15 @@ export class Sound {
     const notes = [523, 659, 784, 1046];
     this.tone(notes[Math.min(3, k)], 0.16, { type: 'triangle', gain: 0.18 });
   }
-  pop(k: number): void {
-    this.tone(700 + k * 120, 0.06, { type: 'square', gain: 0.08, to: 1200 });
+  /** Появление ягоды / деление / схлопывание (berrySpawn, splitPop, shrink): мягкий упругий «чпок» по пентатонике (потолок 7 ступеней, < 100 мс) и вибро. */
+  pop(k = 0): void {
+    const steps = [0, 2, 4, 7, 9, 12, 14, 16];
+    const idx = Math.max(0, Math.min(7, Math.floor(Number.isFinite(k) ? k : 0)));
+    const base = 520 * Math.pow(2, steps[idx] / 12);
+    this.noise(0.03, { gain: 0.14, freq: 2200, type: 'bandpass', q: 2.8 });
+    this.tone(base, 0.06, { type: 'sine', gain: 0.16, to: base * 1.65 });
+    this.tone(base * 1.5, 0.055, { type: 'triangle', gain: 0.09, delay: 0.02 });
+    haptic.pop();
   }
   fanfare(): void {
     [523, 659, 784, 1046, 1318].forEach((f, k) => this.tone(f, 0.18, { type: 'triangle', gain: 0.16, delay: k * 0.09 }));
