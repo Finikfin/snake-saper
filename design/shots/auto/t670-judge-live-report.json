@@ -1,0 +1,160 @@
+{
+  "360": {
+    "viewport": "360x640",
+    "screens": {
+      "home": {
+        "vw": 360,
+        "vh": 640,
+        "overflowX": false,
+        "clipped": []
+      },
+      "modes": {
+        "vw": 360,
+        "vh": 640,
+        "overflowX": false,
+        "clipped": []
+      },
+      "rating": {
+        "vw": 360,
+        "vh": 640,
+        "overflowX": false,
+        "clipped": []
+      },
+      "profile": {
+        "vw": 360,
+        "vh": 640,
+        "overflowX": false,
+        "clipped": []
+      },
+      "game0": {
+        "vw": 360,
+        "vh": 640,
+        "overflowX": false,
+        "clipped": []
+      }
+    },
+    "errors": [
+      "Failed to load resource: the server responded with a status of 404 (File not found)",
+      "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+      "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+      "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+      "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+      "Failed to load resource: the server responded with a status of 404 (File not found)",
+      "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+      "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+      "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+      "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216."
+    ],
+    "wall_check_rest": {
+      "frames": 30,
+      "points": {
+        "28,165": {
+          "base": [
+            75,
+            63,
+            85
+          ],
+          "changes": 0,
+          "max_diff": 0
+        },
+        "332,165": {
+          "base": [
+            76,
+            63,
+            85
+          ],
+          "changes": 0,
+          "max_diff": 0
+        },
+        "28,570": {
+          "base": [
+            72,
+            58,
+            83
+          ],
+          "changes": 0,
+          "max_diff": 0
+        }
+      }
+    }
+  },
+  "390": {
+    "viewport": "390x844",
+    "screens": {
+      "home": {
+        "vw": 390,
+        "vh": 844,
+        "overflowX": false,
+        "clipped": []
+      },
+      "modes": {
+        "vw": 390,
+        "vh": 844,
+        "overflowX": false,
+        "clipped": []
+      },
+      "rating": {
+        "vw": 390,
+        "vh": 844,
+        "overflowX": false,
+        "clipped": []
+      },
+      "profile": {
+        "vw": 390,
+        "vh": 844,
+        "overflowX": false,
+        "clipped": []
+      },
+      "game0": {
+        "vw": 390,
+        "vh": 844,
+        "overflowX": false,
+        "clipped": []
+      }
+    },
+    "errors": [
+      "Failed to load resource: the server responded with a status of 404 (File not found)",
+      "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+      "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+      "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+      "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+      "Failed to load resource: the server responded with a status of 404 (File not found)",
+      "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+      "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+      "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+      "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216."
+    ],
+    "wall_check_rest": {
+      "frames": 30,
+      "points": {
+        "28,165": {
+          "base": [
+            49,
+            37,
+            63
+          ],
+          "changes": 0,
+          "max_diff": 0
+        },
+        "362,165": {
+          "base": [
+            49,
+            37,
+            63
+          ],
+          "changes": 0,
+          "max_diff": 0
+        },
+        "28,774": {
+          "base": [
+            66,
+            48,
+            74
+          ],
+          "changes": 0,
+          "max_diff": 0
+        }
+      }
+    }
+  }
+}

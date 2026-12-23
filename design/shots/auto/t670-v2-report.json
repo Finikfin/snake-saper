@@ -1,0 +1,198 @@
+{
+  "360": {
+    "viewport": "360x640",
+    "screens": {
+      "tut1": {
+        "vw": 360,
+        "vh": 640,
+        "overflowX": false,
+        "clipped": []
+      },
+      "home": {
+        "vw": 360,
+        "vh": 640,
+        "overflowX": false,
+        "clipped": []
+      },
+      "campaign": {
+        "vw": 360,
+        "vh": 640,
+        "overflowX": false,
+        "clipped": []
+      },
+      "evo": {
+        "vw": 360,
+        "vh": 640,
+        "overflowX": false,
+        "clipped": []
+      },
+      "modes": {
+        "vw": 360,
+        "vh": 640,
+        "overflowX": false,
+        "clipped": []
+      },
+      "rating": {
+        "vw": 360,
+        "vh": 640,
+        "overflowX": false,
+        "clipped": []
+      },
+      "profile": {
+        "vw": 360,
+        "vh": 640,
+        "overflowX": false,
+        "clipped": []
+      },
+      "settings": {
+        "vw": 360,
+        "vh": 640,
+        "overflowX": false,
+        "clipped": []
+      },
+      "game0": {
+        "vw": 360,
+        "vh": 640,
+        "overflowX": false,
+        "clipped": []
+      }
+    },
+    "errors": [
+      {
+        "source": "network",
+        "level": "error",
+        "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+        "timestamp": 1798057532521.499,
+        "url": "http://localhost:5189/api/health",
+        "networkRequestId": "19364.117"
+      }
+    ],
+    "wall_check": {
+      "frames_compared": 30,
+      "points": {
+        "86,448": {
+          "base": [
+            59,
+            58,
+            114
+          ],
+          "changes": 0
+        },
+        "633,448": {
+          "base": [
+            58,
+            42,
+            71
+          ],
+          "changes": 0
+        },
+        "86,832": {
+          "base": [
+            59,
+            58,
+            114
+          ],
+          "changes": 0
+        }
+      }
+    }
+  },
+  "390": {
+    "viewport": "390x844",
+    "screens": {
+      "tut1": {
+        "vw": 390,
+        "vh": 844,
+        "overflowX": false,
+        "clipped": []
+      },
+      "home": {
+        "vw": 390,
+        "vh": 844,
+        "overflowX": false,
+        "clipped": []
+      },
+      "campaign": {
+        "vw": 390,
+        "vh": 844,
+        "overflowX": false,
+        "clipped": []
+      },
+      "evo": {
+        "vw": 390,
+        "vh": 844,
+        "overflowX": false,
+        "clipped": []
+      },
+      "modes": {
+        "vw": 390,
+        "vh": 844,
+        "overflowX": false,
+        "clipped": []
+      },
+      "rating": {
+        "vw": 390,
+        "vh": 844,
+        "overflowX": false,
+        "clipped": []
+      },
+      "profile": {
+        "vw": 390,
+        "vh": 844,
+        "overflowX": false,
+        "clipped": []
+      },
+      "settings": {
+        "vw": 390,
+        "vh": 844,
+        "overflowX": false,
+        "clipped": []
+      },
+      "game0": {
+        "vw": 390,
+        "vh": 844,
+        "overflowX": false,
+        "clipped": []
+      }
+    },
+    "errors": [
+      {
+        "source": "network",
+        "level": "error",
+        "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+        "timestamp": 1798057639900.515,
+        "url": "http://localhost:5189/api/health",
+        "networkRequestId": "37376.117"
+      }
+    ],
+    "wall_check": {
+      "frames_compared": 30,
+      "points": {
+        "93,590": {
+          "base": [
+            241,
+            236,
+            246
+          ],
+          "changes": 0
+        },
+        "686,590": {
+          "base": [
+            58,
+            42,
+            71
+          ],
+          "changes": 0
+        },
+        "93,1097": {
+          "base": [
+            59,
+            58,
+            114
+          ],
+          "changes": 0
+        }
+      }
+    }
+  }
+}
