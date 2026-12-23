@@ -8,10 +8,10 @@
 | Агент | Движок (Claude/Gemini) | Статус | Стрик (с 1-й попытки) | Всего APPROVED | Последний разбор от Начальника |
 | --- | --- | --- | --- | --- | --- |
 | core-balance | Claude (Claude Code, sonnet) | в работе, T-735 | 1 | 62 | агент не сдал: блокер |
-| juice-audio | Claude (Claude Code, sonnet) | свободен | 5 | 31 | - вне allowedPaths: .agents/skills/frontend-design/SKILL.md |
+| juice-audio | Claude (Claude Code, sonnet) | в работе, T-762 | 5 | 31 | - вне allowedPaths: .agents/skills/frontend-design/SKILL.md |
 | designer | Gemini (agy, joann) | свободен | 8 | 8 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
 | judge | Claude (Claude Code, sonnet) | в работе, T-670/T-751 | 0 | 27 | агент не сдал: блокер |
-| playtester | Gemini (agy, joann) | в работе, T-736 | 5 | 93 | - вне allowedPaths: .agents/skills/frontend-design/SKILL.md |
+| playtester | Gemini (agy, joann) | свободен | 5 | 93 | - вне allowedPaths: .agents/skills/frontend-design/SKILL.md |
 | mobile-qa | Gemini (agy, joann) | свободен | 7 | 72 | агент не сдал: блокер |
 | archivist | Gemini (agy, joann) | свободен | 48 | 78 | агент не сдал: блокер |
 | marketer | Gemini (agy, finik) | Phase 2 — в отпуске | 0 | 0 | — |
