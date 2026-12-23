@@ -10722,14 +10722,14 @@
         "design/shots/auto/**"
       ],
       "metricTarget": "скрины до и после",
-      "infra": 3,
-      "attempts": 19
+      "infra": 1,
+      "attempts": 20
     },
     {
       "id": "T-671",
       "owner": "mechanic-writer",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "blocked",
       "priority": 4,
       "duty": 1797204312701,
       "forbiddenPaths": [
@@ -10742,8 +10742,8 @@
         "farm/runs/**"
       ],
       "metricTarget": "разбор одной идеи с источниками, ценой и риском",
-      "infra": 5,
-      "attempts": 4
+      "infra": 8,
+      "attempts": 5
     },
     {
       "id": "T-672",
@@ -12411,20 +12411,20 @@
         "server/**"
       ],
       "metricTarget": "ур.3 и 9: время бота ≥6 с, открыто ≥15 клеток, win-rate бота не ниже baseline",
-      "attempts": 8,
-      "infra": 7
+      "attempts": 9,
+      "infra": 3
     },
     {
       "id": "T-736",
       "owner": "playtester",
       "floor": "floor-1",
-      "status": "done",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797528313343,
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Конфликт слияния с main: warning: in the working copy of 'docs/GDD.md', LF will be replaced by CRLF the next time Git touches it\n",
+      "note": "Агент сдал работу без единого изменения.",
       "title": "Дежурный плейтест: где новый игрок на уровнях 1–10 скучает или сдаётся; до 3 тикетов без дублей",
       "allowedPaths": [
         "farm/runs/**",
@@ -12432,8 +12432,8 @@
         "farm/experiments.md"
       ],
       "metricTarget": "цифры по уровням и тикеты",
-      "infra": 1,
-      "attempts": 2
+      "infra": 4,
+      "attempts": 1
     },
     {
       "id": "T-735",
@@ -12832,7 +12832,7 @@
       "id": "T-751",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797542712351,
       "forbiddenPaths": [
@@ -15710,7 +15710,7 @@
       "id": "T-761",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "allowedPaths": [
         "src/arcade/sim/**",
