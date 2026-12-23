@@ -10722,7 +10722,7 @@
         "design/shots/auto/**"
       ],
       "metricTarget": "скрины до и после",
-      "infra": 8,
+      "infra": 1,
       "attempts": 21
     },
     {
@@ -10742,7 +10742,7 @@
         "farm/runs/**"
       ],
       "metricTarget": "разбор одной идеи с источниками, ценой и риском",
-      "infra": 10,
+      "infra": 11,
       "attempts": 6
     },
     {
@@ -12412,7 +12412,7 @@
       ],
       "metricTarget": "ур.3 и 9: время бота ≥6 с, открыто ≥15 клеток, win-rate бота не ниже baseline",
       "attempts": 10,
-      "infra": 18
+      "infra": 1
     },
     {
       "id": "T-736",
@@ -15710,7 +15710,7 @@
       "id": "T-761",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "todo",
       "priority": 4,
       "allowedPaths": [
         "src/arcade/sim/**",
@@ -17520,7 +17520,8 @@
         "src/ui/haptic.ts",
         "tests/**"
       ],
-      "metricTarget": "названо событие и новый отклик; fps не упал"
+      "metricTarget": "названо событие и новый отклик; fps не упал",
+      "infra": 1
     },
     {
       "id": "T-100",
