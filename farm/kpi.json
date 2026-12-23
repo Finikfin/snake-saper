@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T00:07:25.410Z",
+  "updated": "2026-12-23T15:48:49.947Z",
   "definitions": {
     "firstTryApprovalRate": "% принятых задач без единого возврата",
     "avgTokensPerTask": "оценка токенов собранного контекста на задачу (не биллинг)",
@@ -12,12 +12,12 @@
   "office": {
     "approved": 511,
     "firstTryApprovalRate": 89.82,
-    "avgTokensPerTask": 11316.44,
-    "contextBytesPerRun": 10240.11,
-    "avgGateDurationMs": 601289.51,
-    "reworkLoops": 207,
-    "totalTokens": 65844709,
-    "avgTokensPerRun": 25393.25
+    "avgTokensPerTask": 11929.6,
+    "contextBytesPerRun": 10271.81,
+    "avgGateDurationMs": 602963.25,
+    "reworkLoops": 221,
+    "totalTokens": 68729619,
+    "avgTokensPerRun": 25175.68
   },
   "floors": {
     "floor-0": {
@@ -33,18 +33,18 @@
     "floor-1": {
       "approved": 508,
       "firstTryApprovalRate": 89.96,
-      "avgTokensPerTask": 11446.4,
-      "contextBytesPerRun": 10203.43,
-      "avgGateDurationMs": 601127.22,
-      "reworkLoops": 202,
-      "totalTokens": 63776088,
-      "avgTokensPerRun": 24825.26
+      "avgTokensPerTask": 12072.9,
+      "contextBytesPerRun": 10237.27,
+      "avgGateDurationMs": 602855.9,
+      "reworkLoops": 216,
+      "totalTokens": 66660998,
+      "avgTokensPerRun": 24634.52
     }
   },
   "selfImprovementDelta": 3,
   "floor0Budget": {
     "limitPct": 20.0,
-    "usedPctOfFloor1": 3.24,
+    "usedPctOfFloor1": 3.1,
     "overLimit": false
   },
   "brokenEventLines": 0,
@@ -144,6 +144,12 @@
       "task": "T-670",
       "tokens": 364299,
       "budget": 300000
+    },
+    {
+      "agent": "judge",
+      "task": "T-670",
+      "tokens": 377773,
+      "budget": 300000
     }
   ],
   "agents": {
@@ -162,12 +168,12 @@
     "core-balance": {
       "approved": 54,
       "firstTryApprovalRate": 75.93,
-      "avgTokensPerTask": 30383.12,
-      "contextBytesPerRun": 9585.25,
+      "avgTokensPerTask": 32486.82,
+      "contextBytesPerRun": 9614.94,
       "avgGateDurationMs": 544713.46,
-      "reworkLoops": 90,
-      "totalTokens": 12354800,
-      "avgTokensPerRun": 23093.08,
+      "reworkLoops": 101,
+      "totalTokens": 12965139,
+      "avgTokensPerRun": 22785.83,
       "floor": "floor-1",
       "streak": 1
     },
@@ -186,12 +192,12 @@
     "judge": {
       "approved": 26,
       "firstTryApprovalRate": 65.38,
-      "avgTokensPerTask": 12477.41,
-      "contextBytesPerRun": 12464.02,
+      "avgTokensPerTask": 12575.47,
+      "contextBytesPerRun": 12481.63,
       "avgGateDurationMs": 561235.34,
       "reworkLoops": 17,
-      "totalTokens": 10458031,
-      "avgTokensPerRun": 25260.94,
+      "totalTokens": 11385292,
+      "avgTokensPerRun": 25527.56,
       "floor": "floor-1",
       "streak": 0
     },
@@ -211,11 +217,11 @@
       "approved": 90,
       "firstTryApprovalRate": 97.78,
       "avgTokensPerTask": 4025.44,
-      "contextBytesPerRun": 9430.54,
+      "contextBytesPerRun": 9452.07,
       "avgGateDurationMs": null,
       "reworkLoops": 2,
-      "totalTokens": 8093438,
-      "avgTokensPerRun": 18394.18,
+      "totalTokens": 8581847,
+      "avgTokensPerRun": 18181.88,
       "floor": "floor-1",
       "streak": 5
     },
@@ -318,10 +324,10 @@
     "ui-dev": {
       "approved": 66,
       "firstTryApprovalRate": 77.27,
-      "avgTokensPerTask": 20425.15,
+      "avgTokensPerTask": 22346.15,
       "contextBytesPerRun": 9906.82,
-      "avgGateDurationMs": 684621.49,
-      "reworkLoops": 56,
+      "avgGateDurationMs": 686275.37,
+      "reworkLoops": 59,
       "totalTokens": 8928852,
       "avgTokensPerRun": 36149.2,
       "floor": "floor-1",
@@ -331,11 +337,11 @@
       "approved": 81,
       "firstTryApprovalRate": 98.77,
       "avgTokensPerTask": 4466.83,
-      "contextBytesPerRun": 10756.47,
+      "contextBytesPerRun": 10779.18,
       "avgGateDurationMs": null,
       "reworkLoops": 1,
-      "totalTokens": 8842079,
-      "avgTokensPerRun": 20562.97,
+      "totalTokens": 9700980,
+      "avgTokensPerRun": 20684.39,
       "floor": "floor-1",
       "streak": 48
     },
