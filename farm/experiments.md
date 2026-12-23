@@ -3,22 +3,22 @@
 Гипотеза → метрика ДО/ПОСЛЕ → GIF и скрины → merge или reject. Новое — сверху.
 ### `T-736` — Дежурный плейтест уровней 1–10 (удержание и играбельность нового игрока)
 
-- Гипотеза: прогнать `alt` (1–10 и 1–50 против `farm/baseline.playtest.json`), `arcade` (`farm:playtest --mode arcade` 1–10) и `scripts/arcade-playtest.ts --perLevel --from 1 --to 10 --levels 20` (навыки 0/1/2), сверить раскладки `camp` L4/L7/L8 и завести до 3 тикетов без дублей на места, где новый игрок скучает или сдаётся.
+- Гипотеза: прогнать `alt` (1–10 и 1–50 против `farm/baseline.playtest.json`), `arcade` (`farm:playtest --mode arcade` 1–10) и `scripts/arcade-playtest.ts --perLevel --from 1 --to 10 --levels 20` (навыки 0/1/2), сверить с открытыми тикетами в `farm/backlog.json` и завести до 3 тикетов без дублей на места, где новый игрок скучает или сдаётся.
 - Метрика (headless-аудит без правок кода игры):
-  - `alt` 1–50 (`farm/runs/T-736.after.json` vs `farm/baseline.playtest.json`): `flowScore 26.1 → 87.6`, `botWinPct 84 → 88`, `avgTimeSec 37.9 → 16`, `avgCascades 4.5 → 6`, `deadSegments 303 → 1`, `deadTimePct 68.9 → 0.5`, `solvablePct = 100%`, `guessMoves = 0`.
-  - `alt` 1–10 (`farm/runs/T-736.playtest.json`): `flowScore = 90`, `solvablePct = 100%`, `botWinPct = 90%`, `avgTimeSec = 8.2`, `avgCascades = 2.8`, `deadSegments = 0`, `guessMoves = 0` (`L4 bot-boxed` — `T-670`, `L3/L9` — `T-705`/`T-746`, `L7/L10` — `T-671`).
-  - `arcade` (`farm:playtest --mode arcade` 1–10, `farm/runs/T-736.arcade.playtest.json`): `flowScore = 55.5`, `solvablePct = 100%`, `botWinPct = 60%`, `avgTimeSec = 10.0`, `avgCascades = 2.0`, `deadSegments = 2` (`deadTimePct = 7.5%`, `L6` `longestDeadMs = 4425` перед `boxed` на `17.65 с` — уже исправлено в `T-763` на `main` `923ba57`; раскладки `L4`/`L7`/`L8` проверены через `buildLevel(..., 'camp')`: поля с `wrap: true`, проходы открыты, `bot-boxed` — слабость бота; `L9` `4.80 с` / `1` каскад, `L10` `4.775 с` / `1` каскад).
+  - `alt` 1–50 (`farm/runs/T-736.after.json` vs `farm/baseline.playtest.json`): `flowScore 26.1 → 32.9`, `botWinPct 84 → 86`, `avgTimeSec 37.9 → 42.1`, `avgCascades 4.5 → 5.9`, `deadSegments 303 → 299`, `deadTimePct 68.9 → 61.8`, `solvablePct = 100%`, `guessMoves = 0`.
+  - `alt` 1–10 (`farm/runs/T-736.playtest.json`): `flowScore = 4.3`, `solvablePct = 100%`, `botWinPct = 70%`, `avgTimeSec = 138.1`, `avgCascades = 2.8`, `deadSegments = 298` (`deadTimePct = 93.9%`), `guessMoves = 0` (`L4 bot-boxed` — `T-670`, `L6 bot-boxed` за `3.98 с` / `17 кл.`, `L9 bot-timeout` — `T-746`).
+  - `arcade` (`farm:playtest --mode arcade` 1–10, `farm/runs/T-736.arcade.playtest.json`): `flowScore = 70`, `solvablePct = 100%`, `botWinPct = 70%`, `avgTimeSec = 8.2`, `avgCascades = 1.8`, `deadSegments = 0`, `deadTimePct = 0%` (`L4 bot-boxed` — `T-670`/`T-760`; `L7 bot-boxed` за `1.33 с` / `1 кл.` / `0` каскадов — `T-671`/`T-754`; `L8 bot-boxed`; `L6` пройден за `3.10 с` после `T-763`).
   - `arcade-sim` поуровнево 1–10, 20 сидов (`farm/runs/T-736.arcade-1-10.json`):
-    - `L1–L2`: `s0` `85% / 85%` (`18.23 с / 20.76 с`), `s1/s2` `100%`.
-    - `L3`: `s0` `65%` (`29.66 с`, 6/20 timeout, 1/20 dead — `T-540`).
-    - `L4`: `s0` `50%` (`34.05 с`, 8/20 timeout, 2/20 dead, `hits = 2.95`, `lengthDamage = 9`, `s2` `95%` / `11.42 с`) — `T-760`.
-    - `L5`: `s0` `40%` (`40.76 с`, 10/20 timeout, 2/20 dead — `T-674`).
-    - `L6–L7`: `s0` `55% / 45%` (`32.70 с / 35.52 с`, 7/20 и 8/20 timeout, 2/20 и 3/20 dead, `hits = 3.2 / 3.05`) — `T-754`.
-    - `L8–L9`: `s0` `70% / 75%` (`27.11 с / 24.34 с`, 0 dead, 6/20 и 5/20 timeout), `s1/s2` `100%`.
-    - `L10`: `s0` `65%` (`23.96 с`, 4/20 timeout, `3/20` dead, `hits = 2.6`, `lengthDamage = 6.4` из-за скачка `mineDensity 0.045→0.08` и `regrowMineChance 0.04→0.12` в `src/arcade/sim/levels.ts`), `s1/s2` `100%` — `T-761`.
+    - `L1–L2`: `s0` `85% / 85%` (`18.23 с / 20.76 с`), `s1/s2` `100%` (`7.41 с / 7.41 с` и `7.68 с / 7.34 с`).
+    - `L3`: `s0` `65%` (`29.66 с`, `T-540`), `s1/s2` `100%`.
+    - `L4`: `s0` `50%` (`34.05 с`, `T-760`), `s1` `100%` (`9.45 с`), `s2` `95%` (`11.42 с`).
+    - `L5`: `s0` `40%` (`40.76 с`, `T-674`), `s1/s2` `100%`.
+    - `L6–L7`: `s0` `55% / 45%` (`32.70 с / 35.52 с`, `T-754`), `s1/s2` `100%`.
+    - `L8–L9`: `s0` `70% / 75%` (`27.11 с / 24.34 с`), `s1/s2` `100%`.
+    - `L10`: `s0` `65%` (`23.96 с`, `T-761`), `s1/s2` `100%`.
 - Проверки: `npm run typecheck` — 0 ошибок.
 - GIF / скриншоты: — (headless-аудит, код игры и UI не менялись).
-- Решение: `T-763` уже закрыт и влит в `main` (`923ba57`); остальные проблемы ур. 1–10 покрыты открытыми тикетами (`T-540`, `T-670`, `T-671`, `T-674`, `T-746`, `T-754`, `T-760`, `T-761`), новых дублей не заводилось (0 из 3).
+- Решение: `T-763` закрыт (`done`); остальные проблемные места ур. 1–10 уже покрыты открытыми тикетами (`T-540`, `T-670`, `T-671`, `T-674`, `T-746`, `T-754`, `T-760`, `T-761`), новых дублей не заводилось (0 из 3).
 
 ### `T-669` — Дежурный плейтест уровней 1–10 (удержание и играбельность нового игрока)
 
