@@ -10708,7 +10708,7 @@
       "id": "T-670",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797204312681,
       "forbiddenPaths": [
@@ -10722,14 +10722,14 @@
         "design/shots/auto/**"
       ],
       "metricTarget": "скрины до и после",
-      "infra": 3,
+      "infra": 8,
       "attempts": 20
     },
     {
       "id": "T-671",
       "owner": "mechanic-writer",
       "floor": "floor-1",
-      "status": "blocked",
+      "status": "todo",
       "priority": 4,
       "duty": 1797204312701,
       "forbiddenPaths": [
@@ -10742,7 +10742,7 @@
         "farm/runs/**"
       ],
       "metricTarget": "разбор одной идеи с источниками, ценой и риском",
-      "infra": 1,
+      "infra": 10,
       "attempts": 6
     },
     {
@@ -12398,7 +12398,7 @@
       "id": "T-735",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "title": "Уровни 15 (chests) и 20 (exit) плоские: ур. 20 проходится за 3.0 с (11 клеток, 1 каскад), ур. 15 — 18 клеток, 1 каскад за 7.4 с; добавить объём/событие",
       "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
@@ -12412,7 +12412,7 @@
       ],
       "metricTarget": "ур.3 и 9: время бота ≥6 с, открыто ≥15 клеток, win-rate бота не ниже baseline",
       "attempts": 9,
-      "infra": 9
+      "infra": 18
     },
     {
       "id": "T-736",
@@ -12424,7 +12424,7 @@
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
+      "note": "Агент сдал работу без единого изменения.",
       "title": "Дежурный плейтест: где новый игрок на уровнях 1–10 скучает или сдаётся; до 3 тикетов без дублей",
       "allowedPaths": [
         "farm/runs/**",
@@ -12432,7 +12432,7 @@
         "farm/experiments.md"
       ],
       "metricTarget": "цифры по уровням и тикеты",
-      "infra": 9,
+      "infra": 2,
       "attempts": 1
     },
     {
@@ -16430,7 +16430,7 @@
       "id": "T-762",
       "owner": "juice-audio",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "done",
       "priority": 4,
       "duty": 1797944710977,
       "forbiddenPaths": [
@@ -17461,6 +17461,66 @@
       "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
       "status": "todo",
       "artifacts": []
+    },
+    {
+      "id": "T-100",
+      "title": "Новый обход: скучные и непроходимые места",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
+      "status": "todo",
+      "artifacts": []
+    },
+    {
+      "id": "T-101",
+      "title": "Новый обход мобильного UX",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
+      "status": "todo",
+      "artifacts": []
+    },
+    {
+      "id": "T-766",
+      "owner": "juice-audio",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1798050312523,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный обход отклика: найти игровое событие без внятного звука или вибрации и сделать его",
+      "allowedPaths": [
+        "src/audio/**",
+        "src/alt/juice.ts",
+        "src/ui/haptic.ts",
+        "tests/**"
+      ],
+      "metricTarget": "названо событие и новый отклик; fps не упал"
     },
     {
       "id": "T-100",
