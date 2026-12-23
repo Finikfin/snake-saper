@@ -486,6 +486,7 @@ export class App {
     }
     this.tab = tab;
     if (tab !== 'rating') $('nick-modal').classList.remove('show');
+    document.getElementById('camp-pop')?.classList.remove('show');
     document.querySelectorAll<HTMLElement>('#tabbar button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
     document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === 'tab-' + tab));
     if (tab === 'campaign') this.campApp().renderHub($('camp-hub'));
