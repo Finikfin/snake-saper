@@ -11,7 +11,7 @@
 | juice-audio | Claude (Claude Code, sonnet) | свободен | 6 | 32 | - вне allowedPaths: .agents/skills/frontend-design/SKILL.md |
 | designer | Gemini (agy, joann) | свободен | 8 | 8 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
 | judge | Claude (Claude Code, sonnet) | свободен | 0 | 27 | - вне allowedPaths: .vite/deps/_metadata.json |
-| playtester | Gemini (agy, joann) | в работе, T-736 | 5 | 93 | - вне allowedPaths: .agents/skills/frontend-design/SKILL.md |
+| playtester | Gemini (agy, joann) | свободен | 2 | 94 | - вне allowedPaths: .agents/skills/frontend-design/SKILL.md |
 | mobile-qa | Gemini (agy, joann) | свободен | 7 | 72 | агент не сдал: блокер |
 | archivist | Gemini (agy, joann) | свободен | 48 | 78 | агент не сдал: блокер |
 | marketer | Gemini (agy, finik) | Phase 2 — в отпуске | 0 | 0 | — |
