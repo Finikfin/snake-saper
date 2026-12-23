@@ -10722,7 +10722,7 @@
         "design/shots/auto/**"
       ],
       "metricTarget": "скрины до и после",
-      "infra": 43,
+      "infra": 44,
       "attempts": 17
     },
     {
@@ -10742,7 +10742,7 @@
         "farm/runs/**"
       ],
       "metricTarget": "разбор одной идеи с источниками, ценой и риском",
-      "infra": 26,
+      "infra": 27,
       "attempts": 1
     },
     {
@@ -12398,7 +12398,7 @@
       "id": "T-735",
       "owner": "core-balance",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "blocked",
       "priority": 4,
       "title": "Уровни 15 (chests) и 20 (exit) плоские: ур. 20 проходится за 3.0 с (11 клеток, 1 каскад), ур. 15 — 18 клеток, 1 каскад за 7.4 с; добавить объём/событие",
       "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
@@ -12411,14 +12411,14 @@
         "server/**"
       ],
       "metricTarget": "ур.3 и 9: время бота ≥6 с, открыто ≥15 клеток, win-rate бота не ниже baseline",
-      "attempts": 5,
+      "attempts": 6,
       "infra": 9
     },
     {
       "id": "T-736",
       "owner": "playtester",
       "floor": "floor-1",
-      "status": "done",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797528313343,
       "forbiddenPaths": [
