@@ -1,0 +1,1207 @@
+{
+  "360": {
+    "viewport": "360x640",
+    "screens": {
+      "home": {
+        "vw": 360,
+        "vh": 640,
+        "overflowX": false,
+        "clipped": []
+      },
+      "modes": {
+        "vw": 360,
+        "vh": 640,
+        "overflowX": false,
+        "clipped": []
+      },
+      "rating": {
+        "vw": 360,
+        "vh": 640,
+        "overflowX": false,
+        "clipped": []
+      },
+      "profile": {
+        "vw": 360,
+        "vh": 640,
+        "overflowX": false,
+        "clipped": []
+      },
+      "howto": {
+        "vw": 360,
+        "vh": 640,
+        "overflowX": false,
+        "clipped": []
+      },
+      "settings": {
+        "vw": 360,
+        "vh": 640,
+        "overflowX": false,
+        "clipped": []
+      },
+      "play": {
+        "vw": 360,
+        "vh": 640,
+        "overflowX": false,
+        "clipped": []
+      }
+    },
+    "errors": [
+      {
+        "source": "network",
+        "level": "error",
+        "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+        "timestamp": 1798052042918.041,
+        "url": "http://localhost:5179/api/health",
+        "networkRequestId": "21068.117"
+      },
+      {
+        "source": "intervention",
+        "level": "error",
+        "text": "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+        "timestamp": 1798052044060.533,
+        "url": "http://localhost:5179/src/ui/haptic.ts",
+        "lineNumber": 411,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "tap",
+              "scriptId": "6",
+              "url": "http://localhost:5179/src/ui/haptic.ts",
+              "lineNumber": 411,
+              "columnNumber": 30
+            },
+            {
+              "functionName": "document.addEventListener.capture",
+              "scriptId": "5",
+              "url": "http://localhost:5179/src/main.ts",
+              "lineNumber": 30,
+              "columnNumber": 44
+            },
+            {
+              "functionName": "",
+              "scriptId": "108",
+              "url": "",
+              "lineNumber": 3,
+              "columnNumber": 15
+            },
+            {
+              "functionName": "",
+              "scriptId": "108",
+              "url": "",
+              "lineNumber": 5,
+              "columnNumber": 10
+            }
+          ]
+        }
+      },
+      {
+        "source": "intervention",
+        "level": "error",
+        "text": "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+        "timestamp": 1798052046431.037,
+        "url": "http://localhost:5179/src/ui/haptic.ts",
+        "lineNumber": 411,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "tap",
+              "scriptId": "6",
+              "url": "http://localhost:5179/src/ui/haptic.ts",
+              "lineNumber": 411,
+              "columnNumber": 30
+            },
+            {
+              "functionName": "document.addEventListener.capture",
+              "scriptId": "5",
+              "url": "http://localhost:5179/src/main.ts",
+              "lineNumber": 30,
+              "columnNumber": 44
+            },
+            {
+              "functionName": "",
+              "scriptId": "112",
+              "url": "",
+              "lineNumber": 3,
+              "columnNumber": 15
+            },
+            {
+              "functionName": "",
+              "scriptId": "112",
+              "url": "",
+              "lineNumber": 5,
+              "columnNumber": 10
+            }
+          ]
+        }
+      },
+      {
+        "source": "intervention",
+        "level": "error",
+        "text": "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+        "timestamp": 1798052047527.077,
+        "url": "http://localhost:5179/src/ui/haptic.ts",
+        "lineNumber": 411,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "tap",
+              "scriptId": "6",
+              "url": "http://localhost:5179/src/ui/haptic.ts",
+              "lineNumber": 411,
+              "columnNumber": 30
+            },
+            {
+              "functionName": "document.addEventListener.capture",
+              "scriptId": "5",
+              "url": "http://localhost:5179/src/main.ts",
+              "lineNumber": 30,
+              "columnNumber": 44
+            },
+            {
+              "functionName": "",
+              "scriptId": "114",
+              "url": "",
+              "lineNumber": 3,
+              "columnNumber": 15
+            },
+            {
+              "functionName": "",
+              "scriptId": "114",
+              "url": "",
+              "lineNumber": 5,
+              "columnNumber": 10
+            }
+          ]
+        }
+      },
+      {
+        "source": "intervention",
+        "level": "error",
+        "text": "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+        "timestamp": 1798052048595.691,
+        "url": "http://localhost:5179/src/ui/haptic.ts",
+        "lineNumber": 411,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "tap",
+              "scriptId": "6",
+              "url": "http://localhost:5179/src/ui/haptic.ts",
+              "lineNumber": 411,
+              "columnNumber": 30
+            },
+            {
+              "functionName": "document.addEventListener.capture",
+              "scriptId": "5",
+              "url": "http://localhost:5179/src/main.ts",
+              "lineNumber": 30,
+              "columnNumber": 44
+            },
+            {
+              "functionName": "",
+              "scriptId": "115",
+              "url": "",
+              "lineNumber": 3,
+              "columnNumber": 15
+            },
+            {
+              "functionName": "",
+              "scriptId": "115",
+              "url": "",
+              "lineNumber": 5,
+              "columnNumber": 10
+            }
+          ]
+        }
+      },
+      {
+        "source": "intervention",
+        "level": "error",
+        "text": "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+        "timestamp": 1798052049742.557,
+        "url": "http://localhost:5179/src/ui/haptic.ts",
+        "lineNumber": 411,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "tap",
+              "scriptId": "6",
+              "url": "http://localhost:5179/src/ui/haptic.ts",
+              "lineNumber": 411,
+              "columnNumber": 30
+            },
+            {
+              "functionName": "document.addEventListener.capture",
+              "scriptId": "5",
+              "url": "http://localhost:5179/src/main.ts",
+              "lineNumber": 30,
+              "columnNumber": 44
+            },
+            {
+              "functionName": "",
+              "scriptId": "116",
+              "url": "",
+              "lineNumber": 3,
+              "columnNumber": 15
+            },
+            {
+              "functionName": "",
+              "scriptId": "116",
+              "url": "",
+              "lineNumber": 5,
+              "columnNumber": 10
+            }
+          ]
+        }
+      },
+      {
+        "source": "intervention",
+        "level": "error",
+        "text": "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+        "timestamp": 1798052050878.014,
+        "url": "http://localhost:5179/src/ui/haptic.ts",
+        "lineNumber": 411,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "tap",
+              "scriptId": "6",
+              "url": "http://localhost:5179/src/ui/haptic.ts",
+              "lineNumber": 411,
+              "columnNumber": 30
+            },
+            {
+              "functionName": "document.addEventListener.capture",
+              "scriptId": "5",
+              "url": "http://localhost:5179/src/main.ts",
+              "lineNumber": 30,
+              "columnNumber": 44
+            },
+            {
+              "functionName": "",
+              "scriptId": "117",
+              "url": "",
+              "lineNumber": 3,
+              "columnNumber": 15
+            },
+            {
+              "functionName": "",
+              "scriptId": "117",
+              "url": "",
+              "lineNumber": 5,
+              "columnNumber": 10
+            }
+          ]
+        }
+      },
+      {
+        "source": "intervention",
+        "level": "error",
+        "text": "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+        "timestamp": 1798052051218.101,
+        "url": "http://localhost:5179/src/ui/haptic.ts",
+        "lineNumber": 411,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "tap",
+              "scriptId": "6",
+              "url": "http://localhost:5179/src/ui/haptic.ts",
+              "lineNumber": 411,
+              "columnNumber": 30
+            },
+            {
+              "functionName": "document.addEventListener.capture",
+              "scriptId": "5",
+              "url": "http://localhost:5179/src/main.ts",
+              "lineNumber": 30,
+              "columnNumber": 44
+            },
+            {
+              "functionName": "",
+              "scriptId": "118",
+              "url": "",
+              "lineNumber": 3,
+              "columnNumber": 15
+            },
+            {
+              "functionName": "",
+              "scriptId": "118",
+              "url": "",
+              "lineNumber": 5,
+              "columnNumber": 10
+            }
+          ]
+        }
+      },
+      {
+        "source": "intervention",
+        "level": "error",
+        "text": "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+        "timestamp": 1798052052270.318,
+        "url": "http://localhost:5179/src/ui/haptic.ts",
+        "lineNumber": 411,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "tap",
+              "scriptId": "6",
+              "url": "http://localhost:5179/src/ui/haptic.ts",
+              "lineNumber": 411,
+              "columnNumber": 30
+            },
+            {
+              "functionName": "document.addEventListener.capture",
+              "scriptId": "5",
+              "url": "http://localhost:5179/src/main.ts",
+              "lineNumber": 30,
+              "columnNumber": 44
+            },
+            {
+              "functionName": "",
+              "scriptId": "119",
+              "url": "",
+              "lineNumber": 3,
+              "columnNumber": 15
+            },
+            {
+              "functionName": "",
+              "scriptId": "119",
+              "url": "",
+              "lineNumber": 5,
+              "columnNumber": 10
+            }
+          ]
+        }
+      },
+      {
+        "source": "intervention",
+        "level": "error",
+        "text": "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+        "timestamp": 1798052052608.285,
+        "url": "http://localhost:5179/src/ui/haptic.ts",
+        "lineNumber": 411,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "tap",
+              "scriptId": "6",
+              "url": "http://localhost:5179/src/ui/haptic.ts",
+              "lineNumber": 411,
+              "columnNumber": 30
+            },
+            {
+              "functionName": "document.addEventListener.capture",
+              "scriptId": "5",
+              "url": "http://localhost:5179/src/main.ts",
+              "lineNumber": 30,
+              "columnNumber": 44
+            },
+            {
+              "functionName": "",
+              "scriptId": "120",
+              "url": "",
+              "lineNumber": 3,
+              "columnNumber": 15
+            },
+            {
+              "functionName": "",
+              "scriptId": "120",
+              "url": "",
+              "lineNumber": 5,
+              "columnNumber": 10
+            }
+          ]
+        }
+      },
+      {
+        "source": "intervention",
+        "level": "error",
+        "text": "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+        "timestamp": 1798052052914.732,
+        "url": "http://localhost:5179/src/ui/haptic.ts",
+        "lineNumber": 411,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "tap",
+              "scriptId": "6",
+              "url": "http://localhost:5179/src/ui/haptic.ts",
+              "lineNumber": 411,
+              "columnNumber": 30
+            },
+            {
+              "functionName": "document.addEventListener.capture",
+              "scriptId": "5",
+              "url": "http://localhost:5179/src/main.ts",
+              "lineNumber": 30,
+              "columnNumber": 44
+            },
+            {
+              "functionName": "",
+              "scriptId": "121",
+              "url": "",
+              "lineNumber": 3,
+              "columnNumber": 15
+            },
+            {
+              "functionName": "",
+              "scriptId": "121",
+              "url": "",
+              "lineNumber": 5,
+              "columnNumber": 10
+            }
+          ]
+        }
+      }
+    ],
+    "wall_check": {
+      "frames_compared": 25,
+      "points": {
+        "50,230": {
+          "base": [
+            94,
+            69,
+            106
+          ],
+          "changes": 21,
+          "sample": [
+            [
+              4,
+              [
+                94,
+                69,
+                106
+              ],
+              [
+                100,
+                113,
+                126
+              ]
+            ],
+            [
+              5,
+              [
+                94,
+                69,
+                106
+              ],
+              [
+                95,
+                118,
+                126
+              ]
+            ],
+            [
+              6,
+              [
+                94,
+                69,
+                106
+              ],
+              [
+                97,
+                113,
+                124
+              ]
+            ]
+          ]
+        },
+        "309,230": {
+          "base": [
+            52,
+            41,
+            82
+          ],
+          "changes": 10,
+          "sample": [
+            [
+              5,
+              [
+                52,
+                41,
+                82
+              ],
+              [
+                111,
+                123,
+                134
+              ]
+            ],
+            [
+              6,
+              [
+                52,
+                41,
+                82
+              ],
+              [
+                82,
+                107,
+                116
+              ]
+            ],
+            [
+              7,
+              [
+                52,
+                41,
+                82
+              ],
+              [
+                82,
+                107,
+                116
+              ]
+            ]
+          ]
+        },
+        "50,396": {
+          "base": [
+            123,
+            121,
+            144
+          ],
+          "changes": 9,
+          "sample": [
+            [
+              16,
+              [
+                123,
+                121,
+                144
+              ],
+              [
+                57,
+                45,
+                85
+              ]
+            ],
+            [
+              17,
+              [
+                123,
+                121,
+                144
+              ],
+              [
+                52,
+                41,
+                82
+              ]
+            ],
+            [
+              18,
+              [
+                123,
+                121,
+                144
+              ],
+              [
+                103,
+                80,
+                112
+              ]
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "390": {
+    "viewport": "390x844",
+    "screens": {
+      "home": {
+        "vw": 390,
+        "vh": 844,
+        "overflowX": false,
+        "clipped": []
+      },
+      "modes": {
+        "vw": 390,
+        "vh": 844,
+        "overflowX": false,
+        "clipped": []
+      },
+      "rating": {
+        "vw": 390,
+        "vh": 844,
+        "overflowX": false,
+        "clipped": []
+      },
+      "profile": {
+        "vw": 390,
+        "vh": 844,
+        "overflowX": false,
+        "clipped": []
+      },
+      "howto": {
+        "vw": 390,
+        "vh": 844,
+        "overflowX": false,
+        "clipped": []
+      },
+      "settings": {
+        "vw": 390,
+        "vh": 844,
+        "overflowX": false,
+        "clipped": []
+      },
+      "play": {
+        "vw": 390,
+        "vh": 844,
+        "overflowX": false,
+        "clipped": []
+      }
+    },
+    "errors": [
+      {
+        "source": "network",
+        "level": "error",
+        "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+        "timestamp": 1798052101811.311,
+        "url": "http://localhost:5179/api/health",
+        "networkRequestId": "22952.116"
+      },
+      {
+        "source": "intervention",
+        "level": "error",
+        "text": "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+        "timestamp": 1798052103532.525,
+        "url": "http://localhost:5179/src/ui/haptic.ts",
+        "lineNumber": 411,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "tap",
+              "scriptId": "6",
+              "url": "http://localhost:5179/src/ui/haptic.ts",
+              "lineNumber": 411,
+              "columnNumber": 30
+            },
+            {
+              "functionName": "document.addEventListener.capture",
+              "scriptId": "5",
+              "url": "http://localhost:5179/src/main.ts",
+              "lineNumber": 30,
+              "columnNumber": 44
+            },
+            {
+              "functionName": "",
+              "scriptId": "108",
+              "url": "",
+              "lineNumber": 3,
+              "columnNumber": 15
+            },
+            {
+              "functionName": "",
+              "scriptId": "108",
+              "url": "",
+              "lineNumber": 5,
+              "columnNumber": 10
+            }
+          ]
+        }
+      },
+      {
+        "source": "intervention",
+        "level": "error",
+        "text": "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+        "timestamp": 1798052105554.517,
+        "url": "http://localhost:5179/src/ui/haptic.ts",
+        "lineNumber": 411,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "tap",
+              "scriptId": "6",
+              "url": "http://localhost:5179/src/ui/haptic.ts",
+              "lineNumber": 411,
+              "columnNumber": 30
+            },
+            {
+              "functionName": "document.addEventListener.capture",
+              "scriptId": "5",
+              "url": "http://localhost:5179/src/main.ts",
+              "lineNumber": 30,
+              "columnNumber": 44
+            },
+            {
+              "functionName": "",
+              "scriptId": "112",
+              "url": "",
+              "lineNumber": 3,
+              "columnNumber": 15
+            },
+            {
+              "functionName": "",
+              "scriptId": "112",
+              "url": "",
+              "lineNumber": 5,
+              "columnNumber": 10
+            }
+          ]
+        }
+      },
+      {
+        "source": "intervention",
+        "level": "error",
+        "text": "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+        "timestamp": 1798052107507.121,
+        "url": "http://localhost:5179/src/ui/haptic.ts",
+        "lineNumber": 411,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "tap",
+              "scriptId": "6",
+              "url": "http://localhost:5179/src/ui/haptic.ts",
+              "lineNumber": 411,
+              "columnNumber": 30
+            },
+            {
+              "functionName": "document.addEventListener.capture",
+              "scriptId": "5",
+              "url": "http://localhost:5179/src/main.ts",
+              "lineNumber": 30,
+              "columnNumber": 44
+            },
+            {
+              "functionName": "",
+              "scriptId": "114",
+              "url": "",
+              "lineNumber": 3,
+              "columnNumber": 15
+            },
+            {
+              "functionName": "",
+              "scriptId": "114",
+              "url": "",
+              "lineNumber": 5,
+              "columnNumber": 10
+            }
+          ]
+        }
+      },
+      {
+        "source": "intervention",
+        "level": "error",
+        "text": "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+        "timestamp": 1798052108914.61,
+        "url": "http://localhost:5179/src/ui/haptic.ts",
+        "lineNumber": 411,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "tap",
+              "scriptId": "6",
+              "url": "http://localhost:5179/src/ui/haptic.ts",
+              "lineNumber": 411,
+              "columnNumber": 30
+            },
+            {
+              "functionName": "document.addEventListener.capture",
+              "scriptId": "5",
+              "url": "http://localhost:5179/src/main.ts",
+              "lineNumber": 30,
+              "columnNumber": 44
+            },
+            {
+              "functionName": "",
+              "scriptId": "115",
+              "url": "",
+              "lineNumber": 3,
+              "columnNumber": 15
+            },
+            {
+              "functionName": "",
+              "scriptId": "115",
+              "url": "",
+              "lineNumber": 5,
+              "columnNumber": 10
+            }
+          ]
+        }
+      },
+      {
+        "source": "intervention",
+        "level": "error",
+        "text": "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+        "timestamp": 1798052111026.211,
+        "url": "http://localhost:5179/src/ui/haptic.ts",
+        "lineNumber": 411,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "tap",
+              "scriptId": "6",
+              "url": "http://localhost:5179/src/ui/haptic.ts",
+              "lineNumber": 411,
+              "columnNumber": 30
+            },
+            {
+              "functionName": "document.addEventListener.capture",
+              "scriptId": "5",
+              "url": "http://localhost:5179/src/main.ts",
+              "lineNumber": 30,
+              "columnNumber": 44
+            },
+            {
+              "functionName": "",
+              "scriptId": "116",
+              "url": "",
+              "lineNumber": 3,
+              "columnNumber": 15
+            },
+            {
+              "functionName": "",
+              "scriptId": "116",
+              "url": "",
+              "lineNumber": 5,
+              "columnNumber": 10
+            }
+          ]
+        }
+      },
+      {
+        "source": "intervention",
+        "level": "error",
+        "text": "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+        "timestamp": 1798052113814.427,
+        "url": "http://localhost:5179/src/ui/haptic.ts",
+        "lineNumber": 411,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "tap",
+              "scriptId": "6",
+              "url": "http://localhost:5179/src/ui/haptic.ts",
+              "lineNumber": 411,
+              "columnNumber": 30
+            },
+            {
+              "functionName": "document.addEventListener.capture",
+              "scriptId": "5",
+              "url": "http://localhost:5179/src/main.ts",
+              "lineNumber": 30,
+              "columnNumber": 44
+            },
+            {
+              "functionName": "",
+              "scriptId": "117",
+              "url": "",
+              "lineNumber": 3,
+              "columnNumber": 15
+            },
+            {
+              "functionName": "",
+              "scriptId": "117",
+              "url": "",
+              "lineNumber": 5,
+              "columnNumber": 10
+            }
+          ]
+        }
+      },
+      {
+        "source": "intervention",
+        "level": "error",
+        "text": "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+        "timestamp": 1798052114147.248,
+        "url": "http://localhost:5179/src/ui/haptic.ts",
+        "lineNumber": 411,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "tap",
+              "scriptId": "6",
+              "url": "http://localhost:5179/src/ui/haptic.ts",
+              "lineNumber": 411,
+              "columnNumber": 30
+            },
+            {
+              "functionName": "document.addEventListener.capture",
+              "scriptId": "5",
+              "url": "http://localhost:5179/src/main.ts",
+              "lineNumber": 30,
+              "columnNumber": 44
+            },
+            {
+              "functionName": "",
+              "scriptId": "118",
+              "url": "",
+              "lineNumber": 3,
+              "columnNumber": 15
+            },
+            {
+              "functionName": "",
+              "scriptId": "118",
+              "url": "",
+              "lineNumber": 5,
+              "columnNumber": 10
+            }
+          ]
+        }
+      },
+      {
+        "source": "intervention",
+        "level": "error",
+        "text": "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+        "timestamp": 1798052116161.574,
+        "url": "http://localhost:5179/src/ui/haptic.ts",
+        "lineNumber": 411,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "tap",
+              "scriptId": "6",
+              "url": "http://localhost:5179/src/ui/haptic.ts",
+              "lineNumber": 411,
+              "columnNumber": 30
+            },
+            {
+              "functionName": "document.addEventListener.capture",
+              "scriptId": "5",
+              "url": "http://localhost:5179/src/main.ts",
+              "lineNumber": 30,
+              "columnNumber": 44
+            },
+            {
+              "functionName": "",
+              "scriptId": "119",
+              "url": "",
+              "lineNumber": 3,
+              "columnNumber": 15
+            },
+            {
+              "functionName": "",
+              "scriptId": "119",
+              "url": "",
+              "lineNumber": 5,
+              "columnNumber": 10
+            }
+          ]
+        }
+      },
+      {
+        "source": "intervention",
+        "level": "error",
+        "text": "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+        "timestamp": 1798052116573.86,
+        "url": "http://localhost:5179/src/ui/haptic.ts",
+        "lineNumber": 411,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "tap",
+              "scriptId": "6",
+              "url": "http://localhost:5179/src/ui/haptic.ts",
+              "lineNumber": 411,
+              "columnNumber": 30
+            },
+            {
+              "functionName": "document.addEventListener.capture",
+              "scriptId": "5",
+              "url": "http://localhost:5179/src/main.ts",
+              "lineNumber": 30,
+              "columnNumber": 44
+            },
+            {
+              "functionName": "",
+              "scriptId": "120",
+              "url": "",
+              "lineNumber": 3,
+              "columnNumber": 15
+            },
+            {
+              "functionName": "",
+              "scriptId": "120",
+              "url": "",
+              "lineNumber": 5,
+              "columnNumber": 10
+            }
+          ]
+        }
+      },
+      {
+        "source": "intervention",
+        "level": "error",
+        "text": "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.",
+        "timestamp": 1798052116914.907,
+        "url": "http://localhost:5179/src/ui/haptic.ts",
+        "lineNumber": 411,
+        "stackTrace": {
+          "callFrames": [
+            {
+              "functionName": "tap",
+              "scriptId": "6",
+              "url": "http://localhost:5179/src/ui/haptic.ts",
+              "lineNumber": 411,
+              "columnNumber": 30
+            },
+            {
+              "functionName": "document.addEventListener.capture",
+              "scriptId": "5",
+              "url": "http://localhost:5179/src/main.ts",
+              "lineNumber": 30,
+              "columnNumber": 44
+            },
+            {
+              "functionName": "",
+              "scriptId": "121",
+              "url": "",
+              "lineNumber": 3,
+              "columnNumber": 15
+            },
+            {
+              "functionName": "",
+              "scriptId": "121",
+              "url": "",
+              "lineNumber": 5,
+              "columnNumber": 10
+            }
+          ]
+        }
+      }
+    ],
+    "wall_check": {
+      "frames_compared": 25,
+      "points": {
+        "54,303": {
+          "base": [
+            92,
+            67,
+            102
+          ],
+          "changes": 15,
+          "sample": [
+            [
+              10,
+              [
+                92,
+                67,
+                102
+              ],
+              [
+                52,
+                41,
+                82
+              ]
+            ],
+            [
+              11,
+              [
+                92,
+                67,
+                102
+              ],
+              [
+                52,
+                41,
+                82
+              ]
+            ],
+            [
+              12,
+              [
+                92,
+                67,
+                102
+              ],
+              [
+                52,
+                41,
+                82
+              ]
+            ]
+          ]
+        },
+        "335,303": {
+          "base": [
+            116,
+            115,
+            141
+          ],
+          "changes": 2,
+          "sample": [
+            [
+              12,
+              [
+                116,
+                115,
+                141
+              ],
+              [
+                115,
+                113,
+                136
+              ]
+            ],
+            [
+              20,
+              [
+                116,
+                115,
+                141
+              ],
+              [
+                95,
+                70,
+                106
+              ]
+            ]
+          ]
+        },
+        "54,523": {
+          "base": [
+            52,
+            41,
+            82
+          ],
+          "changes": 10,
+          "sample": [
+            [
+              8,
+              [
+                52,
+                41,
+                82
+              ],
+              [
+                133,
+                130,
+                142
+              ]
+            ],
+            [
+              9,
+              [
+                52,
+                41,
+                82
+              ],
+              [
+                82,
+                107,
+                116
+              ]
+            ],
+            [
+              10,
+              [
+                52,
+                41,
+                82
+              ],
+              [
+                100,
+                117,
+                127
+              ]
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

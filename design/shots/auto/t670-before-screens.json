@@ -1,0 +1,695 @@
+{
+  "360": {
+    "viewport": "360x640",
+    "screens": {
+      "home": {
+        "vw": 360,
+        "vh": 640,
+        "active": [
+          "screen-home"
+        ],
+        "overflowX": false,
+        "overflowY": false,
+        "btns": [
+          {
+            "id": "nick-btn",
+            "cls": "nick-btn",
+            "text": "И\nИгрок",
+            "x": 14,
+            "y": 10,
+            "w": 278,
+            "h": 44,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "icon-btn",
+            "text": "Настройки",
+            "x": 302,
+            "y": 10,
+            "w": 44,
+            "h": 44,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "btn ghost",
+            "text": "Эпохи",
+            "x": 20,
+            "y": 359,
+            "w": 155,
+            "h": 44,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "btn ghost",
+            "text": "Облик",
+            "x": 185,
+            "y": 359,
+            "w": 155,
+            "h": 44,
+            "clipped": false
+          },
+          {
+            "id": "arcade-menu-btn",
+            "cls": "btn btn-primary arc-menu-btn",
+            "text": "Играть",
+            "x": 20,
+            "y": 503,
+            "w": 320,
+            "h": 48,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "on",
+            "text": "Кампания",
+            "x": 0,
+            "y": 578,
+            "w": 90,
+            "h": 62,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": null,
+            "text": "Режимы",
+            "x": 90,
+            "y": 578,
+            "w": 90,
+            "h": 62,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": null,
+            "text": "Рейтинг",
+            "x": 180,
+            "y": 578,
+            "w": 90,
+            "h": 62,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": null,
+            "text": "Профиль",
+            "x": 270,
+            "y": 578,
+            "w": 90,
+            "h": 62,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "evo-intro-skip",
+            "text": "Пропустить",
+            "x": 232,
+            "y": 8,
+            "w": 120,
+            "h": 44,
+            "clipped": false
+          }
+        ],
+        "texts": [
+          "И",
+          "Игрок",
+          "Молекулярный мир",
+          "Эпохи",
+          "Облик",
+          "Играть",
+          "Кампания",
+          "Режимы",
+          "Рейтинг",
+          "Профиль",
+          "Пропустить"
+        ]
+      },
+      "epochs": {
+        "vw": 360,
+        "vh": 640,
+        "active": [
+          "screen-home"
+        ],
+        "overflowX": false,
+        "overflowY": false,
+        "btns": [
+          {
+            "id": "nick-btn",
+            "cls": "nick-btn",
+            "text": "И\nИгрок",
+            "x": 14,
+            "y": 10,
+            "w": 278,
+            "h": 44,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "icon-btn",
+            "text": "Настройки",
+            "x": 302,
+            "y": 10,
+            "w": 44,
+            "h": 44,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "btn ghost",
+            "text": "Эпохи",
+            "x": 20,
+            "y": 359,
+            "w": 155,
+            "h": 44,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "btn ghost",
+            "text": "Облик",
+            "x": 185,
+            "y": 359,
+            "w": 155,
+            "h": 44,
+            "clipped": false
+          },
+          {
+            "id": "arcade-menu-btn",
+            "cls": "btn btn-primary arc-menu-btn",
+            "text": "Играть",
+            "x": 20,
+            "y": 503,
+            "w": 320,
+            "h": 48,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "on",
+            "text": "Кампания",
+            "x": 0,
+            "y": 578,
+            "w": 90,
+            "h": 62,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": null,
+            "text": "Режимы",
+            "x": 90,
+            "y": 578,
+            "w": 90,
+            "h": 62,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": null,
+            "text": "Рейтинг",
+            "x": 180,
+            "y": 578,
+            "w": 90,
+            "h": 62,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": null,
+            "text": "Профиль",
+            "x": 270,
+            "y": 578,
+            "w": 90,
+            "h": 62,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "camp-pop-x",
+            "text": "✕",
+            "x": 294,
+            "y": 197,
+            "w": 44,
+            "h": 44,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "lv now",
+            "text": "1",
+            "x": 31,
+            "y": 318,
+            "w": 30,
+            "h": 44,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "lv",
+            "text": "2",
+            "x": 56,
+            "y": 332,
+            "w": 30,
+            "h": 44,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "lv",
+            "text": "3",
+            "x": 80,
+            "y": 335,
+            "w": 30,
+            "h": 44,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "lv",
+            "text": "4",
+            "x": 104,
+            "y": 323,
+            "w": 30,
+            "h": 44,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "lv",
+            "text": "5",
+            "x": 129,
+            "y": 308,
+            "w": 30,
+            "h": 44,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "lv",
+            "text": "6",
+            "x": 153,
+            "y": 301,
+            "w": 30,
+            "h": 44,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "lv",
+            "text": "7",
+            "x": 177,
+            "y": 309,
+            "w": 30,
+            "h": 44,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "lv",
+            "text": "8",
+            "x": 201,
+            "y": 325,
+            "w": 30,
+            "h": 44,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "lv",
+            "text": "9",
+            "x": 226,
+            "y": 335,
+            "w": 30,
+            "h": 44,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "lv",
+            "text": "10",
+            "x": 250,
+            "y": 331,
+            "w": 30,
+            "h": 44,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "lv",
+            "text": "11",
+            "x": 274,
+            "y": 317,
+            "w": 30,
+            "h": 44,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "lv",
+            "text": "12",
+            "x": 299,
+            "y": 304,
+            "w": 30,
+            "h": 44,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "evo-intro-skip",
+            "text": "Пропустить",
+            "x": 232,
+            "y": 8,
+            "w": 120,
+            "h": 44,
+            "clipped": false
+          }
+        ],
+        "texts": [
+          "И",
+          "Игрок",
+          "Молекулярный мир",
+          "Эпохи",
+          "Облик",
+          "Играть",
+          "Кампания",
+          "Режимы",
+          "Рейтинг",
+          "Профиль",
+          "✕",
+          "Эпохи",
+          "★ 0",
+          "Молекулярный мир",
+          "0 из 12",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12",
+          "Впереди ещё 8 эпох",
+          "И появилась первая амёба",
+          "Пропустить"
+        ]
+      },
+      "oblik": {
+        "vw": 360,
+        "vh": 640,
+        "active": [
+          "screen-arcade"
+        ],
+        "overflowX": false,
+        "overflowY": false,
+        "btns": [
+          {
+            "id": "arc-pause",
+            "cls": "arc-btn",
+            "text": "Пауза",
+            "x": 243,
+            "y": 10,
+            "w": 46,
+            "h": 46,
+            "clipped": false
+          },
+          {
+            "id": "arc-exit",
+            "cls": "arc-btn",
+            "text": "В меню",
+            "x": 299,
+            "y": 10,
+            "w": 46,
+            "h": 46,
+            "clipped": false
+          }
+        ],
+        "texts": [
+          "ДЛИНА",
+          "5",
+          "Копай клетку в рамке"
+        ]
+      },
+      "play": {
+        "vw": 360,
+        "vh": 640,
+        "active": [
+          "screen-arcade"
+        ],
+        "overflowX": false,
+        "overflowY": false,
+        "btns": [
+          {
+            "id": "arc-pause",
+            "cls": "arc-btn",
+            "text": "Пауза",
+            "x": 243,
+            "y": 10,
+            "w": 46,
+            "h": 46,
+            "clipped": false
+          },
+          {
+            "id": "arc-exit",
+            "cls": "arc-btn",
+            "text": "В меню",
+            "x": 299,
+            "y": 10,
+            "w": 46,
+            "h": 46,
+            "clipped": false
+          }
+        ],
+        "texts": [
+          "ДЛИНА",
+          "5",
+          "Копай клетку в рамке"
+        ]
+      },
+      "pause": {
+        "vw": 360,
+        "vh": 640,
+        "active": [
+          "screen-arcade"
+        ],
+        "overflowX": false,
+        "overflowY": false,
+        "btns": [
+          {
+            "id": "arc-pause",
+            "cls": "arc-btn",
+            "text": "Пауза",
+            "x": 243,
+            "y": 10,
+            "w": 46,
+            "h": 46,
+            "clipped": false
+          },
+          {
+            "id": "arc-exit",
+            "cls": "arc-btn",
+            "text": "В меню",
+            "x": 299,
+            "y": 10,
+            "w": 46,
+            "h": 46,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": null,
+            "text": "Дальше",
+            "x": 20,
+            "y": 249,
+            "w": 320,
+            "h": 56,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "ghost",
+            "text": "Заново",
+            "x": 20,
+            "y": 319,
+            "w": 320,
+            "h": 48,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "ghost",
+            "text": "Меню",
+            "x": 20,
+            "y": 381,
+            "w": 320,
+            "h": 48,
+            "clipped": false
+          }
+        ],
+        "texts": [
+          "ДЛИНА",
+          "5",
+          "Копай клетку в рамке",
+          "Пауза",
+          "Дальше",
+          "Заново",
+          "Меню"
+        ]
+      }
+    },
+    "errors": []
+  },
+  "390": {
+    "viewport": "390x844",
+    "screens": {
+      "home": {
+        "vw": 390,
+        "vh": 844,
+        "active": [
+          "screen-arcade"
+        ],
+        "overflowX": false,
+        "overflowY": false,
+        "btns": [
+          {
+            "id": "arc-pause",
+            "cls": "arc-btn",
+            "text": "Пауза",
+            "x": 273,
+            "y": 10,
+            "w": 46,
+            "h": 46,
+            "clipped": false
+          },
+          {
+            "id": "arc-exit",
+            "cls": "arc-btn",
+            "text": "В меню",
+            "x": 329,
+            "y": 10,
+            "w": 46,
+            "h": 46,
+            "clipped": false
+          }
+        ],
+        "texts": [
+          "ДЛИНА",
+          "5",
+          "Копай клетку в рамке"
+        ]
+      },
+      "play": {
+        "vw": 390,
+        "vh": 844,
+        "active": [
+          "screen-arcade"
+        ],
+        "overflowX": false,
+        "overflowY": false,
+        "btns": [
+          {
+            "id": "arc-pause",
+            "cls": "arc-btn",
+            "text": "Пауза",
+            "x": 273,
+            "y": 10,
+            "w": 46,
+            "h": 46,
+            "clipped": false
+          },
+          {
+            "id": "arc-exit",
+            "cls": "arc-btn",
+            "text": "В меню",
+            "x": 329,
+            "y": 10,
+            "w": 46,
+            "h": 46,
+            "clipped": false
+          }
+        ],
+        "texts": [
+          "ДЛИНА",
+          "5",
+          "Копай клетку в рамке"
+        ]
+      },
+      "pause": {
+        "vw": 390,
+        "vh": 844,
+        "active": [
+          "screen-arcade"
+        ],
+        "overflowX": false,
+        "overflowY": false,
+        "btns": [
+          {
+            "id": "arc-pause",
+            "cls": "arc-btn",
+            "text": "Пауза",
+            "x": 273,
+            "y": 10,
+            "w": 46,
+            "h": 46,
+            "clipped": false
+          },
+          {
+            "id": "arc-exit",
+            "cls": "arc-btn",
+            "text": "В меню",
+            "x": 329,
+            "y": 10,
+            "w": 46,
+            "h": 46,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": null,
+            "text": "Дальше",
+            "x": 35,
+            "y": 353,
+            "w": 320,
+            "h": 56,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "ghost",
+            "text": "Заново",
+            "x": 35,
+            "y": 423,
+            "w": 320,
+            "h": 48,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "ghost",
+            "text": "Меню",
+            "x": 35,
+            "y": 485,
+            "w": 320,
+            "h": 48,
+            "clipped": false
+          }
+        ],
+        "texts": [
+          "ДЛИНА",
+          "5",
+          "Копай клетку в рамке",
+          "Пауза",
+          "Дальше",
+          "Заново",
+          "Меню"
+        ]
+      }
+    },
+    "errors": []
+  }
+}
