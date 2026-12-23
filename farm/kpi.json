@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T19:20:56.857Z",
+  "updated": "2026-12-23T19:25:32.168Z",
   "definitions": {
     "firstTryApprovalRate": "% принятых задач без единого возврата",
     "avgTokensPerTask": "оценка токенов собранного контекста на задачу (не биллинг)",
@@ -12,12 +12,12 @@
   "office": {
     "approved": 512,
     "firstTryApprovalRate": 89.84,
-    "avgTokensPerTask": 12278.19,
-    "contextBytesPerRun": 10287.21,
+    "avgTokensPerTask": 12282.17,
+    "contextBytesPerRun": 10286.97,
     "avgGateDurationMs": 601039.18,
     "reworkLoops": 235,
-    "totalTokens": 70607588,
-    "avgTokensPerRun": 25064.82
+    "totalTokens": 70712220,
+    "avgTokensPerRun": 25093.05
   },
   "floors": {
     "floor-0": {
@@ -33,18 +33,18 @@
     "floor-1": {
       "approved": 509,
       "firstTryApprovalRate": 89.98,
-      "avgTokensPerTask": 12428.69,
-      "contextBytesPerRun": 10253.85,
+      "avgTokensPerTask": 12432.75,
+      "contextBytesPerRun": 10253.62,
       "avgGateDurationMs": 600874.73,
       "reworkLoops": 230,
-      "totalTokens": 68538967,
-      "avgTokensPerRun": 24539.55
+      "totalTokens": 68643599,
+      "avgTokensPerRun": 24568.22
     }
   },
   "selfImprovementDelta": 3,
   "floor0Budget": {
     "limitPct": 20.0,
-    "usedPctOfFloor1": 3.02,
+    "usedPctOfFloor1": 3.01,
     "overLimit": false
   },
   "brokenEventLines": 0,
@@ -223,13 +223,13 @@
       "approved": 90,
       "firstTryApprovalRate": 97.78,
       "avgTokensPerTask": 4025.44,
-      "contextBytesPerRun": 9465.78,
+      "contextBytesPerRun": 9466.06,
       "avgGateDurationMs": null,
       "reworkLoops": 2,
-      "totalTokens": 8902651,
-      "avgTokensPerRun": 18058.12,
+      "totalTokens": 9007283,
+      "avgTokensPerRun": 18233.37,
       "floor": "floor-1",
-      "streak": 2
+      "streak": 5
     },
     "mobile-qa": {
       "approved": 69,
@@ -330,7 +330,7 @@
     "ui-dev": {
       "approved": 66,
       "firstTryApprovalRate": 77.27,
-      "avgTokensPerTask": 23541.29,
+      "avgTokensPerTask": 23569.49,
       "contextBytesPerRun": 9906.82,
       "avgGateDurationMs": 681224.87,
       "reworkLoops": 65,
