@@ -1,0 +1,110 @@
+{
+  "360": {
+    "viewport": "360x640",
+    "screens": {
+      "home": {
+        "vw": 360,
+        "vh": 640,
+        "overflowX": false,
+        "clipped": [],
+        "tabbarTop": 640,
+        "modesPlayBottom": null
+      },
+      "modes": {
+        "vw": 360,
+        "vh": 640,
+        "overflowX": false,
+        "clipped": [],
+        "tabbarTop": 640,
+        "modesPlayBottom": null
+      },
+      "rating": {
+        "vw": 360,
+        "vh": 640,
+        "overflowX": false,
+        "clipped": [],
+        "tabbarTop": 640,
+        "modesPlayBottom": null
+      },
+      "profile": {
+        "vw": 360,
+        "vh": 640,
+        "overflowX": false,
+        "clipped": [],
+        "tabbarTop": 640,
+        "modesPlayBottom": null
+      },
+      "howto": {
+        "vw": 360,
+        "vh": 640,
+        "overflowX": false,
+        "clipped": [],
+        "tabbarTop": 640,
+        "modesPlayBottom": null
+      },
+      "settings": {
+        "vw": 360,
+        "vh": 640,
+        "overflowX": false,
+        "clipped": [],
+        "tabbarTop": 640,
+        "modesPlayBottom": null
+      }
+    },
+    "errors": []
+  },
+  "390": {
+    "viewport": "390x844",
+    "screens": {
+      "home": {
+        "vw": 390,
+        "vh": 844,
+        "overflowX": false,
+        "clipped": [],
+        "tabbarTop": 844,
+        "modesPlayBottom": null
+      },
+      "modes": {
+        "vw": 390,
+        "vh": 844,
+        "overflowX": false,
+        "clipped": [],
+        "tabbarTop": 844,
+        "modesPlayBottom": null
+      },
+      "rating": {
+        "vw": 390,
+        "vh": 844,
+        "overflowX": false,
+        "clipped": [],
+        "tabbarTop": 844,
+        "modesPlayBottom": null
+      },
+      "profile": {
+        "vw": 390,
+        "vh": 844,
+        "overflowX": false,
+        "clipped": [],
+        "tabbarTop": 844,
+        "modesPlayBottom": null
+      },
+      "howto": {
+        "vw": 390,
+        "vh": 844,
+        "overflowX": false,
+        "clipped": [],
+        "tabbarTop": 844,
+        "modesPlayBottom": null
+      },
+      "settings": {
+        "vw": 390,
+        "vh": 844,
+        "overflowX": false,
+        "clipped": [],
+        "tabbarTop": 844,
+        "modesPlayBottom": null
+      }
+    },
+    "errors": []
+  }
+}

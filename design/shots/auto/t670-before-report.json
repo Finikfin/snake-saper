@@ -1,0 +1,1009 @@
+{
+  "360": {
+    "viewport": "360x640",
+    "screens": {
+      "initial": {
+        "vw": 360,
+        "vh": 640,
+        "active": [
+          "screen-home"
+        ],
+        "overflowX": false,
+        "overflowY": false,
+        "btns": [
+          {
+            "id": "nick-btn",
+            "cls": "nick-btn",
+            "text": "И\nИгрок",
+            "x": 14,
+            "y": 10,
+            "w": 278,
+            "h": 44,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "icon-btn",
+            "text": "Настройки",
+            "x": 302,
+            "y": 10,
+            "w": 44,
+            "h": 44,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "btn ghost",
+            "text": "Эпохи",
+            "x": 20,
+            "y": 359,
+            "w": 155,
+            "h": 44,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "btn ghost",
+            "text": "Облик",
+            "x": 185,
+            "y": 359,
+            "w": 155,
+            "h": 44,
+            "clipped": false
+          },
+          {
+            "id": "arcade-menu-btn",
+            "cls": "btn btn-primary arc-menu-btn",
+            "text": "Играть",
+            "x": 20,
+            "y": 503,
+            "w": 320,
+            "h": 48,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "on",
+            "text": "Кампания",
+            "x": 0,
+            "y": 578,
+            "w": 90,
+            "h": 62,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": null,
+            "text": "Режимы",
+            "x": 90,
+            "y": 578,
+            "w": 90,
+            "h": 62,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": null,
+            "text": "Рейтинг",
+            "x": 180,
+            "y": 578,
+            "w": 90,
+            "h": 62,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": null,
+            "text": "Профиль",
+            "x": 270,
+            "y": 578,
+            "w": 90,
+            "h": 62,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "evo-intro-skip",
+            "text": "Пропустить",
+            "x": 224,
+            "y": 8,
+            "w": 128,
+            "h": 44,
+            "clipped": false
+          }
+        ],
+        "texts": [
+          "И",
+          "Игрок",
+          "Молекулярный мир",
+          "Эпохи",
+          "Облик",
+          "Играть",
+          "Кампания",
+          "Режимы",
+          "Рейтинг",
+          "Профиль",
+          "4 миллиарда лет назад…",
+          "Пропустить"
+        ]
+      },
+      "modes": {
+        "vw": 360,
+        "vh": 640,
+        "active": [
+          "screen-home"
+        ],
+        "overflowX": false,
+        "overflowY": false,
+        "btns": [
+          {
+            "id": "nick-btn",
+            "cls": "nick-btn",
+            "text": "И\nИгрок",
+            "x": 14,
+            "y": 10,
+            "w": 278,
+            "h": 44,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "icon-btn",
+            "text": "Настройки",
+            "x": 302,
+            "y": 10,
+            "w": 44,
+            "h": 44,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "mw-tab on",
+            "text": "Классика",
+            "x": 30,
+            "y": 125,
+            "w": 146,
+            "h": 48,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "mw-tab",
+            "text": "Бесконечный",
+            "x": 184,
+            "y": 125,
+            "w": 146,
+            "h": 48,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "mw-tab",
+            "text": "Блиц",
+            "x": 30,
+            "y": 181,
+            "w": 146,
+            "h": 48,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "mw-tab",
+            "text": "Поле дня",
+            "x": 184,
+            "y": 181,
+            "w": 146,
+            "h": 48,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "btn btn-primary mw-play",
+            "text": "Играть",
+            "x": 32,
+            "y": 419,
+            "w": 296,
+            "h": 52,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": null,
+            "text": "Кампания",
+            "x": 0,
+            "y": 578,
+            "w": 90,
+            "h": 62,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "on",
+            "text": "Режимы",
+            "x": 90,
+            "y": 578,
+            "w": 90,
+            "h": 62,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": null,
+            "text": "Рейтинг",
+            "x": 180,
+            "y": 578,
+            "w": 90,
+            "h": 62,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": null,
+            "text": "Профиль",
+            "x": 270,
+            "y": 578,
+            "w": 90,
+            "h": 62,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "evo-intro-skip",
+            "text": "Пропустить",
+            "x": 224,
+            "y": 8,
+            "w": 128,
+            "h": 44,
+            "clipped": false
+          }
+        ],
+        "texts": [
+          "И",
+          "Игрок",
+          "Режимы",
+          "Классика",
+          "Бесконечный",
+          "Блиц",
+          "Поле дня",
+          "Классика",
+          "Дорасти до цели",
+          "Ранг",
+          "1",
+          "Бонус за ранг 2",
+          "0 / 100",
+          "0",
+          "лучшая длина",
+          "0",
+          "забегов",
+          "Играть",
+          "Кампания",
+          "Режимы",
+          "Рейтинг",
+          "Профиль",
+          "Метеорит упал в океан",
+          "Пропустить"
+        ]
+      },
+      "rating": {
+        "vw": 360,
+        "vh": 640,
+        "active": [
+          "screen-home"
+        ],
+        "overflowX": false,
+        "overflowY": false,
+        "btns": [
+          {
+            "id": "nick-btn",
+            "cls": "nick-btn",
+            "text": "И\nИгрок",
+            "x": 14,
+            "y": 10,
+            "w": 278,
+            "h": 44,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "icon-btn",
+            "text": "Настройки",
+            "x": 302,
+            "y": 10,
+            "w": 44,
+            "h": 44,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "on",
+            "text": "Поле дня",
+            "x": 30,
+            "y": 142,
+            "w": 105,
+            "h": 44,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": null,
+            "text": "Классика",
+            "x": 141,
+            "y": 142,
+            "w": 111,
+            "h": 44,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": null,
+            "text": "Кампания",
+            "x": 0,
+            "y": 578,
+            "w": 90,
+            "h": 62,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": null,
+            "text": "Режимы",
+            "x": 90,
+            "y": 578,
+            "w": 90,
+            "h": 62,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "on",
+            "text": "Рейтинг",
+            "x": 180,
+            "y": 578,
+            "w": 90,
+            "h": 62,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": null,
+            "text": "Профиль",
+            "x": 270,
+            "y": 578,
+            "w": 90,
+            "h": 62,
+            "clipped": false
+          },
+          {
+            "id": "nick-save",
+            "cls": "btn btn-primary",
+            "text": "Готово",
+            "x": 38,
+            "y": 345,
+            "w": 284,
+            "h": 64,
+            "clipped": false
+          },
+          {
+            "id": "nick-later",
+            "cls": "btn",
+            "text": "Позже",
+            "x": 38,
+            "y": 417,
+            "w": 284,
+            "h": 48,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "evo-intro-skip",
+            "text": "Пропустить",
+            "x": 224,
+            "y": 8,
+            "w": 128,
+            "h": 44,
+            "clipped": false
+          }
+        ],
+        "texts": [
+          "И",
+          "Игрок",
+          "Рейтинг",
+          "Поле дня",
+          "Классика",
+          "Загрузка…",
+          "Кампания",
+          "Режимы",
+          "Рейтинг",
+          "Профиль",
+          "Как вас назвать?",
+          "Ник увидят в рейтинге. Регистрация не нужна.",
+          "Готово",
+          "Позже",
+          "И появилась первая амёба",
+          "Пропустить"
+        ]
+      },
+      "profile": {
+        "vw": 360,
+        "vh": 640,
+        "active": [
+          "screen-arcade"
+        ],
+        "overflowX": false,
+        "overflowY": false,
+        "btns": [
+          {
+            "id": "arc-pause",
+            "cls": "arc-btn",
+            "text": "Пауза",
+            "x": 243,
+            "y": 10,
+            "w": 46,
+            "h": 46,
+            "clipped": false
+          },
+          {
+            "id": "arc-exit",
+            "cls": "arc-btn",
+            "text": "В меню",
+            "x": 299,
+            "y": 10,
+            "w": 46,
+            "h": 46,
+            "clipped": false
+          }
+        ],
+        "texts": [
+          "ДЛИНА",
+          "5"
+        ]
+      },
+      "play": {
+        "vw": 360,
+        "vh": 640,
+        "active": [
+          "screen-arcade"
+        ],
+        "overflowX": false,
+        "overflowY": false,
+        "btns": [
+          {
+            "id": "arc-pause",
+            "cls": "arc-btn",
+            "text": "Пауза",
+            "x": 243,
+            "y": 10,
+            "w": 46,
+            "h": 46,
+            "clipped": false
+          },
+          {
+            "id": "arc-exit",
+            "cls": "arc-btn",
+            "text": "В меню",
+            "x": 299,
+            "y": 10,
+            "w": 46,
+            "h": 46,
+            "clipped": false
+          }
+        ],
+        "texts": [
+          "ДЛИНА",
+          "5",
+          "Копай клетку в рамке"
+        ]
+      }
+    },
+    "errors": [],
+    "static_pixel_changes": {
+      "(4,4)": 0,
+      "(355,4)": 0,
+      "(4,635)": 0
+    }
+  },
+  "390": {
+    "viewport": "390x844",
+    "screens": {
+      "initial": {
+        "vw": 390,
+        "vh": 844,
+        "active": [
+          "screen-home"
+        ],
+        "overflowX": false,
+        "overflowY": false,
+        "btns": [
+          {
+            "id": "nick-btn",
+            "cls": "nick-btn",
+            "text": "И\nИгрок",
+            "x": 14,
+            "y": 10,
+            "w": 308,
+            "h": 44,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "icon-btn",
+            "text": "Настройки",
+            "x": 332,
+            "y": 10,
+            "w": 44,
+            "h": 44,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "btn ghost",
+            "text": "Эпохи",
+            "x": 35,
+            "y": 299,
+            "w": 155,
+            "h": 44,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "btn ghost",
+            "text": "Облик",
+            "x": 200,
+            "y": 299,
+            "w": 155,
+            "h": 44,
+            "clipped": false
+          },
+          {
+            "id": "arcade-menu-btn",
+            "cls": "btn btn-primary arc-menu-btn",
+            "text": "Играть",
+            "x": 35,
+            "y": 707,
+            "w": 320,
+            "h": 48,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "on",
+            "text": "Кампания",
+            "x": 0,
+            "y": 782,
+            "w": 98,
+            "h": 62,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": null,
+            "text": "Режимы",
+            "x": 98,
+            "y": 782,
+            "w": 98,
+            "h": 62,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": null,
+            "text": "Рейтинг",
+            "x": 195,
+            "y": 782,
+            "w": 98,
+            "h": 62,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": null,
+            "text": "Профиль",
+            "x": 293,
+            "y": 782,
+            "w": 98,
+            "h": 62,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "evo-intro-skip",
+            "text": "Пропустить",
+            "x": 254,
+            "y": 8,
+            "w": 128,
+            "h": 44,
+            "clipped": false
+          }
+        ],
+        "texts": [
+          "И",
+          "Игрок",
+          "Молекулярный мир",
+          "Эпохи",
+          "Облик",
+          "Играть",
+          "Кампания",
+          "Режимы",
+          "Рейтинг",
+          "Профиль",
+          "4 миллиарда лет назад…",
+          "Пропустить"
+        ]
+      },
+      "modes": {
+        "vw": 390,
+        "vh": 844,
+        "active": [
+          "screen-home"
+        ],
+        "overflowX": false,
+        "overflowY": false,
+        "btns": [
+          {
+            "id": "nick-btn",
+            "cls": "nick-btn",
+            "text": "И\nИгрок",
+            "x": 14,
+            "y": 10,
+            "w": 308,
+            "h": 44,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "icon-btn",
+            "text": "Настройки",
+            "x": 332,
+            "y": 10,
+            "w": 44,
+            "h": 44,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "mw-tab on",
+            "text": "Классика",
+            "x": 30,
+            "y": 130,
+            "w": 161,
+            "h": 48,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "mw-tab",
+            "text": "Бесконечный",
+            "x": 199,
+            "y": 130,
+            "w": 161,
+            "h": 48,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "mw-tab",
+            "text": "Блиц",
+            "x": 30,
+            "y": 186,
+            "w": 161,
+            "h": 48,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "mw-tab",
+            "text": "Поле дня",
+            "x": 199,
+            "y": 186,
+            "w": 161,
+            "h": 48,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "btn btn-primary mw-play",
+            "text": "Играть",
+            "x": 32,
+            "y": 465,
+            "w": 326,
+            "h": 68,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": null,
+            "text": "Кампания",
+            "x": 0,
+            "y": 782,
+            "w": 98,
+            "h": 62,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "on",
+            "text": "Режимы",
+            "x": 98,
+            "y": 782,
+            "w": 98,
+            "h": 62,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": null,
+            "text": "Рейтинг",
+            "x": 195,
+            "y": 782,
+            "w": 98,
+            "h": 62,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": null,
+            "text": "Профиль",
+            "x": 293,
+            "y": 782,
+            "w": 98,
+            "h": 62,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "evo-intro-skip",
+            "text": "Пропустить",
+            "x": 254,
+            "y": 8,
+            "w": 128,
+            "h": 44,
+            "clipped": false
+          }
+        ],
+        "texts": [
+          "И",
+          "Игрок",
+          "Режимы",
+          "Классика",
+          "Бесконечный",
+          "Блиц",
+          "Поле дня",
+          "Классика",
+          "Дорасти до цели",
+          "Ранг",
+          "1",
+          "Бонус за ранг 2",
+          "0 / 100",
+          "0",
+          "лучшая длина",
+          "0",
+          "забегов",
+          "Играть",
+          "Кампания",
+          "Режимы",
+          "Рейтинг",
+          "Профиль",
+          "Метеорит упал в океан",
+          "Пропустить"
+        ]
+      },
+      "rating": {
+        "vw": 390,
+        "vh": 844,
+        "active": [
+          "screen-home"
+        ],
+        "overflowX": false,
+        "overflowY": false,
+        "btns": [
+          {
+            "id": "nick-btn",
+            "cls": "nick-btn",
+            "text": "И\nИгрок",
+            "x": 14,
+            "y": 10,
+            "w": 308,
+            "h": 44,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "icon-btn",
+            "text": "Настройки",
+            "x": 332,
+            "y": 10,
+            "w": 44,
+            "h": 44,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "on",
+            "text": "Поле дня",
+            "x": 30,
+            "y": 142,
+            "w": 105,
+            "h": 44,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": null,
+            "text": "Классика",
+            "x": 141,
+            "y": 142,
+            "w": 111,
+            "h": 44,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": null,
+            "text": "Кампания",
+            "x": 0,
+            "y": 782,
+            "w": 98,
+            "h": 62,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": null,
+            "text": "Режимы",
+            "x": 98,
+            "y": 782,
+            "w": 98,
+            "h": 62,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "on",
+            "text": "Рейтинг",
+            "x": 195,
+            "y": 782,
+            "w": 98,
+            "h": 62,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": null,
+            "text": "Профиль",
+            "x": 293,
+            "y": 782,
+            "w": 98,
+            "h": 62,
+            "clipped": false
+          },
+          {
+            "id": "nick-save",
+            "cls": "btn btn-primary",
+            "text": "Готово",
+            "x": 46,
+            "y": 437,
+            "w": 298,
+            "h": 64,
+            "clipped": false
+          },
+          {
+            "id": "nick-later",
+            "cls": "btn",
+            "text": "Позже",
+            "x": 46,
+            "y": 509,
+            "w": 298,
+            "h": 48,
+            "clipped": false
+          },
+          {
+            "id": null,
+            "cls": "evo-intro-skip",
+            "text": "Пропустить",
+            "x": 254,
+            "y": 8,
+            "w": 128,
+            "h": 44,
+            "clipped": false
+          }
+        ],
+        "texts": [
+          "И",
+          "Игрок",
+          "Рейтинг",
+          "Поле дня",
+          "Классика",
+          "Загрузка…",
+          "Кампания",
+          "Режимы",
+          "Рейтинг",
+          "Профиль",
+          "Как вас назвать?",
+          "Ник увидят в рейтинге. Регистрация не нужна.",
+          "Готово",
+          "Позже",
+          "И появилась первая амёба",
+          "Пропустить"
+        ]
+      },
+      "profile": {
+        "vw": 390,
+        "vh": 844,
+        "active": [
+          "screen-arcade"
+        ],
+        "overflowX": false,
+        "overflowY": false,
+        "btns": [
+          {
+            "id": "arc-pause",
+            "cls": "arc-btn",
+            "text": "Пауза",
+            "x": 273,
+            "y": 10,
+            "w": 46,
+            "h": 46,
+            "clipped": false
+          },
+          {
+            "id": "arc-exit",
+            "cls": "arc-btn",
+            "text": "В меню",
+            "x": 329,
+            "y": 10,
+            "w": 46,
+            "h": 46,
+            "clipped": false
+          }
+        ],
+        "texts": [
+          "ДЛИНА",
+          "5",
+          "Копай клетку в рамке"
+        ]
+      },
+      "play": {
+        "vw": 390,
+        "vh": 844,
+        "active": [
+          "screen-arcade"
+        ],
+        "overflowX": false,
+        "overflowY": false,
+        "btns": [
+          {
+            "id": "arc-pause",
+            "cls": "arc-btn",
+            "text": "Пауза",
+            "x": 273,
+            "y": 10,
+            "w": 46,
+            "h": 46,
+            "clipped": false
+          },
+          {
+            "id": "arc-exit",
+            "cls": "arc-btn",
+            "text": "В меню",
+            "x": 329,
+            "y": 10,
+            "w": 46,
+            "h": 46,
+            "clipped": false
+          }
+        ],
+        "texts": [
+          "ДЛИНА",
+          "5",
+          "Копай клетку в рамке"
+        ]
+      }
+    },
+    "errors": [],
+    "static_pixel_changes": {
+      "(4,4)": 0,
+      "(385,4)": 0,
+      "(4,839)": 0
+    }
+  }
+}
