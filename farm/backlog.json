@@ -10708,13 +10708,13 @@
       "id": "T-670",
       "owner": "judge",
       "floor": "floor-1",
-      "status": "in_progress",
+      "status": "todo",
       "priority": 4,
       "duty": 1797204312681,
       "forbiddenPaths": [
         "server/**"
       ],
-      "note": "Ворота отклонили, исправь:\n- вне allowedPaths: .vite/deps/_metadata.json\n- вне allowedPaths: .vite/deps/package.json\n- вне allowedPaths: .vite/deps_temp_0721351e/package.json\n- вне allowedPaths: .vite/deps_temp_106ff51c/package.json\n- вне allowedPaths: .vite/deps_temp_87866382/package.json\n- вне allowedPaths: .vite/deps_temp_8cf431f2/package.json\n- вне allowedPaths: .vite/deps_temp_c755af32/package.json\n- вне allowedPaths: .vite/deps_temp_fd22eb61/package.json",
+      "note": "Прошлый заход кончился блокером. Доведи сам: недостающие проверки сделай, решения принимай в пределах allowedPaths.",
       "title": "Дежурный обход судьи: живая игра на 360×640 и 390×844, исправить всё некрасивое, пустое и сломанное",
       "allowedPaths": [
         "src/ui/**",
@@ -10722,8 +10722,8 @@
         "design/shots/auto/**"
       ],
       "metricTarget": "скрины до и после",
-      "infra": 3,
-      "attempts": 21
+      "infra": 5,
+      "attempts": 22
     },
     {
       "id": "T-671",
@@ -10742,7 +10742,7 @@
         "farm/runs/**"
       ],
       "metricTarget": "разбор одной идеи с источниками, ценой и риском",
-      "infra": 14,
+      "infra": 21,
       "attempts": 6
     },
     {
@@ -12411,14 +12411,14 @@
         "server/**"
       ],
       "metricTarget": "ур.3 и 9: время бота ≥6 с, открыто ≥15 клеток, win-rate бота не ниже baseline",
-      "attempts": 10,
-      "infra": 4
+      "attempts": 13,
+      "infra": 1
     },
     {
       "id": "T-736",
       "owner": "playtester",
       "floor": "floor-1",
-      "status": "todo",
+      "status": "in_progress",
       "priority": 4,
       "duty": 1797528313343,
       "forbiddenPaths": [
@@ -12432,7 +12432,7 @@
         "farm/experiments.md"
       ],
       "metricTarget": "цифры по уровням и тикеты",
-      "infra": 2,
+      "infra": 7,
       "attempts": 1
     },
     {
@@ -15145,7 +15145,7 @@
       "title": "Аркада-сим ур. 6–7: новичок (skill 0) побеждает в 55% / 45% (7–8/20 таймаутов, 32.7–35.5 с, первый бонус на 7.11–7.18 с)",
       "metricTarget": "L6–L7 skill 0: survival >= 0.65, avgSeconds <= 28, timeToFirstBonusSec <= 5.5, hits <= 2.5 без регрессии L1–L5, L8–L10 и skill 1/2",
       "note": "Данные: farm/runs/T-736.arcade-1-10.json (T-460 закрыт при 35%, но у skill 0 на L6 55% / 7 timeout / 2 dead / 3.2 hits и на L7 45% / 8 timeout / 3 dead / 3.05 hits, xpNeed=4 даёт первый бонус только на 7.1 с). Читай farm/CLIENT_DISLIKES.md.",
-      "infra": 4
+      "infra": 6
     },
     {
       "id": "T-100",
@@ -17562,6 +17562,65 @@
       "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
       "status": "todo",
       "artifacts": []
+    },
+    {
+      "id": "T-100",
+      "title": "Новый обход: скучные и непроходимые места",
+      "owner": "playtester",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Плейтест всех уровней; на каждую новую проблему тикет в farm/backlog.json (status todo, owner из farm/agents.json), не больше 3 тикетов, без дублей",
+      "status": "todo",
+      "artifacts": []
+    },
+    {
+      "id": "T-101",
+      "title": "Новый обход мобильного UX",
+      "owner": "mobile-qa",
+      "floor": "floor-1",
+      "branch": null,
+      "allowedPaths": [
+        "farm/runs/**",
+        "farm/backlog.json",
+        "farm/experiments.md"
+      ],
+      "forbiddenPaths": [
+        "src/**",
+        "server/**",
+        "tests/**"
+      ],
+      "metricTarget": "Скриншоты 360×640 и 390×844; на каждый новый дефект тикет (status todo, owner ui-dev или designer), не больше 3, без дублей",
+      "status": "todo",
+      "artifacts": []
+    },
+    {
+      "id": "T-767",
+      "owner": "judge",
+      "floor": "floor-1",
+      "status": "todo",
+      "priority": 4,
+      "duty": 1798055111177,
+      "forbiddenPaths": [
+        "server/**"
+      ],
+      "note": "Читай farm/CLIENT_DISLIKES.md. Цель — удержание и играбельность. Только headless; свои vite-серверы останови. Каждому новому тикету обязательно ставь owner из farm/agents.json.",
+      "title": "Дежурный обход судьи: живая игра на 360×640 и 390×844, исправить всё некрасивое, пустое и сломанное",
+      "allowedPaths": [
+        "src/ui/**",
+        "src/arcade/arcade.css",
+        "design/shots/auto/**"
+      ],
+      "metricTarget": "скрины до и после"
     },
     {
       "id": "T-100",

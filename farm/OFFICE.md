@@ -7,10 +7,10 @@
 <!-- board:start -->
 | Агент | Движок (Claude/Gemini) | Статус | Стрик (с 1-й попытки) | Всего APPROVED | Последний разбор от Начальника |
 | --- | --- | --- | --- | --- | --- |
-| core-balance | Claude (Claude Code, sonnet) | в работе, T-735 | 1 | 62 | ** — цель по ур. 3 и 9 (`время ≥ 6 с`, `открыто ≥ 15 клеток`, `win-rate ≥ baseli |
+| core-balance | Claude (Claude Code, sonnet) | в работе, T-735/T-754 | 1 | 62 | **. |
 | juice-audio | Claude (Claude Code, sonnet) | свободен | 6 | 32 | - вне allowedPaths: .agents/skills/frontend-design/SKILL.md |
 | designer | Gemini (agy, joann) | свободен | 8 | 8 | ` — UI-кит (19 файлов) готов, но ворота отклоняют сдачу из-за 3 падающих тестов |
-| judge | Claude (Claude Code, sonnet) | в работе, T-670 | 0 | 27 | - вне allowedPaths: .vite/deps/_metadata.json |
+| judge | Claude (Claude Code, sonnet) | в работе, T-670 | 0 | 27 | `: рабочая копия `C:\Users\finik\проекты vsc\sdvgsaper-wt\T-670` пуста (в ней то |
 | playtester | Gemini (agy, joann) | в работе, T-736 | 5 | 93 | - вне allowedPaths: .agents/skills/frontend-design/SKILL.md |
 | mobile-qa | Gemini (agy, joann) | свободен | 7 | 72 | агент не сдал: блокер |
 | archivist | Gemini (agy, joann) | свободен | 48 | 78 | агент не сдал: блокер |
